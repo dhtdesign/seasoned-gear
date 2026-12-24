@@ -1,0 +1,7 @@
+Seasoned Gear
+Copyright (c) 2026 dhtdesign. All rights reserved.
+
+You may play with this mod and include it in modpacks.
+You may not copy, change or re-upload its code or images without permission.
+
+The NeoForge template files are covered by TEMPLATE_LICENSE.txt.

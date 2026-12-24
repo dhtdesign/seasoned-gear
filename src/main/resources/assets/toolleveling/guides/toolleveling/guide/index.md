@@ -1,11 +1,11 @@
 ---
 navigation:
-  title: Tool Leveling
+  title: Seasoned Gear
   icon: minecraft:copper_pickaxe
   position: 0
 ---
 
-# Tool Leveling
+# Seasoned Gear
 
 Pickaxes, axes, shovels, hoes, shears, fishing rods, brushes, swords, spears, tridents and armor level up as you use them. Higher levels give perks, and at the top of each tier
 you can upgrade the item to the next material without losing anything.

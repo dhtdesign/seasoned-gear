@@ -1,4 +1,4 @@
-# Tool Leveling
+# Seasoned Gear
 
 A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up as you use them, unlock perks, and can be upgraded to the next material without losing anything.
 
@@ -81,8 +81,8 @@ At the top level, hold the item in your main hand and the material in your offha
 ### Broken items
 
 - At 10% durability or less, every use shows a warning above the hotbar.
-- Leveling items never disappear. With 2 uses left they become **broken** and stop working until you repair them with a repair kit, an anvil, a crafting grid or Mending.
-- A broken item can't mine, hit, shoot, block, fish, cut or brush. Broken armor gives no protection. Special perks stop too.
+- Leveling items never disappear. With 2 uses left they become **broken** and stop working until you repair them with a repair kit, an anvil or Mending. A crafting grid can't repair items that have XP, a level or a card, because it would make a new item without them.
+- A broken item can't mine, hit, shoot, block, fish, cut or brush. Broken armor gives no protection, and its enchantments stop too (except Mending and curses). Special perks stop too.
 
 ## All gear at a glance
 
@@ -106,7 +106,7 @@ At the top level, hold the item in your main hand and the material in your offha
 
 ### Pickaxe
 
-**XP:** 1 for every item an ore drops, so Fortune gives more. Silk Touch gives 1. The pickaxe must be able to mine the ore.
+**XP:** 1 for every item an ore drops, so Fortune gives more. Silk Touch gives 1. The pickaxe must be able to mine the ore. Ores placed by a player give nothing.
 
 **Vein Miner** mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
 
@@ -214,7 +214,7 @@ Extra items cost no durability and give rod XP.
 
 ### Brush
 
-**XP:** 10 per suspicious block, plus 20 for a pottery sherd or 30 for a smithing template that comes out.
+**XP:** 30 per suspicious block, plus 20 for a pottery sherd or 30 for a smithing template that comes out.
 
 A block takes 5 seconds at level 0 and 2.5 at level 50.
 
@@ -251,7 +251,7 @@ The damage and swing speed perks count from the sword's own values: 5 damage bec
 - **Executioner:** more damage to enemies below 20% of their health.
 - **Battle Frenzy:** every hostile mob you kill gives +5% attack speed, up to 5 times, until 8 seconds after the last kill. Putting the sword away ends it.
 - **Finishing Blow:** killing a hostile mob with a fully charged attack recharges the sword at once.
-- **Lifesteal** (every netherite sword): hits heal you for 20% of the damage they deal.
+- **Lifesteal** (every netherite sword): hits heal you for 20% of the damage they deal to the mob you aim at. Other mobs in a sweep don't heal you.
 
 ### Spear
 
@@ -293,7 +293,8 @@ Kills in melee, with a throw and with Riptide all count. The damage perks raise 
 
 - The kill counts when your arrow does it.
 - The arrow damage perks multiply each other: 6 damage becomes 6.9, then 7.9, up to 12.1 at level 50. They don't raise the extra damage from Power.
-- The draw speed perk also makes crossbows load faster.
+- The draw speed perk also makes crossbows load faster, down to 0.25 seconds.
+- XP goes to the bow that shot the arrow, also when you hold something else by then.
 
 ### Shield
 
@@ -353,9 +354,9 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 
 \* Also from other mods.
 
-- **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that. Vein Miner and Hedge Trimmer take over while they work.
+- **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that. Vein Miner and Hedge Trimmer take over while they work. It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone.
 - **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
-- **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience. It does nothing while Silk Touch is active.
+- **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. It does nothing while Silk Touch is active.
 - **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
 - **Magnet** also collects the drops of mobs you kill with the tool. What doesn't fit falls on the ground.
 - **Elytra Flight** costs the chestplate 1 durability per second while gliding, and stops just before a leveling chestplate breaks.
@@ -428,7 +429,7 @@ A Potion Vial holds 8 drinks of one potion, an Elixir 16. Timed effects last 50%
 
 ### Mastery Tome
 
-Turns 30 of your own experience levels into 5 item levels, with their perks.
+Turns 30 of your own experience levels into 5 item levels, with their perks. From level 40 on it gives 2, because high levels take far more XP.
 
 1. Craft a **Blank Mastery Tome**.
 2. Enchant it in an enchanting table with 15 bookshelves and 3 lapis. It takes all 30 levels.
@@ -442,8 +443,7 @@ Holds one enchantment at **one level above its normal maximum**, such as Fortune
 
 - **Find it** by brushing: every suspicious block has a 3% chance to also hold one, with a brush of any level.
 - **Use it** in an anvil for 10 levels. The item doesn't need the enchantment yet, but it has to fit and not conflict with another one.
-- The enchantment is random. Curses, and enchantments without levels such as Mending, are never in it.
-- Depth Strider IV is not faster than III, because Minecraft caps it.
+- The enchantment is random. Curses, enchantments without levels such as Mending, and Depth Strider (III is already Minecraft's maximum) are never in it.
 
 ## Changes to the world and vanilla items
 
@@ -481,7 +481,7 @@ Each group in brackets is one row of the crafting grid.
 | Quiver | [string, leather] [string, leather] [string, leather] |
 | Guide book (needs GuideME) | Book + copper ingot, in any shape |
 
-Everything except the guide book is also in the **Tool Leveling** creative tab.
+Everything except the guide book is also in the **Seasoned Gear** creative tab.
 
 **Not craftable:** the Auto Smelt Card and Void Filter Card (chests, or a rare find with a level 40 fishing rod), the Mastery Tome (enchant a blank one) and the Ancient Tome (brushing).
 
@@ -502,7 +502,7 @@ Everything except the guide book is also in the **Tool Leveling** creative tab.
 | **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
 | **G** (over an item, needs GuideME) | Opens its guide page |
 
-You can change V, R, B, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Tool Leveling". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
+You can change V, R, B, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
 
 ## Tool Settings
 
@@ -610,11 +610,14 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `loot_table/gameplay/fishing_rare_finds.json` | The rare finds of Treasure Sense |
 | `loot_table/entities/warden_echo_shards.json` | How many echo shards the Warden drops |
 | `tags/block/hedge_trimmer_plants.json` | Small plants Hedge Trimmer cuts |
+| `tags/block/area_mining_skips.json` | Blocks 3x3 Mining leaves alone, besides every block that holds something |
 | `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
 | `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
 | `tags/item/protected_food.json` | Food that is never eaten automatically |
 | `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass) |
 | `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
+
+`data/minecraft/recipe/repair_item.json` replaces Minecraft's own crafting grid repair, so that it refuses leveled items.
 
 How common the dig sites are is set by files in `data/minecraft/worldgen/`: a smaller `spacing` in `structure_set/` means more of a structure (keep it larger than `separation`), and a smaller `chance` in `placed_feature/desert_well.json` means more wells.
 
@@ -635,6 +638,10 @@ With [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) installed, 
 - Craft it from a **book + copper ingot**, or use `/give @s guideme:guide[guideme:guide_id="toolleveling:guide"]`.
 - Hover over a leveling item and press **G** to open its page.
 - The guide shows the default numbers, also when you changed the config.
+
+### Recipe viewer
+
+[JEI](https://www.curseforge.com/minecraft/mc-mods/jei) or [EMI - Port Forward](https://www.curseforge.com/minecraft/mc-mods/pf-emi) is recommended, to look up crafting recipes and uses in the game.
 
 ## For developers
 
@@ -715,9 +722,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | File | What it does |
 |---|---|
 | `ModComponents.java` | Registers the item data stored on each item. Keep the old `step_progress` entry: boots from before the Step Assist card need it to load |
-| `ModCreativeTabs.java` | The "Tool Leveling" creative tab |
+| `ModCreativeTabs.java` | The "Seasoned Gear" creative tab |
 | `ModItems.java` | Registers all the mod's items and recipe types |
-| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, vines and cobwebs, and the lapis stored in enchanting tables |
+| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, vines and cobwebs, and the lapis stored in enchanting tables |
 | `ModMenus.java` | Registers the bag and basket window |
 
 **`tools/`**
@@ -728,7 +735,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
 | `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
 | `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
-| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil` and `PlacedVines` share |
+| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres` and `PlacedVines` share |
+| `PlacedBlockEvents.java` | Keeps that list right when a piston moves placed blocks or a new tree grows |
 | `axe/Lumberjack.java` | Axe Lumberjack (tree felling and leaf clearing) |
 | `axe/BarkStripper.java` | Axe Bark Stripper: which logs, stripping, durability |
 | `axe/AxePerk.java` | The four forestry perks: unlock levels, switches, texts |
@@ -746,6 +754,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `fishingrod/SpecialFishingLoot.java` | Loads the Treasure Sense loot sources |
 | `hoe/HoeEvents.java` | Hoe right-click harvest, replanting and Green Thumb |
 | `pick/VeinMiner.java` | Pickaxe Vein Miner |
+| `pick/PlacedOres.java` | Remembers which ores players placed |
 | `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
 | `shears/ShearsEvents.java` | Shearing sheep and beehives: XP, Mass Shearing, Gentle Harvest, Master Shearer, broken state |
 | `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |
@@ -771,7 +780,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `ArmorEvents.java` | Armor XP, armor bonus, broken state and warnings |
 | `boots/Boots.java` | The boots: connects their perks to the shared armor code |
 | `boots/BootsPerk.java` | The five boots perks: levels, switches and texts |
-| `boots/BootsMoves.java` | The server's part of Air Step and Windrunner: durability, sound and wind |
+| `boots/BootsMoves.java` | The server's part of Air Step and Windrunner: durability, sound, wind, and checking the one jump and the cooldown again |
 | `chestplate/Chestplate.java` | The chestplate: connects its perks to the shared armor code |
 | `chestplate/ChestplatePerk.java` | The three chestplate perks: levels, switches and texts |
 | `chestplate/ChestplateEvents.java` | What the chestplate perks do |
@@ -859,6 +868,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `RepairKitItem.java` | Both repair kits: points, bar, tooltip and right-click repair in the inventory |
 | `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
+| `SafeRepairRecipe.java` | Minecraft's crafting grid repair, but it refuses items with XP, a level or a card |
 | `RepairKitEvents.java` | Auto-repair of worn armor (and held tools with Curios) |
 
 **`toolbelt/`**
@@ -910,7 +920,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 
 | File | What it does |
 |---|---|
-| `MasteryTomeRecipe.java` | The smithing recipe: item + Mastery Tome = 5 levels more |
+| `MasteryTomeRecipe.java` | The smithing recipe: item + Mastery Tome = 5 levels more (2 from level 40 on) |
 | `AncientTome.java` | Ancient Tomes: making them, using them in an anvil, keeping the extra level |
 
 **`enchanting/`**

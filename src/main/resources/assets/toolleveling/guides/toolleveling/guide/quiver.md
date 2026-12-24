@@ -47,7 +47,7 @@ With a bow or crossbow in your main hand, **hold Shift**, point at an arrow and 
 * Shift also makes you sneak. To keep sneaking without the menu, click in its middle and hold Shift.
 * Your choice is remembered, also when that kind runs out and you pick up more.
 
-You can change the key in Options > Controls > Key Binds, under "Tool Leveling".
+You can change the key in Options > Controls > Key Binds, under "Seasoned Gear".
 
 ## Which arrow is shot
 
