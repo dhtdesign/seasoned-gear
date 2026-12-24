@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CLC",
+    "LTL",
+    "CLC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:leather",
+    "T": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "toolleveling:utility_toolkit",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "order": 190,
+  "icon": "toolleveling:slot/empty_quiver_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

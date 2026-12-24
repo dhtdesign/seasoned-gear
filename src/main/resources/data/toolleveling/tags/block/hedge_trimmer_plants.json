@@ -1,0 +1,27 @@
+{
+  "values": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:short_dry_grass",
+    "minecraft:tall_dry_grass",
+    "minecraft:bush",
+    "minecraft:dead_bush",
+    "minecraft:red_shrub",
+    "minecraft:firefly_bush",
+    "minecraft:leaf_litter",
+    "minecraft:wildflowers",
+    "minecraft:pink_petals",
+    "minecraft:warped_roots",
+    "minecraft:crimson_roots",
+    "minecraft:nether_sprouts",
+    "minecraft:seagrass",
+    "minecraft:tall_seagrass",
+    "minecraft:kelp",
+    "minecraft:kelp_plant",
+    "#minecraft:small_flowers",
+    "#c:flowers/small",
+    "#c:flowers/tall"
+  ]
+}

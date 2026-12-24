@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ESE",
+    "PNP",
+    "EPE"
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "S": "minecraft:spyglass",
+    "P": "minecraft:paper",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "toolleveling:sniper_card",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "item_settings": {
+    "display_name": {
+      "type": "translatable",
+      "translate": "toolleveling.guide_name"
+    },
+    "tooltip_lines": [
+      {
+        "text": "Every perk and unlock of Seasoned Gear",
+        "color": "dark_gray"
+      }
+    ]
+  }
+}

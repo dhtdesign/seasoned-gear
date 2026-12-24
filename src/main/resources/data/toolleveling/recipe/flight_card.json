@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MPM",
+    "PEP",
+    "MPM"
+  ],
+  "key": {
+    "M": "minecraft:phantom_membrane",
+    "P": "minecraft:paper",
+    "E": "minecraft:elytra"
+  },
+  "result": {
+    "id": "toolleveling:flight_card",
+    "count": 1
+  }
+}

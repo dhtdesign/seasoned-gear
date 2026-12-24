@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:fishes",
+    {
+      "id": "#c:foods/raw_fish",
+      "required": false
+    }
+  ]
+}

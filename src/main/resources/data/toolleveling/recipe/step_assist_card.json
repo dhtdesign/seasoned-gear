@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FPF",
+    "PRP",
+    "FPF"
+  ],
+  "key": {
+    "F": "minecraft:feather",
+    "P": "minecraft:paper",
+    "R": "minecraft:rabbit_foot"
+  },
+  "result": {
+    "id": "toolleveling:step_assist_card",
+    "count": 1
+  }
+}

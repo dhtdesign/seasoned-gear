@@ -1,0 +1,21 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:potion_contents",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "toolleveling:item/elixir_filled",
+      "tints": [
+        {
+          "type": "minecraft:potion",
+          "default": -13083194
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "toolleveling:item/elixir"
+    }
+  }
+}

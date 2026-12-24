@@ -1,0 +1,18 @@
+{
+  "type": "toolleveling:lunch_box_upgrade",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "IBI",
+    "IDI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "toolleveling:lunch_box",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "toolleveling:advanced_lunch_box",
+    "count": 1
+  }
+}

@@ -1,0 +1,159 @@
+package com.dhtdesign.toolleveling.armor.boots;
+
+import com.dhtdesign.toolleveling.armor.ArmorPiece;
+import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.ToolProgression;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The five special perks of boots. Each one has its own unlock level and its own switch in Tool Settings.
+ * The first three grow at more than one level (see steps). They are attributes, see Boots.
+ * Air Step and Windrunner are moves: client/boots/BootsMovement does the moving, BootsMoves is the server's part.
+ */
+public enum BootsPerk {
+    SOFT_LANDING("Soft Landing", "soft_landing", ModComponents.SOFT_LANDING),
+    LIGHTFOOT("Lightfoot", "lightfoot", ModComponents.LIGHTFOOT),
+    STEADY_FOOTING("Steady Footing", "steady_footing", ModComponents.STEADY_FOOTING),
+    AIR_STEP("Air Step", "air_step", ModComponents.AIR_STEP),
+    WINDRUNNER("Windrunner", "windrunner", ModComponents.WINDRUNNER);
+
+    public final String displayName;
+    /** The icon in the tooltip and in Tool Settings is icon_on / icon_off in textures/gui/sprites/tooltip. */
+    public final String icon;
+    /** Saved on the boots: false = switched off. Missing or true = on. */
+    private final Supplier<DataComponentType<Boolean>> component;
+
+    BootsPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
+        this.displayName = displayName;
+        this.icon = icon;
+        this.component = component;
+    }
+
+    /** False when it's turned off in the config. */
+    public boolean allowed() {
+        return switch (this) {
+            case SOFT_LANDING -> ToolConfig.SOFT_LANDING_ENABLED.get();
+            case LIGHTFOOT -> ToolConfig.LIGHTFOOT_ENABLED.get();
+            case STEADY_FOOTING -> ToolConfig.STEADY_FOOTING_ENABLED.get();
+            case AIR_STEP -> ToolConfig.AIR_STEP_ENABLED.get();
+            case WINDRUNNER -> ToolConfig.WINDRUNNER_ENABLED.get();
+        };
+    }
+
+    /** The boots levels where this perk unlocks and gets stronger. */
+    private List<?> levels() {
+        return switch (this) {
+            case SOFT_LANDING -> ToolConfig.SOFT_LANDING_LEVELS.get();
+            case LIGHTFOOT -> ToolConfig.LIGHTFOOT_LEVELS.get();
+            case STEADY_FOOTING -> ToolConfig.STEADY_FOOTING_LEVELS.get();
+            case AIR_STEP -> List.of(ToolConfig.AIR_STEP_LEVEL.get());
+            case WINDRUNNER -> List.of(ToolConfig.WINDRUNNER_LEVEL.get());
+        };
+    }
+
+    /** How many of those levels are reached: 0 = still locked. */
+    private int steps(int level) {
+        int steps = 0;
+        // The config file can hold any kind of number, so each one is read as a Number.
+        for (Object needed : levels()) {
+            if (level >= ((Number) needed).intValue()) steps++;
+        }
+        return steps;
+    }
+
+    /** The boots level that unlocks it. */
+    public int unlockLevel() {
+        int lowest = Integer.MAX_VALUE;
+        for (Object level : levels()) lowest = Math.min(lowest, ((Number) level).intValue());
+        return lowest;
+    }
+
+    public boolean isUnlocked(ItemStack stack) {
+        return isBoots(stack) && ToolConfig.isLoaded() && allowed() && steps(ToolProgression.getLevel(stack)) > 0;
+    }
+
+    /** Unlocked and switched on. */
+    public boolean isOn(ItemStack stack) {
+        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+    }
+
+    /** Is the player wearing boots with this perk, switched on and not broken? */
+    public boolean worksFor(Player player) {
+        ItemStack worn = player.getItemBySlot(EquipmentSlot.FEET);
+        return isOn(worn) && !ToolProgression.isBroken(worn);
+    }
+
+    /** Soft Landing, Lightfoot and Steady Footing: how much they do at this item's level. 0.15 = 15%. */
+    public double amount(ItemStack stack) {
+        double perStep = switch (this) {
+            case SOFT_LANDING -> ToolConfig.SOFT_LANDING_REDUCTION.get();
+            case LIGHTFOOT -> ToolConfig.LIGHTFOOT_JUMP_HEIGHT.get();
+            case STEADY_FOOTING -> ToolConfig.STEADY_FOOTING_RESISTANCE.get();
+            case AIR_STEP, WINDRUNNER -> 0.0;
+        };
+        double amount = perStep * steps(ToolProgression.getLevel(stack));
+        return this == LIGHTFOOT ? amount : Math.min(1, amount); // nothing can be reduced by more than 100%
+    }
+
+    // ---------------- Tool Settings ----------------
+
+    public static boolean isBoots(ItemStack stack) {
+        return ArmorPiece.of(stack) == Boots.INSTANCE;
+    }
+
+    /** Called from the Tool Settings screen: switches this perk on/off on the boots in your hand, or on the worn ones when that hand is empty. */
+    public void toggle(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        ItemStack stack = held.isEmpty() ? player.getItemBySlot(EquipmentSlot.FEET) : held;
+        if (!isUnlocked(stack)) return;
+        boolean nowOn = !isOn(stack);
+        stack.set(component.get(), nowOn);
+        player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
+                .withStyle(nowOn ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+    }
+
+    // ---------------- Texts ----------------
+
+    /** The number next to the icon in the tooltip, or nothing. */
+    String iconText(ItemStack stack) {
+        return switch (this) {
+            case SOFT_LANDING, STEADY_FOOTING -> "-" + ToolProgression.percent(amount(stack));
+            case LIGHTFOOT -> "+" + ToolProgression.percent(amount(stack));
+            case AIR_STEP, WINDRUNNER -> "";
+        };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public void addTooltip(ItemStack stack, List<Component> lines) {
+        if (!isUnlocked(stack)) return;
+        boolean on = isOn(stack);
+        MutableComponent line = Component.literal(displayName + (on ? " (ON): " : " (OFF): "));
+        switch (this) {
+            case SOFT_LANDING -> line.append(ToolProgression.percent(amount(stack)) + " less fall damage");
+            case LIGHTFOOT -> line.append("jump " + ToolProgression.percent(amount(stack)) + " higher");
+            case STEADY_FOOTING -> line.append(ToolProgression.percent(amount(stack)) + " less knockback");
+            case AIR_STEP -> line.append("press ").append(Component.keybind("key.jump")).append(" in the air to jump again");
+            case WINDRUNNER -> line.append("press ").append(Component.keybind("key.toolleveling.windrunner"))
+                    .append(" in the air to dash, or to speed up an elytra (every " + ToolConfig.WINDRUNNER_COOLDOWN.get() + "s)");
+        }
+        lines.add(line.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+    }
+
+    /** What a level-up message adds for this perk, or nothing. */
+    String levelUpMessage(int oldLevel, int level) {
+        if (!allowed()) return "";
+        int before = steps(oldLevel);
+        if (steps(level) <= before) return "";
+        return " " + displayName + (before == 0 ? " unlocked!" : " improved!");
+    }
+}

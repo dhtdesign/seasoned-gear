@@ -1,0 +1,183 @@
+package com.dhtdesign.toolleveling.registry;
+
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxUpgradeRecipe;
+import com.dhtdesign.toolleveling.potion.ElixirUpgradeRecipe;
+import com.dhtdesign.toolleveling.potion.PotionChargeRecipe;
+import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
+import com.dhtdesign.toolleveling.quiver.QuiverItem;
+import com.dhtdesign.toolleveling.repair.RepairKitChargeRecipe;
+import com.dhtdesign.toolleveling.repair.RepairKitItem;
+import com.dhtdesign.toolleveling.repair.SafeRepairRecipe;
+import com.dhtdesign.toolleveling.tome.MasteryTomeRecipe;
+import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
+import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
+import com.dhtdesign.toolleveling.upgrade.UpgradeSmithingRecipe;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SmithingTemplateItem;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Our own items and recipe types.
+ * Both registers must be added in the main class constructor:
+ *   ModItems.ITEMS.register(modEventBus);
+ *   ModItems.RECIPE_SERIALIZERS.register(modEventBus);
+ */
+public class ModItems {
+
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("toolleveling");
+
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, "toolleveling");
+
+    /** toolleveling:repair_kit, one per slot. */
+    public static final DeferredItem<RepairKitItem> REPAIR_KIT =
+            ITEMS.registerItem("repair_kit", properties -> new RepairKitItem(properties, false), properties -> properties.stacksTo(1));
+
+    /** toolleveling:crude_repair_kit, the cheap kit: 100 points, manual repair only, no Curios slot. */
+    public static final DeferredItem<RepairKitItem> CRUDE_REPAIR_KIT =
+            ITEMS.registerItem("crude_repair_kit", properties -> new RepairKitItem(properties, true), properties -> properties.stacksTo(1));
+
+    /** toolleveling:repair_kit_charge, the "kit + ingots/gems" crafting recipe (data/toolleveling/recipe/repair_kit_charge.json). */
+    public static final Supplier<RecipeSerializer<RepairKitChargeRecipe>> REPAIR_KIT_CHARGE =
+            RECIPE_SERIALIZERS.register("repair_kit_charge", () -> RepairKitChargeRecipe.SERIALIZER);
+
+    /** toolleveling:repair_item, Minecraft's crafting grid repair, but never for leveled items (data/minecraft/recipe/repair_item.json). */
+    public static final Supplier<RecipeSerializer<SafeRepairRecipe>> SAFE_REPAIR =
+            RECIPE_SERIALIZERS.register("repair_item", () -> SafeRepairRecipe.SERIALIZER);
+
+    /** toolleveling:quiver, a bundle for arrows only that bows shoot from. It stores its arrows the way a bundle does. */
+    public static final DeferredItem<QuiverItem> QUIVER =
+            ITEMS.registerItem("quiver", QuiverItem::new, properties -> properties.stacksTo(1)
+                    .component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
+
+    /** toolleveling:lunch_box, carries 3 stacks of food you can eat straight from it. */
+    public static final DeferredItem<LunchBoxItem> LUNCH_BOX =
+            ITEMS.registerItem("lunch_box", properties -> new LunchBoxItem(properties, false), properties -> properties.stacksTo(1));
+
+    /** toolleveling:advanced_lunch_box, carries 9 stacks and can feed you by itself. */
+    public static final DeferredItem<LunchBoxItem> ADVANCED_LUNCH_BOX =
+            ITEMS.registerItem("advanced_lunch_box", properties -> new LunchBoxItem(properties, true), properties -> properties.stacksTo(1));
+
+    /** toolleveling:lunch_box_upgrade, a shaped recipe that keeps the food and settings (data/toolleveling/recipe/advanced_lunch_box.json). */
+    public static final Supplier<RecipeSerializer<ShapedRecipe>> LUNCH_BOX_UPGRADE =
+            RECIPE_SERIALIZERS.register("lunch_box_upgrade", () -> LunchBoxUpgradeRecipe.SERIALIZER);
+
+    /** toolleveling:tool_belt, carries 8 tools and swaps them with the tool you are holding. It doesn't burn, like netherite. */
+    public static final DeferredItem<ToolBeltItem> TOOL_BELT =
+            ITEMS.registerItem("tool_belt", ToolBeltItem::new, properties -> properties.stacksTo(1).fireResistant());
+
+    /** toolleveling:utility_toolkit, opens crafting tables, anvils and other workstations without placing them. */
+    public static final DeferredItem<UtilityToolkitItem> UTILITY_TOOLKIT =
+            ITEMS.registerItem("utility_toolkit", UtilityToolkitItem::new, properties -> properties.stacksTo(1).rarity(Rarity.RARE));
+
+    /** toolleveling:potion_vial, holds 8 drinks of one potion. */
+    public static final DeferredItem<PotionFlaskItem> POTION_VIAL =
+            ITEMS.registerItem("potion_vial", properties -> new PotionFlaskItem(properties, false), properties -> properties.stacksTo(1)
+                    .component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK));
+
+    /** toolleveling:elixir, holds 16 drinks of one potion, and timed effects last 50% longer (PotionFlaskItem updates that from the config). */
+    public static final DeferredItem<PotionFlaskItem> ELIXIR =
+            ITEMS.registerItem("elixir", properties -> new PotionFlaskItem(properties, true), properties -> properties.stacksTo(1)
+                    .component(DataComponents.POTION_DURATION_SCALE, 1.5F)
+                    .component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK));
+
+    /** toolleveling:potion_charge, the "vial or elixir + potions" crafting recipe (data/toolleveling/recipe/potion_charge.json). */
+    public static final Supplier<RecipeSerializer<PotionChargeRecipe>> POTION_CHARGE =
+            RECIPE_SERIALIZERS.register("potion_charge", () -> PotionChargeRecipe.SERIALIZER);
+
+    /** toolleveling:elixir_upgrade, a shaped recipe that keeps the vial's potion and charges (data/toolleveling/recipe/elixir.json). */
+    public static final Supplier<RecipeSerializer<ShapedRecipe>> ELIXIR_UPGRADE =
+            RECIPE_SERIALIZERS.register("elixir_upgrade", () -> ElixirUpgradeRecipe.SERIALIZER);
+
+    /** toolleveling:upgrade_template, the smithing template that puts any upgrade card on a tool or armor piece. */
+    public static final DeferredItem<SmithingTemplateItem> UPGRADE_TEMPLATE =
+            ITEMS.registerItem("upgrade_template", properties -> new SmithingTemplateItem(
+                    Component.translatable("item.toolleveling.upgrade_template.applies_to"),
+                    Component.translatable("item.toolleveling.upgrade_template.ingredients"),
+                    Component.translatable("item.toolleveling.upgrade_template.base_slot_description"),
+                    Component.translatable("item.toolleveling.upgrade_template.additions_slot_description"),
+                    // Faded pictures shown in the empty smithing slots (vanilla sprites)
+                    List.of(Identifier.withDefaultNamespace("container/slot/pickaxe"),
+                            Identifier.withDefaultNamespace("container/slot/chestplate")),
+                    List.of(Identifier.withDefaultNamespace("container/slot/redstone_dust")),
+                    properties));
+
+    /** toolleveling:area_mining_card, adds 3x3 mining to a pickaxe in the smithing table. */
+    public static final DeferredItem<Item> AREA_MINING_CARD =
+            ITEMS.registerSimpleItem("area_mining_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:flight_card, adds elytra flight to a diamond or netherite chestplate in the smithing table. */
+    public static final DeferredItem<Item> FLIGHT_CARD =
+            ITEMS.registerSimpleItem("flight_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:skybound_core, only used to craft the Creative Flight Card. */
+    public static final DeferredItem<Item> SKYBOUND_CORE =
+            ITEMS.registerSimpleItem("skybound_core", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+
+    /** toolleveling:creative_flight_card, adds creative flight to a chestplate that already has the Elytra Flight card. */
+    public static final DeferredItem<Item> CREATIVE_FLIGHT_CARD =
+            ITEMS.registerSimpleItem("creative_flight_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+
+    /** toolleveling:magnet_card, pulls drops of blocks and mobs straight into your inventory (any tool). */
+    public static final DeferredItem<Item> MAGNET_CARD =
+            ITEMS.registerSimpleItem("magnet_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:torch_card, lets a pickaxe place torches with right-click at the cost of durability. */
+    public static final DeferredItem<Item> TORCH_CARD =
+            ITEMS.registerSimpleItem("torch_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:auto_smelt_card, smelts the drops of a pickaxe or shovel. Not craftable, only found in bastion chests. */
+    public static final DeferredItem<Item> AUTO_SMELT_CARD =
+            ITEMS.registerSimpleItem("auto_smelt_card", properties -> properties.stacksTo(16).rarity(Rarity.RARE));
+
+    /** toolleveling:void_filter_card, destroys the drops you select (any tool). Not craftable, only found in stronghold and End City chests. */
+    public static final DeferredItem<Item> VOID_FILTER_CARD =
+            ITEMS.registerSimpleItem("void_filter_card", properties -> properties.stacksTo(16).rarity(Rarity.RARE));
+
+    /** toolleveling:step_assist_card, lets boots walk straight up full blocks (any boots). */
+    public static final DeferredItem<Item> STEP_ASSIST_CARD =
+            ITEMS.registerSimpleItem("step_assist_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:sniper_card, straight arrows and a spyglass zoom for crossbows. Crafted, or found in Ancient City chests. */
+    public static final DeferredItem<Item> SNIPER_CARD =
+            ITEMS.registerSimpleItem("sniper_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+
+    /** toolleveling:soulbound_card, keeps the item with you when you die (any gear or Curios item). Crafted, or found in Ancient City chests. */
+    public static final DeferredItem<Item> SOULBOUND_CARD =
+            ITEMS.registerSimpleItem("soulbound_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+
+    /** toolleveling:blank_mastery_tome, becomes a Mastery Tome in an enchanting table (enchanting/TomeEnchantmentMenu). */
+    public static final DeferredItem<Item> BLANK_MASTERY_TOME =
+            ITEMS.registerSimpleItem("blank_mastery_tome", properties -> properties.stacksTo(16).enchantable(1));
+
+    /** toolleveling:mastery_tome, gives a leveling item 5 levels in the smithing table. It glows like an enchanted item. */
+    public static final DeferredItem<Item> MASTERY_TOME =
+            ITEMS.registerSimpleItem("mastery_tome", properties -> properties.stacksTo(16).rarity(Rarity.RARE)
+                    .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+
+    /** toolleveling:ancient_tome, one item for every enchantment: which one is stored on the stack. Found by brushing (tome/AncientTome). */
+    public static final DeferredItem<Item> ANCIENT_TOME =
+            ITEMS.registerSimpleItem("ancient_tome", properties -> properties.stacksTo(1).rarity(Rarity.EPIC)
+                    .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+
+    /** toolleveling:mastery_tome_smithing, the smithing recipe: leveling item + Mastery Tome (data/toolleveling/recipe/mastery_tome_smithing.json). */
+    public static final Supplier<RecipeSerializer<MasteryTomeRecipe>> MASTERY_TOME_SMITHING =
+            RECIPE_SERIALIZERS.register("mastery_tome_smithing", () -> MasteryTomeRecipe.SERIALIZER);
+
+    /** toolleveling:upgrade_smithing, the universal smithing recipe: template + item + card (data/toolleveling/recipe/card_upgrade.json). */
+    public static final Supplier<RecipeSerializer<UpgradeSmithingRecipe>> UPGRADE_SMITHING =
+            RECIPE_SERIALIZERS.register("upgrade_smithing", () -> UpgradeSmithingRecipe.SERIALIZER);
+}

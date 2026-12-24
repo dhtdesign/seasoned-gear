@@ -1,0 +1,113 @@
+---
+navigation:
+  title: Shears
+  icon: minecraft:shears
+  position: 28
+item_ids:
+  - minecraft:shears
+---
+
+# Shears
+
+<Row>
+  <ItemImage id="minecraft:shears" scale="2" />
+  <ItemImage id="minecraft:white_wool" scale="2" />
+  <ItemImage id="minecraft:honeycomb" scale="2" />
+</Row>
+
+Shears level up too. They have no tiers and can't be upgraded: they level from 0 to 50.
+
+## Earning XP
+
+| Action | XP |
+|---|---|
+| Shearing a sheep | 3 per wool |
+| Shearing a mooshroom or a bogged | 5 |
+| Taking honeycomb from a beehive or bee nest | 3 per honeycomb |
+| Cutting a natural leaf, vine or cobweb | 1 |
+
+Leaves, vines and cobwebs that players placed give none. Grass, flowers and other small plants never give XP.
+
+## Perks
+
+* Levels 5, 15, 25 ...: **+50% durability**, twice as much as other tools.
+* Levels 10, 20, 30 ...: **+20% cutting speed**.
+
+| Level | Unlocks |
+|---|---|
+| 10 | Mass Shearing and Hedge Trimmer. Both get bigger at 20, 30, 40 and 50 |
+| 30 | Gentle Harvest |
+| 50 | Master Shearer |
+
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears to switch each of these perks on or off.
+
+## Mass Shearing
+
+![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) Its icon in the tooltip, with the number of sheep: colored when on, gray when off.
+
+* **Right-click** a sheep: shears that one, as always.
+* **Sneak + right-click** a sheep: also shears the sheep around it, closest first.
+
+| Shears level | Sheep at once | Distance |
+|---|---|---|
+| 10 | 3 | 2 blocks |
+| 20 | 5 | 3 blocks |
+| 30 | 8 | 4 blocks |
+| 40 | 12 | 5 blocks |
+| 50 | 16 | 6 blocks |
+
+Only grown sheep with wool count. Each sheep gives its own wool and XP and costs durability. The sheep you click may be bare: then only the others are sheared.
+
+## Hedge Trimmer
+
+![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) Its icon in the tooltip, with the number of blocks: colored when on, gray when off.
+
+Hold **Sneak** and cut a leaf, vine or cobweb: connected blocks of the same kind are cut too. If you set a Vein Miner key, hold that key instead.
+
+It also works on small plants: short and tall grass, ferns, dry grass, bushes, leaf litter, petals, flowers, nether roots, seagrass and kelp. Different plants next to each other are cut together, so you can clear a whole meadow.
+
+An outline shows the blocks that will be cut.
+
+| Shears level | Blocks at once |
+|---|---|
+| 10 | 8 |
+| 20 | 16 |
+| 30 | 32 |
+| 40 | 64 |
+| 50 | 128 |
+
+* Works on placed leaves too, for trimming hedges. Those give no XP.
+* A tall plant counts as one block: both halves of tall grass, or a whole kelp from the sea floor to the top.
+* Every block drops what shears normally get from it and costs durability. It costs no hunger, except on Void. With little durability left, fewer blocks are outlined and cut.
+* **Quick clearing:** with the [Void Filter Card](upgrades.md) on the shears, Tool Settings has a **Keep** button in the top left corner. Click it to change it to **Void**: everything Hedge Trimmer cuts is then destroyed instead of dropped. On Void it cuts at most 64 blocks at once. Each extra block makes you hungrier, and you need more than 3 hunger shanks, the same as with Vein Miner.
+
+## Gentle Harvest
+
+![Gentle Harvest on](icons/gentle_harvest_on.png) ![Gentle Harvest off](icons/gentle_harvest_off.png) Its icon in the tooltip: colored when on, gray when off.
+
+At **level 30** you can take honeycomb from beehives and bee nests without a campfire. The bees stay calm and inside.
+
+## Master Shearer
+
+![Master Shearer on](icons/master_shearer_on.png) ![Master Shearer off](icons/master_shearer_off.png) Its icon in the tooltip: colored when on, gray when off.
+
+At **level 50** every sheep gives 1 or 2 extra wool: 2 to 5 instead of 1 to 3.
+
+## With enchantments
+
+| Shears | Speed on leaves and cobwebs | One wool block | Uses until broken |
+|---|---|---|---|
+| Level 0 | 15 | 0.25 s | 236 |
+| Level 50 | 30 | 0.15 s | 831 |
+| Level 0, Efficiency V, Unbreaking III | 41 | instant | 944 |
+| Level 50, Efficiency V, Unbreaking III | 82 | instant | 3,324 |
+
+Leaves are cut instantly at any level.
+
+## Broken
+
+At 2 uses left the shears can't cut or shear until you repair them.
+
+## Upgrade cards
+
+You can add these cards to shears: **3x3 Mining**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).

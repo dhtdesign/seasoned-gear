@@ -1,0 +1,56 @@
+---
+navigation:
+  title: Combat
+  icon: minecraft:diamond_sword
+  position: 30
+  max_depth: 2
+---
+
+# Combat
+
+<Row>
+  <ItemImage id="minecraft:diamond_sword" scale="2" />
+  <ItemImage id="minecraft:diamond_chestplate" scale="2" />
+  <ItemImage id="minecraft:shield" scale="2" />
+  <ItemImage id="minecraft:bow" scale="2" />
+  <ItemImage id="toolleveling:quiver" scale="2" />
+</Row>
+
+Everything you fight with, on one tab. Weapons, armor and shields level up from fighting, not from mining.
+
+| Item | How it earns XP | Special perk |
+|---|---|---|
+| [Sword](sword.md) | Killing mobs in melee | Wide Sweep, Executioner, Battle Frenzy, Finishing Blow, Lifesteal (netherite) |
+| [Spear](spear.md) | Killing mobs with stabs or charges | Extended Reach, Impale, Armor Piercer, Relentless Charge |
+| [Trident](trident.md) | Killing mobs in melee, with throws or with Riptide | Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery |
+| [Armor](armor.md) | Taking damage, killing mobs | Helmet, chestplate and leggings perks |
+| [Shield](shield.md) | Blocking, killing mobs while you hold it | Thorns at level 30 |
+| [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows |
+
+Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
+
+## Levels
+
+* **Swords, spears and armor** have tiers like tools: stone (leather for armor) up to level 5, copper 10, iron 20, diamond 40, netherite 50.
+  At the top of a tier you can [upgrade](index.md) them to the next material.
+* **Shields, bows, crossbows and tridents** have no tiers. They level from 0 to 50.
+
+## Sharing XP orbs
+
+Some of the XP orbs a mob drops go into the gear you killed it with, and you get the rest:
+
+| Gear | Share of the orbs |
+|---|---|
+| Sword, spear or trident that made the kill | 5% |
+| Bow or crossbow that made the kill | 5% |
+| Armor you wear | 10% |
+| Shield you hold | 3% |
+
+## Quiver
+
+The [Quiver](quiver.md) holds your arrows, and bows and crossbows shoot straight from it. It doesn't level up.
+
+## Upgrade cards for combat gear
+
+Swords can get the **Void Filter** and **Magnet** cards, bows and crossbows the **Void Filter** card, diamond and netherite chestplates the **Elytra Flight** and **Creative Flight** cards, boots the **Step Assist** card, and all combat gear, spears and tridents too, the
+**Soulbound** card. See [Upgrade Cards](upgrades.md).

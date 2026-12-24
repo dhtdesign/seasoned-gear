@@ -1,0 +1,171 @@
+package com.dhtdesign.toolleveling.toolbelt;
+
+import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.registry.ModComponents;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.Tags;
+
+/**
+ * The Tool Belt: carries 8 tools and swaps them with the tool you are holding (see ToolBelts).
+ * - Hold the Tool Belt key (R) for the radial menu: client/toolbelt/ToolBeltRadialScreen.
+ * - Sneak + right-click opens it: ToolBeltMenu.
+ * - In the inventory, right-click a tool onto the belt (or the belt onto a tool) to put it in.
+ */
+public class ToolBeltItem extends Item {
+
+    /** Extra items that fit in the belt although they have no durability: data/toolleveling/tags/item/tool_belt_items.json. */
+    private static final TagKey<Item> EXTRA_ITEMS =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt_items"));
+
+    public ToolBeltItem(Properties properties) {
+        super(properties);
+    }
+
+    public static boolean isBelt(ItemStack stack) {
+        return stack.getItem() instanceof ToolBeltItem;
+    }
+
+    // ---------------- Data ----------------
+
+    public static ToolBeltData data(ItemStack belt) {
+        return belt.getOrDefault(ModComponents.TOOL_BELT.get(), ToolBeltData.EMPTY);
+    }
+
+    public static void setData(ItemStack belt, ToolBeltData data) {
+        belt.set(ModComponents.TOOL_BELT.get(), data);
+    }
+
+    /** How many slots take tools (toolBeltSlots in the config). */
+    public static int openSlots() {
+        return ToolConfig.isLoaded() ? ToolConfig.TOOL_BELT_SLOTS.get() : ToolBeltData.MAX_SLOTS;
+    }
+
+    /** How many slots to show. More than openSlots if the config was lowered while there were still tools in the last ones. */
+    public static int shownSlots(ItemStack belt) {
+        return Math.min(ToolBeltData.MAX_SLOTS, Math.max(openSlots(), data(belt).usedSlots()));
+    }
+
+    /** Tools, weapons and other equipment you hold, from any mod. No armor, no stacks, and never another Tool Belt. */
+    public static boolean canStore(ItemStack stack) {
+        if (stack.isEmpty() || stack.getMaxStackSize() != 1 || isBelt(stack) || !stack.canFitInsideContainerItems()) return false;
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.slot().getType() != EquipmentSlot.Type.HAND) return false; // armor, elytra
+        return stack.has(DataComponents.MAX_DAMAGE) || stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)
+                || stack.is(Tags.Items.TOOLS) || stack.is(EXTRA_ITEMS);
+    }
+
+    // ---------------- Putting tools in ----------------
+
+    /** The first empty slot, or -1. */
+    static int freeSlot(ItemStack belt) {
+        ToolBeltData data = data(belt);
+        for (int slot = 0; slot < openSlots(); slot++) {
+            if (data.get(slot).isEmpty()) return slot;
+        }
+        return -1;
+    }
+
+    /** Moves this tool into the belt: the given stack ends up empty. Returns false, and changes nothing, if it doesn't fit. */
+    private static boolean insert(ItemStack belt, ItemStack tool) {
+        int slot = freeSlot(belt);
+        if (slot < 0 || belt.getCount() != 1 || !canStore(tool)) return false;
+        setData(belt, data(belt).withTool(slot, clean(tool.split(1))));
+        return true;
+    }
+
+    /** Removes our own note about its belt slot from a tool that goes into a belt. Everything else stays. */
+    static ItemStack clean(ItemStack tool) {
+        if (tool.isEmpty()) return tool;
+        tool.remove(ModComponents.TOOL_BELT_SLOT.get());
+        tool.remove(ModComponents.OLD_TOOL_BELT_ID.get());
+        return tool;
+    }
+
+    /** Belt on the cursor, right-clicked on a tool in a slot. */
+    @Override
+    public boolean overrideStackedOnOther(ItemStack belt, Slot slot, ClickAction action, Player player) {
+        if (action != ClickAction.SECONDARY || !canStore(slot.getItem()) || !slot.allowModification(player)) return false;
+        boolean fits = belt.getCount() == 1 && freeSlot(belt) >= 0;
+        if (fits) {
+            ItemStack tool = slot.safeTake(1, 1, player);
+            if (!insert(belt, tool)) slot.set(tool); // can't happen, but never lose it
+        }
+        finishClick(player, fits);
+        return true;
+    }
+
+    /** Tool on the cursor, right-clicked on the belt. */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack belt, ItemStack other, Slot slot, ClickAction action,
+                                            Player player, SlotAccess carried) {
+        if (action != ClickAction.SECONDARY || !canStore(other)) return false;
+        if (!slot.allowModification(player)) return false; // a crafting result, or the belt that is open right now
+        boolean inserted = insert(belt, other);
+        // Curios slots hand out a copy of their item, so the changed belt must be put back or the tool would be lost.
+        if (inserted) slot.set(belt);
+        finishClick(player, inserted);
+        return true;
+    }
+
+    private static void finishClick(Player player, boolean inserted) {
+        player.playSound(inserted ? SoundEvents.BUNDLE_INSERT : SoundEvents.BUNDLE_INSERT_FAIL,
+                0.8f, 0.8f + player.getRandom().nextFloat() * 0.4f);
+        player.containerMenu.slotsChanged(player.getInventory());
+    }
+
+    // ---------------- Using it ----------------
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (!player.isSecondaryUseActive()) return InteractionResult.PASS;
+        if (player instanceof ServerPlayer serverPlayer) ToolBeltMenu.open(serverPlayer, player.getItemInHand(hand));
+        return InteractionResult.SUCCESS;
+    }
+
+    /** The belt itself doesn't burn. If something else destroys it (cactus, an explosion), the tools fall out. */
+    @Override
+    public void onDestroyed(ItemEntity entity, DamageSource damageSource) {
+        ToolBeltData data = data(entity.getItem());
+        if (data.count() == 0) return;
+        setData(entity.getItem(), ToolBeltData.EMPTY);
+        ItemUtils.onContainerDestroyed(entity, data.tools().nonEmptyItemCopyStream());
+    }
+
+    /** Switching tools changes the belt. That must not play the "new item in hand" animation. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
+    // ---------------- Picture in the tooltip ----------------
+
+    /** What the tooltip draws: see client/toolbelt/ToolBeltClient. */
+    public record Tooltip(ItemStack belt) implements TooltipComponent {
+    }
+
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack belt) {
+        return data(belt).count() == 0 ? Optional.empty() : Optional.of(new Tooltip(belt.copy()));
+    }
+}

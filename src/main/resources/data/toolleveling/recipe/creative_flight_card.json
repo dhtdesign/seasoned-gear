@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EEE",
+    "ECE",
+    "EEE"
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "C": "toolleveling:skybound_core"
+  },
+  "result": {
+    "id": "toolleveling:creative_flight_card",
+    "count": 1
+  }
+}

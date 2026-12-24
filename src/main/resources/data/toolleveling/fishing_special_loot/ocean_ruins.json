@@ -1,0 +1,5 @@
+{
+  "name": "Ocean ruins",
+  "loot_table": "minecraft:chests/underwater_ruin_big",
+  "chance": 0.01
+}

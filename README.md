@@ -1,0 +1,960 @@
+# Tool Leveling
+
+A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up as you use them, unlock perks, and can be upgraded to the next material without losing anything.
+
+- **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
+- **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Most have their own on/off switch.
+- **10 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
+- **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
+- **Almost every number can be changed** in one config file, or in the game with a command.
+
+| | |
+|---|---|
+| Mod ID | `toolleveling` |
+| Java package | `com.dhtdesign.toolleveling` |
+| Needs | Minecraft 26.3, NeoForge 26.3, Java 25 |
+| Works with, not required | [Curios](#curios) (extra slots), [GuideME](#guideme) (in-game guide book) |
+
+All numbers below are the defaults. A server or modpack can change them.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [How leveling works](#how-leveling-works)
+- [All gear at a glance](#all-gear-at-a-glance)
+- [Tools](#tools): [pickaxe](#pickaxe), [axe](#axe), [shovel](#shovel), [hoe](#hoe), [fishing rod](#fishing-rod), [shears](#shears), [brush](#brush)
+- [Combat](#combat): [sword](#sword), [spear](#spear), [trident](#trident), [bow and crossbow](#bow-and-crossbow), [shield](#shield), [armor](#armor)
+- [Upgrade cards](#upgrade-cards)
+- [Items](#items): [repair kits](#repair-kits), [Tool Belt](#tool-belt), [Utility Toolkit](#utility-toolkit), [Quiver](#quiver), [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket), [Potion Vial and Elixir](#potion-vial-and-elixir), [Mastery Tome](#mastery-tome), [Ancient Tome](#ancient-tome)
+- [Changes to the world and vanilla items](#changes-to-the-world-and-vanilla-items)
+- [Recipes](#recipes)
+- [Keys](#keys)
+- [Tool Settings](#tool-settings)
+- [Tooltips](#tooltips)
+- [Commands](#commands)
+- [Config file](#config-file)
+- [Data packs](#data-packs)
+- [Optional mods](#optional-mods)
+- [For developers](#for-developers)
+
+## Quick start
+
+1. Craft any stone, copper, iron or diamond tool and use it. The tooltip shows its level and XP.
+2. Hold **Ctrl** over the item to read what its perks do.
+3. When it reaches the top level of its material, put the next material in your offhand and **sneak + right-click** in the air to upgrade it.
+4. Press **V** with the item in your hand to switch its perks on or off.
+5. Craft an **Upgrade Smithing Template** and a card to add more abilities in a smithing table.
+
+## How leveling works
+
+### Levels and materials
+
+The material decides the highest level. Every item starts at level 0, also a crafted iron or diamond one, and earns all the lower perks on the way up.
+
+| Material | Top level | Total XP from level 0 | Upgrade to the next material |
+|---|---|---|---|
+| Stone (tools), leather (armor) | 5 | 123 | 3 copper ingots |
+| Copper | 10 | 304 | 3 iron ingots |
+| Iron | 20 | 962 | 3 diamonds |
+| Diamond | 40 | 5,438 | 1 netherite ingot |
+| Netherite | 50 | 12,047 | |
+
+- Tridents, bows, crossbows, shields, fishing rods, shears and brushes have no materials. They go from 0 to 50.
+- Wooden, golden and chainmail items don't level. Several upgrade cards do fit on them.
+- The first level costs 21 XP, and each next one costs 8% more. Swords, spears and tridents need 50% more XP per level.
+- XP amounts that aren't whole numbers are rounded by chance: 0.2 XP is a 20% chance of 1 XP.
+
+### Perks
+
+- **Every level ending in 5** gives +25% durability. Fishing rods, shears and brushes get +50%.
+- **Every level ending in 0** gives a boost that depends on the item, for example +20% mining speed.
+- **Special perks** unlock at fixed levels. They are listed for each item below.
+- Perks stack, work together with enchantments, and stay when you upgrade.
+
+### Upgrading
+
+At the top level, hold the item in your main hand and the material in your offhand, then **sneak + right-click** in the air.
+
+- The item keeps its level, perks, cards, enchantments and name, and is fully repaired. Dyed leather loses its color.
+- Minecraft's own smithing table upgrade from diamond to netherite also works, at any level, and keeps the level and perks.
+
+### Broken items
+
+- At 10% durability or less, every use shows a warning above the hotbar.
+- Leveling items never disappear. With 2 uses left they become **broken** and stop working until you repair them with a repair kit, an anvil, a crafting grid or Mending.
+- A broken item can't mine, hit, shoot, block, fish, cut or brush. Broken armor gives no protection. Special perks stop too.
+
+## All gear at a glance
+
+| Item | XP from | Levels ending in 5 | Levels ending in 0 | Special perks (first level) |
+|---|---|---|---|---|
+| [Pickaxe](#pickaxe) | Items dropped by ores | +25% durability | +20% mining speed | Vein Miner (24) |
+| [Axe](#axe) | Natural logs | +25% durability | +20% mining speed | Timber Saver (5), Bark Stripper (10), Seed Collector (20), Lumberjack (30), Reforestation (40), Timber Master (50) |
+| [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30) |
+| [Hoe](#hoe) | Ripe crops | +25% durability | None | Area harvest (5), Green Thumb (25) |
+| [Fishing rod](#fishing-rod) | Catches | +50% durability | +20% bite speed, +1 luck | Quick Cast (5), Bountiful Catch (10), Lure Master (20), Deep Angler (30), Treasure Sense (40), Shipwreck Treasure (50) |
+| [Shears](#shears) | Wool, honeycomb, natural leaves, vines, cobwebs | +50% durability | +20% cutting speed | Mass Shearing (10), Hedge Trimmer (10), Gentle Harvest (30), Master Shearer (50) |
+| [Brush](#brush) | Suspicious blocks | +50% durability | +20% brushing speed | Careful Excavation (10), Archaeologist's Eye (20), Hidden Relics (30), Artifact Hunter (40), Ancient Discovery (50) |
+| [Sword](#sword) | Killing mobs | +25% durability | +20% damage and swing speed | Wide Sweep (10), Executioner (20), Battle Frenzy (30), Finishing Blow (40), Lifesteal (netherite) |
+| [Spear](#spear) | Killing mobs | +25% durability | +20% damage and swing speed | Extended Reach (15), Impale (25), Armor Piercer (35), Relentless Charge (50) |
+| [Trident](#trident) | Killing mobs | +25% durability | +20% damage | Tidal Thrust (5), Storm Channel (15), Swift Return (25), Aqua Affinity (35), Riptide Mastery (50) |
+| [Bow, crossbow](#bow-and-crossbow) | Killing mobs with arrows | +25% durability | +20% draw speed, +15% arrow damage | None |
+| [Shield](#shield) | Blocking, killing mobs | +25% durability | None | Thorns (30) |
+| [Armor](#armor) | Damage taken, killing mobs | +25% durability | +5% armor, +2% toughness | Each piece has its own |
+
+## Tools
+
+### Pickaxe
+
+**XP:** 1 for every item an ore drops, so Fortune gives more. Silk Touch gives 1. The pickaxe must be able to mine the ore.
+
+**Vein Miner** mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
+
+| Level | 24 | 28 | 32 | 36 |
+|---|---|---|---|---|
+| Ores at once | 4 | 8 | 16 | 32 |
+
+- An outline shows the ores that will be mined, also through stone.
+- Every ore gives its own drops and XP, and uses durability.
+- Each extra ore costs half a point of saturation or hunger. It doesn't work with 3 shanks or fewer.
+
+**Speed limit:** a block takes at least 0.1 seconds. Only normal stone can break instantly, with a level 50 pickaxe while you have Haste.
+
+**Silk Touch and Fortune on one pickaxe:** in an anvil, combine a pickaxe that has one of them with an enchanted book of the other (5 levels). Only one is active at a time, and you swap them in Tool Settings.
+
+### Axe
+
+**XP:** 1 per naturally grown log. Logs placed by a player give nothing.
+
+| Perk | Level 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Timber Saver | 5% | | 10% | | 15% | | 20% | | 25% | |
+| Bark Stripper | | 8 logs | | 16 | | 32 | | 64 | | 128 |
+| Seed Collector | | | | 10% | | 20% | | 30% | | 40% |
+| Lumberjack | | | | | | Yes | | | | |
+| Reforestation | | | | | | | | Yes | | |
+| Timber Master | | | | | | | | | | 10% |
+
+- **Timber Saver:** chance that a natural log costs no durability, on top of Unbreaking.
+- **Bark Stripper:** sneak + right-click strips all connected logs of the same block. An outline shows which ones. Each log costs 1 durability and gives no XP. Without sneaking you strip one log, as always.
+- **Seed Collector:** chance of one more sapling when natural leaves drop one.
+- **Lumberjack:** chopping a log of a natural tree fells the whole tree from that log up, at most 256 logs, and clears its leaves.
+  - Every log gives XP and uses durability. Each extra log adds 13% of one log's chopping time.
+  - The leaves drop saplings, sticks and apples at Minecraft's normal chances, and Fortune on the axe counts.
+  - It only works on trees with natural leaves, so log houses are safe.
+- **Reforestation:** replants a tree felled with Lumberjack if you chopped its lowest log. It uses the tree's own saplings first, then yours. A 2x2 trunk needs four. Mangroves are usually not replanted, because they stand on roots.
+- **Timber Master:** chance of one more log per natural log, without extra XP or durability.
+
+If a maxed axe is ready to upgrade and you hold the material, sneak + right-click upgrades it and strips nothing.
+
+### Shovel
+
+**XP:** 1 per natural block, for everything a shovel is made for except thin snow layers. Blocks placed by a player give nothing.
+
+**Column Clearer** (level 30): dig a natural sand, red sand or gravel block, and the natural sand and gravel stacked on it comes down at once, up to 64 blocks. Every block gives drops and XP, uses durability and adds its digging time.
+
+**Speed limit:** a block takes at least 0.1 seconds, unless you have Haste.
+
+### Hoe
+
+**XP:** 1 per ripe crop, harvested with right-click or broken by hand.
+
+**Harvest:** right-click a crop to harvest the ripe ones and plant them again.
+
+| Level | 0 | 5 | 10 | 15 |
+|---|---|---|---|---|
+| Area | 1 crop | 3x3 | 5x5 | 9x9 |
+
+- Works on wheat, carrots, potatoes, beetroots, nether wart and most crops from other mods.
+- Replanting takes 1 seed or crop from the drops, or from your inventory if the drops have none.
+- One right-click costs 1 durability for the whole area. Fortune works on every crop.
+
+**Green Thumb** (level 25): each ripe crop you harvest has a 5% chance to make a random growing crop within 3 blocks grow by one stage.
+
+Hoes get no mining speed. Their harvest area grows instead.
+
+### Fishing rod
+
+**XP:** fish 5, junk 1, treasure 10. Pulling in a mob gives none.
+
+| Perk | Level 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Quick Cast | 5% | | 10% | | 15% | | 20% | | 25% | |
+| Bountiful Catch | | 5% | | 10% | | 15% | | 20% | | |
+| Lure Master | | | | +10% | | +20% | | +30% | | |
+| Deep Angler | | | | | | 2 blocks | | 3 blocks | | 4 blocks |
+| Treasure Sense | | | | | | | | +25% | | +50% |
+| Shipwreck Treasure | | | | | | | | | | 1% |
+
+- **Quick Cast:** the bobber reaches the water faster and lands in the same place.
+- **Bountiful Catch:** chance of one more of the same fish.
+- **Lure Master:** makes the treasure chance bigger, so 20% becomes 22%, 24% or 26%. Needs open water.
+- **Deep Angler:** the bobber sinks deeper, and catches fly to you 25%, 50% or 75% faster. The depth doesn't change the loot.
+- **Treasure Sense:** adds special loot to each catch, before its bonus: ocean ruins 1%, buried treasure 0.5%, and a rare find 0.5% (an enchanted book, an Auto Smelt Card or a Void Filter Card).
+- **Shipwreck Treasure:** chance of a random item from a shipwreck's treasure chest, 1.5% with Treasure Sense.
+
+Extra items cost no durability and give rod XP.
+
+### Shears
+
+**XP:** 3 per wool, 5 per mooshroom or bogged, 3 per honeycomb, 1 per natural leaf, vine or cobweb.
+
+| Perk | Level 10 | 20 | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| Mass Shearing: sheep (distance) | 3 (2 blocks) | 5 (3) | 8 (4) | 12 (5) | 16 (6) |
+| Hedge Trimmer: blocks | 8 | 16 | 32 | 64 | 128 |
+| Gentle Harvest | | | Yes | | |
+| Master Shearer | | | | | Yes |
+
+- **Mass Shearing:** sneak + right-click a sheep to also shear the ones around it. Each sheep gives its own wool and XP and costs 1 durability.
+- **Hedge Trimmer:** hold **Sneak** (or the Vein Miner key) while cutting a leaf, vine or cobweb to cut connected ones of the same kind. It also clears grass, flowers and other small plants, which give no XP. An outline shows the blocks.
+  - With the Void Filter card, a **Keep / Void** button in Tool Settings destroys everything it cuts. On Void it cuts at most 64 blocks, and each extra block costs hunger like Vein Miner does.
+- **Gentle Harvest:** taking honeycomb never angers the bees, without a campfire.
+- **Master Shearer:** 1 or 2 extra wool per sheep.
+
+### Brush
+
+**XP:** 10 per suspicious block, plus 20 for a pottery sherd or 30 for a smithing template that comes out.
+
+A block takes 5 seconds at level 0 and 2.5 at level 50.
+
+| Perk | Level 10 | 20 | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| Careful Excavation | 10% | 20% | 30% | 40% | |
+| Archaeologist's Eye | | 8 blocks | | 16 blocks | |
+| Hidden Relics | | | 10% | 20% | |
+| Artifact Hunter | | | | +20% | +40% |
+| Ancient Discovery | | | | | 2% |
+
+- **Careful Excavation:** chance that a block costs no durability, on top of Unbreaking.
+- **Archaeologist's Eye:** outlines suspicious blocks near you, also through other blocks.
+- **Hidden Relics:** chance of one more item from the block's own loot.
+- **Artifact Hunter:** a bigger chance of smithing templates, music discs and sniffer eggs, in places that have them (trail ruins and warm ocean ruins).
+- **Ancient Discovery:** chance of an extra treasure: ancient debris 25%, echo shard 25%, Mastery Tome 20%, music disc "otherside" 15%, heart of the sea 10%, enchanted golden apple 5%.
+
+## Combat
+
+Weapons only earn XP when they **kill a mob**: 10% of the mob's max health (a zombie gives 2) plus 5% of its XP orbs, which the weapon absorbs. You get the rest of the orbs. Killing players gives nothing.
+
+### Sword
+
+The damage and swing speed perks count from the sword's own values: 5 damage becomes 6, then 7.
+
+| Perk | Level 10 | 20 | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| Wide Sweep | +0.5 blocks | +1 | +1.5 | +2 | +2.5 |
+| Executioner | | +15% | +20% | +25% | +30% |
+| Battle Frenzy | | | Yes | | |
+| Finishing Blow | | | | Yes | |
+
+- **Wide Sweep:** sweep attacks reach further. Walls protect mobs in the extra area.
+- **Executioner:** more damage to enemies below 20% of their health.
+- **Battle Frenzy:** every hostile mob you kill gives +5% attack speed, up to 5 times, until 8 seconds after the last kill. Putting the sword away ends it.
+- **Finishing Blow:** killing a hostile mob with a fully charged attack recharges the sword at once.
+- **Lifesteal** (every netherite sword): hits heal you for 20% of the damage they deal.
+
+### Spear
+
+Levels like a sword. Stabs and charges both count, and each mob hit costs 1 durability.
+
+| Perk | Level 15 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|
+| Extended Reach | +0.5 blocks | | +1 | | | +1.5 | |
+| Impale | | 2 enemies | | | 3 | | 4 |
+| Armor Piercer | | | | 10% | 15% | | 25% |
+| Relentless Charge | | | | | | | Yes |
+
+- **Extended Reach:** stabs and charges reach further.
+- **Impale:** a stab goes on up to 3 blocks past its reach, into enemies behind the first. There the 2nd enemy takes 75% damage, the 3rd 50% and the 4th 25%. Walls stop it and your pets are skipped.
+- **Armor Piercer:** armor protects that much less.
+- **Relentless Charge:** a kill during a charge restarts it at full power, and you keep sprinting.
+
+### Trident
+
+Kills in melee, with a throw and with Riptide all count. The damage perks raise the trident's own damage (melee 9 to 18, thrown 8 to 16), not the part from Impaling.
+
+| Perk | Level 5 | 15 | 25 | 30 | 35 | 45 | 50 |
+|---|---|---|---|---|---|---|---|
+| Tidal Thrust | +10% | +20% | +30% | | +40% | +50% | |
+| Storm Channel | | +15% | | +30% | | +50% | |
+| Swift Return | | | 20% | | 35% | 50% | |
+| Aqua Affinity | | | | | +15% | | |
+| Riptide Mastery | | | | | | | Yes |
+
+- **Tidal Thrust:** swimming speed with the trident in your main hand.
+- **Storm Channel:** more damage while rain falls on you.
+- **Swift Return:** with Loyalty, the trident comes back in less time.
+- **Aqua Affinity:** more attack speed and damage while your head is underwater. Adds up with Storm Channel.
+- **Riptide Mastery:** Riptide launches with 25% more power and has a 50% chance to cost no durability.
+
+**Riptide and Loyalty on one trident:** in an anvil, combine a trident that has one of them with an enchanted book of the other (5 levels). Only one is active at a time, and you swap them in Tool Settings. Channeling is on Loyalty's side.
+
+### Bow and crossbow
+
+- The kill counts when your arrow does it.
+- The arrow damage perks multiply each other: 6 damage becomes 6.9, then 7.9, up to 12.1 at level 50. They don't raise the extra damage from Power.
+- The draw speed perk also makes crossbows load faster.
+
+### Shield
+
+**XP:** 1 per point of damage blocked, at least 1 per block. While you hold it, it also absorbs 3% of the XP orbs of mobs you kill.
+
+- **Thorns** (level 30): blocked attacks deal 25% of the blocked damage back to the attacker.
+- In first person, a shield in your offhand is held lower while you don't block, so you see more.
+
+### Armor
+
+**XP**, for each piece you wear:
+
+- 20% of the damage you take. Damage your armor stops counts too, damage a shield blocks doesn't. One hit counts for at most 40 damage.
+- 10% of the max health of every mob you kill with any weapon, plus 10% of its XP orbs.
+
+**Every level** a piece gains repairs 10% of its durability.
+
+| Piece | Level | Perk | What it does |
+|---|---|---|---|
+| Helmet | 15 | Longer Breath | Your breath lasts twice as long underwater |
+| | 30 | Night Vision | Switch with **B**. 85% as bright as the potion, and it never flickers |
+| | 50 | Clear Sight | Immune to Blindness and Darkness |
+| Chestplate | 5 | Environmental Protection | Cactus, berry bushes and freezing do 50% less damage |
+| | 15 | Environmental Protection | Those and magma blocks do nothing, fire and lava 50% less, and you burn half as long |
+| | 30 | Guardian | A barrier absorbs 3 hearts. It is full again after 15 seconds without damage |
+| | 50 | Last Stand | Under 25% health you take 40% less damage for 10 seconds, every 120 seconds |
+| Leggings | 15 | Light Sprint | Sprinting and sprint-jumping cost 50% less hunger |
+| | 30 | Swift Stride | +10% movement speed |
+| | 50 | Unhindered | Cobwebs, soul sand, honey, berry bushes and powder snow slow you 50% less |
+| Boots | 5, 15, 25, 35, 45 | Soft Landing | 5% less fall damage each time |
+| | 15, 30, 45 | Lightfoot | +15% jump height each time |
+| | 25, 35, 45 | Steady Footing | 10% less knockback each time |
+| | 35 | Air Step | A second jump in the air, for 1 durability |
+| | 50 | Windrunner | **Left Alt** in the air: a 4-block dash, for 2 durability, every 5 seconds |
+
+- **Guardian** shows a small shield above the XP level: gold is full, silver is partly used, dim is almost gone, dark is recharging.
+- **Windrunner while gliding** gives a short boost in the direction you look, like a firework rocket.
+- **The jump key in the air:** the first press is Air Step, the next one opens an elytra. With Air Step off, the first press opens it.
+- **Extra hearts** are switched off by default. With `armorHealthEnabled` set to `true`, each piece gives +1 heart at level 30, +1 at 40 and +0.5 at 50.
+
+## Upgrade cards
+
+In a smithing table, put the **Upgrade Smithing Template** in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments. An item can hold several different cards, but only one of each.
+
+| Card | Fits on | What it does | How to get it |
+|---|---|---|---|
+| **3x3 Mining** | Any pickaxe, shovel, hoe or shears | Mines a flat 3x3 facing you. Hoes also till 3x3 | Craft |
+| **Torch** | Any pickaxe | Right-click a block to place a torch, for 2 durability | Craft |
+| **Auto Smelt** | Any pickaxe or shovel* | Smelts what you mine, after Fortune | Bastion chests, 10% each |
+| **Void Filter** | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod* | Destroys the drops you select, up to 9 kinds | Stronghold and End City chests, 10% each |
+| **Magnet** | Any pickaxe, axe, shovel, hoe, shears or sword | Drops and block XP go straight to you | Craft |
+| **Elytra Flight** | Diamond and netherite chestplates | Glide like an elytra, fireworks included | Craft |
+| **Creative Flight** | Chestplates that already have Elytra Flight | Fly like in creative mode | Craft |
+| **Step Assist** | Any boots* | Walk up full blocks without jumping | Craft |
+| **Sniper** | Any crossbow* | Arrows fly straight to the crosshair, and you can zoom in | Craft, or Ancient City chests, 5% each |
+| **Soulbound** | Any tool, weapon, shield, armor piece, Tool Belt, Utility Toolkit or Curios item | Stays in its slot when you die | Craft, or Ancient City chests, 5% each |
+
+\* Also from other mods.
+
+- **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that. Vein Miner and Hedge Trimmer take over while they work.
+- **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
+- **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience. It does nothing while Silk Touch is active.
+- **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
+- **Magnet** also collects the drops of mobs you kill with the tool. What doesn't fit falls on the ground.
+- **Elytra Flight** costs the chestplate 1 durability per second while gliding, and stops just before a leveling chestplate breaks.
+- **Creative Flight** costs no durability, and there is no fall damage while it is on. Tool Settings switches between elytra and creative mode.
+- **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
+- **Soulbound** isn't used up when you die. Curse of Vanishing still destroys the item.
+
+## Items
+
+### Repair kits
+
+| | Crude Repair Kit | Repair Kit |
+|---|---|---|
+| Holds | 100 points | 1000 points |
+| Repair by hand | Yes | Yes |
+| Repairs by itself | No | Yes |
+| Curios belt slot | No | Yes |
+
+- **Charge it** in a crafting grid: copper ingot 1 point, iron 2, gold 3, emerald 4, diamond 8, netherite 32. Storage blocks give 9 times as much. If the points don't all fit there is no result, so none are lost.
+- **Repair by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 point repairs 25 durability.
+- **Repairs by itself:** every 20 seconds, a Repair Kit in your inventory repairs worn armor at 10% durability or less. In a Curios slot it checks every 30 seconds and repairs held tools too.
+- It then repairs the tools inside your Tool Belt: broken ones first, then those at 10% or less.
+
+### Tool Belt
+
+Holds 8 tools, weapons or other held equipment, also from other mods. No armor and no other Tool Belt.
+
+- **Hold R**, point at a tool and let go. It swaps with the item in the hotbar slot you are holding. Broken tools are red.
+- **Open it** by clicking the middle of that menu, or with sneak + right-click.
+- With Curios it has its own slot and only works there. Without Curios it works anywhere in your inventory.
+- A dropped belt with tools in it doesn't burn or disappear.
+
+### Utility Toolkit
+
+Opens vanilla workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil and Ender Chest.
+
+- **Right-click** opens the selected one, **sneak + right-click** lets you choose, and scrolling over it in the inventory selects the next one.
+- **Unlock** one in a smithing table: Upgrade Smithing Template + Toolkit + the workstation block.
+- **The Anvil** wears down like a real one (12% chance per use). When it breaks, install a new one. Only an undamaged anvil can be installed.
+
+### Quiver
+
+A bundle for arrows. It holds 5 stacks (320 arrows) of any kind, also mixed.
+
+- Bows and crossbows shoot from it, anywhere in your inventory. With Curios it also has its own slot.
+- **Hold Shift** with a bow or crossbow in your main hand to choose which arrow is shot. The menu opens when there are at least two kinds.
+- **Order:** arrows in your other hand, the arrow you chose, the first arrows in the quiver, then loose arrows.
+- Arrows you walk over go into the quiver first. A counter left of the hotbar shows how many are in it.
+
+### Lunch Bag and Picnic Basket
+
+| | Lunch Bag | Picnic Basket |
+|---|---|---|
+| Food slots | 3 | 9 |
+| Eats by itself | No | Yes |
+| Curios belt slot | No | Yes |
+
+- **Eat** by holding right-click. It works the same as eating from your hand.
+- **Open** it with sneak + right-click. In the inventory, right-click food onto it to put it in, and scroll over it to select a food.
+- **Modes:** Selected, Sequential, Hunger, Saturation and Variety decide what you eat next.
+- **Locked slots**, golden apples and chorus fruit are only eaten by hand, in the Selected mode.
+- **Automatic eating** starts at 7 shanks or less, which you can change in the window. With Curios the basket must be in a belt slot.
+
+### Potion Vial and Elixir
+
+A Potion Vial holds 8 drinks of one potion, an Elixir 16. Timed effects last 50% longer from an Elixir.
+
+- **Charge them** in a crafting grid with drinkable potions that are all the same, 1 charge each. You don't get the bottles back.
+- **Empty them** by putting them alone in a crafting grid. The charges are lost.
+
+### Mastery Tome
+
+Turns 30 of your own experience levels into 5 item levels, with their perks.
+
+1. Craft a **Blank Mastery Tome**.
+2. Enchant it in an enchanting table with 15 bookshelves and 3 lapis. It takes all 30 levels.
+3. In a smithing table, put the item in the middle and the **Mastery Tome** in the last slot, with no template.
+
+It works on everything that levels up, but never goes past the top level of the item's material. Just below that level, the extra levels are lost, and a red line in the tooltip warns you.
+
+### Ancient Tome
+
+Holds one enchantment at **one level above its normal maximum**, such as Fortune IV or Sharpness VI.
+
+- **Find it** by brushing: every suspicious block has a 3% chance to also hold one, with a brush of any level.
+- **Use it** in an anvil for 10 levels. The item doesn't need the enchantment yet, but it has to fit and not conflict with another one.
+- The enchantment is random. Curses, and enchantments without levels such as Mending, are never in it.
+- Depth Strider IV is not faster than III, because Minecraft caps it.
+
+## Changes to the world and vanilla items
+
+- **Wandering traders** sell 2 random pieces of level 30 gear for 64 emeralds each, on top of their normal trades: diamond tools, weapons and armor, or a bow, crossbow, shield, trident, fishing rod, shears or brush.
+- **Dig sites are more common** in chunks that are not generated yet: trail ruins and desert wells 4 times, desert pyramids and ocean ruins 2 times.
+- **The Warden** always drops 1 to 5 echo shards on top of its normal drops.
+- **Potions** stack to 3, also splash and lingering ones.
+- **Enchanting tables** keep the lapis you leave in them. Everyone who opens that table sees it, and breaking the table drops it.
+
+## Recipes
+
+Each group in brackets is one row of the crafting grid.
+
+| Item | Recipe |
+|---|---|
+| Upgrade Smithing Template | [iron, copper, iron] [copper, paper, copper] [iron, copper, iron] (ingots) |
+| 3x3 Mining Card | [redstone, paper, redstone] [paper, diamond, paper] [redstone, paper, redstone] |
+| Torch Card | [torch, paper, torch] [paper, block of coal, paper] [torch, paper, torch] |
+| Magnet Card | [gold, redstone, iron] [lapis, diamond, lapis] [iron, redstone, gold] (ingots) |
+| Elytra Flight Card | [phantom membrane, paper, phantom membrane] [paper, elytra, paper] [phantom membrane, paper, phantom membrane] |
+| Skybound Core | [resin brick, nether star, resin brick] [dragon's breath, heavy core, dragon's breath] [resin brick, nether star, resin brick] |
+| Creative Flight Card | Skybound Core with 8 echo shards around it |
+| Step Assist Card | [feather, paper, feather] [paper, rabbit's foot, paper] [feather, paper, feather] |
+| Sniper Card | [echo shard, spyglass, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
+| Soulbound Card | [echo shard, paper, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
+| Blank Mastery Tome | [lapis, gold, lapis] [gold, book, gold] [lapis, gold, lapis] (ingots) |
+| Potion Vial | [empty, diamond, empty] [glass, glass bottle, glass] [empty, glass, empty] |
+| Elixir | [empty, nether star, empty] [gold, Potion Vial, gold] [empty, gold, empty] (ingots); keeps the vial's potion and charges |
+| Crude Repair Kit | [empty, leather, empty] [iron, copper, iron] [iron, iron, iron] (ingots) |
+| Repair Kit | [empty, leather, empty] [iron ingot, block of diamond, iron ingot] [iron ingot, iron ingot, iron ingot] |
+| Lunch Bag | [leather, leather, leather] [copper, empty, copper] [copper, copper, copper] (ingots) |
+| Picnic Basket | [iron, iron, iron] [iron, Lunch Bag, iron] [iron, diamond, iron] (ingots) |
+| Tool Belt | [leather, iron, leather] [leather, chest, leather] [leather, iron, leather] (ingots) |
+| Utility Toolkit | [copper, leather, copper] [leather, crafting table, leather] [copper, leather, copper] (ingots) |
+| Quiver | [string, leather] [string, leather] [string, leather] |
+| Guide book (needs GuideME) | Book + copper ingot, in any shape |
+
+Everything except the guide book is also in the **Tool Leveling** creative tab.
+
+**Not craftable:** the Auto Smelt Card and Void Filter Card (chests, or a rare find with a level 40 fishing rod), the Mastery Tome (enchant a blank one) and the Ancient Tome (brushing).
+
+**Made in place, without a recipe of their own:** charging a repair kit or a potion vial in a crafting grid, and putting a card, a workstation or a Mastery Tome on an item in a smithing table.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| **Sneak** (hold) | Vein Miner, Hedge Trimmer, Bark Stripper and Mass Shearing |
+| **V** | Opens Tool Settings for the item in your hand. With an empty hand: for the chestplate or boots you wear |
+| **R** (hold) | Opens the Tool Belt menu |
+| **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
+| **B** | Switches Night Vision on or off on the helmet you wear |
+| **N** | Switches Step Assist on or off on the boots you wear |
+| **Left Alt** (in the air) | Windrunner |
+| **Right-click / left-click** (loaded Sniper crossbow) | Zooms in / shoots |
+| **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
+| **G** (over an item, needs GuideME) | Opens its guide page |
+
+You can change V, R, B, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Tool Leveling". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
+
+## Tool Settings
+
+Press **V** to open it. Click a name or its icon to switch it: a colored icon is on, a gray one is off. A padlock means it isn't unlocked yet, and pointing at it shows how to get it. The settings are saved on the item.
+
+| Item | What you can switch |
+|---|---|
+| Pickaxe | Vein Miner, Silk Touch / Fortune, 3x3 Mining, Auto Smelt, Void Filter, Magnet |
+| Axe | All six perks, Void Filter, Magnet |
+| Shovel | Column Clearer, 3x3 Mining, Auto Smelt, Void Filter, Magnet |
+| Hoe | 3x3 Mining, Void Filter, Magnet |
+| Fishing rod | All six perks, Void Filter |
+| Shears | All four perks, 3x3 Mining, Void Filter, Magnet |
+| Brush | All five perks |
+| Sword | All five perks, Void Filter, Magnet |
+| Spear | All four perks |
+| Trident | All five perks, Riptide / Loyalty |
+| Bow, crossbow | Void Filter. Crossbows with both: Sniper / Multishot |
+| Chestplate | All three perks, Elytra Flight, Creative Flight |
+| Boots | All five perks |
+
+If you wear both a leveling chestplate and leveling boots, the button in the top left corner switches between them.
+
+## Tooltips
+
+- A row of icons under the name shows the item's numbers with all bonuses added in, such as damage, mining speed, armor, draw time or bite time.
+- Unlocked perks and installed cards have an icon too. The ones you can switch are colored when on and gray when off.
+- Below that come the level, the XP and, when the item is ready, how to upgrade it.
+- Durability is the last line: white, yellow under 25%, red under 10%.
+
+## Commands
+
+These need cheats or operator rights.
+
+| Command | What it does |
+|---|---|
+| `/toolleveling xp add <amount>` | Gives XP to the item in your main hand |
+| `/toolleveling level set <level>` | Sets its level, with the matching perks |
+| `/toolleveling config list` | Shows every config value |
+| `/toolleveling config get <name>` | Shows one value, its default and its description |
+| `/toolleveling config set <name> <value>` | Changes it, for example `config set veinSizes 4,8,16,32` |
+| `/toolleveling config reset <name>` | Puts it back to the default |
+
+To get an Ancient Tome: `/give @s toolleveling:ancient_tome[stored_enchantments={"minecraft:fortune":4}]`
+
+## Config file
+
+Each world has its own file, created the first time the world loads:
+
+- **Normal game:** `.minecraft/saves/<world name>/syncedconfig/toolleveling-synced.toml`
+- **Development project:** `run/saves/<world name>/syncedconfig/toolleveling-synced.toml`
+
+Open it in any text editor. Every value has a description, and NeoForge reloads the file while the world is open. The commands above change the same values, and send them to all players right away. On a multiplayer server everyone uses the server's numbers.
+
+| Section | What you can change there |
+|---|---|
+| `leveling` | XP for the first level, how fast it grows, the top level of each material |
+| `perks` | The normal durability and speed bonuses |
+| `upgrade` | The material and amount for each upgrade |
+| `durability` | When the low durability warning and the broken state start |
+| `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes and hunger, the outline's brightness, the mining speed limit |
+| `lumberjack`, `barkStripper`, `forestry` | The axe perks |
+| `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
+| `sword` | XP, damage and swing speed of swords, spears and tridents, and Lifesteal |
+| `swordPerks`, `spear`, `trident` | Their special perks |
+| `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
+| `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
+| `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's gear |
+| `specialPerks` | On/off switches for special perks and cards, and a few card values |
+
+**Too strong for a modpack?** Set a switch in `specialPerks` to `false`. Items keep what they unlocked, so turning it back on restores it.
+
+| For | Switches |
+|---|---|
+| Pickaxe, shovel | `veinMinerEnabled`, `columnClearerEnabled` |
+| Axe | `timberSaverEnabled`, `barkStripperEnabled`, `seedCollectorEnabled`, `lumberjackEnabled`, `reforestationEnabled`, `timberMasterEnabled` |
+| Hoe | `hoeHarvestEnabled`, `greenThumbEnabled` |
+| Fishing rod | `quickCastEnabled`, `bountifulCatchEnabled`, `lureMasterEnabled`, `deepAnglerEnabled`, `treasureSenseEnabled` |
+| Shears | `massShearingEnabled`, `hedgeTrimmerEnabled`, `gentleHarvestEnabled`, `masterShearerEnabled` |
+| Brush | `carefulExcavationEnabled`, `archaeologistsEyeEnabled`, `hiddenRelicsEnabled`, `artifactHunterEnabled`, `ancientDiscoveryEnabled` |
+| Sword | `wideSweepEnabled`, `executionerEnabled`, `battleFrenzyEnabled`, `finishingBlowEnabled`, `lifestealEnabled` |
+| Spear | `extendedReachEnabled`, `impaleEnabled`, `armorPiercerEnabled`, `relentlessChargeEnabled` |
+| Trident | `tidalThrustEnabled`, `stormChannelEnabled`, `swiftReturnEnabled`, `aquaAffinityEnabled`, `riptideMasteryEnabled` |
+| Shield | `shieldThornsEnabled` |
+| Helmet | `nightVisionEnabled`, `helmetImmunityEnabled` |
+| Chestplate | `environmentalProtectionEnabled`, `guardianEnabled`, `lastStandEnabled` |
+| Boots | `softLandingEnabled`, `lightfootEnabled`, `steadyFootingEnabled`, `airStepEnabled`, `windrunnerEnabled` |
+| Armor | `armorHealthEnabled` (extra hearts, off by default) |
+| Cards | `areaMiningEnabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
+
+- **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled`, and `lunchBoxAutoEatEnabled`.
+- **Shipwreck Treasure** has no switch: set `fishingShipwreckChance` to 0.
+- **Normal perks** get weaker when you lower `durabilityBonus`, `speedBonus`, `damageBonus`, `swingSpeedBonus`, `armorPointsBonus`, `armorToughnessBonus`, `drawSpeedBonus`, `bowDamageBonus`, `biteSpeedBonus` or `fishingLuckBonus`. 0 turns that bonus off.
+
+## Data packs
+
+These are normal data files, so a data pack can replace them or add to them. Paths start at `data/toolleveling/`.
+
+| File | What it decides |
+|---|---|
+| `recipe/*.json` | The crafting recipes |
+| `loot_modifiers/*.json` | Which chests can hold a card. The chances are in the config |
+| `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |
+| `loot_table/archaeology/ancient_discovery.json` | The Ancient Discovery treasure |
+| `loot_table/gameplay/fishing_rare_finds.json` | The rare finds of Treasure Sense |
+| `loot_table/entities/warden_echo_shards.json` | How many echo shards the Warden drops |
+| `tags/block/hedge_trimmer_plants.json` | Small plants Hedge Trimmer cuts |
+| `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
+| `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
+| `tags/item/protected_food.json` | Food that is never eaten automatically |
+| `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass) |
+| `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
+
+How common the dig sites are is set by files in `data/minecraft/worldgen/`: a smaller `spacing` in `structure_set/` means more of a structure (keep it larger than `separation`), and a smaller `chance` in `placed_feature/desert_well.json` means more wells.
+
+## Optional mods
+
+### Curios
+
+With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) installed:
+
+- the Repair Kit and the Picnic Basket fit a belt slot. There are two, so both fit,
+- the Quiver and the Tool Belt each get their own slot,
+- the Soulbound Card also fits on items for Curios slots from other mods, such as rings and backpacks.
+
+### GuideME
+
+With [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) installed, the mod has an in-game guide book with a page for every item.
+
+- Craft it from a **book + copper ingot**, or use `/give @s guideme:guide[guideme:guide_id="toolleveling:guide"]`.
+- Hover over a leveling item and press **G** to open its page.
+- The guide shows the default numbers, also when you changed the config.
+
+## For developers
+
+### Run it
+
+1. Open the project in IntelliJ with **Java 25**. It is built on the NeoForge starter project with ModDevGradle, and the code is compiled against NeoForge 26.3.0.119.
+2. Run the Gradle task `runClient`. It starts Minecraft with the mod.
+3. Test in a **Survival** world with cheats on. Blocks broken in Creative don't drop, so they give no XP.
+4. To make the mod's `.jar`, run the Gradle task `build`. The file appears in `build/libs/`.
+
+For testing:
+
+- `/toolleveling level set 36` gives the item in your hand a level right away.
+- `/give @s minecraft:copper_pickaxe[damage=180]` gives a pickaxe that is almost broken.
+- With `firstLevelXp` and `xpGrowth` both at 1.0, levels come very quickly.
+
+### Libraries in `build.gradle`
+
+The first two are for the optional mods. The last three are only for the test game: a recipe viewer, and Building Wands with the library it needs. None of them are packed into the mod.
+
+```groovy
+repositories {
+    maven { url = "https://maven.theillusivec4.top/" }
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
+}
+
+dependencies {
+    compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3"
+    runtimeOnly "org.appliedenergistics:guideme:26.3.7-alpha"
+
+    runtimeOnly "maven.modrinth:pf-emi:2.0.2+26.3+neoforge"
+    runtimeOnly "maven.modrinth:building-wands:3.3.4_release_neoforge_26.3"
+    runtimeOnly "maven.modrinth:cloth-config:26.3.159+neoforge"
+}
+```
+
+Remove a `runtimeOnly` line to test without that mod. Curios and GuideME are listed as optional in `src/main/templates/META-INF/neoforge.mods.toml`.
+
+### How the code is organized
+
+The Java code is in `src/main/java/com/dhtdesign/toolleveling/`, one folder per subject.
+
+- In `tools/`, `armor/`, `client/`, `network/` and `upgrade/`, files that several items share are directly in the folder. Files for one item or card are in a subfolder with its name.
+- The same item has the same subfolder name everywhere: `tools/pick/`, `client/pick/` and `network/pick/` all belong to the pickaxe.
+- Classes with `@EventBusSubscriber` are found automatically. Items, item data, recipe types and the config are registered in `ToolLeveling.java`.
+
+**Where to add things**
+
+| To add | Change |
+|---|---|
+| A config value | `config/ToolConfig.java`, and its name in `lang/en_us.json` (`toolleveling.configuration.<name>`) |
+| An item | `registry/ModItems.java`, `registry/ModCreativeTabs.java`, its name in `lang/en_us.json`, and the three files under [Resource files](#resource-files) |
+| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java` and one in `upgrade/CardTooltip.java` |
+| A switch in Tool Settings | `client/ToolSettingsScreen.java` and `network/ToolSettingPayload.java` |
+| A guide page | A `.md` file in the `guide/` folder. Update the pages when you change a default number |
+
+If you remove or rename a recipe type, delete its old `.json` recipe too. A leftover one stops worlds from loading.
+
+### Java files
+
+| File | What it does |
+|---|---|
+| `ToolLeveling.java` | The main class: registers everything |
+| `ToolLevelingClient.java` | The client side of the main class: the in-game config screen |
+
+**`config/`**
+
+| File | What it does |
+|---|---|
+| `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
+
+**`registry/`**
+
+| File | What it does |
+|---|---|
+| `ModComponents.java` | Registers the item data stored on each item. Keep the old `step_progress` entry: boots from before the Step Assist card need it to load |
+| `ModCreativeTabs.java` | The "Tool Leveling" creative tab |
+| `ModItems.java` | Registers all the mod's items and recipe types |
+| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, vines and cobwebs, and the lapis stored in enchanting tables |
+| `ModMenus.java` | Registers the bag and basket window |
+
+**`tools/`**
+
+| File | What it does |
+|---|---|
+| `ToolProgress.java` | The XP, level and perk data on each tool |
+| `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
+| `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
+| `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
+| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil` and `PlacedVines` share |
+| `axe/Lumberjack.java` | Axe Lumberjack (tree felling and leaf clearing) |
+| `axe/BarkStripper.java` | Axe Bark Stripper: which logs, stripping, durability |
+| `axe/AxePerk.java` | The four forestry perks: unlock levels, switches, texts |
+| `axe/Forestry.java` | What Timber Saver, Seed Collector and Timber Master do |
+| `axe/Reforestation.java` | Reforestation: keeping saplings back and replanting |
+| `axe/PlacedLogs.java` | Remembers which logs players placed |
+| `bow/BowEvents.java` | Bow/crossbow XP, faster drawing, low durability warning, broken state |
+| `brush/BrushEvents.java` | Brush XP, faster brushing, extra items (Hidden Relics, Ancient Discovery), broken state |
+| `brush/BrushPerk.java` | The five brush perks: unlock levels, switches, texts |
+| `brush/ArtifactHunterLoot.java` | Artifact Hunter: rarer finds in suspicious blocks |
+| `fishingrod/FishingEvents.java` | Fishing rod XP, luck, extra items (Bountiful Catch, special loot), faster retrieval, broken state |
+| `fishingrod/FishingPerk.java` | The six fishing rod perks: unlock levels, switches, texts |
+| `fishingrod/FishingBobber.java` | The bobber: faster bites, Quick Cast, Deep Angler's depth |
+| `fishingrod/LureMasterLoot.java` | Lure Master: the bigger treasure chance |
+| `fishingrod/SpecialFishingLoot.java` | Loads the Treasure Sense loot sources |
+| `hoe/HoeEvents.java` | Hoe right-click harvest, replanting and Green Thumb |
+| `pick/VeinMiner.java` | Pickaxe Vein Miner |
+| `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
+| `shears/ShearsEvents.java` | Shearing sheep and beehives: XP, Mass Shearing, Gentle Harvest, Master Shearer, broken state |
+| `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |
+| `shears/HedgeTrimmer.java` | Shears Hedge Trimmer: which blocks, cutting |
+| `shears/PlacedVines.java` | Remembers which vines and cobwebs players placed |
+| `shield/ShieldEvents.java` | Shield XP, broken state and warnings |
+| `shovel/ColumnClearer.java` | Shovel Column Clearer |
+| `shovel/PlacedSoil.java` | Remembers which dirt, sand, gravel ... players placed |
+| `spear/SpearPerk.java` | The four spear perks: unlock levels, switches, texts |
+| `spear/SpearEvents.java` | What the spear perks do: reach, Impale, Armor Piercer, Relentless Charge |
+| `sword/SwordEvents.java` | Sword and spear XP, damage and swing speed bonuses, broken spears |
+| `sword/SwordPerk.java` | The sword perks: unlock levels, switches, texts |
+| `sword/SwordPerkEvents.java` | What the sword perks do: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow |
+| `trident/TridentPerk.java` | The five trident perks: unlock levels, switches, texts |
+| `trident/TridentEvents.java` | Trident XP, damage and broken state, and what the perks do |
+| `trident/ThrownTridentPerks.java` | What the perks give one thrown trident |
+
+**`armor/`**
+
+| File | What it does |
+|---|---|
+| `ArmorPiece.java` | What all armor pieces share, and the hooks for piece-only perks |
+| `ArmorEvents.java` | Armor XP, armor bonus, broken state and warnings |
+| `boots/Boots.java` | The boots: connects their perks to the shared armor code |
+| `boots/BootsPerk.java` | The five boots perks: levels, switches and texts |
+| `boots/BootsMoves.java` | The server's part of Air Step and Windrunner: durability, sound and wind |
+| `chestplate/Chestplate.java` | The chestplate: connects its perks to the shared armor code |
+| `chestplate/ChestplatePerk.java` | The three chestplate perks: levels, switches and texts |
+| `chestplate/ChestplateEvents.java` | What the chestplate perks do |
+| `chestplate/ChestplateTimers.java` | The Guardian and Last Stand clocks saved on the player |
+| `helmet/Helmet.java` | The helmet and its perks, Night Vision too |
+| `leggings/Leggings.java` | The leggings and their perks |
+
+**`upgrade/`**
+
+| File | What it does |
+|---|---|
+| `UpgradeSmithingRecipe.java` | The universal smithing recipe for upgrade cards |
+| `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
+| `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
+| `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and Riptide / Loyalty on tridents: anvil step and the switch |
+| `areamining/AreaMiner.java` | The 3x3 mining, its toggle and tooltip line |
+| `areamining/AreaTiller.java` | The 3x3 card on a hoe: tills 3x3 |
+| `autosmelt/AutoSmelt.java` | Auto Smelt card: smelts the drops, furnace XP, toggle |
+| `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
+| `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
+| `magnet/Magnet.java` | Magnet card: pulls drops into your inventory, toggle, tooltip |
+| `sniper/Sniper.java` | Sniper card: straight arrows, the Sniper / Multishot switch, which items it fits |
+| `sniper/SniperLoot.java` | Puts the Sniper card in Ancient City chests |
+| `soulbound/Soulbound.java` | Soulbound card: keeps items on death, which items it fits, tooltip |
+| `soulbound/SoulboundLoot.java` | Puts the Soulbound card in Ancient City chests |
+| `stepassist/StepAssist.java` | Step Assist card: step height and the on/off switch |
+| `torch/TorchPlacer.java` | Torch card: places the torch, durability cost |
+| `voidfilter/VoidFilter.java` | Void Filter card: destroys selected drops, toggle |
+| `voidfilter/VoidFilterData.java` | What the card saves on the tool: on/off and the selected items |
+| `voidfilter/VoidFilterLoot.java` | Puts the Void Filter card in stronghold and End City chests |
+
+**`client/`**
+
+| File | What it does |
+|---|---|
+| `ToolSettingsScreen.java` | The Tool Settings screen |
+| `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
+| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision and Windrunner |
+| `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
+| `axe/BarkStripperOutline.java` | Shows the logs Bark Stripper will strip, with the same outline |
+| `boots/BootsMovement.java` | Air Step and Windrunner themselves: the keys, the second jump and the dash |
+| `brush/ArchaeologistsEye.java` | The outline around nearby suspicious blocks |
+| `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
+| `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
+| `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket |
+| `lunchbox/LunchBoxClient.java` | Scrolling over the bag or basket, and its tooltip |
+| `lunchbox/LunchBoxHud.java` | The food counter left of the hotbar |
+| `pick/VeinOutline.java` | Draws the outline around the ores Vein Miner will mine |
+| `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
+| `quiver/QuiverClient.java` | The Shift key, scrolling through the quiver's arrows, and its tooltip lines |
+| `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
+| `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
+| `shield/ShieldPosition.java` | Holds the offhand shield lower while you don't block |
+| `sniper/SniperZoom.java` | Sniper card: the mouse buttons, zoom, round view, slower mouse and sounds |
+| `tome/AncientTomeClient.java` | The Ancient Tome's tooltip |
+| `tome/MasteryTomeClient.java` | The tomes' tooltips, in the enchanting and smithing table too |
+| `toolbelt/ToolBeltClient.java` | The R key and the belt's tooltip |
+| `toolbelt/ToolBeltRadialScreen.java` | The radial menu |
+| `toolbelt/ToolBeltScreen.java` | The window of an open belt |
+| `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
+| `toolkit/UtilityToolkitScreen.java` | The selection window |
+| `voidfilter/VoidFilterScreen.java` | The screen where you choose the items |
+
+**`network/`**
+
+| File | What it does |
+|---|---|
+| `ToolSettingPayload.java` | Tells the server you clicked a switch in Tool Settings |
+| `boots/BootsMovePayload.java` | Tells the server you used Air Step or Windrunner |
+| `helmet/ToggleNightVisionPayload.java` | Tells the server you pressed the Night Vision key |
+| `lunchbox/LunchBoxPayload.java` | Tells the server which setting you changed |
+| `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
+| `quiver/QuiverPayload.java` | Tells the server which arrow you picked in the quiver's radial menu |
+| `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |
+| `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
+| `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
+| `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
+| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu |
+| `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
+| `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
+
+**`repair/`**
+
+| File | What it does |
+|---|---|
+| `RepairKitItem.java` | Both repair kits: points, bar, tooltip and right-click repair in the inventory |
+| `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
+| `RepairKitEvents.java` | Auto-repair of worn armor (and held tools with Curios) |
+
+**`toolbelt/`**
+
+| File | What it does |
+|---|---|
+| `ToolBeltItem.java` | The Tool Belt: what fits, putting tools in |
+| `ToolBeltData.java` | What a belt saves: its tools |
+| `ToolBelts.java` | Finding the active belt and switching tools |
+| `ToolBeltEvents.java` | A dropped belt with tools in it never disappears |
+| `ToolBeltMenu.java` | The slots of an open belt |
+
+**`toolkit/`**
+
+| File | What it does |
+|---|---|
+| `UtilityToolkitItem.java` | The Utility Toolkit: right-click, selecting, name |
+| `ToolkitData.java` | What a Toolkit saves: workstations, the selected one, the Anvil's condition |
+| `Workstation.java` | The list of workstations, with their block and config switch |
+| `ToolkitMenus.java` | Opens the workstations, checks that you still have the Toolkit, wears down the Anvil |
+
+**`quiver/`**
+
+| File | What it does |
+|---|---|
+| `QuiverItem.java` | The quiver: a bundle that only takes arrows |
+| `QuiverEvents.java` | Bows shoot from the quiver, picked-up arrows go into it |
+
+**`lunchbox/`**
+
+| File | What it does |
+|---|---|
+| `LunchBoxItem.java` | Lunch Bag and Picnic Basket: putting food in, eating, settings, bar |
+| `LunchBoxData.java` | What a bag or basket saves: food, locks, mode and settings |
+| `FoodRules.java` | Which food fits, and which food is eaten next |
+| `LunchBoxMenu.java` | The slots of an open bag or basket |
+| `LunchBoxEvents.java` | Automatic eating |
+| `LunchBoxUpgradeRecipe.java` | Crafting the Picnic Basket keeps the food and settings |
+
+**`potion/`**
+
+| File | What it does |
+|---|---|
+| `PotionFlaskItem.java` | Potion Vial and Elixir: charges, drinking, name, bar, tooltip |
+| `ElixirUpgradeRecipe.java` | Crafting an Elixir from a Potion Vial, keeping its potion and charges |
+| `PotionChargeRecipe.java` | Crafting-grid recipe that charges them with potions |
+
+**`tome/`**
+
+| File | What it does |
+|---|---|
+| `MasteryTomeRecipe.java` | The smithing recipe: item + Mastery Tome = 5 levels more |
+| `AncientTome.java` | Ancient Tomes: making them, using them in an anvil, keeping the extra level |
+
+**`enchanting/`**
+
+| File | What it does |
+|---|---|
+| `StoredLapis.java` | The lapis stored in enchanting tables: saving, opening the window, dropping it when the table breaks |
+| `LapisEnchantmentMenu.java` | The enchanting window that leaves the lapis in the table |
+| `TomeEnchantmentMenu.java` | The enchanting window that can enchant a Blank Mastery Tome for 30 levels |
+
+**`trading/`**
+
+| File | What it does |
+|---|---|
+| `TraderGear.java` | Level 30 gear at wandering traders: which items, adding the offers |
+
+**`command/`**
+
+| File | What it does |
+|---|---|
+| `ConfigCommands.java` | Operator-only `/toolleveling config list / get / set / reset` |
+| `ModCommands.java` | `/toolleveling xp add <amount>` and `/toolleveling level set <level>` |
+
+**`compat/`**
+
+| File | What it does |
+|---|---|
+| `ModCompat.java` | Checks if optional mods (Curios) are installed |
+| `CuriosCompat.java` | Finds repair kits and quivers in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
+
+### Resource files
+
+All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Quiver, Potion Vial and Elixir have a second model for when they are filled.
+
+Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `advanced_lunch_box` is the Picnic Basket.
+
+| Path | What it is |
+|---|---|
+| `assets/toolleveling/lang/en_us.json` | Names of items, keys and config values |
+| `assets/toolleveling/textures/gui/sprites/tooltip/` | The 9x9 tooltip icons |
+| `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots |
+| `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |
+| `data/toolleveling/` | Recipes, loot and tags, see [Data packs](#data-packs) |
+| `data/toolleveling/recipe/card_upgrade.json`, `mastery_tome_smithing.json`, `repair_kit_charge.json`, `potion_charge.json` | Turn on the mod's own recipe types |
+| `data/curios/`, `data/toolleveling/curios/` | The Curios slots, ignored without Curios |
+| `data/minecraft/worldgen/` | More dig sites |
+| `toolleveling.png` | The mod's logo |

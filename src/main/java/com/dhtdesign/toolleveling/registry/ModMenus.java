@@ -1,0 +1,31 @@
+package com.dhtdesign.toolleveling.registry;
+
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
+import com.dhtdesign.toolleveling.toolbelt.ToolBeltMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * Windows with real item slots. Registers itself, so nothing has to be added to the main class.
+ * What they look like is in client/lunchbox/LunchBoxScreen and client/toolbelt/ToolBeltScreen.
+ */
+@EventBusSubscriber(modid = "toolleveling")
+public class ModMenus {
+
+    /** toolleveling:lunch_box, the inside of both Lunch Boxes. */
+    public static final MenuType<LunchBoxMenu> LUNCH_BOX = IMenuTypeExtension.create(LunchBoxMenu::new);
+
+    /** toolleveling:tool_belt, the inside of the Tool Belt. */
+    public static final MenuType<ToolBeltMenu> TOOL_BELT = IMenuTypeExtension.create(ToolBeltMenu::new);
+
+    @SubscribeEvent
+    public static void register(RegisterEvent event) {
+        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "lunch_box"), () -> LUNCH_BOX);
+        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"), () -> TOOL_BELT);
+    }
+}

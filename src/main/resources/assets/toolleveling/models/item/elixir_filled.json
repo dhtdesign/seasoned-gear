@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "toolleveling:item/elixir_liquid",
+    "layer1": "toolleveling:item/elixir"
+  }
+}

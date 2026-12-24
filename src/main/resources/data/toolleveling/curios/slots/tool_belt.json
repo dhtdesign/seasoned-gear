@@ -1,0 +1,7 @@
+{
+  "order": 195,
+  "icon": "toolleveling:slot/empty_tool_belt_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

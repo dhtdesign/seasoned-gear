@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RNR",
+    "DHD",
+    "RNR"
+  ],
+  "key": {
+    "R": "minecraft:resin_brick",
+    "N": "minecraft:nether_star",
+    "D": "minecraft:dragon_breath",
+    "H": "minecraft:heavy_core"
+  },
+  "result": {
+    "id": "toolleveling:skybound_core",
+    "count": 1
+  }
+}

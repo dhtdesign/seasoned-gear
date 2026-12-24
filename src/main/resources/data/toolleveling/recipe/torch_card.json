@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TPT",
+    "PCP",
+    "TPT"
+  ],
+  "key": {
+    "T": "minecraft:torch",
+    "C": "minecraft:coal_block",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "toolleveling:torch_card",
+    "count": 1
+  }
+}

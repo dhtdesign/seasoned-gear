@@ -1,0 +1,180 @@
+package com.dhtdesign.toolleveling.network;
+
+import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
+import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
+import com.dhtdesign.toolleveling.tools.axe.AxePerk;
+import com.dhtdesign.toolleveling.tools.axe.BarkStripper;
+import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
+import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
+import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
+import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
+import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
+import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
+import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
+import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
+import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
+import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
+import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
+import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
+import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/**
+ * Sent from the Tool Settings screen to the server when the player clicks a toggle button.
+ * The server checks the held tool again before changing anything.
+ */
+@EventBusSubscriber(modid = "toolleveling")
+public record ToolSettingPayload(int setting) implements CustomPacketPayload {
+
+    public static final int VEIN_MINER = 0;
+    public static final int AREA_MINING = 1;
+    public static final int LUMBERJACK = 2;
+    public static final int ENCHANT_SWITCH = 3;
+    public static final int MAGNET = 4;
+    public static final int COLUMN_CLEARER = 5;
+    public static final int AUTO_SMELT = 6;
+    public static final int VOID_FILTER = 7;
+    public static final int BARK_STRIPPER = 8;
+    /** The four shears perks: 9 to 12, in the order of ShearsPerk. */
+    private static final int FIRST_SHEARS_PERK = 9;
+
+    /** 13: the first number after the shears perks. */
+    public static final int SNIPER_SWITCH = 13;
+
+    /** The four spear perks: 14 to 17, in the order of SpearPerk. */
+    private static final int FIRST_SPEAR_PERK = 14;
+
+    /** The five sword perks: 18 to 22, in the order of SwordPerk. */
+    private static final int FIRST_SWORD_PERK = 18;
+
+    public static int swordPerk(SwordPerk perk) {
+        return FIRST_SWORD_PERK + perk.ordinal();
+    }
+
+    /** The three chestplate perks: 30 to 32, in the order of ChestplatePerk. */
+    private static final int FIRST_CHESTPLATE_PERK = 30;
+    public static final int FLIGHT = 33;
+    /** Elytra or creative flight (with the Creative Flight card). */
+    public static final int FLIGHT_MODE = 34;
+    /** The Keep / Void button in the Hedge Trimmer row (with the Void Filter card). */
+    public static final int HEDGE_TRIMMER_VOID = 35;
+
+    /** The six fishing rod perks: 40 to 45, in the order of FishingPerk. */
+    private static final int FIRST_FISHING_PERK = 40;
+
+    /** The five brush perks: 46 to 50, in the order of BrushPerk. */
+    private static final int FIRST_BRUSH_PERK = 46;
+
+    /** The five boots perks: 51 to 55, in the order of BootsPerk. */
+    private static final int FIRST_BOOTS_PERK = 51;
+
+    /** The four forestry perks of axes: 56 to 59, in the order of AxePerk. */
+    private static final int FIRST_AXE_PERK = 56;
+
+    /** The five trident perks: 60 to 64, in the order of TridentPerk. */
+    private static final int FIRST_TRIDENT_PERK = 60;
+
+    public static int tridentPerk(TridentPerk perk) {
+        return FIRST_TRIDENT_PERK + perk.ordinal();
+    }
+
+    public static int axePerk(AxePerk perk) {
+        return FIRST_AXE_PERK + perk.ordinal();
+    }
+
+    public static int bootsPerk(BootsPerk perk) {
+        return FIRST_BOOTS_PERK + perk.ordinal();
+    }
+
+    public static int brushPerk(BrushPerk perk) {
+        return FIRST_BRUSH_PERK + perk.ordinal();
+    }
+
+    public static int fishingPerk(FishingPerk perk) {
+        return FIRST_FISHING_PERK + perk.ordinal();
+    }
+
+    public static int chestplatePerk(ChestplatePerk perk) {
+        return FIRST_CHESTPLATE_PERK + perk.ordinal();
+    }
+
+    public static int spearPerk(SpearPerk perk) {
+        return FIRST_SPEAR_PERK + perk.ordinal();
+    }
+
+    public static int shearsPerk(ShearsPerk perk) {
+        return FIRST_SHEARS_PERK + perk.ordinal();
+    }
+
+    public static final Type<ToolSettingPayload> TYPE =
+            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "tool_setting"));
+
+    public static final StreamCodec<ByteBuf, ToolSettingPayload> STREAM_CODEC =
+            ByteBufCodecs.VAR_INT.map(ToolSettingPayload::new, ToolSettingPayload::setting);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToServer(TYPE, STREAM_CODEC, (payload, context) -> {
+            if (!(context.player() instanceof ServerPlayer player)) return;
+            switch (payload.setting()) {
+                case VEIN_MINER -> ToolProgression.toggleVeinMiner(player);
+                case AREA_MINING -> AreaMiner.toggle(player);
+                case LUMBERJACK -> ToolProgression.toggleLumberjack(player);
+                case BARK_STRIPPER -> BarkStripper.toggle(player);
+                case ENCHANT_SWITCH -> EnchantSwitch.toggle(player);
+                case COLUMN_CLEARER -> ToolProgression.toggleColumnClearer(player);
+                case MAGNET -> Magnet.toggle(player);
+                case AUTO_SMELT -> AutoSmelt.toggle(player);
+                case SNIPER_SWITCH -> Sniper.toggle(player);
+                case VOID_FILTER -> VoidFilter.toggle(player);
+                case FLIGHT -> FlightEvents.toggle(player);
+                case FLIGHT_MODE -> FlightEvents.toggleMode(player);
+                case HEDGE_TRIMMER_VOID -> HedgeTrimmer.toggleVoid(player);
+                default -> {
+                    for (ShearsPerk perk : ShearsPerk.values()) {
+                        if (payload.setting() == shearsPerk(perk)) perk.toggle(player);
+                    }
+                    for (ChestplatePerk perk : ChestplatePerk.values()) {
+                        if (payload.setting() == chestplatePerk(perk)) perk.toggle(player);
+                    }
+                    for (BootsPerk perk : BootsPerk.values()) {
+                        if (payload.setting() == bootsPerk(perk)) perk.toggle(player);
+                    }
+                    for (AxePerk perk : AxePerk.values()) {
+                        if (payload.setting() == axePerk(perk)) perk.toggle(player);
+                    }
+                    for (SpearPerk perk : SpearPerk.values()) {
+                        if (payload.setting() == spearPerk(perk)) perk.toggle(player);
+                    }
+                    for (TridentPerk perk : TridentPerk.values()) {
+                        if (payload.setting() == tridentPerk(perk)) perk.toggle(player);
+                    }
+                    for (FishingPerk perk : FishingPerk.values()) {
+                        if (payload.setting() == fishingPerk(perk)) perk.toggle(player);
+                    }
+                    for (BrushPerk perk : BrushPerk.values()) {
+                        if (payload.setting() == brushPerk(perk)) perk.toggle(player);
+                    }
+                    for (SwordPerk perk : SwordPerk.values()) {
+                        if (payload.setting() == swordPerk(perk)) perk.toggle(player);
+                    }
+                }
+            }
+        });
+    }
+}

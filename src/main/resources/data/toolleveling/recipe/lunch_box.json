@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "C C",
+    "CCC"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "toolleveling:lunch_box",
+    "count": 1
+  }
+}

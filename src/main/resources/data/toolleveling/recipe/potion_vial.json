@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "GBG",
+    " G "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "G": "minecraft:glass",
+    "B": "minecraft:glass_bottle"
+  },
+  "result": {
+    "id": "toolleveling:potion_vial",
+    "count": 1
+  }
+}

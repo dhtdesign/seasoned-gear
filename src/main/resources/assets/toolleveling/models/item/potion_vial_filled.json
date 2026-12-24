@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "toolleveling:item/potion_vial_liquid",
+    "layer1": "toolleveling:item/potion_vial"
+  }
+}

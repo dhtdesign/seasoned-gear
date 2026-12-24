@@ -1,0 +1,5 @@
+{
+  "name": "Buried treasure",
+  "loot_table": "minecraft:chests/buried_treasure",
+  "chance": 0.005
+}

@@ -1,0 +1,266 @@
+---
+navigation:
+  title: Armor
+  icon: minecraft:diamond_chestplate
+  parent: combat.md
+  position: 40
+item_ids:
+  - minecraft:leather_helmet
+  - minecraft:copper_helmet
+  - minecraft:iron_helmet
+  - minecraft:diamond_helmet
+  - minecraft:netherite_helmet
+  - minecraft:leather_chestplate
+  - minecraft:copper_chestplate
+  - minecraft:iron_chestplate
+  - minecraft:diamond_chestplate
+  - minecraft:netherite_chestplate
+  - minecraft:leather_leggings
+  - minecraft:copper_leggings
+  - minecraft:iron_leggings
+  - minecraft:diamond_leggings
+  - minecraft:netherite_leggings
+  - minecraft:leather_boots
+  - minecraft:copper_boots
+  - minecraft:iron_boots
+  - minecraft:diamond_boots
+  - minecraft:netherite_boots
+---
+
+# Armor
+
+<Row>
+  <ItemImage id="minecraft:diamond_helmet" />
+  <ItemImage id="minecraft:diamond_chestplate" />
+  <ItemImage id="minecraft:diamond_leggings" />
+  <ItemImage id="minecraft:diamond_boots" />
+</Row>
+
+Helmets, chestplates, leggings and boots level up separately. Each piece you wear earns its own XP.
+
+## Earning XP
+
+* **Taking damage:** each piece you wear gets 20% of the damage as XP. A hit of 10 damage gives every piece 2 XP.
+  The damage your armor stops counts too, so strong armor doesn't level slower. Damage blocked with a shield doesn't count.
+* **Killing mobs**, with any weapon: each piece you wear gets 10% of the mob's max health as XP. A zombie gives every piece 2 XP.
+* **XP orbs:** your armor absorbs 10% of the mob's XP orbs (you get the rest), and every piece you wear gets that amount.
+
+## Repairs on level up
+
+Every level a piece gains repairs **10% of its durability**. Levels from a [Mastery Tome](mastery_tome.md) count too, so a tome that gives 5 levels repairs 50%.
+
+## Perks
+
+* Levels 5, 15, 25 ...: +25% durability.
+* Levels 10, 20, 30 ...: +5% of the piece's own armor and +2% of its armor toughness.
+
+![Armor](icons/armor.png) Armor and ![Toughness](icons/toughness.png) toughness in the tooltip include these bonuses.
+
+Each piece also has special perks of its own, below. Their icons show in the tooltip once the piece has unlocked them. Hold **Ctrl** over the piece to read what they do.
+They stop working while the piece is broken.
+
+## Helmet perks
+
+| Level | Perk |
+|---|---|
+| 15 | Longer Breath |
+| 30 | Night Vision |
+| 50 | Clear Sight |
+
+### Longer Breath
+
+![Longer Breath](icons/helmet_breath.png) Your breath lasts **twice as long underwater**: 30 seconds instead of 15.
+
+### Night Vision
+
+![Night Vision](icons/night_vision_on.png) Wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" /> to **see in the dark**, and press it again to switch it off. The setting is saved on the helmet.
+
+It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't use up or remove a Night Vision potion.
+
+### Clear Sight
+
+![Clear Sight](icons/clear_sight.png) You are **immune to Blindness and Darkness**.
+
+## Chestplate perks
+
+| Level | Perk |
+|---|---|
+| 5 | Environmental Protection: cactus, sweet berry bushes, freezing |
+| 15 | Environmental Protection: also magma blocks, fire and lava |
+| 30 | Guardian |
+| 50 | Last Stand |
+
+Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the chestplate, or while holding it, to switch these perks and flight on or off.
+
+### Environmental Protection
+
+![Environmental Protection](icons/environmental_protection_on.png) From level 5, cactus, sweet berry bushes and freezing do **50% less damage**.
+
+From level 15, those three and magma blocks do **no** damage. Fire and lava do 50% less damage, and you burn half as long.
+
+### Guardian
+
+![Guardian](icons/guardian_on.png) A barrier takes the **first 3 hearts of damage**. It is full again after 15 seconds without damage.
+
+The shield above your XP level shows how much is left: gold rim = full, silver rim = more than 1 heart left, dim = 1 heart or less, dark = empty and recharging.
+Taking the chestplate off removes the barrier, and the 15 seconds start over when you put it back on. The void ignores it.
+
+### Last Stand
+
+![Last Stand](icons/last_stand_on.png) When a hit leaves you under 25% health, you take **40% less damage for 10 seconds**. It can start again after 120 seconds.
+
+Changing chestplates or leaving the world doesn't shorten the wait. The void ignores it.
+
+## Leggings perks
+
+| Level | Perk |
+|---|---|
+| 15 | Light Sprint |
+| 30 | Swift Stride |
+| 50 | Unhindered |
+
+### Light Sprint
+
+![Light Sprint](icons/sprint_hunger.png) Sprinting and sprint-jumping cost **50% less hunger**.
+
+### Swift Stride
+
+![Swift Stride](icons/leggings_speed.png) You move **10% faster**.
+
+### Unhindered
+
+![Unhindered](icons/slowdown.png) Cobwebs, soul sand, honey, sweet berry bushes and powder snow **slow you 50% less**.
+
+## Boots perks
+
+| Level | Perk |
+|---|---|
+| 5 | Soft Landing: -5% |
+| 15 | Soft Landing: -10%, Lightfoot: +15% |
+| 25 | Soft Landing: -15%, Steady Footing: -10% |
+| 30 | Lightfoot: +30% |
+| 35 | Soft Landing: -20%, Steady Footing: -20%, Air Step |
+| 45 | Soft Landing: -25%, Lightfoot: +45%, Steady Footing: -30% |
+| 50 | Windrunner |
+
+Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the boots, or while holding them, to switch each perk on or off.
+If you also wear a leveling chestplate, the button in the top left corner goes to the boots and back.
+
+### Soft Landing
+
+![Soft Landing](icons/soft_landing_on.png) You take **less fall damage**.
+
+### Lightfoot
+
+![Lightfoot](icons/lightfoot_on.png) You **jump higher**. From level 30 you can jump over fences and walls.
+
+### Steady Footing
+
+![Steady Footing](icons/steady_footing_on.png) Hits **push you back less**. It is also part of the ![Knockback resistance](icons/knockback.png) number in the tooltip.
+
+### Air Step
+
+![Air Step](icons/air_step_on.png) Press <KeyBind id="key.jump" /> in the air to **jump a second time**. It costs 1 durability, and you can do it again after landing.
+
+Your fall is counted from the second jump, so a well-timed one saves you from a long fall.
+
+* **With an elytra:** the first press in the air is Air Step, the next one opens the elytra. With Air Step switched off, the first press opens it.
+* **With creative flight:** tapping jump twice quickly still starts and stops flying.
+
+### Windrunner
+
+![Windrunner](icons/windrunner_on.png) Press <KeyBind id="key.toolleveling.windrunner" /> in the air to **dash 4 blocks** in the direction you are moving. It costs 2 durability and works every 5 seconds.
+
+**While gliding** with an elytra or the Elytra Flight card, the same key speeds you up in the direction you look, like a short firework rocket. It lasts 0.75 seconds.
+Used every 5 seconds, it keeps you at the same height when you look slightly up, and you climb when you look up further. So you don't need rockets to keep flying.
+
+## With enchantments
+
+Perks and enchantments work together. For a **full netherite set** when a mob hits you for 20 damage (10 hearts):
+
+| Armor set | Damage you take | Chestplate lasts like |
+|---|---|---|
+| Level 0 | 7.2 | 590 |
+| Level 50 | 4 | 1,330 |
+| Level 0, Protection IV, Unbreaking III | 2.6 | 850 |
+| Level 50, Protection IV, Unbreaking III | 1.4 | 1,900 |
+
+* **Protection IV** on all four pieces takes off 64% of the damage that is left after armor.
+* **Fire, Blast and Projectile Protection** are twice as strong as Protection, but only against their own kind of damage.
+* **Unbreaking III** helps armor less than tools: it lasts about 1.4 times as long.
+* Armor can take off at most **80%** of a hit. A full netherite set reaches that for a hit of 20 damage at level 40. Higher levels only help against even stronger hits.
+
+### Helmet and breath
+
+Respiration and the level 15 perk add up. How long your breath lasts, on average:
+
+| Helmet | Breath |
+|---|---|
+| Below level 15 | 15 seconds |
+| Level 15 | 30 seconds |
+| Below level 15, Respiration III | 60 seconds |
+| Level 15, Respiration III | 75 seconds |
+
+### Chestplate and fire
+
+**Fire Protection** and the level 15 perk multiply. Fire Protection IV on one piece makes you burn 60% shorter, and the perk halves what is left, so you burn 80% shorter.
+
+### Leggings and speed
+
+In blocks per second:
+
+| Leggings | Walking | Sprinting | Sneaking |
+|---|---|---|---|
+| Below level 30 | 4.3 | 5.6 | 1.3 |
+| Level 30 | 4.7 | 6.2 | 1.4 |
+| Below level 30, Swift Sneak III | 4.3 | 5.6 | 3.2 |
+| Level 30, Swift Sneak III | 4.7 | 6.2 | 3.6 |
+
+**Soul Speed** boots already take away the whole soul sand slowdown, so the level 50 perk adds nothing there. The +10% speed does count on top of them.
+
+### Boots and falling
+
+Armor points don't help against falls, but Feather Falling does. For a fall of 23 blocks (20 damage) with only netherite boots on:
+
+| Boots | Damage you take | Hearts left | Boots last like |
+|---|---|---|---|
+| Level 0 | 20 | none, you die | 480 |
+| Level 50 | 15 | 2.5 of 10 | 1,080 |
+| Level 0, Feather Falling IV, Unbreaking III | 10.4 | 4.8 of 10 | 690 |
+| Level 50, Feather Falling IV, Unbreaking III | 7.8 | 6.1 of 10 | 1,550 |
+
+**Feather Falling IV** takes off 48% of the fall damage that Soft Landing leaves over.
+
+### Boots and jumping
+
+How high you jump, in blocks. **Jump Boost** potions add to Lightfoot:
+
+| Boots | Jump | With Jump Boost II |
+|---|---|---|
+| Below level 15 | 1.25 | 2.5 |
+| Level 15 | 1.4 | 2.8 |
+| Level 30 | 1.6 | 3.0 |
+| Level 45 | 1.8 | 3.3 |
+
+### Boots and knockback
+
+Steady Footing adds up with the 10% knockback resistance of each netherite piece: a full netherite set has 40%, and 70% with level 45 boots.
+
+## Upgrading
+
+Hold the piece in your main hand, put the material in your offhand and sneak + right-click, the same as tools.
+Armor starts at **leather**: at level 5 it upgrades to copper with 3 copper ingots. Dyed leather loses its color.
+
+## Broken armor
+
+At 2 uses left a piece stops losing durability and gives **no protection** until you repair it. Its enchantments stop working too, except Mending and curses.
+
+## Upgrade cards
+
+You can add these cards to armor:
+
+* Any armor piece: **Soulbound**
+* Diamond and netherite chestplates: **Elytra Flight**, then **Creative Flight**
+* Any boots: **Step Assist**
+
+See [Upgrade Cards](upgrades.md).

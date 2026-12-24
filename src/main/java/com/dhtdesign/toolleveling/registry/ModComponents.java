@@ -1,0 +1,392 @@
+package com.dhtdesign.toolleveling.registry;
+
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
+import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
+import com.dhtdesign.toolleveling.toolkit.ToolkitData;
+import com.dhtdesign.toolleveling.tools.ToolProgress;
+import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
+import com.mojang.serialization.Codec;
+import java.util.UUID;
+import java.util.function.Supplier;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.Unit;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Registers our custom item data ("data component") with the game.
+ * In-game they are called toolleveling:tool_progress, toolleveling:step_assist (boots with the Step Assist card),
+ * toolleveling:repair_points (repair kit only) and toolleveling:area_mining (pickaxes with the 3x3 upgrade).
+ */
+public class ModComponents {
+
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "toolleveling");
+
+    public static final Supplier<DataComponentType<ToolProgress>> TOOL_PROGRESS =
+            COMPONENTS.registerComponentType("tool_progress", builder -> builder
+                    .persistent(ToolProgress.CODEC)
+                    .networkSynchronized(ToolProgress.STREAM_CODEC));
+
+    /** Boots with the Step Assist card: true = on, false = switched off. Missing = no card. */
+    public static final Supplier<DataComponentType<Boolean>> STEP_ASSIST =
+            COMPONENTS.registerComponentType("step_assist", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /**
+     * NOT USED any more: the old Step Assist levels. Keep this registered: boots saved before Step Assist became
+     * a card still have this data, and Minecraft can't load an item that has data it doesn't know.
+     */
+    public static final Supplier<DataComponentType<Unit>> OLD_STEP_PROGRESS =
+            COMPONENTS.registerComponentType("step_progress", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Repair kit only: how many repair points are stored in it. */
+    public static final Supplier<DataComponentType<Integer>> REPAIR_POINTS =
+            COMPONENTS.registerComponentType("repair_points", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Potion Vial and Elixir: how many drinks are left. The potion itself is in the game's own minecraft:potion_contents. */
+    public static final Supplier<DataComponentType<Integer>> POTION_CHARGES =
+            COMPONENTS.registerComponentType("potion_charges", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Quivers: the kind of arrow chosen in the radial menu. Missing = nothing chosen, the first arrows are shot. */
+    public static final Supplier<DataComponentType<ItemStackTemplate>> CHOSEN_ARROW =
+            COMPONENTS.registerComponentType("chosen_arrow", builder -> builder
+                    .persistent(ItemStackTemplate.CODEC)
+                    .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
+    /** Lunch Boxes: the food inside, the locks and the settings. */
+    public static final Supplier<DataComponentType<LunchBoxData>> LUNCH_BOX =
+            COMPONENTS.registerComponentType("lunch_box", builder -> builder
+                    .persistent(LunchBoxData.CODEC)
+                    .networkSynchronized(LunchBoxData.STREAM_CODEC));
+
+    /** Tool Belts: the tools inside. */
+    public static final Supplier<DataComponentType<ToolBeltData>> TOOL_BELT =
+            COMPONENTS.registerComponentType("tool_belt", builder -> builder
+                    .persistent(ToolBeltData.CODEC)
+                    .networkSynchronized(ToolBeltData.STREAM_CODEC));
+
+    /** A tool that came out of a Tool Belt: the belt slot it goes back to. Removed again when the tool goes back. */
+    public static final Supplier<DataComponentType<Integer>> TOOL_BELT_SLOT =
+            COMPONENTS.registerComponentType("tool_belt_slot", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /**
+     * NOT USED any more: the first version of the Tool Belt marked tools with an ID. Keep this registered: tools saved
+     * then still have it, and Minecraft can't load an item that has data it doesn't know.
+     */
+    public static final Supplier<DataComponentType<UUID>> OLD_TOOL_BELT_ID =
+            COMPONENTS.registerComponentType("tool_belt_id", builder -> builder
+                    .persistent(UUIDUtil.CODEC)
+                    .networkSynchronized(UUIDUtil.STREAM_CODEC));
+
+    /** Utility Toolkits: the installed workstations, the selected one and the condition of the Anvil. */
+    public static final Supplier<DataComponentType<ToolkitData>> UTILITY_TOOLKIT =
+            COMPONENTS.registerComponentType("utility_toolkit", builder -> builder
+                    .persistent(ToolkitData.CODEC)
+                    .networkSynchronized(ToolkitData.STREAM_CODEC));
+
+    /** Pickaxes with the 3x3 Mining upgrade: true = on, false = switched off. Missing = no upgrade. */
+    public static final Supplier<DataComponentType<Boolean>> AREA_MINING =
+            COMPONENTS.registerComponentType("area_mining", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Axes: false = Bark Stripper switched off in Tool Settings. Missing or true = on (once the axe has unlocked it). */
+    public static final Supplier<DataComponentType<Boolean>> BARK_STRIPPER =
+            COMPONENTS.registerComponentType("bark_stripper", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Shears: false = that perk is switched off in Tool Settings. Missing or true = on (once the shears have unlocked it). See ShearsPerk. */
+    public static final Supplier<DataComponentType<Boolean>> MASS_SHEARING =
+            COMPONENTS.registerComponentType("mass_shearing", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> HEDGE_TRIMMER =
+            COMPONENTS.registerComponentType("hedge_trimmer", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> GENTLE_HARVEST =
+            COMPONENTS.registerComponentType("gentle_harvest", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Shears with the Void Filter card: true = everything Hedge Trimmer cuts is destroyed. Missing or false = it drops. */
+    public static final Supplier<DataComponentType<Boolean>> HEDGE_TRIMMER_VOID =
+            COMPONENTS.registerComponentType("hedge_trimmer_void", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> MASTER_SHEARER =
+            COMPONENTS.registerComponentType("master_shearer", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Tools with the Magnet card: true = on, false = switched off. Missing = no card. */
+    public static final Supplier<DataComponentType<Boolean>> MAGNET =
+            COMPONENTS.registerComponentType("magnet", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Spears: false = that perk is switched off in Tool Settings. Missing or true = on (once the spear has unlocked it). See SpearPerk. */
+    public static final Supplier<DataComponentType<Boolean>> EXTENDED_REACH =
+            COMPONENTS.registerComponentType("extended_reach", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> IMPALE =
+            COMPONENTS.registerComponentType("impale", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> ARMOR_PIERCER =
+            COMPONENTS.registerComponentType("armor_piercer", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> RELENTLESS_CHARGE =
+            COMPONENTS.registerComponentType("relentless_charge", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Tridents: false = that perk is switched off in Tool Settings. Missing or true = on (once the trident has unlocked it). See TridentPerk. */
+    public static final Supplier<DataComponentType<Boolean>> TIDAL_THRUST =
+            COMPONENTS.registerComponentType("tidal_thrust", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> STORM_CHANNEL =
+            COMPONENTS.registerComponentType("storm_channel", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> SWIFT_RETURN =
+            COMPONENTS.registerComponentType("swift_return", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> TRIDENT_AQUA_AFFINITY =
+            COMPONENTS.registerComponentType("trident_aqua_affinity", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> RIPTIDE_MASTERY =
+            COMPONENTS.registerComponentType("riptide_mastery", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Axes: false = that perk is switched off in Tool Settings. Missing or true = on (once the axe has unlocked it). See AxePerk. */
+    public static final Supplier<DataComponentType<Boolean>> TIMBER_SAVER =
+            COMPONENTS.registerComponentType("timber_saver", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> SEED_COLLECTOR =
+            COMPONENTS.registerComponentType("seed_collector", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> REFORESTATION =
+            COMPONENTS.registerComponentType("reforestation", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> TIMBER_MASTER =
+            COMPONENTS.registerComponentType("timber_master", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Brushes: false = that perk is switched off in Tool Settings. Missing or true = on (once the brush has unlocked it). See BrushPerk. */
+    public static final Supplier<DataComponentType<Boolean>> CAREFUL_EXCAVATION =
+            COMPONENTS.registerComponentType("careful_excavation", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> ARCHAEOLOGISTS_EYE =
+            COMPONENTS.registerComponentType("archaeologists_eye", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> HIDDEN_RELICS =
+            COMPONENTS.registerComponentType("hidden_relics", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> ARTIFACT_HUNTER =
+            COMPONENTS.registerComponentType("artifact_hunter", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> ANCIENT_DISCOVERY =
+            COMPONENTS.registerComponentType("ancient_discovery", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Fishing rods: false = that perk is switched off in Tool Settings. Missing or true = on (once the rod has unlocked it). See FishingPerk. */
+    public static final Supplier<DataComponentType<Boolean>> QUICK_CAST =
+            COMPONENTS.registerComponentType("quick_cast", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> BOUNTIFUL_CATCH =
+            COMPONENTS.registerComponentType("bountiful_catch", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> LURE_MASTER =
+            COMPONENTS.registerComponentType("lure_master", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> DEEP_ANGLER =
+            COMPONENTS.registerComponentType("deep_angler", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> TREASURE_SENSE =
+            COMPONENTS.registerComponentType("treasure_sense", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> SHIPWRECK_TREASURE =
+            COMPONENTS.registerComponentType("shipwreck_treasure", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Swords: false = that perk is switched off in Tool Settings. Missing or true = on (once the sword has unlocked it). See SwordPerk. */
+    public static final Supplier<DataComponentType<Boolean>> WIDE_SWEEP =
+            COMPONENTS.registerComponentType("wide_sweep", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> EXECUTIONER =
+            COMPONENTS.registerComponentType("executioner", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> BATTLE_FRENZY =
+            COMPONENTS.registerComponentType("battle_frenzy", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> FINISHING_BLOW =
+            COMPONENTS.registerComponentType("finishing_blow", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> LIFESTEAL =
+            COMPONENTS.registerComponentType("lifesteal", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Chestplates: false = that perk is switched off in Tool Settings. Missing or true = on (once the chestplate has unlocked it). See ChestplatePerk. */
+    public static final Supplier<DataComponentType<Boolean>> ENVIRONMENTAL_PROTECTION =
+            COMPONENTS.registerComponentType("environmental_protection", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> GUARDIAN =
+            COMPONENTS.registerComponentType("guardian", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> LAST_STAND =
+            COMPONENTS.registerComponentType("last_stand", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Boots: false = that perk is switched off in Tool Settings. Missing or true = on (once the boots have unlocked it). See BootsPerk. */
+    public static final Supplier<DataComponentType<Boolean>> SOFT_LANDING =
+            COMPONENTS.registerComponentType("soft_landing", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> LIGHTFOOT =
+            COMPONENTS.registerComponentType("lightfoot", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> STEADY_FOOTING =
+            COMPONENTS.registerComponentType("steady_footing", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> AIR_STEP =
+            COMPONENTS.registerComponentType("air_step", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> WINDRUNNER =
+            COMPONENTS.registerComponentType("windrunner", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Chestplates with the Elytra Flight card, while it is switched off. (Switched on, they have Minecraft's own "glider" data instead.) */
+    public static final Supplier<DataComponentType<Unit>> FLIGHT_OFF =
+            COMPONENTS.registerComponentType("flight_off", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Chestplates with the Creative Flight card: true = creative flight chosen, false = elytra. Missing = no card. */
+    public static final Supplier<DataComponentType<Boolean>> CREATIVE_FLIGHT =
+            COMPONENTS.registerComponentType("creative_flight", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Pickaxes with the Torch card: right-click places a torch. Missing = no card. */
+    public static final Supplier<DataComponentType<Unit>> TORCH_PLACING =
+            COMPONENTS.registerComponentType("torch_placing", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Pickaxes and shovels with the Auto Smelt card: true = on, false = switched off. Missing = no card. */
+    public static final Supplier<DataComponentType<Boolean>> AUTO_SMELT =
+            COMPONENTS.registerComponentType("auto_smelt", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Tools with the Void Filter card: the on/off switch and the items to destroy. Missing = no card. */
+    public static final Supplier<DataComponentType<VoidFilterData>> VOID_FILTER =
+            COMPONENTS.registerComponentType("void_filter", builder -> builder
+                    .persistent(VoidFilterData.CODEC)
+                    .networkSynchronized(VoidFilterData.STREAM_CODEC));
+
+    /** Crossbows with the Sniper card: straight arrows and a zoom. Missing = no card. */
+    public static final Supplier<DataComponentType<Unit>> SNIPER =
+            COMPONENTS.registerComponentType("sniper", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Crossbows with the Sniper card and Multishot: present = the player chose Multishot, missing = Sniper. */
+    public static final Supplier<DataComponentType<Unit>> MULTISHOT_CHOSEN =
+            COMPONENTS.registerComponentType("multishot_chosen", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Items with the Soulbound card: they stay with you when you die. Missing = no card. */
+    public static final Supplier<DataComponentType<Unit>> SOULBOUND =
+            COMPONENTS.registerComponentType("soulbound", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Pickaxes holding both Silk Touch and Fortune: the one that is switched out right now (see EnchantSwitch). */
+    public static final Supplier<DataComponentType<ItemEnchantments>> SPARE_ENCHANT =
+            COMPONENTS.registerComponentType("spare_enchant", builder -> builder
+                    .persistent(ItemEnchantments.CODEC)
+                    .networkSynchronized(ItemEnchantments.STREAM_CODEC));
+}

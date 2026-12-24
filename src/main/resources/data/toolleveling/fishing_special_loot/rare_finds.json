@@ -1,0 +1,5 @@
+{
+  "name": "Rare find",
+  "loot_table": "toolleveling:gameplay/fishing_rare_finds",
+  "chance": 0.005
+}
