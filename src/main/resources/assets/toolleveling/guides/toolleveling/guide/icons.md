@@ -119,6 +119,12 @@ These appear once the tool has unlocked the perk.
 | ![Swift Return on](icons/swift_return_on.png) ![Swift Return off](icons/swift_return_off.png) | **Swift Return**, with how much shorter the way back takes. Needs Loyalty. See [Trident](trident.md). |
 | ![Aqua Affinity on](icons/aqua_affinity_on.png) ![Aqua Affinity off](icons/aqua_affinity_off.png) | **Aqua Affinity**, with the extra damage underwater. See [Trident](trident.md). |
 | ![Riptide Mastery on](icons/riptide_mastery_on.png) ![Riptide Mastery off](icons/riptide_mastery_off.png) | **Riptide Mastery**, with the extra launch power. Needs Riptide. See [Trident](trident.md). |
+| ![Steady Aim on](icons/steady_aim_on.png) ![Steady Aim off](icons/steady_aim_off.png) | **Steady Aim**, with how much less arrows spread. See [Bow](bow.md). |
+| ![Mobile Archer on](icons/mobile_archer_on.png) ![Mobile Archer off](icons/mobile_archer_off.png) | **Mobile Archer**, with the share of your speed you keep while drawing. See [Bow](bow.md). |
+| ![Longshot on](icons/longshot_on.png) ![Longshot off](icons/longshot_off.png) | **Longshot**, with the most extra damage at a distance. See [Bow](bow.md). |
+| ![Hunter's Mark on](icons/hunters_mark_on.png) ![Hunter's Mark off](icons/hunters_mark_off.png) | **Hunter's Mark**, with how long the outline stays. See [Bow](bow.md). |
+| ![Quick Nock on](icons/quick_nock_on.png) ![Quick Nock off](icons/quick_nock_off.png) | **Quick Nock**, with how much shorter the next draw is after a kill. See [Bow](bow.md). |
+| ![Ricochet on](icons/ricochet_on.png) ![Ricochet off](icons/ricochet_off.png) | **Ricochet**, with the chance to bounce. See [Bow](bow.md). |
 
 ## Upgrade cards
 

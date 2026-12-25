@@ -25,7 +25,7 @@ Everything you fight with, on one tab. Weapons, armor and shields level up from 
 | [Trident](trident.md) | Killing mobs in melee, with throws or with Riptide | Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery |
 | [Armor](armor.md) | Taking damage, killing mobs | Helmet, chestplate and leggings perks |
 | [Shield](shield.md) | Blocking, killing mobs while you hold it | Thorns at level 30 |
-| [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows |
+| [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows. Bows: Steady Aim, Mobile Archer, Longshot, Hunter's Mark, Quick Nock, Ricochet |
 
 Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
 

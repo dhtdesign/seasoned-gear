@@ -31,8 +31,53 @@ Only when one of your arrows **kills a mob** while you hold the bow or crossbow:
 * Levels 10, 20, 30 ...: **+20% draw speed**. Bows draw and crossbows load faster.
   Arrows also deal **+15% damage**, each time on top of the last: a 6-damage shot becomes 6.9, then 7.9, 9.1, 10.5 and 12.1 at level 50.
 
+Bows also get six special perks, see below. Crossbows don't have those.
+
 The tooltip shows ![Draw time](icons/draw.png) the draw time (bow 1 s, crossbow 1.25 s, shorter with perks) and ![Arrow damage](icons/arrow.png) the typical arrow damage
 at full draw.
+
+## Special perks (bow only)
+
+| Level | Perk |
+|---|---|
+| 5 | Steady Aim: -10% |
+| 15 | Steady Aim: -20%, Mobile Archer: 35% |
+| 25 | Steady Aim: -30%, Longshot: up to +10% |
+| 30 | Mobile Archer: 50% |
+| 35 | Steady Aim: -40%, Longshot: up to +20%, Hunter's Mark: 3 s |
+| 45 | Steady Aim: -50%, Mobile Archer: 65%, Longshot: up to +30%, Hunter's Mark: 5 s, Quick Nock |
+| 50 | Hunter's Mark: 8 s, Ricochet |
+
+You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settings" />.
+Steady Aim, Longshot, Hunter's Mark and Ricochet need a **fully drawn** bow.
+
+### Steady Aim
+
+![Steady Aim](icons/steady_aim_on.png) Arrows spread less, so they land closer to where you aim. They still drop on the way.
+
+### Mobile Archer
+
+![Mobile Archer](icons/mobile_archer_on.png) You keep more of your walking speed while you draw: normally only 20%. You still can't sprint while drawing.
+
+### Longshot
+
+![Longshot](icons/longshot_on.png) More damage to enemies far away. The bonus starts at **15 blocks**, grows evenly and is full from **40 blocks** on. It doesn't raise the damage from Power.
+
+### Hunter's Mark
+
+![Hunter's Mark](icons/hunters_mark_on.png) A hostile mob you hit gets an orange outline that you also see through blocks. Only you see it. Another hit restarts the time.
+
+### Quick Nock
+
+![Quick Nock](icons/quick_nock_on.png) Killing a hostile mob with an arrow makes your **next shot** draw in 25% less time. Start drawing within 5 seconds and keep the bow in your hand. If you stop drawing without shooting, you keep the bonus.
+
+### Ricochet
+
+![Ricochet](icons/ricochet_on.png) A hit on a hostile mob has a **25% chance** to bounce to the nearest other hostile mob within 6 blocks, and from there to one more.
+The first bounce does 50% of the arrow's base damage, the second 25%. Power, Longshot, critical hits, Punch, Flame and potion effects don't count for bounces.
+
+* Each bounce that hits costs 1 durability. Kills give XP as usual.
+* It never goes through blocks, hits the same mob twice, or picks players, pets, Endermen or calm neutral mobs such as zombified piglins.
 
 ## With enchantments
 

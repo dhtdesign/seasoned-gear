@@ -22,6 +22,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * TRADER_GEAR_ADDED is saved on each wandering trader that already got its leveled gear, so it never gets more.
  * SUSPICIOUS_LOOT_TABLE is saved on suspicious sand and gravel that somebody started to brush.
  * THROWN_TRIDENT is saved on each trident a player throws.
+ * QUICK_NOCK_READY is on players whose next bow shot is faster.
  * GUARDIAN_BARRIER and CHESTPLATE_TIMERS are saved on each player, for the chestplate perks. They start over when you die.
  */
 public class ModAttachments {
@@ -83,6 +84,12 @@ public class ModAttachments {
             () -> AttachmentType.builder(() -> ThrownTridentPerks.NONE)
                     .serialize(ThrownTridentPerks.MAP_CODEC)
                     .sync(ThrownTridentPerks.STREAM_CODEC)
+                    .build());
+
+    /** True while Quick Nock makes the player's next bow shot faster (see tools/bow/BowPerkEvents). Sent to that player only, never saved. */
+    public static final Supplier<AttachmentType<Boolean>> QUICK_NOCK_READY = ATTACHMENTS.register("quick_nock_ready",
+            () -> AttachmentType.builder(() -> false)
+                    .sync((player, to) -> player == to, ByteBufCodecs.BOOL)
                     .build());
 
     /** The recharge time of Guardian and the cooldown of Last Stand. Only the server needs them. */

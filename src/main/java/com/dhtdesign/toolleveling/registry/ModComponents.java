@@ -196,6 +196,37 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Bows: false = that perk is switched off in Tool Settings. Missing or true = on (once the bow has unlocked it). See BowPerk. */
+    public static final Supplier<DataComponentType<Boolean>> STEADY_AIM =
+            COMPONENTS.registerComponentType("steady_aim", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> MOBILE_ARCHER =
+            COMPONENTS.registerComponentType("mobile_archer", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> LONGSHOT =
+            COMPONENTS.registerComponentType("longshot", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> HUNTERS_MARK =
+            COMPONENTS.registerComponentType("hunters_mark", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> QUICK_NOCK =
+            COMPONENTS.registerComponentType("quick_nock", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> RICOCHET =
+            COMPONENTS.registerComponentType("ricochet", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Axes: false = that perk is switched off in Tool Settings. Missing or true = on (once the axe has unlocked it). See AxePerk. */
     public static final Supplier<DataComponentType<Boolean>> TIMBER_SAVER =
             COMPONENTS.registerComponentType("timber_saver", builder -> builder

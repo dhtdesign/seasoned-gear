@@ -91,7 +91,7 @@ Tools:
 * [Trident](trident.md): Tidal Thrust (level 5), Storm Channel (15), Swift Return (25), Aqua Affinity (35) and Riptide Mastery (50)
 * [Armor: Night Vision on helmets, a Guardian barrier on chestplates, faster leggings, a double jump and a dash on boots](armor.md)
 * [Shield: Thorns](shield.md)
-* [Bow and Crossbow: faster draw and stronger arrows](bow.md)
+* [Bow and Crossbow](bow.md): faster draw and stronger arrows. Bows also get Steady Aim (level 5), Mobile Archer (15), Longshot (25), Hunter's Mark (35), Quick Nock (45) and Ricochet (50)
 
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 

@@ -772,7 +772,8 @@ public class ToolConfig {
     // ---------------- Bow and crossbow ----------------
 
     static { BUILDER.comment("Bows and crossbows level up too. No tiers and no upgrade, just their own level cap.",
-            "Levels ending in 5 give durability, levels ending in 0 give faster drawing.").push("bow"); }
+            "Levels ending in 5 give durability, levels ending in 0 give faster drawing.",
+            "Bows also have six special perks. Each can be switched off per bow with V.").push("bow"); }
 
     public static final ModConfigSpec.IntValue BOW_MAX_LEVEL = BUILDER
             .comment("Highest level a bow or crossbow can reach.")
@@ -805,6 +806,87 @@ public class ToolConfig {
     public static final ModConfigSpec.DoubleValue BOW_ORB_XP_SHARE = BUILDER
             .comment("Share of the XP orbs of a mob killed by your arrow that the bow absorbs (you get the rest). 0.05 = 5%.")
             .defineInRange("bowOrbXpShare", 0.05, 0.0, 1.0);
+
+    // The special perks of bows. Crossbows don't have them.
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> STEADY_AIM_LEVELS = BUILDER
+            .comment("Steady Aim: bow levels at which fully drawn arrows spread less. The first one unlocks it.")
+            .defineList("steadyAimLevels", List.of(5, 15, 25, 35, 45), () -> 5, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> STEADY_AIM_REDUCTION = BUILDER
+            .comment("How much of the random spread goes away, from each level above (not added up). Same order as steadyAimLevels. 0.50 = half, 1 = always exactly on the crosshair.")
+            .defineList("steadyAimReduction", List.of(0.10, 0.20, 0.30, 0.40, 0.50), () -> 0.10, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MOBILE_ARCHER_LEVELS = BUILDER
+            .comment("Mobile Archer: bow levels at which you walk faster while drawing. The first one unlocks it.")
+            .defineList("mobileArcherLevels", List.of(15, 30, 45), () -> 15, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> MOBILE_ARCHER_SPEED = BUILDER
+            .comment("Share of your normal walking speed you keep while drawing, from each level above (not added up). Same order as mobileArcherLevels.",
+                    "Without the perk it is 0.20. 1 = no slowdown. You never sprint while drawing.")
+            .defineList("mobileArcherSpeed", List.of(0.35, 0.50, 0.65), () -> 0.35, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> LONGSHOT_LEVELS = BUILDER
+            .comment("Longshot: bow levels at which fully drawn arrows do more damage to enemies far away. The first one unlocks it.")
+            .defineList("longshotLevels", List.of(25, 35, 45), () -> 25, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> LONGSHOT_DAMAGE = BUILDER
+            .comment("The most extra damage, from each level above (not added up). Same order as longshotLevels. 0.30 = +30%.",
+                    "It never raises the extra damage of Power.")
+            .defineList("longshotDamage", List.of(0.10, 0.20, 0.30), () -> 0.10, o -> o instanceof Number);
+
+    public static final ModConfigSpec.DoubleValue LONGSHOT_MIN_DISTANCE = BUILDER
+            .comment("Longshot: distance in blocks at which the extra damage starts. From here it grows evenly up to longshotMaxDistance.")
+            .defineInRange("longshotMinDistance", 15.0, 0.0, 500.0);
+
+    public static final ModConfigSpec.DoubleValue LONGSHOT_MAX_DISTANCE = BUILDER
+            .comment("Longshot: distance in blocks at which the extra damage reaches its maximum.")
+            .defineInRange("longshotMaxDistance", 40.0, 0.0, 500.0);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> HUNTERS_MARK_LEVELS = BUILDER
+            .comment("Hunter's Mark: bow levels at which fully drawn hits outline hostile mobs for longer. The first one unlocks it.")
+            .defineList("huntersMarkLevels", List.of(35, 45, 50), () -> 35, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> HUNTERS_MARK_SECONDS = BUILDER
+            .comment("How many seconds the outline stays, from each level above (not added up). Same order as huntersMarkLevels.")
+            .defineList("huntersMarkSeconds", List.of(3.0, 5.0, 8.0), () -> 3.0, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue QUICK_NOCK_LEVEL = BUILDER
+            .comment("Bow level that unlocks Quick Nock: killing a hostile mob with an arrow makes the next draw shorter.")
+            .defineInRange("quickNockLevel", 45, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue QUICK_NOCK_REDUCTION = BUILDER
+            .comment("Quick Nock: how much shorter the next draw is, after the normal draw speed bonus. 0.25 = 25% shorter.")
+            .defineInRange("quickNockReduction", 0.25, 0.0, 0.9);
+
+    public static final ModConfigSpec.DoubleValue QUICK_NOCK_SECONDS = BUILDER
+            .comment("Quick Nock: how many seconds you have to start drawing.")
+            .defineInRange("quickNockSeconds", 5.0, 0.1, 600.0);
+
+    public static final ModConfigSpec.IntValue QUICK_NOCK_MIN_DRAW_TICKS = BUILDER
+            .comment("Quick Nock never makes a full draw shorter than this (20 ticks = 1 second).")
+            .defineInRange("quickNockMinDrawTicks", 5, 1, 20);
+
+    public static final ModConfigSpec.IntValue RICOCHET_LEVEL = BUILDER
+            .comment("Bow level that unlocks Ricochet: a fully drawn hit on a hostile mob can bounce to other hostile mobs nearby.")
+            .defineInRange("ricochetLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue RICOCHET_CHANCE = BUILDER
+            .comment("Ricochet: chance per shot. 0.25 = 25%. Later bounces of the same shot need no luck, only another mob.")
+            .defineInRange("ricochetChance", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue RICOCHET_RADIUS = BUILDER
+            .comment("Ricochet: how many blocks away the next mob can be.")
+            .defineInRange("ricochetRadius", 6.0, 0.5, 32.0);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> RICOCHET_DAMAGE = BUILDER
+            .comment("Ricochet: damage of each bounce as a share of the first hit. The number of values is the most bounces per shot.",
+                    "The first hit counts here without Power, Longshot and the random critical bonus.")
+            .defineList("ricochetDamage", List.of(0.50, 0.25), () -> 0.50, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue RICOCHET_DURABILITY = BUILDER
+            .comment("Ricochet: durability for each bounce that hits. Unbreaking still helps.")
+            .defineInRange("ricochetDurability", 1, 0, 100);
 
     static { BUILDER.pop(); }
 
@@ -1456,6 +1538,30 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue RIPTIDE_MASTERY_ENABLED = BUILDER
             .comment("Trident Riptide Mastery (level 50). false = normal Riptide launches and durability cost.")
             .define("riptideMasteryEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue STEADY_AIM_ENABLED = BUILDER
+            .comment("Bow Steady Aim (level 5+). false = arrows spread as normal.")
+            .define("steadyAimEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue MOBILE_ARCHER_ENABLED = BUILDER
+            .comment("Bow Mobile Archer (level 15+). false = drawing slows you as normal.")
+            .define("mobileArcherEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue LONGSHOT_ENABLED = BUILDER
+            .comment("Bow Longshot (level 25+). false = distance makes no difference to the damage.")
+            .define("longshotEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue HUNTERS_MARK_ENABLED = BUILDER
+            .comment("Bow Hunter's Mark (level 35+). false = hits don't outline mobs.")
+            .define("huntersMarkEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue QUICK_NOCK_ENABLED = BUILDER
+            .comment("Bow Quick Nock (level 45+). false = kills don't make the next draw shorter.")
+            .define("quickNockEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue RICOCHET_ENABLED = BUILDER
+            .comment("Bow Ricochet (level 50). false = arrows never bounce.")
+            .define("ricochetEnabled", true);
 
     public static final ModConfigSpec.BooleanValue QUICK_CAST_ENABLED = BUILDER
             .comment("Fishing rod Quick Cast (level 5+). false = the bobber flies at the normal speed.")

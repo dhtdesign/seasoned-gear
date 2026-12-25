@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
+import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
@@ -228,6 +229,11 @@ public class ToolProgression {
     /** A leveling bow or crossbow. */
     public static boolean isBow(ItemStack stack) {
         return isIn(BOW_TIERS, stack) || isIn(CROSSBOW_TIERS, stack);
+    }
+
+    /** A leveling bow, not a crossbow: only these have the special perks in BowPerk. */
+    public static boolean isNormalBow(ItemStack stack) {
+        return isIn(BOW_TIERS, stack);
     }
 
     /** Bows/crossbows: how much faster they draw (1.0 = normal), from the perks at levels ending in 0. */
@@ -606,6 +612,7 @@ public class ToolProgression {
         if (isTrident(stack)) {
             for (TridentPerk perk : TridentPerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
+        if (isNormalBow(stack)) message += BowPerk.levelUpMessages(oldLevel, level);
         if (isFishingRod(stack)) {
             for (FishingPerk perk : FishingPerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
@@ -889,6 +896,9 @@ public class ToolProgression {
             if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
         for (TridentPerk perk : TridentPerk.values()) {
+            if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
+        }
+        for (BowPerk perk : BowPerk.values()) {
             if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
         if (isArmor(stack) && armorHealth(level) > 0) {

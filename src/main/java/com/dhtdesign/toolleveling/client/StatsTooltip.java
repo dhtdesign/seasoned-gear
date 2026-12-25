@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.armor.helmet.Helmet;
 import com.dhtdesign.toolleveling.armor.leggings.Leggings;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
+import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingEvents;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
@@ -313,6 +314,9 @@ public class StatsTooltip {
         }
         for (TridentPerk perk : TridentPerk.values()) {
             if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isReady(stack) ? "_on" : "_off")), perk.iconText(stack)));
+        }
+        for (BowPerk perk : BowPerk.values()) {
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
         }
         for (FishingPerk perk : FishingPerk.values()) {
             if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));

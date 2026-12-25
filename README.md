@@ -100,7 +100,7 @@ At the top level, hold the item in your main hand and the material in your offha
 | [Sword](#sword) | Killing mobs | +25% durability | +20% damage and swing speed | Wide Sweep (10), Executioner (20), Battle Frenzy (30), Finishing Blow (40), Lifesteal (netherite) |
 | [Spear](#spear) | Killing mobs | +25% durability | +20% damage and swing speed | Extended Reach (15), Impale (25), Armor Piercer (35), Relentless Charge (50) |
 | [Trident](#trident) | Killing mobs | +25% durability | +20% damage | Tidal Thrust (5), Storm Channel (15), Swift Return (25), Aqua Affinity (35), Riptide Mastery (50) |
-| [Bow, crossbow](#bow-and-crossbow) | Killing mobs with arrows | +25% durability | +20% draw speed, +15% arrow damage | None |
+| [Bow, crossbow](#bow-and-crossbow) | Killing mobs with arrows | +25% durability | +20% draw speed, +15% arrow damage | Bow only: Steady Aim (5), Mobile Archer (15), Longshot (25), Hunter's Mark (35), Quick Nock (45), Ricochet (50) |
 | [Shield](#shield) | Blocking, killing mobs | +25% durability | None | Thorns (30) |
 | [Armor](#armor) | Damage taken, killing mobs | +25% durability | +5% armor, +2% toughness | Each piece has its own |
 
@@ -297,6 +297,24 @@ Kills in melee, with a throw and with Riptide all count. The damage perks raise 
 - The arrow damage perks multiply each other: 6 damage becomes 6.9, then 7.9, up to 12.1 at level 50. They don't raise the extra damage from Power.
 - The draw speed perk also makes crossbows load faster, down to 0.25 seconds.
 - XP goes to the bow that shot the arrow, also when you hold something else by then.
+
+Bows also have six special perks. Crossbows don't.
+
+| Perk | Level 5 | 15 | 25 | 30 | 35 | 45 | 50 |
+|---|---|---|---|---|---|---|---|
+| Steady Aim | 10% | 20% | 30% | | 40% | 50% | |
+| Mobile Archer | | 35% | | 50% | | 65% | |
+| Longshot | | | +10% | | +20% | +30% | |
+| Hunter's Mark | | | | | 3 s | 5 s | 8 s |
+| Quick Nock | | | | | | Yes | |
+| Ricochet | | | | | | | Yes |
+
+- **Steady Aim:** fully drawn arrows spread that much less.
+- **Mobile Archer:** the share of your walking speed you keep while drawing (normally 20%). You still can't sprint.
+- **Longshot:** extra damage for fully drawn arrows. It starts at 15 blocks, grows evenly and is full from 40 blocks on. Never raises the damage from Power.
+- **Hunter's Mark:** a fully drawn hit outlines a hostile mob, also behind blocks. Only you see it.
+- **Quick Nock:** killing a hostile mob with an arrow makes your next draw 25% shorter, for 5 seconds and one shot, down to 0.25 seconds.
+- **Ricochet:** a fully drawn hit on a hostile mob has a 25% chance to bounce to another one within 6 blocks, and then to one more, for 50% and 25% of the arrow's base damage. Each bounce that hits costs 1 durability. It skips players, pets, Endermen and calm neutral mobs.
 
 ### Shield
 
@@ -522,7 +540,8 @@ Press **V** to open it. Click a name or its icon to switch it: a colored icon is
 | Sword | All five perks, Void Filter, Magnet |
 | Spear | All four perks |
 | Trident | All five perks, Riptide / Loyalty |
-| Bow, crossbow | Void Filter. Crossbows with both: Sniper / Multishot |
+| Bow | All six perks, Void Filter |
+| Crossbow | Void Filter. With both on it: Sniper / Multishot |
 | Chestplate | All three perks, Elytra Flight, Creative Flight |
 | Boots | All five perks |
 
@@ -588,6 +607,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Sword | `wideSweepEnabled`, `executionerEnabled`, `battleFrenzyEnabled`, `finishingBlowEnabled`, `lifestealEnabled` |
 | Spear | `extendedReachEnabled`, `impaleEnabled`, `armorPiercerEnabled`, `relentlessChargeEnabled` |
 | Trident | `tidalThrustEnabled`, `stormChannelEnabled`, `swiftReturnEnabled`, `aquaAffinityEnabled`, `riptideMasteryEnabled` |
+| Bow | `steadyAimEnabled`, `mobileArcherEnabled`, `longshotEnabled`, `huntersMarkEnabled`, `quickNockEnabled`, `ricochetEnabled` |
 | Shield | `shieldThornsEnabled` |
 | Helmet | `nightVisionEnabled`, `helmetImmunityEnabled` |
 | Chestplate | `environmentalProtectionEnabled`, `guardianEnabled`, `lastStandEnabled` |
@@ -746,6 +766,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `axe/Reforestation.java` | Reforestation: keeping saplings back and replanting |
 | `axe/PlacedLogs.java` | Remembers which logs players placed |
 | `bow/BowEvents.java` | Bow/crossbow XP, faster drawing, low durability warning, broken state |
+| `bow/BowPerk.java` | The six bow perks: unlock levels, switches, texts |
+| `bow/BowPerkEvents.java` | What Steady Aim, Longshot, Hunter's Mark, Quick Nock and Ricochet do |
+| `bow/RicochetArrow.java` | The arrow that bounces to the next mob |
 | `brush/BrushEvents.java` | Brush XP, faster brushing, extra items (Hidden Relics, Ancient Discovery), broken state |
 | `brush/BrushPerk.java` | The five brush perks: unlock levels, switches, texts |
 | `brush/ArtifactHunterLoot.java` | Artifact Hunter: rarer finds in suspicious blocks |
@@ -825,6 +848,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `axe/BarkStripperOutline.java` | Shows the logs Bark Stripper will strip, with the same outline |
 | `boots/BootsMovement.java` | Air Step and Windrunner themselves: the keys, the second jump and the dash |
 | `brush/ArchaeologistsEye.java` | The outline around nearby suspicious blocks |
+| `bow/HunterMarkOutline.java` | Draws the outline of Hunter's Mark |
+| `bow/MobileArcher.java` | Mobile Archer: faster walking while drawing |
 | `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
 | `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
 | `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket |
@@ -857,6 +882,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
 | `quiver/QuiverPayload.java` | Tells the server which arrow you picked in the quiver's radial menu |
 | `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |
+| `bow/HunterMarkPayload.java` | Tells the archer which mob to outline (Hunter's Mark) |
 | `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
 | `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
 | `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |

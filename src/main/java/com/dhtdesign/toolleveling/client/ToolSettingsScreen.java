@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.network.ToolSettingPayload;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
+import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
@@ -59,6 +60,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  *   sword: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow, Lifesteal
  *   spear: Extended Reach, Impale, Armor Piercer, Relentless Charge
  *   trident: Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery, Riptide / Loyalty switch
+ *   bow: Steady Aim, Mobile Archer, Longshot, Hunter's Mark, Quick Nock, Ricochet
  *   fishing rod: Quick Cast, Bountiful Catch, Lure Master, Deep Angler, Treasure Sense, Shipwreck Treasure
  *   brush: Careful Excavation, Archaeologist's Eye, Hidden Relics, Artifact Hunter, Ancient Discovery
  *   chestplate: Environmental Protection, Guardian, Last Stand, Elytra Flight (with the card), elytra or creative flight (with the Creative Flight card)
@@ -144,6 +146,7 @@ public class ToolSettingsScreen extends Screen {
         return ToolProgression.isPickaxe(stack) || ToolProgression.isAxe(stack) || ToolProgression.isShovel(stack)
                 || ToolProgression.isHoe(stack) || ToolProgression.isShears(stack) || ToolProgression.isMeleeWeapon(stack)
                 || ToolProgression.isFishingRod(stack) || ToolProgression.isBrush(stack) || ToolProgression.isTrident(stack)
+                || ToolProgression.isNormalBow(stack)
                 || AreaMiner.hasUpgrade(stack) || AutoSmelt.hasUpgrade(stack)
                 || VoidFilter.hasUpgrade(stack) || Magnet.hasUpgrade(stack)
                 || Sniper.canSwitch(stack) || ChestplatePerk.hasSettings(stack) || BootsPerk.isBoots(stack);
@@ -207,7 +210,7 @@ public class ToolSettingsScreen extends Screen {
                         case BREAK -> cornerButton("Break",
                                 "Hedge Trimmer breaks plants normally: seeds from grass, saplings from leaves. Click to "
                                         + (HedgeTrimmer.canVoidDrops(stack) ? "destroy the drops instead: up to " + ToolConfig.HEDGE_TRIMMER_VOID_MAX_BLOCKS.get()
-                                                + " blocks at once, and extra blocks cost hunger." : "shear them again."), next);
+                                        + " blocks at once, and extra blocks cost hunger." : "shear them again."), next);
                         case VOID -> cornerButton("Void",
                                 "Everything Hedge Trimmer cuts is destroyed. Extra blocks cost hunger. Click to shear again.", next);
                     };
@@ -239,6 +242,13 @@ public class ToolSettingsScreen extends Screen {
             }
             // Riptide / Loyalty: locked unless the trident holds both.
             cells.add(new EnchantCell(EnchantSwitch.canSwitch(stack)));
+        } else if (ToolProgression.isNormalBow(stack)) {
+            for (BowPerk perk : BowPerk.values()) {
+                addCell(perk.displayName, perk.icon, ToolSettingPayload.bowPerk(perk),
+                        () -> perk.isOn(held()),
+                        perk.isUnlocked(stack),
+                        !perk.allowed() ? "Turned off on this server." : "Unlocks at bow level " + perk.unlockLevel() + ".");
+            }
         } else if (ToolProgression.isFishingRod(stack)) {
             for (FishingPerk perk : FishingPerk.values()) {
                 addCell(perk.displayName, perk.icon, ToolSettingPayload.fishingPerk(perk),
@@ -327,10 +337,11 @@ public class ToolSettingsScreen extends Screen {
                             : "Needs the Auto Smelt Card (found in bastion chests).");
         }
 
-        // Void Filter: any tool with the card, and shown locked on leveling pickaxes, axes, shovels, hoes, shears, swords and fishing rods.
+        // Void Filter: any tool with the card, and shown locked on leveling pickaxes, axes, shovels, hoes, shears, swords, bows and fishing rods.
         if (VoidFilter.hasUpgrade(stack) || ToolProgression.isPickaxe(stack) || ToolProgression.isAxe(stack)
                 || ToolProgression.isShovel(stack) || ToolProgression.isHoe(stack)
-                || ToolProgression.isShears(stack) || ToolProgression.isSword(stack) || ToolProgression.isFishingRod(stack)) {
+                || ToolProgression.isShears(stack) || ToolProgression.isSword(stack) || ToolProgression.isNormalBow(stack)
+                || ToolProgression.isFishingRod(stack)) {
             boolean unlocked = VoidFilter.hasUpgrade(stack) && ToolConfig.VOID_FILTER_ENABLED.get();
             addCell("Void Filter", "void_filter", ToolSettingPayload.VOID_FILTER,
                     () -> VoidFilter.isOn(held()), unlocked,
@@ -456,12 +467,13 @@ public class ToolSettingsScreen extends Screen {
         ItemStack stack = held();
         boolean rod = ToolProgression.isFishingRod(stack);
         boolean trident = ToolProgression.isTrident(stack);
+        boolean bow = ToolProgression.isNormalBow(stack);
         drawCentered(graphics, ChestplatePerk.hasSettings(stack) ? "Chestplate Settings"
-                        : BootsPerk.isBoots(stack) ? "Boots Settings" : rod ? "Fishing Rod Settings" : trident ? "Trident Settings" : title.getString(),
+                        : BootsPerk.isBoots(stack) ? "Boots Settings" : rod ? "Fishing Rod Settings" : trident ? "Trident Settings" : bow ? "Bow Settings" : title.getString(),
                 panelTop + PADDING);
         graphics.item(stack, width / 2 - 8, panelTop + PADDING + 11);
         // A very long (renamed) tool name is cut off at the edge of the window.
-        String level = rod || trident ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
+        String level = rod || trident || bow ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
         drawCentered(graphics, font.plainSubstrByWidth(stack.getHoverName().getString(), panelWidth - 2 * PADDING - font.width(level)) + level,
                 panelTop + PADDING + 30);
     }

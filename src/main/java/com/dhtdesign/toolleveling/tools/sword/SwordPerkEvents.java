@@ -165,8 +165,8 @@ public class SwordPerkEvents {
         return ToolProgression.isSword(player.getMainHandItem()) ? player : null;
     }
 
-    /** Monsters, not animals, villagers or players. */
-    private static boolean isHostile(LivingEntity entity) {
+    /** Monsters, not animals, villagers or players. The bow perks use it too. */
+    public static boolean isHostile(LivingEntity entity) {
         return entity instanceof Enemy || entity.getType().getCategory() == MobCategory.MONSTER;
     }
 

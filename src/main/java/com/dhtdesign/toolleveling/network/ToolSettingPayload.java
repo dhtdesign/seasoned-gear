@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.axe.BarkStripper;
+import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
@@ -84,6 +85,13 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     /** The five trident perks: 60 to 64, in the order of TridentPerk. */
     private static final int FIRST_TRIDENT_PERK = 60;
 
+    /** The six bow perks: 65 to 70, in the order of BowPerk. */
+    private static final int FIRST_BOW_PERK = 65;
+
+    public static int bowPerk(BowPerk perk) {
+        return FIRST_BOW_PERK + perk.ordinal();
+    }
+
     public static int tridentPerk(TridentPerk perk) {
         return FIRST_TRIDENT_PERK + perk.ordinal();
     }
@@ -163,6 +171,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                     }
                     for (TridentPerk perk : TridentPerk.values()) {
                         if (payload.setting() == tridentPerk(perk)) perk.toggle(player);
+                    }
+                    for (BowPerk perk : BowPerk.values()) {
+                        if (payload.setting() == bowPerk(perk)) perk.toggle(player);
                     }
                     for (FishingPerk perk : FishingPerk.values()) {
                         if (payload.setting() == fishingPerk(perk)) perk.toggle(player);

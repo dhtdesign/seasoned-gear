@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  *   bowDamageBonus (15%) more damage, each milestone on top of the last (6 -> 6.9 -> 7.9 ...).
  *   The extra damage from Power isn't raised by this (bowPowerPerkShare), or bows would hit far harder than crossbows.
  * - Broken at a few uses left: it can't be drawn until repaired. Every shot at 10% durability or less shows a warning.
+ * The special perks of bows (not crossbows) are in BowPerk and BowPerkEvents.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class BowEvents {
@@ -42,10 +43,15 @@ public class BowEvents {
      * One map for each side: in singleplayer both run in the same game and see the same player as equal, so in one shared
      * map every tick would be counted twice.
      */
-    private static final Map<LivingEntity, Integer> CLIENT_DRAW_TICKS = new WeakHashMap<>();
-    private static final Map<LivingEntity, Integer> SERVER_DRAW_TICKS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Draw> CLIENT_DRAW_TICKS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Draw> SERVER_DRAW_TICKS = new WeakHashMap<>();
 
-    private static Map<LivingEntity, Integer> drawTicks(LivingEntity entity) {
+    /** ticks = real ticks since the draw started, extra = ticks that Quick Nock added on top of the normal draw speed. */
+    private record Draw(int ticks, double extra) {
+        static final Draw START = new Draw(0, 0);
+    }
+
+    private static Map<LivingEntity, Draw> drawTicks(LivingEntity entity) {
         return entity.level().isClientSide() ? CLIENT_DRAW_TICKS : SERVER_DRAW_TICKS;
     }
 
@@ -69,7 +75,7 @@ public class BowEvents {
             }
             return;
         }
-        drawTicks(event.getEntity()).put(event.getEntity(), 0);
+        drawTicks(event.getEntity()).put(event.getEntity(), Draw.START);
     }
 
     /**
@@ -79,15 +85,19 @@ public class BowEvents {
     @SubscribeEvent
     public static void onDrawTick(LivingEntityUseItemEvent.Tick event) {
         ItemStack stack = event.getItem();
+        if (!ToolProgression.isBow(stack)) return;
         float multiplier = ToolProgression.drawSpeedMultiplier(stack, event.getEntity());
-        if (multiplier <= 1.0f) return;
         LivingEntity entity = event.getEntity();
-        int real = drawTicks(entity).getOrDefault(entity, 0) + 1;
-        drawTicks(entity).put(entity, real);
+        // Quick Nock can start in the middle of a draw: then only the rest of it gets faster.
+        double speed = BowPerkEvents.quickNockSpeed(entity, stack, multiplier);
+        Draw before = drawTicks(entity).getOrDefault(entity, Draw.START);
+        Draw draw = new Draw(before.ticks() + 1, before.extra() + speed - multiplier);
+        drawTicks(entity).put(entity, draw);
+        if (multiplier <= 1.0f && draw.extra() <= 0) return; // normal speed
 
         int useDuration = stack.getUseDuration(entity);
         int counted = useDuration - event.getDuration();      // ticks Minecraft thinks have passed
-        int wanted = (int) Math.floor(real * multiplier);     // ticks that should have passed at the faster speed
+        int wanted = (int) Math.floor(draw.ticks() * multiplier + draw.extra()); // ticks that should have passed at the faster speed
         if (wanted > counted) {
             event.setDuration(Math.max(1, useDuration - wanted));
         }
@@ -105,6 +115,7 @@ public class BowEvents {
         ItemStack bow = ItemStack.EMPTY;
         ServerPlayer player = null;
         int cost = 1;
+        if (event.getEntity() instanceof RicochetArrow) return; // costs durability when it hits, see BowPerkEvents
         if (event.getEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof ServerPlayer owner) {
             player = owner;
             bow = shotFrom(owner, arrow.getWeaponItem());
@@ -146,6 +157,7 @@ public class BowEvents {
     @SubscribeEvent
     public static void onArrowSpawn(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || event.loadedFromDisk()) return; // only freshly shot arrows
+        if (event.getEntity() instanceof RicochetArrow) return; // knows its bow and its damage already
         if (!(event.getEntity() instanceof AbstractArrow arrow) || !(arrow.getOwner() instanceof Player player)) return;
         ItemStack weapon = arrow.getWeaponItem();
         if (weapon == null || !ToolProgression.isBow(weapon)) return;
@@ -155,10 +167,15 @@ public class BowEvents {
         if (multiplier > 1.0) ARROW_MULTIPLIER.put(arrow, multiplier);
     }
 
+    /** A Ricochet bounce: this bow gets the XP. */
+    static void rememberBow(RicochetArrow arrow, ItemStack bow) {
+        ARROW_BOW.put(arrow, bow);
+    }
+
     /** The bow/crossbow that shot this arrow, if the player still has it. EMPTY = not shot from a leveling bow (a trident), or put away. */
-    private static ItemStack bowOf(Player player, Entity direct) {
+    static ItemStack bowOf(Player player, Entity direct) {
         if (!(direct instanceof AbstractArrow arrow)) return ItemStack.EMPTY;
-        ItemStack weapon = arrow.getWeaponItem();
+        ItemStack weapon = arrow instanceof RicochetArrow bounce ? bounce.shotWith() : arrow.getWeaponItem();
         if (weapon == null || !ToolProgression.isBow(weapon)) return ItemStack.EMPTY;
 
         ItemStack shotWith = ARROW_BOW.get(arrow);
@@ -183,14 +200,17 @@ public class BowEvents {
         return ItemStack.isSameItem(stack, weapon) && stack.getTagEnchantments().equals(weapon.getTagEnchantments());
     }
 
-    /** When such an arrow hits: multiply the damage, but not the part that comes from Power. */
+    /** When such an arrow hits: multiply the damage, but not the part that comes from Power. Longshot never raises that part. */
     @SubscribeEvent
     public static void onArrowHit(LivingDamageEvent.Pre event) {
         Entity direct = event.getSource().getDirectEntity();
         if (direct == null) return;
-        Double multiplier = ARROW_MULTIPLIER.get(direct);
-        if (multiplier == null) return;
-        double total = ToolProgression.arrowDamageMultiplier(multiplier, enchantDamage(direct, event));
+        double multiplier = ARROW_MULTIPLIER.getOrDefault(direct, 1.0);
+        double longshot = BowPerkEvents.longshotBonus(direct, event.getEntity());
+        if (multiplier <= 1.0 && longshot <= 0) return;
+        double enchantDamage = enchantDamage(direct, event);
+        double total = ToolProgression.arrowDamageMultiplier(multiplier, enchantDamage)
+                + longshot * multiplier * ToolProgression.ARROW_BASE_DAMAGE / (ToolProgression.ARROW_BASE_DAMAGE + Math.max(0, enchantDamage));
         event.setNewDamage((float) (event.getNewDamage() * total));
     }
 
