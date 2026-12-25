@@ -25,7 +25,7 @@ All numbers below are the defaults. A server or modpack can change them.
 - [How leveling works](#how-leveling-works)
 - [All gear at a glance](#all-gear-at-a-glance)
 - [Tools](#tools): [pickaxe](#pickaxe), [axe](#axe), [shovel](#shovel), [hoe](#hoe), [fishing rod](#fishing-rod), [shears](#shears), [brush](#brush)
-- [Combat](#combat): [sword](#sword), [spear](#spear), [trident](#trident), [bow and crossbow](#bow-and-crossbow), [shield](#shield), [armor](#armor)
+- [Combat](#combat): [sword](#sword), [spear](#spear), [trident](#trident), [bow and crossbow](#bow-and-crossbow), [shield](#shield), [armor](#armor), [other gear](#other-gear)
 - [Upgrade cards](#upgrade-cards)
 - [Items](#items): [repair kits](#repair-kits), [Tool Belt](#tool-belt), [Utility Toolkit](#utility-toolkit), [Quiver](#quiver), [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket), [Potion Vial and Elixir](#potion-vial-and-elixir), [Mastery Tome](#mastery-tome), [Ancient Tome](#ancient-tome)
 - [Changes to the world and vanilla items](#changes-to-the-world-and-vanilla-items)
@@ -62,7 +62,7 @@ The material decides the highest level. Every item starts at level 0, also a cra
 | Netherite | 50 | 12,047 | |
 
 - Tridents, bows, crossbows, shields, fishing rods, shears and brushes have no materials. They go from 0 to 50.
-- Wooden, golden and chainmail items don't level. Several upgrade cards do fit on them.
+- Wooden, golden and chainmail items, and gear from other mods, have no materials to climb either. They go from 0 to 50 with fewer bonuses: see [Other gear](#other-gear).
 - The first level costs 21 XP, and each next one costs 8% more. Swords, spears and tridents need 50% more XP per level.
 - XP amounts that aren't whole numbers are rounded by chance: 0.2 XP is a 20% chance of 1 XP.
 
@@ -103,6 +103,7 @@ At the top level, hold the item in your main hand and the material in your offha
 | [Bow, crossbow](#bow-and-crossbow) | Killing mobs with arrows | +25% durability | +20% draw speed, +15% arrow damage | Bow only: Steady Aim (5), Mobile Archer (15), Longshot (25), Hunter's Mark (35), Quick Nock (45), Ricochet (50) |
 | [Shield](#shield) | Blocking, killing mobs | +25% durability | None | Thorns (30) |
 | [Armor](#armor) | Damage taken, killing mobs | +25% durability | +5% armor, +2% toughness | Each piece has its own |
+| [Other gear](#other-gear) | Mining, digging, chopping, killing mobs, damage taken | +25% durability | Armor only: +5% armor, +2% toughness | None |
 
 ## Tools
 
@@ -355,6 +356,19 @@ Bows also have six special perks. Crossbows don't.
 - **The jump key in the air:** the first press is Air Step, the next one opens an elytra. With Air Step off, the first press opens it.
 - **Extra hearts** are switched off by default. With `armorHealthEnabled` set to `true`, each piece gives +1 heart at level 30, +1 at 40 and +0.5 at 50.
 
+### Other gear
+
+Every other tool, weapon and armor piece with durability goes from level 0 to 50: gear from **other mods**, and wood, gold, chainmail, maces, turtle helmets and elytra. There are no special perks and nothing to upgrade to.
+
+- **Bonuses at level 50:** +125% durability, and on armor +25% armor and +10% toughness.
+- **XP for tools and weapons** depends on what you do, not on the kind of tool, so hammers and tools that are several tools in one work too. Natural ores, stone, logs, shovel blocks and ripe crops, and mobs you kill by hitting them, give the same XP as for the pickaxe, axe, shovel, hoe and sword.
+- **XP for armor**, and the repair on every level, work like all [armor](#armor).
+- **Broken** at 2 uses left like everything else, so it never disappears. An elytra stops at 1, like in Minecraft.
+- **Not included:** bows, shields, fishing rods and brushes from other mods, and items without durability.
+- **Leave gear out** with `otherGearBlacklist` in the config: a mod ID (`somemod`) for a whole mod, an item ID (`somemod:big_hammer`) for one item. Useful for mods whose tools have their own levels. `minecraft` leaves out wood, gold and the rest. `otherGearEnabled` turns all of it off.
+
+Example: `/toolleveling config set otherGearBlacklist somemod,othermod:big_hammer`
+
 ## Upgrade cards
 
 In a smithing table, put the **Upgrade Smithing Template** in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments. An item can hold several different cards, but only one of each.
@@ -581,6 +595,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Section | What you can change there |
 |---|---|
 | `leveling` | XP for the first level, how fast it grows, the top level of each material |
+| `otherGear` | Leveling of gear from other mods, wood, gold and so on: on/off, top level, blacklist |
 | `perks` | The normal durability and speed bonuses |
 | `upgrade` | The material and amount for each upgrade |
 | `durability` | When the low durability warning and the broken state start |
@@ -740,6 +755,12 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
 
+**`mixin/`**
+
+| File | What it does |
+|---|---|
+| `ItemStackMixin.java` | The only change inside Minecraft's own code: other gear stops wearing at its broken point. Listed in `toolleveling.mixins.json` |
+
 **`registry/`**
 
 | File | What it does |
@@ -760,6 +781,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
 | `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres`, `StoneMining` and `PlacedVines` share |
 | `PlacedBlockEvents.java` | Keeps that list right when a piston moves placed blocks or a new tree grows |
+| `othergear/OtherGear.java` | Gear from other mods, wood, gold and so on: which items level, the blacklist, and the broken point |
+| `othergear/OtherGearEvents.java` | Its XP from blocks, and what a broken one can't do |
 | `axe/Lumberjack.java` | Axe Lumberjack (tree felling and leaf clearing) |
 | `axe/BarkStripper.java` | Axe Bark Stripper: which logs, stripping, durability |
 | `axe/AxePerk.java` | The four forestry perks: unlock levels, switches, texts |

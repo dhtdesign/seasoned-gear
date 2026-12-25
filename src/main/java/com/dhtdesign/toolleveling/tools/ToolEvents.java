@@ -5,6 +5,8 @@ import com.dhtdesign.toolleveling.tools.axe.Forestry;
 import com.dhtdesign.toolleveling.tools.axe.Lumberjack;
 import com.dhtdesign.toolleveling.tools.axe.PlacedLogs;
 import com.dhtdesign.toolleveling.tools.hoe.HoeEvents;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGearEvents;
 import com.dhtdesign.toolleveling.tools.pick.PlacedOres;
 import com.dhtdesign.toolleveling.tools.pick.StoneMining;
 import com.dhtdesign.toolleveling.tools.pick.VeinMiner;
@@ -127,6 +129,10 @@ public class ToolEvents {
             if (ShearsEvents.isNaturalCutting(level, event.getPos(), state)) {
                 addPartialXp(player, held, ToolConfig.SHEARS_XP_PER_BLOCK.get());
             }
+
+        } else if (OtherGear.isTool(held)) {
+            // Gear from other mods, wood, gold ...: the block decides the XP.
+            OtherGearEvents.onMined(player, held, event, naturalLog);
         }
     }
 
@@ -156,6 +162,10 @@ public class ToolEvents {
     public static void onBreakBlock(BreakBlockEvent event) {
         if (event.isCanceled()) return;
         ItemStack held = event.getPlayer().getMainHandItem();
+        if (OtherGear.isTool(held)) { // its warnings come from OtherGear.limitDamage
+            if (ToolProgression.isBroken(held)) event.setCanceled(true);
+            return;
+        }
         if (!ToolProgression.isPickaxe(held) && !ToolProgression.isAxe(held)
                 && !ToolProgression.isShovel(held) && !ToolProgression.isHoe(held) && !ToolProgression.isSword(held)
                 && !ToolProgression.isShears(held) && !ToolProgression.isTrident(held)) return;
@@ -179,7 +189,7 @@ public class ToolEvents {
         if (event.isCanceled() || event.getUsePhase() != UseItemOnBlockEvent.UsePhase.ITEM_AFTER_BLOCK) return;
         ItemStack stack = event.getItemStack();
         if (!ToolProgression.isShovel(stack) && !ToolProgression.isAxe(stack) && !ToolProgression.isHoe(stack)
-                && !ToolProgression.isShears(stack)) return;
+                && !ToolProgression.isShears(stack) && !OtherGear.isTool(stack)) return;
         if (!ToolProgression.isBroken(stack)) return;
         // PASS = do nothing with this tool, but the offhand and sneak + right-click upgrading still work.
         event.cancelWithResult(InteractionResult.PASS);

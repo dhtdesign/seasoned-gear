@@ -3,10 +3,12 @@ package com.dhtdesign.toolleveling.armor;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +44,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  * - Levels 30/40/50: +1, +1, +0.5 hearts of max health per piece. Switched off by default (armorHealthEnabled).
  * - Broken at a few uses left instead of disappearing: a broken piece gives no protection until repaired,
  *   and its enchantments stop working too.
+ * Armor without tiers (see OtherGear), like gold, chainmail and armor from other mods, does all of this too, but has no hearts and no perks.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ArmorEvents {
@@ -51,7 +54,7 @@ public class ArmorEvents {
         List<ItemStack> worn = new ArrayList<>();
         for (ArmorPiece piece : ArmorPiece.all()) {
             ItemStack stack = player.getItemBySlot(piece.slot());
-            if (ArmorPiece.of(stack) != piece || ToolProgression.isBroken(stack)) continue;
+            if ((ArmorPiece.of(stack) != piece && !OtherGear.isArmorFor(stack, piece.slot())) || ToolProgression.isBroken(stack)) continue;
             if (ToolProgression.getLevel(stack) >= ToolProgression.tierMaxLevel(stack.getItem())) continue;
             worn.add(stack);
         }
@@ -114,7 +117,7 @@ public class ArmorEvents {
     public static void onAttributeModifiers(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         ArmorPiece piece = ArmorPiece.of(stack);
-        if (piece == null || !ToolConfig.isLoaded()) return;
+        if ((piece == null && !OtherGear.isArmor(stack)) || !ToolConfig.isLoaded()) return;
 
         if (ToolProgression.isBroken(stack)) {
             event.removeAllModifiersFor(Attributes.ARMOR);
@@ -139,6 +142,8 @@ public class ArmorEvents {
                         entry.slot());
             }
         }
+        if (piece == null) return; // no hearts or perks for armor without tiers
+
         // Extra max health on every piece: 1 heart at 30, +1 at 40, +0.5 at 50 (armorHealthLevels/Steps). 0 while armorHealthEnabled is false.
         double health = ToolProgression.armorHealth(ToolProgression.getLevel(stack));
         if (health > 0) {
@@ -156,12 +161,12 @@ public class ArmorEvents {
     @SubscribeEvent
     public static void onEnchantmentLevel(GetEnchantmentLevelEvent event) {
         if (!(event.getStack() instanceof ItemStack stack) || !ToolConfig.isLoaded()) return;
-        if (ArmorPiece.of(stack) == null || !ToolProgression.isBroken(stack)) return;
+        if ((ArmorPiece.of(stack) == null && !OtherGear.isArmor(stack)) || !ToolProgression.isBroken(stack)) return;
         event.getEnchantments().removeIf(enchantment -> !enchantment.is(EnchantmentTags.CURSE)
                 && !enchantment.value().effects().has(EnchantmentEffectComponents.REPAIR_WITH_XP));
     }
 
-    /** Armor never wears past the broken point, so it never breaks and disappears. Also warns when low. */
+    /** Armor never wears past the broken point, so it never breaks and disappears. Also warns when low. (Armor without tiers: see OtherGear.limitDamage.) */
     @SubscribeEvent
     public static void onArmorHurt(ArmorHurtEvent event) {
         for (Map.Entry<EquipmentSlot, ArmorHurtEvent.ArmorEntry> entry : event.getArmorMap().entrySet()) {
@@ -180,11 +185,12 @@ public class ArmorEvents {
 
     /** Tells the player when a piece is almost broken, or just broke. */
     public static void warn(ServerPlayer player, ItemStack stack, int after) {
-        if (after <= ToolProgression.brokenAt()) {
+        if (after <= ToolProgression.brokenAt(stack)) {
             player.sendSystemMessage(Component.empty().append(stack.getHoverName())
-                    .append(" broke! Repair it to get its protection back.").withStyle(ChatFormatting.RED), true);
+                    .append(stack.has(DataComponents.GLIDER) && OtherGear.isArmor(stack) ? " broke! Repair it to fly again."
+                            : " broke! Repair it to get its protection back.").withStyle(ChatFormatting.RED), true);
             player.level().playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.5f, 1.5f);
-        } else if (after <= Math.max(ToolProgression.brokenAt() + 1,
+        } else if (after <= Math.max(ToolProgression.brokenAt(stack) + 1,
                 (int) (stack.getMaxDamage() * ToolConfig.LOW_DURABILITY_WARNING.get()))) {
             player.sendSystemMessage(Component.empty().append(stack.getHoverName())
                     .append(": durability low, " + after + " left!").withStyle(ChatFormatting.YELLOW), true);

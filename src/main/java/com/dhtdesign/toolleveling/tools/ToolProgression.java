@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.shield.ShieldEvents;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -51,6 +52,7 @@ import net.minecraft.world.item.Items;
  * - Shears: one tier (0-50) too. They cut faster at levels ending in 0 and have four perks (see ShearsPerk).
  * - Brush: one tier (0-50) too. It brushes faster at levels ending in 0 and has five perks (see BrushPerk).
  * - Trident: one tier (0-50) too. XP and XP cost like a sword, more damage at levels ending in 0, and five perks (see TridentPerk).
+ * - Everything else with durability, also from other mods: one tier (0-50), only more durability and armor, no perks (see OtherGear).
  * - At the tier's top level: sneak + right-click with the next tier's material in the offhand to upgrade.
  *
  * All the numbers are in config/ToolConfig.java (and the in-game config file).
@@ -59,7 +61,7 @@ public class ToolProgression {
 
     // ---------------- Tool lists (the numbers live in config/ToolConfig) ----------------
 
-    /** Upgrade order for each tool. Only these items level up. Every list uses the same tier order. */
+    /** Upgrade order for each tool. Items in no list can level up too, but without perks: see OtherGear. Every list uses the same tier order. */
     public static final List<Item> PICKAXE_TIERS = List.of(
             Items.STONE_PICKAXE, Items.COPPER_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE);
     public static final List<Item> AXE_TIERS = List.of(
@@ -152,7 +154,7 @@ public class ToolProgression {
     /** XP this tool needs for its next level. Swords, spears and tridents need more (they also absorb XP from mob orbs). */
     public static int xpForNextLevel(ItemStack stack, int level) {
         int base = xpForNextLevel(level);
-        return isMeleeWeapon(stack) || isTrident(stack) ? (int) Math.round(base * ToolConfig.SWORD_XP_COST_MULTIPLIER.get()) : base;
+        return isMeleeWeapon(stack) || isTrident(stack) || OtherGear.isMeleeWeapon(stack) ? (int) Math.round(base * ToolConfig.SWORD_XP_COST_MULTIPLIER.get()) : base;
     }
 
     // ---------------- Which tool is this? ----------------
@@ -201,9 +203,10 @@ public class ToolProgression {
      * Every stone, copper, iron, diamond and netherite pickaxe, axe, shovel, hoe, sword and spear levels up.
      * A freshly crafted tool starts at level 0 and can level up to its tier's top level
      * (iron 20, diamond 40, netherite 50), earning all the perks on the way.
+     * Other gear with durability, also from other mods, levels up to 50 (see OtherGear).
      */
     public static boolean isLevelingTool(ItemStack stack) {
-        return tierIndex(stack.getItem()) >= 0;
+        return tierIndex(stack.getItem()) >= 0 || OtherGear.isOtherGear(stack);
     }
 
     /** True once the tool has earned any XP or levels (it then carries our data). */
@@ -211,19 +214,19 @@ public class ToolProgression {
         return isLevelingTool(stack) && stack.has(ModComponents.TOOL_PROGRESS.get());
     }
 
-    /** Leveling armor (helmet, chestplate, leggings, boots). */
+    /** Leveling armor with perks (helmet, chestplate, leggings, boots). Other armor: OtherGear.isArmor. */
     public static boolean isArmor(ItemStack stack) {
         return isLevelingTool(stack) && ArmorPiece.of(stack) != null;
     }
 
     /** A leveling pickaxe, axe, shovel, hoe, sword or spear (not armor). */
     public static boolean isTool(ItemStack stack) {
-        return isLevelingTool(stack) && !isArmor(stack);
+        return isLevelingTool(stack) && !isArmor(stack) && !OtherGear.isArmor(stack);
     }
 
-    /** A broken pickaxe, axe, shovel, hoe, shears, sword, spear or trident: it can't mine or attack until repaired. */
+    /** A broken pickaxe, axe, shovel, hoe, shears, sword, spear or trident, or a broken tool from other mods: it can't mine or attack until repaired. */
     public static boolean isBrokenTool(ItemStack stack) {
-        return (isPickaxe(stack) || isAxe(stack) || isShovel(stack) || isHoe(stack) || isShears(stack) || isMeleeWeapon(stack) || isTrident(stack)) && isBroken(stack);
+        return (isPickaxe(stack) || isAxe(stack) || isShovel(stack) || isHoe(stack) || isShears(stack) || isMeleeWeapon(stack) || isTrident(stack) || OtherGear.isTool(stack)) && isBroken(stack);
     }
 
     /** A leveling bow or crossbow. */
@@ -355,9 +358,10 @@ public class ToolProgression {
         return stack.getOrDefault(ModComponents.TOOL_PROGRESS.get(), ToolProgress.EMPTY);
     }
 
-    /** Highest level for this tool's tier (stone and leather 5, copper 10, iron 20, diamond 40, netherite 50). */
+    /** Highest level for this tool's tier (stone and leather 5, copper 10, iron 20, diamond 40, netherite 50), or for items without tiers. */
     public static int tierMaxLevel(Item item) {
         List<Item> tiers = tiersFor(item);
+        if (tiers.isEmpty()) return ToolConfig.OTHER_GEAR_MAX_LEVEL.get();
         if (tiers == SHIELD_TIERS) return ToolConfig.SHIELD_MAX_LEVEL.get();
         if (tiers == BOW_TIERS || tiers == CROSSBOW_TIERS) return ToolConfig.BOW_MAX_LEVEL.get();
         if (tiers == FISHING_ROD_TIERS) return ToolConfig.FISHING_ROD_MAX_LEVEL.get();
@@ -487,9 +491,20 @@ public class ToolProgression {
 
     /** Sets max durability to the item's normal value, plus the bonus from all durability perks earned. */
     public static void applyDurabilityPerk(ItemStack stack) {
-        int base = stack.getItem().getDefaultInstance().getMaxDamage();
+        int base = stack.getOrDefault(ModComponents.BASE_DURABILITY.get(), 0);
+        if (base <= 0) base = stack.getItem().getDefaultInstance().getMaxDamage();
         int bonus = Math.round(base * durabilityBonus(stack) * getProgress(stack).durabilityPerks());
         stack.set(DataComponents.MAX_DAMAGE, base + bonus);
+    }
+
+    /**
+     * Some tools from other mods get their durability from the parts they are made of, so every one of them is different.
+     * Such a tool remembers its own durability before its first level, so the perks count from that. Call it before changing the level.
+     */
+    private static void rememberOwnDurability(ItemStack stack) {
+        if (!OtherGear.isOtherGear(stack) || getProgress(stack).level() > 0 || stack.has(ModComponents.BASE_DURABILITY.get())) return;
+        if (stack.getMaxDamage() == stack.getItem().getDefaultInstance().getMaxDamage()) return;
+        stack.set(ModComponents.BASE_DURABILITY.get(), stack.getMaxDamage());
     }
 
     /**
@@ -497,7 +512,7 @@ public class ToolProgression {
      * Call it after applyDurabilityPerk, so a new durability perk counts. Returns true if it repaired anything.
      */
     private static boolean repairOnLevelUp(ItemStack stack, int levelsGained) {
-        if (levelsGained <= 0 || !isArmor(stack) || !stack.isDamaged()) return false;
+        if (levelsGained <= 0 || !(isArmor(stack) || OtherGear.isArmor(stack)) || !stack.isDamaged()) return false;
         int repair = (int) Math.round(stack.getMaxDamage() * Math.min(1.0, ToolConfig.ARMOR_LEVEL_UP_REPAIR.get() * levelsGained));
         if (repair <= 0) return false;
         stack.setDamageValue(Math.max(0, stack.getDamageValue() - repair));
@@ -510,13 +525,18 @@ public class ToolProgression {
         return stack.getMaxDamage() - stack.getDamageValue();
     }
 
+    /** The same for this item: an elytra goes on for one more use, like in Minecraft. */
+    public static int brokenAt(ItemStack stack) {
+        return OtherGear.isOtherGear(stack) ? OtherGear.brokenAt(stack) : brokenAt();
+    }
+
     /** A broken tool cannot mine or attack until it is repaired (repair kit, anvil or Mending). */
     public static boolean isBroken(ItemStack stack) {
-        return isLevelingTool(stack) && stack.isDamageableItem() && usesLeft(stack) <= brokenAt();
+        return isLevelingTool(stack) && stack.isDamageableItem() && usesLeft(stack) <= brokenAt(stack);
     }
 
     private static int lowDurabilityThreshold(ItemStack stack) {
-        return Math.max(brokenAt() + 1, (int) Math.round(stack.getMaxDamage() * ToolConfig.LOW_DURABILITY_WARNING.get()));
+        return Math.max(brokenAt(stack) + 1, (int) Math.round(stack.getMaxDamage() * ToolConfig.LOW_DURABILITY_WARNING.get()));
     }
 
     /**
@@ -536,7 +556,7 @@ public class ToolProgression {
 
     /** The same, when you know exactly how many uses were left before and after. */
     public static void warnDurability(ServerPlayer player, ItemStack stack, int before, int after) {
-        if (before > brokenAt() && after <= brokenAt()) {
+        if (before > brokenAt(stack) && after <= brokenAt(stack)) {
             player.sendSystemMessage(Component.literal("Your tool broke! Repair it to use it again.")
                     .withStyle(ChatFormatting.RED), true);
             player.level().playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND,
@@ -556,6 +576,7 @@ public class ToolProgression {
         int level = getLevel(stack);
         int maxLevel = tierMaxLevel(stack.getItem());
         if (level >= maxLevel) return; // tier full: waiting for the player to upgrade
+        rememberOwnDurability(stack);
 
         int xp = progress.xp() + amount;
         int oldLevel = level;
@@ -585,7 +606,9 @@ public class ToolProgression {
         String message = "Level " + level + "!";
         if (repaired) message += " Repaired " + percent(Math.min(1.0, ToolConfig.ARMOR_LEVEL_UP_REPAIR.get() * (level - oldLevel))) + "!";
         if (gotDurability) message += " Durability increased!";
-        if (gotSpeed && !isShield(stack) && !isHoe(stack)) message += isBow(stack) ? " Draw speed and arrow damage increased!" : isFishingRod(stack) ? " Faster bites and better treasure!" : isArmor(stack) ? " Armor increased!" : isMeleeWeapon(stack) ? " Damage and swing speed increased!" : isTrident(stack) ? " Damage increased!" : isShears(stack) ? " Cutting speed increased!" : isBrush(stack) ? " Brushing speed increased!" : " Speed increased!";
+        if (OtherGear.isOtherGear(stack)) {
+            if (gotSpeed && OtherGear.isArmor(stack) && OtherGear.hasArmorPoints(stack)) message += " Armor increased!";
+        } else if (gotSpeed && !isShield(stack) && !isHoe(stack)) message += isBow(stack) ? " Draw speed and arrow damage increased!" : isFishingRod(stack) ? " Faster bites and better treasure!" : isArmor(stack) ? " Armor increased!" : isMeleeWeapon(stack) ? " Damage and swing speed increased!" : isTrident(stack) ? " Damage increased!" : isShears(stack) ? " Cutting speed increased!" : isBrush(stack) ? " Brushing speed increased!" : " Speed increased!";
         if (isArmor(stack)) message += ArmorPiece.of(stack).specialLevelUpMessage(stack, oldLevel, level);
         if (gotVein && ToolConfig.VEIN_MINER_ENABLED.get()) message += " Vein Miner: " + veinSizeFor(veinPerks) + " ores!";
         if (hasLumberjack(stack) && oldLevel < lumberjackLevel() && level >= lumberjackLevel()) message += " Lumberjack unlocked! (Tool Settings key to toggle)";
@@ -627,7 +650,7 @@ public class ToolProgression {
         }
         if (canUpgrade(stack)) message += " Ready to upgrade!";
         // Armor: say which piece leveled up, since it isn't in your hand.
-        Component text = isArmor(stack)
+        Component text = isArmor(stack) || OtherGear.isArmor(stack)
                 ? Component.empty().append(stack.getHoverName()).append(" " + message)
                 : Component.literal(message);
         player.sendSystemMessage(text.copy().withStyle(ChatFormatting.AQUA), true);
@@ -681,6 +704,7 @@ public class ToolProgression {
     public static int setLevel(ItemStack stack, int wantedLevel) {
         int level = Math.max(0, Math.min(wantedLevel, tierMaxLevel(stack.getItem())));
         boolean veinTool = isPickaxe(stack) && tierIndex(stack.getItem()) >= DIAMOND_TIER;
+        rememberOwnDurability(stack);
 
         int durabilityPerks = 0, speedPerks = 0, veinPerks = 0;
         for (int l = 1; l <= level; l++) {
@@ -704,6 +728,7 @@ public class ToolProgression {
         int maxLevel = tierMaxLevel(stack.getItem());
         int level = Math.min(oldLevel + amount, maxLevel);
         boolean veinTool = isPickaxe(stack) && tierIndex(stack.getItem()) >= DIAMOND_TIER;
+        rememberOwnDurability(stack);
 
         int durabilityPerks = old.durabilityPerks(), speedPerks = old.speedPerks(), veinPerks = old.veinPerks();
         for (int l = oldLevel + 1; l <= level; l++) {
@@ -810,7 +835,7 @@ public class ToolProgression {
             lines.add(Component.literal("Level " + level + " / " + maxLevel).withStyle(ChatFormatting.AQUA));
         }
         if (level < maxLevel) {
-            String how = isBow(stack) ? " (kill mobs with arrows)" : isFishingRod(stack) ? " (catch fish)" : isShears(stack) ? " (shear sheep, cut leaves)" : isBrush(stack) ? " (brush suspicious sand and gravel)" : isShield(stack) ? " (block attacks, kill mobs)" : isArmor(stack) ? " (take damage, kill mobs)" : isAxe(stack) ? " (chop trees)" : isShovel(stack) ? " (dig natural blocks)" : isHoe(stack) ? " (harvest ripe crops)" : isMeleeWeapon(stack) || isTrident(stack) ? " (kill mobs)" : " (mine ores)";
+            String how = OtherGear.isOtherGear(stack) ? OtherGear.howToEarnXp(stack) : isBow(stack) ? " (kill mobs with arrows)" : isFishingRod(stack) ? " (catch fish)" : isShears(stack) ? " (shear sheep, cut leaves)" : isBrush(stack) ? " (brush suspicious sand and gravel)" : isShield(stack) ? " (block attacks, kill mobs)" : isArmor(stack) ? " (take damage, kill mobs)" : isAxe(stack) ? " (chop trees)" : isShovel(stack) ? " (dig natural blocks)" : isHoe(stack) ? " (harvest ripe crops)" : isMeleeWeapon(stack) || isTrident(stack) ? " (kill mobs)" : " (mine ores)";
             lines.add(Component.literal("XP: " + progress.xp() + " / " + xpForNextLevel(stack, level) + how)
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -821,7 +846,9 @@ public class ToolProgression {
             perks.add(Component.literal("+" + Math.round(durabilityBonus(stack) * 100 * progress.durabilityPerks()) + "% durability")
                     .withStyle(ChatFormatting.GREEN));
         }
-        if (progress.speedPerks() > 0 && isArmor(stack)) {
+        if (OtherGear.isOtherGear(stack) && !(OtherGear.isArmor(stack) && OtherGear.hasArmorPoints(stack))) {
+            // Other tools, and an elytra: levels ending in 0 give them nothing.
+        } else if (progress.speedPerks() > 0 && (isArmor(stack) || OtherGear.isArmor(stack))) {
             perks.add(Component.literal("+" + Math.round(ToolConfig.ARMOR_POINTS_BONUS.get() * 100 * progress.speedPerks()) + "% armor, +"
                             + Math.round(ToolConfig.ARMOR_TOUGHNESS_BONUS.get() * 100 * progress.speedPerks()) + "% toughness")
                     .withStyle(ChatFormatting.GREEN));

@@ -27,7 +27,7 @@ The numbers in this guide are the defaults. A server or modpack can change them 
 ## Tiers and levels
 
 Every stone, copper, iron, diamond and netherite tool, sword and spear levels up, and so does leather, copper, iron, diamond and netherite armor.
-Shields, bows, crossbows, tridents, fishing rods, shears and brushes go from 0 to 50. Wood, gold and chainmail are not part of the path.
+Shields, bows, crossbows, tridents, fishing rods, shears and brushes go from 0 to 50. Wood, gold, chainmail and gear from other mods have no tiers: they go to 50 too, but without special perks. See [Other Gear](other_gear.md).
 Every item starts at level 0, and each tier has a level cap:
 
 | Tier | Level cap |
@@ -37,6 +37,7 @@ Every item starts at level 0, and each tier has a level cap:
 | Iron | 20 |
 | Diamond | 40 |
 | Netherite | 50 |
+| [Other gear](other_gear.md) | 50 |
 
 A crafted iron tool climbs from 0 to 20 and earns the stone and copper perks on the way. Levels never reset.
 At the very last level (netherite 50, shield 50) the level line disappears from the tooltip.
@@ -47,7 +48,7 @@ Each level needs 8% more XP than the one before.
 * **Every level ending in 5** (5, 15, 25 ...): +25% durability (+50% for fishing rods, shears and brushes).
 * **Every level ending in 0** (10, 20, 30 ...): +20% mining speed for pickaxes, axes, shovels and shears.
   Swords and spears get damage and swing speed instead, tridents get damage, armor gets armor and toughness, fishing rods get faster bites and more luck, brushes brush faster.
-  Hoes get no speed: their harvest area grows instead.
+  Hoes get no speed: their harvest area grows instead. Tools and weapons that are [other gear](other_gear.md) get nothing here.
 
 Perks stack and are kept when you upgrade.
 

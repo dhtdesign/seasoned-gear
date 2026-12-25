@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.tome;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Optional;
@@ -46,7 +47,7 @@ public class MasteryTomeRecipe implements SmithingRecipe {
     public Ingredient baseIngredient() {
         Ingredient result = base;
         if (result == null) {
-            result = Ingredient.of(BuiltInRegistries.ITEM.stream().filter(item -> ToolProgression.tierIndex(item) >= 0));
+            result = Ingredient.of(BuiltInRegistries.ITEM.stream().filter(item -> ToolProgression.tierIndex(item) >= 0 || OtherGear.couldLevel(item)));
             base = result;
         }
         return result;

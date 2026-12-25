@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.sword;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.trident.TridentEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,7 @@ import java.util.WeakHashMap;
  * - Spears hit several mobs at once and skip Minecraft's normal attack event, so their low durability warning
  *   and broken state are at the bottom of this file.
  *   (Durability perks, upgrading and the broken state work like every other tool.)
+ * Tools and weapons without tiers (see OtherGear) get the same XP for kills, but not the damage and speed.
  * The sword's own perks are in SwordPerkEvents, the spear's in SpearEvents.
  */
 @EventBusSubscriber(modid = "toolleveling")
@@ -46,7 +48,12 @@ public class SwordEvents {
     /** The item the player is fighting with: a spear that is being charged or a trident used for Riptide (they can be in either hand), otherwise the main hand. */
     public static ItemStack meleeWeapon(Player player) {
         if (player.isAutoSpinAttack()) return player.getWeaponItem();
-        return isCharging(player) ? player.getUseItem() : player.getMainHandItem();
+        return isCharging(player) || player.isUsingItem() && OtherGear.isSpear(player.getUseItem()) ? player.getUseItem() : player.getMainHandItem();
+    }
+
+    /** Does this item get XP from melee kills? Swords, spears, and every tool or weapon without tiers. */
+    private static boolean earnsKillXp(ItemStack stack) {
+        return ToolProgression.isMeleeWeapon(stack) || OtherGear.isTool(stack);
     }
 
     /** Is the player charging with a leveling spear (holding right-click)? */
@@ -61,10 +68,10 @@ public class SwordEvents {
     @SubscribeEvent
     public static void onAttributeModifiers(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
-        if (!ToolProgression.isMeleeWeapon(stack) || !ToolConfig.isLoaded()) return;
+        if ((!ToolProgression.isMeleeWeapon(stack) && !OtherGear.isSpear(stack)) || !ToolConfig.isLoaded()) return;
 
         // Broken spear: attack speed 0. Spears only stab when fully recharged, so it can't stab until repaired.
-        if (ToolProgression.isSpear(stack) && ToolProgression.isBroken(stack)) {
+        if ((ToolProgression.isSpear(stack) || OtherGear.isSpear(stack)) && ToolProgression.isBroken(stack)) {
             for (ItemAttributeModifiers.Entry entry : event.getDefaultModifiers().modifiers()) {
                 AttributeModifier modifier = entry.modifier();
                 if (!modifier.id().equals(Item.BASE_ATTACK_SPEED_ID)) continue;
@@ -73,6 +80,8 @@ public class SwordEvents {
             }
             return;
         }
+
+        if (OtherGear.isSpear(stack)) return; // no damage or speed perk
 
         int milestones = ToolProgression.getProgress(stack).speedPerks(); // one per level ending in 0
         if (milestones <= 0) return;
@@ -130,7 +139,7 @@ public class SwordEvents {
 
     }
 
-    /** Sword and spear XP comes only from kills: a mob killed by a melee hit with a leveling sword or spear gives XP based on its max health. */
+    /** Sword and spear XP comes only from kills: a mob killed by a melee hit with a leveling sword, spear or other gear gives XP based on its max health. */
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (!event.getEntity().level().isClientSide()) {
@@ -141,7 +150,7 @@ public class SwordEvents {
         if (event.getEntity() instanceof Player) return; // no XP for killing players
 
         ItemStack held = meleeWeapon(player);
-        if (!ToolProgression.isMeleeWeapon(held)) return;
+        if (!earnsKillXp(held)) return;
 
         int xp = chanceRound(player, event.getEntity().getMaxHealth() * ToolConfig.SWORD_XP_PER_KILL_HEALTH.get());
         if (xp > 0) ToolProgression.addXp(player, held, xp);
@@ -157,7 +166,7 @@ public class SwordEvents {
         if (event.getEntity() instanceof Player || TridentEvents.isTridentKill(event.getEntity())
                 || event.getEntity() == killedByThorns) return; // a thrown trident takes its own share, and Thorns is no weapon
         ItemStack held = meleeWeapon(player);
-        if (!ToolProgression.isMeleeWeapon(held) || ToolProgression.getLevel(held) >= ToolProgression.tierMaxLevel(held.getItem())) return;
+        if (!earnsKillXp(held) || ToolProgression.getLevel(held) >= ToolProgression.tierMaxLevel(held.getItem())) return;
 
         int dropped = event.getDroppedExperience();
         int taken = Math.min(chanceRound(player, dropped * ToolConfig.SWORD_ORB_XP_SHARE.get()), dropped);

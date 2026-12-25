@@ -32,6 +32,12 @@ public class ModComponents {
                     .persistent(ToolProgress.CODEC)
                     .networkSynchronized(ToolProgress.STREAM_CODEC));
 
+    /** A tool from another mod whose durability isn't the normal one of its item, for example because it is built from parts: that durability, without our perks. */
+    public static final Supplier<DataComponentType<Integer>> BASE_DURABILITY =
+            COMPONENTS.registerComponentType("base_durability", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Boots with the Step Assist card: true = on, false = switched off. Missing = no card. */
     public static final Supplier<DataComponentType<Boolean>> STEP_ASSIST =
             COMPONENTS.registerComponentType("step_assist", builder -> builder

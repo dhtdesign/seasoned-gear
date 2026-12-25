@@ -40,7 +40,7 @@ public class ModCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ItemStack held = player.getMainHandItem();
         if (!ToolProgression.isLevelingTool(held)) {
-            context.getSource().sendFailure(Component.literal("Hold a leveling item: a stone, copper, iron, diamond or netherite tool, sword or spear, an armor piece (not gold), a shield, a bow, a crossbow, a trident, a fishing rod, shears or a brush."));
+            context.getSource().sendFailure(Component.literal("Hold an item that levels up: a tool, weapon or armor piece with durability. This one doesn't level, or it is on the blacklist (otherGearBlacklist)."));
             return 0;
         }
         int amount = IntegerArgumentType.getInteger(context, "amount");
@@ -55,12 +55,12 @@ public class ModCommands {
         ServerPlayer player = context.getSource().getPlayerOrException();
         ItemStack held = player.getMainHandItem();
         if (!ToolProgression.isLevelingTool(held)) {
-            context.getSource().sendFailure(Component.literal("Hold a leveling item: a stone, copper, iron, diamond or netherite tool, sword or spear, an armor piece (not gold), a shield, a bow, a crossbow, a trident, a fishing rod, shears or a brush."));
+            context.getSource().sendFailure(Component.literal("Hold an item that levels up: a tool, weapon or armor piece with durability. This one doesn't level, or it is on the blacklist (otherGearBlacklist)."));
             return 0;
         }
         int wanted = IntegerArgumentType.getInteger(context, "level");
         int level = ToolProgression.setLevel(held, wanted);
-        String note = level != wanted ? " (this tier goes from 0 to " + ToolProgression.tierMaxLevel(held.getItem()) + ")" : "";
+        String note = level != wanted ? " (this item goes from 0 to " + ToolProgression.tierMaxLevel(held.getItem()) + ")" : "";
         context.getSource().sendSuccess(() -> Component.literal("Tool set to level " + level + note + "."), false);
         return 1;
     }

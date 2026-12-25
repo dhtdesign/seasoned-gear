@@ -52,6 +52,27 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Other gear ----------------
+
+    static { BUILDER.comment("Tools, weapons and armor without tiers: gear from other mods, and wood, gold, chainmail, maces, turtle helmets and elytra.",
+            "They get durabilityBonus and, for armor, armorPointsBonus and armorToughnessBonus, but no special perks.").push("otherGear"); }
+
+    public static final ModConfigSpec.BooleanValue OTHER_GEAR_ENABLED = BUILDER
+            .comment("false = only the items this mod has perks for level up. Other gear keeps its level for when you turn this back on.")
+            .define("otherGearEnabled", true);
+
+    public static final ModConfigSpec.IntValue OTHER_GEAR_MAX_LEVEL = BUILDER
+            .comment("Top level of other gear.")
+            .defineInRange("otherGearMaxLevel", 50, 1, 1000);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> OTHER_GEAR_BLACKLIST = BUILDER
+            .comment("Other gear that must not level up. A mod ID leaves out everything from that mod, an item ID leaves out one item.",
+                    "Example: [\"somemod\", \"othermod:big_hammer\"]. \"minecraft\" leaves out wood, gold, chainmail, maces, turtle helmets and elytra.",
+                    "Good for mods whose tools already have levels of their own. Items with perks from this mod are never left out.")
+            .defineListAllowEmpty("otherGearBlacklist", List.of(), () -> "somemod:big_hammer", o -> o instanceof String text && !text.isBlank());
+
+    static { BUILDER.pop(); }
+
     // ---------------- Perks ----------------
 
     static { BUILDER.comment("Perks every tool gets. A durability perk is given at every level ending in 5, a speed perk at every level ending in 0 (not on hoes). Perks stack and are kept when upgrading.").push("perks"); }
