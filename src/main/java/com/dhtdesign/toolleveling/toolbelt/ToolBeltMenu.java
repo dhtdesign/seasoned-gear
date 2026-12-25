@@ -30,15 +30,15 @@ public class ToolBeltMenu extends AbstractContainerMenu {
     public static final int TOOLS_Y = 18;
     public static final int INVENTORY_Y = 64;
     private static final int LEFT = 8;
-    /** The accessory slots: under the tools, on the right. The last one is in line with the last inventory column. */
-    private static final int ACCESSORIES_Y = 40;
+    /** The accessory slots: in line with the last two columns, and halfway between the tools and the inventory. */
+    private static final int ACCESSORIES_Y = (TOOLS_Y + INVENTORY_Y) / 2;
     private static final int BASKET_X = LEFT + 8 * SLOT;
-    private static final int KIT_X = BASKET_X - SLOT - 4;
+    private static final int KIT_X = BASKET_X - SLOT;
 
     /** Where the belt is in the player's inventory, or -1 if it is worn in its Curios slot. */
     private final int beltSlot;
     private final int toolSlots;
-    /** The tools in slots 0 to 7, the accessories after them, no matter how many tool slots are shown. */
+    /** The tools in slots 0 to 8, the accessories after them, no matter how many tool slots are shown. */
     private final Container contents;
 
     /** Opens this belt, which must be in the player's inventory or worn. */

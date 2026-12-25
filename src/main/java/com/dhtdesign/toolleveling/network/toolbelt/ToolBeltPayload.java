@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * Sent to the server when the player picks something in the radial menu of the Tool Belt, or opens the basket in its window.
  * The server finds the active belt itself and checks everything again.
  *
- * @param choice a belt slot (0-7), ToolBelts.EMPTY_HAND, OPEN_BELT or OPEN_BASKET
+ * @param choice a belt slot (0-8), ToolBelts.EMPTY_HAND, OPEN_BELT or OPEN_BASKET
  */
 @EventBusSubscriber(modid = "toolleveling")
 public record ToolBeltPayload(int choice) implements CustomPacketPayload {

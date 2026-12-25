@@ -27,6 +27,7 @@ you can upgrade the item to the next material without losing anything.
 In a leveling item's tooltip, hold **Ctrl** to see its perks and what each installed upgrade card does, like on this level 50 pickaxe.
 
 * **Icons under the name:** its numbers, perks and cards. See [Tooltip Icons](icons.md) for what each one means.
+* **Perks** and **Upgrades:** what the tool has unlocked by leveling, and what its installed cards do.
 * **Green lines:** perks and cards that are working.
 * **Gray (OFF) lines:** switched off, for example in Tool Settings (<KeyBind id="key.toolleveling.tool_settings" />).
 
@@ -110,8 +111,9 @@ Tools:
 
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 
-Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](wandering_trader.md) sell level 30 gear for emeralds.
+Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell level 30 gear for emeralds.
 Gear you find in chests or catch while fishing is already level 5 to 20, or up to its material's top level if that is lower.
+See everything the mod changes in the normal game on [Minecraft Changes](minecraft_changes.md).
 Want Fortune IV? Brush for an [Ancient Tome](ancient_tome.md).
 
 ## Commands (operators)

@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.Tags;
 
 /**
- * The Tool Belt: carries 8 tools and swaps them with the tool you are holding (see ToolBelts).
+ * The Tool Belt: carries 9 tools and swaps them with the tool you are holding (see ToolBelts).
  * It also has a slot for a Repair Kit and one for a Picnic Basket. They keep working from there: RepairKitEvents and
  * LunchBoxEvents look for them in the belt.
  * - Hold the Tool Belt key (R) for the radial menu: client/toolbelt/ToolBeltRadialScreen.
@@ -60,7 +60,7 @@ public class ToolBeltItem extends Item {
         belt.set(ModComponents.TOOL_BELT.get(), data);
     }
 
-    /** How many slots take tools (toolBeltSlots in the config). */
+    /** How many slots take tools (toolBeltToolSlots in the config). */
     public static int openSlots() {
         return ToolConfig.isLoaded() ? ToolConfig.TOOL_BELT_SLOTS.get() : ToolBeltData.MAX_SLOTS;
     }

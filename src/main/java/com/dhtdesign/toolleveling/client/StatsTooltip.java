@@ -75,22 +75,12 @@ import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
  * Compact icons under the item name instead of the attribute text lines (like Quark). The ones with a number are 4 per row,
  * the ones without a number follow under them, close together:
  * - Armor (every armor item, leveling or not): armor, toughness, hearts, knockback resistance.
- * - Unlocked perks of leveling armor: each piece adds its own, see ArmorPiece.addPerkIcons.
+ * - Unlocked perks, in the order they unlock. Icon only: what they do and their numbers are under Ctrl (ToolProgression.describe).
+ *   The ones you can switch are colored when on and gray when off. Armor pieces add their own, see ArmorPiece.addPerkIcons.
  * - Weapons and tools (every item with attack damage): damage (including Sharpness-type enchantments) and attack speed.
  * - Mining tools (pickaxes, axes, shovels, hoes, shears): mining speed, with Efficiency and the speed perk included.
- * - Unlocked Vein Miner (with its block count), Lumberjack, Bark Stripper (with its log count) and Column Clearer (colored = on, gray = off). Their text is under Ctrl.
- * - Unlocked pickaxe perks: Stone Saver, Mineral Recovery and Motherlode (with their chance), Prospector (blocks) and Deep Miner (smaller penalty).
- * - Unlocked axe perks: Timber Saver, Seed Collector and Timber Master (with their chance), and Reforestation.
- * - Unlocked shears perks: Mass Shearing (with its sheep count), Hedge Trimmer (with its block count), Gentle Harvest and Master Shearer.
- * - Unlocked sword perks: Wide Sweep (extra blocks), Executioner (extra damage), Battle Frenzy, Finishing Blow, and Lifesteal on netherite.
- * - Unlocked spear perks: Extended Reach (extra blocks), Impale (enemies in a row), Armor Piercer (armor ignored) and Relentless Charge.
- * - Unlocked trident perks: Tidal Thrust (swimming speed), Storm Channel and Aqua Affinity (damage), Swift Return (return time) and Riptide Mastery (Riptide power).
- * - Hoes: how big a square they harvest, from 3x3, and the Green Thumb chance once it's unlocked.
  * - Bows and crossbows: draw time (with Quick Charge and the draw speed perk) and typical full-draw arrow damage (with Power).
  * - Fishing rods: average time until a bite (with Lure and the bite speed perk), luck (with Luck of the Sea).
- * - Unlocked fishing rod perks: Quick Cast (shorter cast), Bountiful Catch (chance), Lure Master (more treasure), Deep Angler (depth),
- *   Treasure Sense (more special loot) and Shipwreck Treasure (chance).
- * - Unlocked brush perks: Careful Excavation, Hidden Relics and Ancient Discovery (chance), Archaeologist's Eye (blocks) and Artifact Hunter (bonus).
  * - Upgrade cards, on any item that has them: 3x3 Mining, Auto Smelt, Void Filter, Elytra Flight, Step Assist, Magnet and Sniper (colored = on, gray = off),
  *   Torch and Soulbound. Icon only, no number.
  * Numbers include our level bonuses. The icons are our own 9x9 sprites in textures/gui/sprites/tooltip/.
@@ -106,8 +96,8 @@ public class StatsTooltip {
     public record Stat(Identifier icon, String text) {
     }
 
-    /** The whole row. */
-    public record Stats(List<Stat> stats) implements TooltipComponent {
+    /** All icons of one item. ownRow = icons that start on a new row (the cards of a pickaxe), empty for other items. */
+    public record Stats(List<Stat> stats, List<Stat> ownRow) implements TooltipComponent {
     }
 
     /** Adds up the item's flat (ADD_VALUE) modifiers for one attribute, our bonuses included. */
@@ -285,15 +275,13 @@ public class StatsTooltip {
         }
     }
 
-    /** Unlocked perks. The ones you can switch: colored = on, gray = off. */
+    /** Unlocked perks, icon only: their numbers are in the Ctrl text. The ones you can switch: colored = on, gray = off. */
     private static void addPerks(List<Stat> stats, ItemStack stack) {
         // Pickaxe perks.
         addPickaxePerk(stats, stack, PickaxePerk.STONE_SAVER);
         addPickaxePerk(stats, stack, PickaxePerk.PROSPECTOR);
-        int veinSize = ToolProgression.veinSize(stack);
-        if (veinSize > 1) {
-            stats.add(new Stat(icon(ToolProgression.veinMinerOn(stack) ? "vein_miner_on" : "vein_miner_off"),
-                    String.valueOf(veinSize)));
+        if (ToolProgression.veinSize(stack) > 1) {
+            stats.add(new Stat(icon(ToolProgression.veinMinerOn(stack) ? "vein_miner_on" : "vein_miner_off"), ""));
         }
         addPickaxePerk(stats, stack, PickaxePerk.MINERAL_RECOVERY);
         addPickaxePerk(stats, stack, PickaxePerk.DEEP_MINER);
@@ -301,8 +289,7 @@ public class StatsTooltip {
         // Axe perks, in the order they unlock.
         addAxePerk(stats, stack, AxePerk.TIMBER_SAVER);
         if (ToolProgression.hasBarkStripper(stack)) {
-            stats.add(new Stat(icon(ToolProgression.barkStripperActive(stack) ? "bark_stripper_on" : "bark_stripper_off"),
-                    String.valueOf(ToolProgression.barkStripperSize(stack))));
+            stats.add(new Stat(icon(ToolProgression.barkStripperActive(stack) ? "bark_stripper_on" : "bark_stripper_off"), ""));
         }
         addAxePerk(stats, stack, AxePerk.SEED_COLLECTOR);
         if (ToolProgression.hasLumberjack(stack)) {
@@ -314,41 +301,40 @@ public class StatsTooltip {
             stats.add(new Stat(icon(ToolProgression.columnClearerActive(stack) ? "column_clearer_on" : "column_clearer_off"), ""));
         }
         for (ShearsPerk perk : ShearsPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         for (SwordPerk perk : SwordPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         for (SpearPerk perk : SpearPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         for (TridentPerk perk : TridentPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isReady(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isReady(stack) ? "_on" : "_off")), ""));
         }
         for (BowPerk perk : BowPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         for (FishingPerk perk : FishingPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         for (BrushPerk perk : BrushPerk.values()) {
-            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
         ArmorPiece piece = ArmorPiece.of(stack);
-        if (piece != null) piece.addPerkIcons(stack, (name, text) -> stats.add(new Stat(icon(name), text)));
-        int harvest = ToolProgression.harvestSize(stack);
-        if (harvest > 1) stats.add(new Stat(icon("harvest"), harvest + "x" + harvest));
+        if (piece != null) piece.addPerkIcons(stack, (name, text) -> stats.add(new Stat(icon(name), "")));
+        if (ToolProgression.harvestSize(stack) > 1) stats.add(new Stat(icon("harvest"), ""));
         if (ToolProgression.hasGreenThumb(stack)) {
-            stats.add(new Stat(icon("green_thumb"), ToolProgression.percent(ToolConfig.GREEN_THUMB_CHANCE.get())));
+            stats.add(new Stat(icon("green_thumb"), ""));
         }
     }
 
     private static void addPickaxePerk(List<Stat> stats, ItemStack stack, PickaxePerk perk) {
-        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
     }
 
     private static void addAxePerk(List<Stat> stats, ItemStack stack, AxePerk perk) {
-        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
     }
 
     /** The upgrade cards on this item. Works on every item, also ones without numbers (like a backpack). */
@@ -422,10 +408,12 @@ public class StatsTooltip {
         List<Stat> stats = new ArrayList<>();
         if (shows(stack)) addStats(stats, stack);
         addPerks(stats, stack);
-        addCards(stats, stack);
-        if (stats.isEmpty()) return;
+        // Pickaxes have the most perks, so their cards get a row of their own. On other items they follow right after the perks.
+        List<Stat> ownRow = new ArrayList<>();
+        addCards(ToolProgression.isPickaxe(stack) ? ownRow : stats, stack);
+        if (stats.isEmpty() && ownRow.isEmpty()) return;
         List<Either<FormattedText, TooltipComponent>> elements = event.getTooltipElements();
-        elements.add(Math.min(1, elements.size()), Either.right(new Stats(stats)));
+        elements.add(Math.min(1, elements.size()), Either.right(new Stats(stats, ownRow)));
     }
 
     @SubscribeEvent
@@ -436,20 +424,23 @@ public class StatsTooltip {
     /**
      * Draws the icons with numbers first, PER_ROW next to each other and then on to the next row, so the tooltip stays narrow.
      * Every column is as wide as its widest icon + number, so they line up.
-     * The icons without a number come under them, close together, as many on a row as fit in that width (at least PER_ROW).
+     * The icons without a number come under them, close together, as many on a row as fit in that width (at least MIN_ICONS_PER_ROW).
+     * The cards of a pickaxe start on a new row, under the perks.
      */
-    public record Renderer(List<Stat> numbers, List<Stat> iconsOnly) implements ClientTooltipComponent {
+    public record Renderer(List<Stat> numbers, List<Stat> iconsOnly, List<Stat> ownRow) implements ClientTooltipComponent {
         private static final int PER_ROW = 4;
         private static final int ICON = 9;
         /** Space between the columns of icons with numbers. */
         private static final int GAP = 6;
         /** Space between two icons without a number. */
         private static final int ICON_GAP = 3;
+        /** 10 icons are 117 pixels wide, about as much as the "Hold Ctrl to show perks" line, so they don't make the tooltip wider. */
+        private static final int MIN_ICONS_PER_ROW = 10;
         private static final int ROW_HEIGHT = ICON + 2;
 
         public Renderer(Stats row) {
             this(row.stats().stream().filter(stat -> !stat.text().isEmpty()).toList(),
-                    row.stats().stream().filter(stat -> stat.text().isEmpty()).toList());
+                    row.stats().stream().filter(stat -> stat.text().isEmpty()).toList(), row.ownRow());
         }
 
         private int columnWidth(int column, Font font) {
@@ -472,7 +463,7 @@ public class StatsTooltip {
 
         /** How many icons without a number go on one row. */
         private int iconsPerRow(Font font) {
-            return Math.max(PER_ROW, (numbersWidth(font) + ICON_GAP) / (ICON + ICON_GAP));
+            return Math.max(MIN_ICONS_PER_ROW, (numbersWidth(font) + ICON_GAP) / (ICON + ICON_GAP));
         }
 
         /** How many rows are needed for this many icons, rounded up. */
@@ -482,12 +473,13 @@ public class StatsTooltip {
 
         @Override
         public int getHeight(Font font) {
-            return (rows(numbers.size(), PER_ROW) + rows(iconsOnly.size(), iconsPerRow(font))) * ROW_HEIGHT;
+            int perRow = iconsPerRow(font);
+            return (rows(numbers.size(), PER_ROW) + rows(iconsOnly.size(), perRow) + rows(ownRow.size(), perRow)) * ROW_HEIGHT;
         }
 
         @Override
         public int getWidth(Font font) {
-            int icons = Math.min(iconsPerRow(font), iconsOnly.size());
+            int icons = Math.min(iconsPerRow(font), Math.max(iconsOnly.size(), ownRow.size()));
             return Math.max(numbersWidth(font), icons * (ICON + ICON_GAP) - ICON_GAP);
         }
 
@@ -506,9 +498,15 @@ public class StatsTooltip {
             }
             int iconsTop = y + rows(numbers.size(), PER_ROW) * ROW_HEIGHT;
             int perRow = iconsPerRow(font);
-            for (int i = 0; i < iconsOnly.size(); i++) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconsOnly.get(i).icon(),
-                        x + i % perRow * (ICON + ICON_GAP), iconsTop + i / perRow * ROW_HEIGHT, ICON, ICON);
+            drawIcons(iconsOnly, x, iconsTop, perRow, graphics);
+            drawIcons(ownRow, x, iconsTop + rows(iconsOnly.size(), perRow) * ROW_HEIGHT, perRow, graphics);
+        }
+
+        /** Draws icons without a number close together, perRow on each row. */
+        private static void drawIcons(List<Stat> icons, int x, int y, int perRow, GuiGraphicsExtractor graphics) {
+            for (int i = 0; i < icons.size(); i++) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icons.get(i).icon(),
+                        x + i % perRow * (ICON + ICON_GAP), y + i / perRow * ROW_HEIGHT, ICON, ICON);
             }
         }
     }

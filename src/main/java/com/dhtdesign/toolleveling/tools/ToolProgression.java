@@ -823,6 +823,9 @@ public class ToolProgression {
         return number + (hearts == 1.0 ? " heart" : " hearts");
     }
 
+    /** The heading "Perks:" in the Ctrl text: the same purple as perk names in the guide. */
+    private static final int PERK_HEADING_COLOR = 0xB98CFF;
+
     /** The line shown instead of the perks while Ctrl isn't held. */
     public static Component ctrlHint() {
         return Component.literal("Hold Ctrl to show perks").withStyle(ChatFormatting.DARK_GRAY);
@@ -958,12 +961,15 @@ public class ToolProgression {
                     + "% back to the attacker").withStyle(ChatFormatting.DARK_GREEN));
         }
         if (isArmor(stack)) ArmorPiece.of(stack).addSpecialTooltip(stack, progress, perks); // helmet and leggings perks
-        perks.addAll(CardTooltip.lines(stack)); // installed upgrade cards, explained with the perks
-        lines.addAll(special);
+        List<Component> cards = CardTooltip.lines(stack); // installed upgrade cards, with their own heading
         if (showPerks) {
+            if (!special.isEmpty() || !perks.isEmpty()) lines.add(Component.literal("Perks:").withColor(PERK_HEADING_COLOR));
+            lines.addAll(special);
             lines.addAll(perks);
-        } else if (!perks.isEmpty()) {
-            lines.add(ctrlHint());
+            lines.addAll(cards);
+        } else {
+            lines.addAll(special);
+            if (!perks.isEmpty() || !cards.isEmpty()) lines.add(ctrlHint());
         }
         Item next = nextTier(stack.getItem());
         if (canUpgrade(stack)) {

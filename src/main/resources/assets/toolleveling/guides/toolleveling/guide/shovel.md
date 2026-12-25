@@ -61,7 +61,7 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shovel t
 
 ## <Color color="#B98CFF">Vein Miner</Color>
 
-![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. The number next to it is how many blocks it digs at once.
+![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. Hold **Ctrl** to see how many blocks it digs at once.
 
 At **level 50** the shovel unlocks <Color color="#B98CFF">Vein Miner</Color>, the same as on a level 50 [pickaxe](pickaxe.md). Hold **Sneak** while digging to dig up to **64 blocks** at once.
 

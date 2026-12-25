@@ -1,0 +1,123 @@
+---
+navigation:
+  title: Minecraft Changes
+  icon: minecraft:grass_block
+  position: 78
+---
+
+# Minecraft Changes
+
+Everything the mod changes in the normal game, apart from the new items it adds and the levels and perks of your gear.
+The numbers are the defaults. A server or modpack can change most of them.
+
+| What | Change |
+|---|---|
+| [Gear](minecraft_changes.md#gear) | Never breaks and disappears. Found gear already has levels |
+| [Mining and digging](minecraft_changes.md#mining-and-digging) | Pickaxes and shovels rarely break blocks instantly |
+| [Enchanting table](minecraft_changes.md#enchanting-table) | Lapis stays inside |
+| [Anvils and repairs](minecraft_changes.md#anvils-and-repairs) | Silk Touch and Fortune together, safer repairs |
+| [Potions](minecraft_changes.md#potions) | Stack to 3 |
+| [Wandering trader](minecraft_changes.md#wandering-trader) | Sells level 30 gear |
+| [Loot](minecraft_changes.md#loot) | Leveled gear and cards in chests, echo shards from the Warden |
+| [Dig sites](minecraft_changes.md#dig-sites) | More common, and can hold Ancient Tomes |
+| [Mobs and XP orbs](minecraft_changes.md#mobs-and-xp-orbs) | Your gear takes a small share |
+| [Screen and tooltips](minecraft_changes.md#screen-and-tooltips) | Icons, durability, a lower shield |
+
+## Gear
+
+* **Almost all tools, weapons and armor level up**, also wood, gold, chainmail and gear from other mods. See [Seasoned Gear](index.md) and [Other Gear](other_gear.md).
+* **Leveling gear never breaks and disappears.** It stops working when it is nearly used up, until you repair it.
+* **New ways to upgrade:** at its top level, stone, leather, copper, iron and diamond gear can become the next material in your hands, without a smithing table.
+
+## Mining and digging
+
+In normal Minecraft, a fast enough tool breaks blocks instantly. Here, stone to netherite pickaxes and shovels need at least **0.1 seconds** per block, even with Efficiency V.
+
+* **Shovels** can still dig instantly while you have **Haste** from a beacon or potion.
+* **Pickaxes** can only do it on **normal stone**, at level 50 and with Haste.
+
+Blocks that break instantly by hand, like torches and flowers, still do.
+
+## Enchanting table
+
+<ItemImage id="minecraft:lapis_lazuli" scale="2" />
+
+**Lapis lazuli stays in the table** when you close it, so you don't have to put it back in every time.
+Every player who opens that table can use it or take it out. If the table is broken, the lapis drops.
+
+The table can also enchant a [Mastery Tome](mastery_tome.md). Everything else about it is the same.
+
+## Anvils and repairs
+
+* **Anvil:** a pickaxe can hold both Silk Touch and Fortune, and a trident both Riptide and Loyalty. Only one of the two works at a time. See [Pickaxe](pickaxe.md) and [Trident](trident.md).
+* **Anvil:** enchantments one level above the normal maximum, with an [Ancient Tome](ancient_tome.md). Combining the item later doesn't lower them again.
+* **Crafting grid:** two damaged items can't be combined if one of them has XP, a level or an upgrade card, because all of that would be lost.
+* **Grindstone:** when you combine two leveling items, you keep the one with the higher level.
+
+## Potions
+
+<ItemImage id="minecraft:potion" scale="2" />
+
+**Identical potions stack to 3**, splash and lingering potions too. Drinking one from a stack still gives you the empty bottle.
+A brewing stand still takes one potion per slot. To carry more, see [Potion Vial and Elixir](potion_vial.md).
+
+## Wandering trader
+
+<Row>
+  <ItemImage id="minecraft:emerald" scale="2" />
+  <ItemImage id="minecraft:diamond_pickaxe" scale="2" />
+  <ItemImage id="minecraft:diamond_chestplate" scale="2" />
+</Row>
+
+Every wandering trader sells **2 random pieces of level 30 gear** on top of its normal trades, for **64 emeralds** each.
+They are at the top of its list, and you can buy each one once.
+
+It can be any of these:
+
+* Diamond pickaxe, axe, shovel, hoe, sword or spear
+* Diamond helmet, chestplate, leggings or boots
+* Bow, crossbow, shield, trident, fishing rod, shears or brush
+
+The gear has every perk it would have earned by level 30, and keeps leveling from there. It has no enchantments or upgrade cards.
+
+## Loot
+
+**Gear you find in chests or catch while fishing** is already level 5 to 20, or up to its material's top level if that is lower. This also works for trial vaults and chests from other mods.
+
+Some chests can also hold an [upgrade card](upgrades.md):
+
+| Where | Card | Chance per chest |
+|---|---|---|
+| Bastion Remnant | **<Color color="#FFAA00">Auto Smelt</Color>** | 10% |
+| Stronghold, End City | **<Color color="#FFAA00">Void Filter</Color>** | 10% |
+| Ancient City | **<Color color="#FFAA00">Sniper</Color>** | 5% |
+| Ancient City | **<Color color="#FFAA00">Soulbound</Color>** | 5% |
+
+**The Warden** always drops 1 to 5 echo shards, on top of its normal drop.
+
+## Dig sites
+
+<ItemImage id="minecraft:suspicious_sand" scale="2" />
+
+Places with suspicious sand and gravel are more common, so you travel less to use your [brush](brush.md):
+
+| Place | How common |
+|---|---|
+| Trail ruins | 4 times |
+| Desert wells | 4 times |
+| Desert pyramids | About 2 times |
+| Ocean ruins | About 2 times |
+
+This only counts for land that is generated with the mod installed. Places you already explored stay the same.
+
+Every suspicious block also has a **3% chance** to hold an [Ancient Tome](ancient_tome.md).
+
+## Mobs and XP orbs
+
+When you kill a mob, a small part of its XP orbs goes into your gear: 5% for the weapon, 10% for armor and 3% for a shield. You get the rest. See [Combat](combat.md).
+
+## Screen and tooltips
+
+* **Icons instead of text:** damage, attack speed, armor and similar stats are [icons](icons.md) under the item's name.
+* **Durability** is always written in the tooltip of tools, weapons and armor.
+* **The shield in your other hand** is held lower while you don't block, so you see more.

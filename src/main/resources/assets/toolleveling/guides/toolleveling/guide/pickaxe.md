@@ -115,7 +115,7 @@ They don't work with Silk Touch, or on stone made by lava and water. <Color colo
 
 ## <Color color="#B98CFF">Vein Miner</Color>
 
-![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. The number next to it is how many blocks it mines at once.
+![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. Hold **Ctrl** to see how many blocks it mines at once.
 
 Hold **Sneak** while mining an ore to also mine the connected ores of the same kind. You can bind a different key
 to <KeyBind id="key.toolleveling.vein_miner" /> in Controls.

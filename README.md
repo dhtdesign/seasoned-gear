@@ -453,7 +453,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 
 ### Tool Belt
 
-Holds 8 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit and a Picnic Basket, which keep working from there.
+Holds 9 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit and a Picnic Basket, which keep working from there.
 
 - **Hold R**, point at a tool and let go. It swaps with the item in the hotbar slot you are holding. Broken tools are red.
 - **Open it** by clicking the middle of that menu, or with sneak + right-click.
@@ -463,11 +463,12 @@ Holds 8 tools, weapons or other held equipment, also from other mods, and the Ut
 
 ### Utility Toolkit
 
-Opens vanilla workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil and Ender Chest.
+Opens 9 workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil, Ender Chest and a Trash Can.
 
 - **Right-click** opens the selected one, **sneak + right-click** lets you choose, and scrolling over it in the inventory selects the next one.
-- **Unlock** one in a smithing table: Upgrade Smithing Template + Toolkit + the workstation block.
+- **Unlock** one in a smithing table: Upgrade Smithing Template + Toolkit + the workstation block. The Trash Can takes a Void Filter Card instead.
 - **The Anvil** wears down like a real one (12% chance per use). When it breaks, install a new one. Only an undamaged anvil can be installed.
+- **The Trash Can** has 27 slots. You can take items out again until you close it, then everything still in it is deleted for good, also when you die or leave the server. The **Protect gear** button, on at first and saved on the Toolkit, keeps out tools, weapons, armor and accessories. With it off, any item except the open Toolkit can go in.
 
 ### Quiver
 
@@ -677,7 +678,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Armor | `armorHealthEnabled` (extra hearts, off by default) |
 | Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
 
-- **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled`, and `lunchBoxAutoEatEnabled`.
+- **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled` or `toolkitTrashCanEnabled`, and `lunchBoxAutoEatEnabled`.
 - **Shipwreck Treasure** has no switch: set `fishingShipwreckChance` to 0.
 - **Normal perks** get weaker when you lower `durabilityBonus`, `speedBonus`, `damageBonus`, `swingSpeedBonus`, `armorPointsBonus`, `armorToughnessBonus`, `drawSpeedBonus`, `bowDamageBonus`, `biteSpeedBonus` or `fishingLuckBonus`. 0 turns that bonus off.
 
@@ -957,6 +958,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `toolbelt/ToolBeltScreen.java` | The window of an open belt |
 | `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
 | `toolkit/UtilityToolkitScreen.java` | The selection window |
+| `toolkit/TrashCanScreen.java` | The window of the Trash Can |
 | `voidfilter/VoidFilterScreen.java` | The screen where you choose the items |
 
 **`network/`**
@@ -1004,8 +1006,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `UtilityToolkitItem.java` | The Utility Toolkit: right-click, selecting, name |
 | `ToolkitData.java` | What a Toolkit saves: workstations, the selected one, the Anvil's condition |
-| `Workstation.java` | The list of workstations, with their block and config switch |
+| `Workstation.java` | The list of workstations, with what unlocks them and their config switch |
 | `ToolkitMenus.java` | Opens the workstations, checks that you still have the Toolkit, wears down the Anvil |
+| `TrashCanMenu.java` | The slots of the Trash Can, and deleting what is left when it closes |
 
 **`quiver/`**
 

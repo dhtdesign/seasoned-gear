@@ -25,7 +25,7 @@ Hoes earn **1 XP per ripe crop** they harvest, by right-click or by breaking it.
 
 ## <Color color="#B98CFF">Harvest</Color>
 
-![Harvest](icons/harvest.png) Its icon in the tooltip, with the size of the area. It shows from 3x3.
+![Harvest](icons/harvest.png) Its icon in the tooltip. It shows from 3x3.
 
 **Right-click a crop** to harvest the ripe crops and plant them again. The crop you click is the middle of the area:
 
@@ -45,7 +45,7 @@ Hoes earn **1 XP per ripe crop** they harvest, by right-click or by breaking it.
 
 ## <Color color="#B98CFF">Green Thumb</Color>
 
-![Green Thumb](icons/green_thumb.png) Its icon in the tooltip, with the chance.
+![Green Thumb](icons/green_thumb.png) Its icon in the tooltip.
 
 At **level 25** the hoe unlocks <Color color="#B98CFF">Green Thumb</Color>: every ripe crop you harvest has a **5% chance** to make a nearby crop grow by one stage.
 Green sparkles show which one.

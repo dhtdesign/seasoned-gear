@@ -1410,7 +1410,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue TOOL_BELT_SLOTS = BUILDER
             .comment("Tool slots in a Tool Belt. If you lower it, tools in the removed slots stay until they are taken out.")
-            .defineInRange("toolBeltSlots", 8, 1, 8);
+            .defineInRange("toolBeltToolSlots", 9, 1, 9); // was toolBeltSlots: worlds from then have the old maximum of 8 saved under it
 
     public static final ModConfigSpec.BooleanValue TOOL_BELT_SHOW_LEVEL = BUILDER
             .comment("Show each tool's level in the radial menu.")

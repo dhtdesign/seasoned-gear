@@ -68,7 +68,7 @@ At **level 30** the axe unlocks <Color color="#B98CFF">Lumberjack</Color>: chop 
 
 ## <Color color="#B98CFF">Bark Stripper</Color>
 
-![Bark Stripper on](icons/bark_stripper_on.png) ![Bark Stripper off](icons/bark_stripper_off.png) Its icon in the tooltip, with the number of logs: colored when on, gray when off.
+![Bark Stripper on](icons/bark_stripper_on.png) ![Bark Stripper off](icons/bark_stripper_off.png) Its icon in the tooltip: colored when on, gray when off.
 
 From **level 10** the axe can strip several connected logs at once:
 

@@ -443,7 +443,7 @@
   "toolleveling.tool_belt.message.returned_dropped": "Your inventory was full, so what didn't fit is on the ground next to you.",
   "toolleveling.tool_belt.message.not_worn": "Wear the Tool Belt in its Curios slot to use it.",
   "toolleveling.configuration.toolBelt": "Tool Belt",
-  "toolleveling.configuration.toolBeltSlots": "Tool Belt slots",
+  "toolleveling.configuration.toolBeltToolSlots": "Tool Belt slots",
   "toolleveling.configuration.toolBeltShowLevel": "Show tool level",
   "toolleveling.configuration.toolBeltShowDurability": "Show durability",
   "toolleveling.configuration.toolBeltAllowBroken": "Allow selecting broken tools",

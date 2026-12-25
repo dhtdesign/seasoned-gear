@@ -11,7 +11,7 @@ item_ids:
 
 <ItemImage id="toolleveling:tool_belt" scale="2" />
 
-Carries **8 tools** and swaps them with the one in your hand. It takes tools, weapons and other equipment you hold,
+Carries **9 tools** and swaps them with the one in your hand. It takes tools, weapons and other equipment you hold,
 also from other mods, and several of the same kind. The [Utility Toolkit](utility_toolkit.md) fits too. It doesn't take armor or another Tool Belt.
 
 It also has a slot for a [Repair Kit](repair_kit.md) and one for a [Picnic Basket](lunch_box.md).

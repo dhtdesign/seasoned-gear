@@ -43,7 +43,7 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears t
 
 ## <Color color="#B98CFF">Mass Shearing</Color>
 
-![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) Its icon in the tooltip, with the number of sheep: colored when on, gray when off.
+![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) Its icon in the tooltip: colored when on, gray when off.
 
 * **Right-click** a sheep: shears that one, as always.
 * **Sneak + right-click** a sheep: also shears the sheep around it, closest first.
@@ -60,7 +60,7 @@ Only grown sheep with wool count. Each sheep gives its own wool and XP and costs
 
 ## <Color color="#B98CFF">Hedge Trimmer</Color>
 
-![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) Its icon in the tooltip, with the number of blocks: colored when on, gray when off.
+![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) Its icon in the tooltip: colored when on, gray when off.
 
 Hold **Sneak** and cut a leaf, vine or cobweb: connected blocks of the same kind are cut too. If you set a <Color color="#B98CFF">Vein Miner</Color> key, hold that key instead.
 

@@ -28,7 +28,7 @@ import net.minecraft.world.item.TridentItem;
  */
 public class CardTooltip {
 
-    /** One line per installed card (Void Filter has more). Empty if the item has none. */
+    /** The heading "Upgrades:" and then one line per installed card (Void Filter has more). Empty if the item has none. */
     public static List<Component> lines(ItemStack stack) {
         List<Component> lines = new ArrayList<>();
         if (!ToolConfig.isLoaded()) return lines; // no world loaded yet: config not available
@@ -82,6 +82,7 @@ public class CardTooltip {
         if (Soulbound.hasUpgrade(stack)) {
             lines.add(line("Soulbound", ToolConfig.SOULBOUND_ENABLED.get(), "stays with you when you die"));
         }
+        if (!lines.isEmpty()) lines.addFirst(Component.literal("Upgrades:").withStyle(ChatFormatting.GOLD));
         return lines;
     }
 

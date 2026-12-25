@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public record ToolBeltData(ItemContainerContents tools, ItemContainerContents accessories) {
 
     /** The most tool slots a belt can have: one row in its window. */
-    public static final int MAX_SLOTS = 8;
+    public static final int MAX_SLOTS = 9;
 
     /** The accessory slots. These numbers are saved with the belt, so don't change them. */
     public static final int REPAIR_KIT = 0;
