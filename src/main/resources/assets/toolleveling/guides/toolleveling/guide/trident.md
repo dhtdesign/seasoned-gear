@@ -99,4 +99,4 @@ At 2 uses left the trident is broken: it can't attack, be thrown or use Riptide 
 
 ## Upgrade cards
 
-You can add this card to any trident: **Soulbound**. See [Upgrade Cards](upgrades.md). It keeps the trident in your inventory when you die, not one that is still flying.
+You can add these cards to any trident: **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md). Soulbound keeps the trident in your inventory when you die, not one that is still flying.

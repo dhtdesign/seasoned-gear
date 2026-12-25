@@ -17,7 +17,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.item.TridentItem;
 
 /**
  * The text for every upgrade card installed on an item: its name and what it does, so players can tell what the
@@ -69,7 +71,7 @@ public class CardTooltip {
         }
         if (Magnet.hasUpgrade(stack)) {
             lines.add(toggleLine("Magnet", ToolConfig.MAGNET_ENABLED.get(), Magnet.isOn(stack),
-                    "drops go into your inventory"));
+                    magnetText(stack)));
         }
         if (Sniper.hasUpgrade(stack)) {
             String what = "arrows fly straight; when loaded, left-click shoots and right-click zooms";
@@ -83,13 +85,20 @@ public class CardTooltip {
         return lines;
     }
 
+    private static String magnetText(ItemStack stack) {
+        boolean instant = ToolConfig.MAGNET_RANGED_INSTANT_PICKUP.get();
+        if (stack.getItem() instanceof TridentItem && instant) return "loot flies to you, and goes into your inventory when thrown";
+        if (stack.getItem() instanceof ProjectileWeaponItem && instant) return "loot goes into your inventory" + (ToolConfig.MAGNET_RANGED_UNLIMITED_RANGE.get() ? " from any distance" : "");
+        return "drops fly to you";
+    }
+
     /** A card that always works, e.g. "Soulbound: stays with you when you die". */
     private static Component line(String name, boolean allowed, String what) {
         if (!allowed) return turnedOff(name);
         return Component.literal(name + ": " + what).withStyle(ChatFormatting.GREEN);
     }
 
-    /** A card you can switch on and off, e.g. "Magnet (ON): drops go into your inventory". Gray when off. */
+    /** A card you can switch on and off, e.g. "Magnet (ON): drops fly to you". Gray when off. */
     private static Component toggleLine(String name, boolean allowed, boolean on, String what) {
         if (!allowed) return turnedOff(name);
         return Component.literal(name + (on ? " (ON): " : " (OFF): ") + what)

@@ -370,10 +370,11 @@ public class ToolSettingsScreen extends Screen {
             }
         }
 
-        // Magnet: any tool with the card, and shown locked on pickaxes, axes, shovels, hoes, shears and swords so players learn it exists.
+        // Magnet: any tool with the card, and shown locked on pickaxes, axes, shovels, hoes, shears, swords, bows and tridents so players learn it exists.
         if (Magnet.hasUpgrade(stack) || ToolProgression.isPickaxe(stack) || ToolProgression.isAxe(stack)
                 || ToolProgression.isShovel(stack) || ToolProgression.isHoe(stack)
-                || ToolProgression.isShears(stack) || ToolProgression.isSword(stack)) {
+                || ToolProgression.isShears(stack) || ToolProgression.isSword(stack)
+                || ToolProgression.isNormalBow(stack) || ToolProgression.isTrident(stack)) {
             addCell("Magnet", "magnet", ToolSettingPayload.MAGNET,
                     () -> Magnet.isOn(held()),
                     Magnet.hasUpgrade(stack) && ToolConfig.MAGNET_ENABLED.get(),

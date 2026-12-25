@@ -413,7 +413,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 | **Torch** | Any pickaxe | Right-click a block to place a torch, for 2 durability | Craft |
 | **Auto Smelt** | Any pickaxe or shovel* | Smelts what you mine, after Fortune | Bastion chests, 10% each |
 | **Void Filter** | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod* | Destroys the drops you select, up to 9 kinds | Stronghold and End City chests, 10% each |
-| **Magnet** | Any pickaxe, axe, shovel, hoe, shears or sword | Drops and block XP go straight to you | Craft |
+| **Magnet** | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident | Drops and XP fly to you. Loot of ranged kills goes straight into your inventory | Craft |
 | **Elytra Flight** | Diamond and netherite chestplates | Glide like an elytra, fireworks included | Craft |
 | **Creative Flight** | Chestplates that already have Elytra Flight | Fly like in creative mode | Craft |
 | **Step Assist** | Any boots* | Walk up full blocks without jumping | Craft |
@@ -428,7 +428,8 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
 - **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. It does nothing while Silk Touch is active.
 - **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
-- **Magnet** also collects the drops of mobs you kill with the tool. What doesn't fit falls on the ground.
+- **Magnet** on tools and melee weapons pulls the drops and experience orbs of blocks you break, mobs you kill and animals you shear, through walls. Each item is pulled for up to 5 seconds from up to 16 blocks away. Drops of blocks farther away, such as the end of a Vein Miner tunnel, still come to you. With a full inventory they stay at your feet. The pull stops when you put the tool away, switch Magnet off or the tool breaks.
+- **Magnet** on bows, crossbows and thrown tridents puts loot and XP straight into your inventory, from any distance, even if you switched items before the arrow hit. What doesn't fit drops at your feet.
 - **Elytra Flight** costs the chestplate 1 durability per second while gliding, and stops just before a leveling chestplate breaks.
 - **Creative Flight** costs no durability, and there is no fall damage while it is on. Tool Settings switches between elytra and creative mode.
 - **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
@@ -593,9 +594,9 @@ Press **V** to open it. Click a name or its icon to switch it: a colored icon is
 | Brush | All five perks |
 | Sword | All five perks, Void Filter, Magnet |
 | Spear | All four perks |
-| Trident | All five perks, Riptide / Loyalty |
-| Bow | All six perks, Void Filter |
-| Crossbow | Void Filter. With both on it: Sniper / Multishot |
+| Trident | All five perks, Riptide / Loyalty, Magnet |
+| Bow | All six perks, Void Filter, Magnet |
+| Crossbow | Void Filter, Magnet. With both on it: Sniper / Multishot |
 | Chestplate | All three perks, Elytra Flight, Creative Flight |
 | Boots | All five perks |
 
@@ -814,7 +815,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `ModComponents.java` | Registers the item data stored on each item. Keep the old `step_progress` entry: boots from before the Step Assist card need it to load |
 | `ModCreativeTabs.java` | The "Seasoned Gear" creative tab |
 | `ModItems.java` | Registers all the mod's items and recipe types |
-| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, and the lapis stored in enchanting tables |
+| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, the pull of the Magnet card on items, and the lapis stored in enchanting tables |
 | `ModMenus.java` | Registers the bag and basket window |
 
 **`tools/`**
@@ -903,7 +904,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `autosmelt/AutoSmelt.java` | Auto Smelt card: smelts the drops, furnace XP, toggle |
 | `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
 | `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
-| `magnet/Magnet.java` | Magnet card: pulls drops into your inventory, toggle, tooltip |
+| `magnet/Magnet.java` | Magnet card: which drops are pulled, instant collection for ranged kills, toggle |
+| `magnet/MagnetPull.java` | The pull on one item or experience orb: how it flies, and when it stops |
 | `sniper/Sniper.java` | Sniper card: straight arrows, the Sniper / Multishot switch, which items it fits |
 | `sniper/SniperLoot.java` | Puts the Sniper card in Ancient City chests |
 | `soulbound/Soulbound.java` | Soulbound card: keeps items on death, which items it fits, tooltip |

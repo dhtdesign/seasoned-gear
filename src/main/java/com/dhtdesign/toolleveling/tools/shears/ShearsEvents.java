@@ -153,7 +153,7 @@ public class ShearsEvents {
             xp = ToolConfig.SHEARS_XP_MUSHROOMS.get();
         }
 
-        for (ItemStack drop : Magnet.collectItems(player, shears, drops)) shearable.spawnShearedDrop(level, pos, drop);
+        Magnet.dropItems(player, shears, drops, drop -> shearable.spawnShearedDrop(level, pos, drop));
         animal.gameEvent(GameEvent.SHEAR, player);
         wearAndXp(player, shears, hand, xp);
     }
@@ -219,7 +219,7 @@ public class ShearsEvents {
         for (ItemStack drop : drops) {
             if (drop.is(Items.HONEYCOMB)) combs += drop.getCount();
         }
-        for (ItemStack drop : Magnet.collectItems(player, shears, drops)) Block.popResource(level, pos, drop);
+        Magnet.dropItems(player, shears, drops, drop -> Block.popResource(level, pos, drop));
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0f, 1.0f);
         level.gameEvent(player, GameEvent.SHEAR, pos);

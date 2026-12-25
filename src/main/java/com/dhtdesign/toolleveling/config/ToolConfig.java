@@ -1874,6 +1874,53 @@ public class ToolConfig {
             .comment("Magnet card (smithing table). false = drops fall on the ground as normal.")
             .define("magnetEnabled", true);
 
+    public static final ModConfigSpec.DoubleValue MAGNET_RANGE = BUILDER
+            .comment("Magnet: how far away (in blocks) items and experience orbs can be. Farther away they are let go.",
+                    "Drops of a block you broke from farther away, such as the end of a Vein Miner tunnel, still come to you.")
+            .defineInRange("magnetRange", 16.0, 1.0, 64.0);
+
+    public static final ModConfigSpec.IntValue MAGNET_DURATION = BUILDER
+            .comment("Magnet: how long each item is attracted, in ticks. 100 = 5 seconds. After that it's a normal item on the ground.")
+            .defineInRange("magnetAttractionDuration", 100, 1, 6000);
+
+    public static final ModConfigSpec.DoubleValue MAGNET_MAX_SPEED = BUILDER
+            .comment("Magnet: how fast items can fly, in blocks per tick. 1 = 20 blocks per second.")
+            .defineInRange("magnetMaxSpeed", 1.0, 0.05, 3.0);
+
+    public static final ModConfigSpec.DoubleValue MAGNET_ACCELERATION = BUILDER
+            .comment("Magnet: how much faster items fly every tick, until magnetMaxSpeed. 0.1 = full speed after 10 ticks.")
+            .defineInRange("magnetAcceleration", 0.1, 0.01, 3.0);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_ATTRACT_EXPERIENCE = BUILDER
+            .comment("Magnet: true = also collects experience. false = experience orbs drop as normal, for ranged kills too.")
+            .define("magnetAttractExperience", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_ATTRACT_WHEN_FULL = BUILDER
+            .comment("Magnet: true = items also fly to you when they don't fit in your inventory. false = they are let go.")
+            .define("magnetAttractWhenFull", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_THROUGH_WALLS = BUILDER
+            .comment("Magnet: true = items fly through blocks. false = blocks stop them.")
+            .define("magnetThroughWalls", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_OWN_DROPS_ONLY = BUILDER
+            .comment("Magnet: true = only drops you made with the tool. false = also other loose items and orbs in range,",
+                    "except items that a player threw away.")
+            .define("magnetOwnDropsOnly", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_RANGED_INSTANT_PICKUP = BUILDER
+            .comment("Magnet on a bow, crossbow or thrown trident: true = loot and experience go straight to you.",
+                    "false = they fly to you like other drops, so only from within magnetRange.")
+            .define("magnetRangedInstantPickup", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_RANGED_UNLIMITED_RANGE = BUILDER
+            .comment("Magnet on ranged weapons: true = from any distance. false = only from within magnetRange.")
+            .define("magnetRangedUnlimitedRange", true);
+
+    public static final ModConfigSpec.BooleanValue MAGNET_RANGED_OVERFLOW_AT_PLAYER = BUILDER
+            .comment("Magnet on ranged weapons: true = loot that doesn't fit in your inventory drops at your feet. false = it stays at the mob.")
+            .define("magnetRangedOverflowAtPlayer", true);
+
     public static final ModConfigSpec.BooleanValue AUTO_SMELT_ENABLED = BUILDER
             .comment("Pickaxe and shovel Auto Smelt card. false = upgraded tools drop the normal, unsmelted items.")
             .define("autoSmeltEnabled", true);

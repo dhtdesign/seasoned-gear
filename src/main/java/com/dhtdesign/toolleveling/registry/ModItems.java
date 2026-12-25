@@ -135,7 +135,7 @@ public class ModItems {
     public static final DeferredItem<Item> CREATIVE_FLIGHT_CARD =
             ITEMS.registerSimpleItem("creative_flight_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
 
-    /** toolleveling:magnet_card, pulls drops of blocks and mobs straight into your inventory (any tool). */
+    /** toolleveling:magnet_card, makes drops of blocks and mobs fly to you, and collects the loot of ranged kills at once (any tool, bow, crossbow or trident). */
     public static final DeferredItem<Item> MAGNET_CARD =
             ITEMS.registerSimpleItem("magnet_card", properties -> properties.stacksTo(16));
 

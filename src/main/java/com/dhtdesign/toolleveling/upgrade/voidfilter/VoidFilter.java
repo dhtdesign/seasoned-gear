@@ -73,8 +73,8 @@ public class VoidFilter {
         return hasUpgrade(stack) && data(stack).on() && ToolConfig.VOID_FILTER_ENABLED.get();
     }
 
-    // "Lowest" is also when Magnet picks the drops up. So the next two methods don't listen to the events themselves:
-    // Magnet calls them first (see Magnet), or it could grab an item before the filter destroys it.
+    // "Lowest" is also when Magnet collects the drops. So the next two methods don't listen to the events themselves:
+    // Magnet calls them first (see Magnet), or it could take an item before the filter destroys it.
 
     public static void filterBlockDrops(ServerPlayer player, BlockDropsEvent event) {
         ItemStack tool = event.getTool();
@@ -96,7 +96,7 @@ public class VoidFilter {
         if (weapon != null) destroySelected(weapon, event.getDrops());
     }
 
-    /** For drops that are not in the world yet (wool, honeycomb): the ones that are left. Called by Magnet.collectItems, and for the extra fishing items. */
+    /** For drops that are not in the world yet (wool, honeycomb): the ones that are left. Called by Magnet.dropItems, and for the extra fishing items. */
     public static List<ItemStack> withoutSelected(ItemStack tool, List<ItemStack> drops) {
         if (!isOn(tool)) return drops;
         VoidFilterData filter = data(tool);
