@@ -15,6 +15,8 @@ A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up
 | Needs | Minecraft 26.3, NeoForge 26.3, Java 25 |
 | Works with, not required | [Curios](#curios) (extra slots), [GuideME](#guideme) (in-game guide book) |
 
+> **AI disclosure:** this mod was made with the assistance of AI (Claude by Anthropic), which helped with the code, icons, guide and this README. The ideas, design choices and in-game testing are by DHT.
+
 All numbers below are the defaults. A server or modpack can change them.
 
 ## Contents
