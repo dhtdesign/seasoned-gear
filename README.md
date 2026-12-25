@@ -208,7 +208,7 @@ Extra items cost no durability and give rod XP.
 
 - **Mass Shearing:** sneak + right-click a sheep to also shear the ones around it. Each sheep gives its own wool and XP and costs 1 durability.
 - **Hedge Trimmer:** hold **Sneak** (or the Vein Miner key) while cutting a leaf, vine or cobweb to cut connected ones of the same kind. It also clears grass, flowers and other small plants, which give no XP. An outline shows the blocks.
-  - With the Void Filter card, a **Keep / Void** button in Tool Settings destroys everything it cuts. On Void it cuts at most 64 blocks, and each extra block costs hunger like Vein Miner does.
+  - A button in Tool Settings chooses the drops: **Shear** (the plants themselves), **Break** (as if broken without shears: seeds from grass, saplings from leaves) or, with the Void Filter card, **Void** (everything is destroyed). On Void it cuts at most 64 blocks, and each extra block costs hunger like Vein Miner does.
 - **Gentle Harvest:** taking honeycomb never angers the bees, without a campfire.
 - **Master Shearer:** 1 or 2 extra wool per sheep.
 

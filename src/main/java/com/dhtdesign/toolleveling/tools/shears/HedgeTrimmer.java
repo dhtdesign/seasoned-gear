@@ -49,9 +49,12 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
  * It also works on small plants (grass, ferns, flowers, leaf litter, seagrass, kelp ...). Those count as one kind, so a mixed meadow is cut
  * in one go (hedgeTrimmerMixPlants), and they give no XP. A tall plant counts as one block: both halves
  * of tall grass, or a whole kelp from the bottom to the top.
- * Every block drops itself and costs 1 durability. Unlike Vein Miner it costs no hunger, except on Void.
- * Void: with the Void Filter card, a button in Tool Settings destroys everything it cuts instead of dropping it (see voidsDrops).
- * Then it cuts at most 64 blocks, and has Vein Miner's hunger rules: extra blocks cost hunger and need more than 3 shanks.
+ * Every block costs 1 durability. Unlike Vein Miner it costs no hunger, except on Void.
+ * A button in Tool Settings chooses what happens to the drops (see Mode):
+ *   Shear: every block drops what shears get from it, usually itself.
+ *   Break: every block drops what it gives without shears: seeds from grass, saplings and sticks from leaves.
+ *   Void (only with the Void Filter card): everything it cuts is destroyed. Then it cuts at most 64 blocks, and has
+ *   Vein Miner's hunger rules: extra blocks cost hunger and need more than 3 shanks.
  * The outline around those blocks is drawn by client/shears/HedgeTrimmerOutline, with the same blocksToCut search.
  */
 @EventBusSubscriber(modid = "toolleveling")
@@ -172,12 +175,13 @@ public class HedgeTrimmer {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreakBlock(BreakBlockEvent event) {
         if (event.isCanceled() || ToolEvents.isChaining()) return;
-        voided = null;
+        currentCut = null;
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
         ItemStack shears = player.getMainHandItem();
         List<BlockPos> blocks = blocksToCut(player, shears, player.level(), event.getPos(), VeinMiner.isKeyHeld(player));
-        if (!blocks.isEmpty() && voidsDrops(shears)) {
-            voided = new Voided(player.level(), player.level().getGameTime(), new HashSet<>(withAllParts(player.level(), blocks)));
+        if (!blocks.isEmpty() && mode(shears) != Mode.SHEAR) {
+            currentCut = new Cut(player.level(), player.level().getGameTime(), mode(shears),
+                    new HashSet<>(withAllParts(player.level(), blocks)));
         }
         if (!blocks.isEmpty() && isKelp(event.getState())) {
             // The game breaks the block the player hit. The rest of that kelp, also below it, is up to us.
@@ -246,40 +250,74 @@ public class HedgeTrimmer {
                 || ToolProgression.usesLeft(shears) > ToolProgression.brokenAt();
     }
 
-    // ---------------- Destroying what is cut (Void Filter card) ----------------
+    // ---------------- What happens to the drops ----------------
 
-    /** Can the player choose this? Needs the Void Filter card. The card's own switch and item list don't matter. */
+    /** What Hedge Trimmer does with the blocks it cuts. The button in Tool Settings goes through them in this order. */
+    public enum Mode { SHEAR, BREAK, VOID }
+
+    /** The mode of these shears. SHEAR until the player chooses another one. */
+    public static Mode mode(ItemStack shears) {
+        if (canVoidDrops(shears) && shears.getOrDefault(ModComponents.HEDGE_TRIMMER_VOID.get(), false)) return Mode.VOID;
+        return shears.getOrDefault(ModComponents.HEDGE_TRIMMER_BREAK.get(), false) ? Mode.BREAK : Mode.SHEAR;
+    }
+
+    /** Can the player choose Void? Needs the Void Filter card. The card's own switch and item list don't matter. */
     public static boolean canVoidDrops(ItemStack shears) {
         return ShearsPerk.HEDGE_TRIMMER.isUnlocked(shears) && VoidFilter.hasUpgrade(shears) && ToolConfig.VOID_FILTER_ENABLED.get();
     }
 
-    /** True = everything Hedge Trimmer cuts is destroyed. Off until the player switches it on. */
+    /** True = everything Hedge Trimmer cuts is destroyed. */
     public static boolean voidsDrops(ItemStack shears) {
-        return canVoidDrops(shears) && shears.getOrDefault(ModComponents.HEDGE_TRIMMER_VOID.get(), false);
+        return mode(shears) == Mode.VOID;
     }
 
-    /** Called from the Tool Settings screen (see ToolSettingPayload). */
-    public static void toggleVoid(ServerPlayer player) {
+    /** Called from the Tool Settings screen (see ToolSettingPayload): Shear, Break, Void (with the card), and Shear again. */
+    public static void nextMode(ServerPlayer player) {
         ItemStack shears = player.getMainHandItem();
-        if (!canVoidDrops(shears)) return;
-        boolean nowVoid = !voidsDrops(shears);
-        shears.set(ModComponents.HEDGE_TRIMMER_VOID.get(), nowVoid);
-        player.sendSystemMessage(Component.literal("Hedge Trimmer drops: " + (nowVoid ? "DESTROYED" : "KEPT"))
-                .withStyle(nowVoid ? ChatFormatting.RED : ChatFormatting.GREEN), true);
+        if (!ShearsPerk.HEDGE_TRIMMER.isUnlocked(shears)) return;
+        Mode next = switch (mode(shears)) {
+            case SHEAR -> Mode.BREAK;
+            case BREAK -> canVoidDrops(shears) ? Mode.VOID : Mode.SHEAR;
+            case VOID -> Mode.SHEAR;
+        };
+        shears.set(ModComponents.HEDGE_TRIMMER_BREAK.get(), next == Mode.BREAK);
+        shears.set(ModComponents.HEDGE_TRIMMER_VOID.get(), next == Mode.VOID);
+        player.sendSystemMessage(switch (next) {
+            case SHEAR -> Component.literal("Hedge Trimmer: SHEAR").withStyle(ChatFormatting.GREEN);
+            case BREAK -> Component.literal("Hedge Trimmer: BREAK (seeds and saplings)").withStyle(ChatFormatting.YELLOW);
+            case VOID -> Component.literal("Hedge Trimmer: VOID (drops are destroyed)").withStyle(ChatFormatting.RED);
+        }, true);
     }
 
     /**
-     * The blocks of the cut that is going on now, if their drops must be destroyed. By position, because the lower half of
+     * The blocks of the cut that is going on now, if it's not a normal Shear cut. By position, because the lower half of
      * a tall flower drops by itself, without a player or tool, when you cut the upper half.
      */
-    private record Voided(Level level, long time, Set<BlockPos> blocks) {}
-    private static Voided voided = null;
+    private record Cut(Level level, long time, Mode mode, Set<BlockPos> blocks) {}
+    private static Cut currentCut = null;
 
     /** Before Magnet (LOWEST) picks anything up. A whole cut happens within one tick, so later drops there are not ours. */
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onVoidedDrops(BlockDropsEvent event) {
-        if (voided == null || event.getLevel() != voided.level() || event.getLevel().getGameTime() != voided.time()) return;
-        if (voided.blocks().contains(event.getPos())) event.getDrops().clear();
+    public static void onCutDrops(BlockDropsEvent event) {
+        if (currentCut == null || event.getLevel() != currentCut.level() || event.getLevel().getGameTime() != currentCut.time()) return;
+        if (!currentCut.blocks().contains(event.getPos())) return;
+        if (currentCut.mode() == Mode.VOID) event.getDrops().clear();
+        else dropAsIfByHand(event);
+    }
+
+    /** Break: swaps what the shears got for what the block gives without a tool. That can also be nothing. */
+    private static void dropAsIfByHand(BlockDropsEvent event) {
+        // Without shears in the event it already dropped as if by hand. Kelp is the same either way, and comes as one stack (see cutKelp).
+        if (!ToolProgression.isShears(event.getTool()) || isKelp(event.getState())) return;
+        ServerLevel level = event.getLevel();
+        BlockPos pos = event.getPos();
+        event.getDrops().clear();
+        for (ItemStack stack : Block.getDrops(event.getState(), level, pos, event.getBlockEntity(), event.getBreaker(), ItemStack.EMPTY)) {
+            if (stack.isEmpty()) continue;
+            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, stack);
+            drop.setDefaultPickUpDelay();
+            event.getDrops().add(drop);
+        }
     }
 
     // ---------------- Vines ----------------

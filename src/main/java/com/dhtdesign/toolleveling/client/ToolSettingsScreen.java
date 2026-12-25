@@ -55,7 +55,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  *   shovel: Column Clearer, 3x3 Mining (with the upgrade)
  *   hoe: 3x3 Mining (with the upgrade, also tills 3x3)
  *   shears: Mass Shearing, Hedge Trimmer, Gentle Harvest, Master Shearer, 3x3 Mining (with the upgrade)
- *           with the Void Filter card, Hedge Trimmer also has a Keep / Void button: drop or destroy what it cuts
+ *           Hedge Trimmer also has a Shear / Break / Void button for its drops (Void only with the Void Filter card)
  *   sword: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow, Lifesteal
  *   spear: Extended Reach, Impale, Armor Piercer, Relentless Charge
  *   trident: Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery, Riptide / Loyalty switch
@@ -93,7 +93,7 @@ public class ToolSettingsScreen extends Screen {
     private static final int ICON_X = 1;
     private static final int NAME_X = 23;
     private static final int NAME_END = 2;
-    /** The small buttons in the top corners: Filter on the right, Hedge Trimmer's Keep / Void, or Boots / Chest, on the left. */
+    /** The small buttons in the top corners: Filter on the right, Hedge Trimmer's Shear / Break / Void, or Boots / Chest, on the left. */
     private static final int CORNER_BUTTON_WIDTH = 36;
     private static final int CORNER_BUTTON_HEIGHT = 16;
     private static final int CORNER_BUTTON_MARGIN = 7;
@@ -199,12 +199,18 @@ public class ToolSettingsScreen extends Screen {
                         () -> perk.isOn(held()),
                         perk.isUnlocked(stack),
                         !perk.allowed() ? "Turned off on this server." : "Unlocks at shears level " + perk.unlockLevel() + ".");
-                if (perk == ShearsPerk.HEDGE_TRIMMER && HedgeTrimmer.canVoidDrops(stack)) {
-                    boolean voids = HedgeTrimmer.voidsDrops(stack);
-                    leftCornerButton = cornerButton(voids ? "Void" : "Keep",
-                            voids ? "Everything Hedge Trimmer cuts is destroyed. Extra blocks cost hunger. Click to keep it."
-                                    : "Hedge Trimmer drops what it cuts. Click to destroy it instead: up to " + ToolConfig.HEDGE_TRIMMER_VOID_MAX_BLOCKS.get() + " blocks at once, and extra blocks cost hunger.",
-                            () -> ClientPacketDistributor.sendToServer(new ToolSettingPayload(ToolSettingPayload.HEDGE_TRIMMER_VOID)));
+                if (perk == ShearsPerk.HEDGE_TRIMMER && perk.isUnlocked(stack)) {
+                    Runnable next = () -> ClientPacketDistributor.sendToServer(new ToolSettingPayload(ToolSettingPayload.HEDGE_TRIMMER_MODE));
+                    leftCornerButton = switch (HedgeTrimmer.mode(stack)) {
+                        case SHEAR -> cornerButton("Shear",
+                                "Hedge Trimmer shears: plants and leaves drop themselves. Click to break them normally instead, for seeds and saplings.", next);
+                        case BREAK -> cornerButton("Break",
+                                "Hedge Trimmer breaks plants normally: seeds from grass, saplings from leaves. Click to "
+                                        + (HedgeTrimmer.canVoidDrops(stack) ? "destroy the drops instead: up to " + ToolConfig.HEDGE_TRIMMER_VOID_MAX_BLOCKS.get()
+                                                + " blocks at once, and extra blocks cost hunger." : "shear them again."), next);
+                        case VOID -> cornerButton("Void",
+                                "Everything Hedge Trimmer cuts is destroyed. Extra blocks cost hunger. Click to shear again.", next);
+                    };
                 }
             }
             addAreaMiningCell(stack);

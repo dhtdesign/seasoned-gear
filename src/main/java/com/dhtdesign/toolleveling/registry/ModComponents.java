@@ -132,6 +132,12 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Shears: true = Hedge Trimmer breaks plants as if by hand (seeds, saplings). Missing or false = it shears them. */
+    public static final Supplier<DataComponentType<Boolean>> HEDGE_TRIMMER_BREAK =
+            COMPONENTS.registerComponentType("hedge_trimmer_break", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     public static final Supplier<DataComponentType<Boolean>> MASTER_SHEARER =
             COMPONENTS.registerComponentType("master_shearer", builder -> builder
                     .persistent(Codec.BOOL)
