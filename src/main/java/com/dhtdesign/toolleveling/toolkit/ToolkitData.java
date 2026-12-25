@@ -20,19 +20,22 @@ import net.minecraft.network.codec.StreamCodec;
  * @param selected    the workstation that right-click opens
  * @param anvilDamage how worn the Anvil is: 0 = new, 1 = chipped, 2 = damaged
  * @param id          tells Toolkits apart while a window is open. Made the first time it is used.
+ * @param protectGear true = the Trash Can refuses gear. The button in its window changes it.
  */
-public record ToolkitData(List<Workstation> installed, Workstation selected, int anvilDamage, Optional<UUID> id) {
+public record ToolkitData(List<Workstation> installed, Workstation selected, int anvilDamage, Optional<UUID> id,
+                          boolean protectGear) {
 
     /** One step after "damaged" the Anvil is gone. */
     public static final int ANVIL_BROKEN = 3;
 
-    public static final ToolkitData EMPTY = new ToolkitData(List.of(), Workstation.CRAFTING_TABLE, 0, Optional.empty());
+    public static final ToolkitData EMPTY = new ToolkitData(List.of(), Workstation.CRAFTING_TABLE, 0, Optional.empty(), true);
 
     public static final Codec<ToolkitData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Workstation.CODEC.listOf().optionalFieldOf("installed", List.of()).forGetter(ToolkitData::installed),
             Workstation.CODEC.optionalFieldOf("selected", Workstation.CRAFTING_TABLE).forGetter(ToolkitData::selected),
             Codec.INT.optionalFieldOf("anvil_damage", 0).forGetter(ToolkitData::anvilDamage),
-            UUIDUtil.CODEC.optionalFieldOf("id").forGetter(ToolkitData::id)
+            UUIDUtil.CODEC.optionalFieldOf("id").forGetter(ToolkitData::id),
+            Codec.BOOL.optionalFieldOf("protect_gear", true).forGetter(ToolkitData::protectGear)
     ).apply(instance, ToolkitData::new));
 
     public static final StreamCodec<ByteBuf, ToolkitData> STREAM_CODEC = StreamCodec.composite(
@@ -40,6 +43,7 @@ public record ToolkitData(List<Workstation> installed, Workstation selected, int
             Workstation.STREAM_CODEC, ToolkitData::selected,
             ByteBufCodecs.VAR_INT, ToolkitData::anvilDamage,
             ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), ToolkitData::id,
+            ByteBufCodecs.BOOL, ToolkitData::protectGear,
             ToolkitData::new);
 
     public boolean has(Workstation station) {
@@ -55,21 +59,25 @@ public record ToolkitData(List<Workstation> installed, Workstation selected, int
     public ToolkitData withInstalled(Workstation station) {
         if (has(station)) return this;
         List<Workstation> stations = Stream.concat(installed.stream(), Stream.of(station)).sorted().toList();
-        return new ToolkitData(stations, selected, station == Workstation.ANVIL ? 0 : anvilDamage, id);
+        return new ToolkitData(stations, selected, station == Workstation.ANVIL ? 0 : anvilDamage, id, protectGear);
     }
 
     public ToolkitData withSelected(Workstation station) {
-        return new ToolkitData(installed, station, anvilDamage, id);
+        return new ToolkitData(installed, station, anvilDamage, id, protectGear);
     }
 
     public ToolkitData withId(UUID newId) {
-        return new ToolkitData(installed, selected, anvilDamage, Optional.of(newId));
+        return new ToolkitData(installed, selected, anvilDamage, Optional.of(newId), protectGear);
+    }
+
+    public ToolkitData withProtectGear(boolean on) {
+        return new ToolkitData(installed, selected, anvilDamage, id, on);
     }
 
     /** One step closer to breaking. A broken Anvil is removed, and the Crafting Table is selected instead. */
     public ToolkitData withWornAnvil() {
-        if (anvilDamage + 1 < ANVIL_BROKEN) return new ToolkitData(installed, selected, anvilDamage + 1, id);
+        if (anvilDamage + 1 < ANVIL_BROKEN) return new ToolkitData(installed, selected, anvilDamage + 1, id, protectGear);
         List<Workstation> left = installed.stream().filter(station -> station != Workstation.ANVIL).toList();
-        return new ToolkitData(left, selected == Workstation.ANVIL ? Workstation.CRAFTING_TABLE : selected, 0, id);
+        return new ToolkitData(left, selected == Workstation.ANVIL ? Workstation.CRAFTING_TABLE : selected, 0, id, protectGear);
     }
 }

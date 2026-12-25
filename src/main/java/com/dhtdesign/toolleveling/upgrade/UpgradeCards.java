@@ -144,7 +144,10 @@ public class UpgradeCards {
                     stack -> stack.set(ModComponents.SOULBOUND.get(), Unit.INSTANCE))
     );
 
-    /** Every card, and the workstation blocks that go into a Utility Toolkit: those work the same way, only without a card item. */
+    /**
+     * Every card, and what unlocks the workstations of a Utility Toolkit: the blocks, and the Void Filter Card for the Trash Can.
+     * So the Void Filter Card is in this list twice, once for tools and once for the Toolkit.
+     */
     public static final List<Card> ALL = Stream.concat(CARDS.stream(),
             Arrays.stream(Workstation.values()).filter(station -> station != Workstation.CRAFTING_TABLE) // always included
                     .map(station -> new Card(station::item,
@@ -152,10 +155,10 @@ public class UpgradeCards {
                             stack -> UtilityToolkitItem.data(stack).has(station),
                             stack -> UtilityToolkitItem.install(stack, station)))).toList();
 
-    /** The card definition for this card item, or null. */
-    public static Card forCard(ItemStack cardStack) {
+    /** What this card does on this item, or null if it doesn't fit on it. */
+    public static Card forCard(ItemStack cardStack, ItemStack base) {
         for (Card card : ALL) {
-            if (cardStack.is(card.card().get())) return card;
+            if (cardStack.is(card.card().get()) && card.fits().test(base)) return card;
         }
         return null;
     }

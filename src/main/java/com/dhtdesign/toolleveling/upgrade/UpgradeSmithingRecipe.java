@@ -60,7 +60,7 @@ public class UpgradeSmithingRecipe implements SmithingRecipe {
     @Override
     public Optional<Ingredient> additionIngredient() {
         if (addition == null) {
-            addition = Ingredient.of(UpgradeCards.ALL.stream().map(card -> card.card().get()));
+            addition = Ingredient.of(UpgradeCards.ALL.stream().map(card -> card.card().get()).distinct());
         }
         return Optional.of(addition);
     }
@@ -68,13 +68,13 @@ public class UpgradeSmithingRecipe implements SmithingRecipe {
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
         if (!templateIngredient().get().test(input.template())) return false;
-        UpgradeCards.Card card = UpgradeCards.forCard(input.addition());
-        return card != null && card.fits().test(input.base()) && !card.alreadyHas().test(input.base());
+        UpgradeCards.Card card = UpgradeCards.forCard(input.addition(), input.base());
+        return card != null && !card.alreadyHas().test(input.base());
     }
 
     @Override
     public ItemStack assemble(SmithingRecipeInput input) {
-        UpgradeCards.Card card = UpgradeCards.forCard(input.addition());
+        UpgradeCards.Card card = UpgradeCards.forCard(input.addition(), input.base());
         if (card == null) return ItemStack.EMPTY;
         ItemStack result = input.base().copyWithCount(1);
         card.apply().accept(result);

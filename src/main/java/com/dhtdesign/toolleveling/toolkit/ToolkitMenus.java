@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * Opens the workstations of a Utility Toolkit. Every window is Minecraft's own, so recipes from other mods, the recipe
+ * Opens the workstations of a Utility Toolkit. Every window except the Trash Can (TrashCanMenu) is Minecraft's own, so recipes from other mods, the recipe
  * book, XP costs and giving items back when you close it all work the same as at the real block.
  *
  * The only difference: the real ones check that you are still near the block, these check that you still have the Toolkit.
@@ -45,13 +46,18 @@ public class ToolkitMenus {
     /** Minecraft's own effect for a breaking anvil: only the sound. */
     private static final int ANVIL_BREAK_EFFECT = 1029;
 
-    /** Opens the selected workstation of this Toolkit. */
-    public static void open(ServerPlayer player, ItemStack toolkit) {
+    /** Opens the selected workstation of the Toolkit in this hand. */
+    public static void open(ServerPlayer player, InteractionHand hand) {
+        ItemStack toolkit = player.getItemInHand(hand);
         Workstation station = UtilityToolkitItem.selected(toolkit);
         if (!UtilityToolkitItem.canUse(toolkit, station) || player.isSpectator()) return;
         UUID id = UtilityToolkitItem.data(toolkit).id().orElseGet(UUID::randomUUID);
         UtilityToolkitItem.setData(toolkit, UtilityToolkitItem.data(toolkit).withId(id));
 
+        if (station == Workstation.TRASH_CAN) {
+            TrashCanMenu.open(player, hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().getSelectedSlot(), id);
+            return;
+        }
         Session session = new Session(id, station);
         player.openMenu(new SimpleMenuProvider((windowId, inventory, opener) -> create(session, windowId, inventory),
                 station.windowTitle()));
@@ -70,6 +76,7 @@ public class ToolkitMenus {
             case GRINDSTONE -> new Grindstone(session, id, inventory, place);
             case ANVIL -> new Anvil(session, id, inventory, place);
             case ENDER_CHEST -> new EnderChest(session, id, inventory);
+            case TRASH_CAN -> throw new IllegalStateException("The Trash Can has its own window: TrashCanMenu");
         };
     }
 

@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.toolkit.Workstation;
+import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,24 +23,28 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Sneak + right-click with a Utility Toolkit: choose which workstation right-click opens.
- * One tile for each workstation: picture, name, and Selected / Available / Locked. Locked ones have a padlock, and
+ * One tile for each workstation, 3x3: picture, name, and Selected / Available / Locked. Locked ones are dark with a padlock, and
  * pointing at them tells how to unlock them. The selected one is also named at the bottom.
  */
 public class UtilityToolkitScreen extends Screen {
 
-    private static final int COLUMNS = 4;
-    private static final int TILE_WIDTH = 70;
-    private static final int TILE_HEIGHT = 70;
+    private static final int COLUMNS = 3;
+    private static final int ROWS = 3;
+    private static final int TILE_WIDTH = 98; // fits "Cartography Table" on one line
+    /** Three rows must fit in 240 pixels, the least height a Minecraft window has. */
+    private static final int TILE_HEIGHT = 56;
     private static final int GAP = 3;
     private static final int PADDING = 8;
-    private static final int GRID_Y = 30;
+    private static final int GRID_Y = 27;
     private static final int GRID_WIDTH = COLUMNS * TILE_WIDTH + (COLUMNS - 1) * GAP;
-    private static final int GRID_HEIGHT = 2 * TILE_HEIGHT + GAP;
+    private static final int GRID_HEIGHT = ROWS * TILE_HEIGHT + (ROWS - 1) * GAP;
     private static final int FOOTER_HEIGHT = 25;
     private static final int PANEL_WIDTH = GRID_WIDTH + 2 * PADDING;
     private static final int PANEL_HEIGHT = GRID_Y + GRID_HEIGHT + GAP + FOOTER_HEIGHT + PADDING;
     /** Items are 16x16: drawn at double size here. */
     private static final int ICON_SIZE = 32;
+    /** The Trash Can is not an item, so it has its own picture: textures/gui/sprites/toolkit/trash_can.png */
+    private static final Identifier TRASH_CAN_SPRITE = Identifier.fromNamespaceAndPath("toolleveling", "toolkit/trash_can");
 
     /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -57,9 +62,10 @@ public class UtilityToolkitScreen extends Screen {
     private static final int TILE_EDGE = 0xFF606060;
     private static final int SELECTED_TILE = 0xFFB4C99C;
     private static final int SELECTED_EDGE = 0xFF3A7A2A;
-    private static final int LOCKED_TEXT = 0xFF5E5E5E;
-    /** The tile color, half see-through: drawn over the picture of a locked workstation. */
-    private static final int LOCKED_COVER = 0xA0A5A5A5;
+    /** Half see-through black: drawn over the tile and picture of a locked workstation. The text on it is light. */
+    private static final int LOCKED_COVER = 0x70000000;
+    private static final int LOCKED_NAME = 0xFFD8D8D8;
+    private static final int LOCKED_STATUS = 0xFFB0B0B0;
 
     /** Where the Toolkit is in the player's inventory. */
     private final int slot;
@@ -130,8 +136,8 @@ public class UtilityToolkitScreen extends Screen {
         int middle = left + PANEL_WIDTH / 2;
 
         drawPanel(graphics);
-        centered(graphics, title, middle, top + 7, TEXT);
-        centered(graphics, UtilityToolkitClient.text("count", data.count(), Workstation.values().length), middle, top + 18, GRAY);
+        centered(graphics, title, middle, top + 6, TEXT);
+        centered(graphics, UtilityToolkitClient.text("count", data.count(), Workstation.values().length), middle, top + 16, GRAY);
         for (Workstation station : Workstation.values()) {
             drawTile(graphics, data, station, station == selected, station == hovered);
         }
@@ -153,26 +159,23 @@ public class UtilityToolkitScreen extends Screen {
         graphics.outline(x, y, TILE_WIDTH, TILE_HEIGHT, selected ? SELECTED_EDGE : TILE_EDGE);
 
         graphics.pose().pushMatrix();
-        graphics.pose().translate(middle - ICON_SIZE / 2f, y + 4);
+        graphics.pose().translate(middle - ICON_SIZE / 2f, y + 2);
         graphics.pose().scale(ICON_SIZE / 16f, ICON_SIZE / 16f);
-        graphics.item(new ItemStack(station.item()), 0, 0);
+        if (station == Workstation.TRASH_CAN) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TRASH_CAN_SPRITE, 0, 0, 16, 16);
+        else graphics.item(new ItemStack(station.item()), 0, 0);
         graphics.pose().popMatrix();
         if (!usable) {
             graphics.nextStratum(); // on top of the picture
-            graphics.fill(x + 1, y + 3, x + TILE_WIDTH - 1, y + 5 + ICON_SIZE, LOCKED_COVER);
-            graphics.fill(middle - 8, y + 12, middle + 8, y + 28, 0xE02B2B2B);
-            LunchBoxClient.drawPadlock(graphics, middle - 3, y + 15, true, 0xFFFFFFFF);
+            graphics.fill(x + 1, y + 1, x + TILE_WIDTH - 1, y + TILE_HEIGHT - 1, LOCKED_COVER);
+            graphics.fill(middle - 8, y + 10, middle + 8, y + 26, 0xE02B2B2B);
+            LunchBoxClient.drawPadlock(graphics, middle - 3, y + 13, true, 0xFFFFFFFF);
         }
 
-        // The name: one line in the middle of the space, or two lines
-        List<FormattedCharSequence> name = font.split(station.displayName(), TILE_WIDTH - 4);
-        int lines = Math.min(2, name.size());
-        int nameY = y + (lines == 1 ? 43 : 38);
-        for (int i = 0; i < lines; i++) {
-            graphics.text(font, name.get(i), middle - font.width(name.get(i)) / 2, nameY + i * 9, usable ? TEXT : LOCKED_TEXT, false);
-        }
+        // Only the first line of a name that is too long in some language. Pointing at the tile shows all of it.
+        FormattedCharSequence name = font.split(station.displayName(), TILE_WIDTH - 2).getFirst();
+        graphics.text(font, name, middle - font.width(name) / 2, y + 35, usable ? TEXT : LOCKED_NAME, false);
         String status = selected ? "selected" : usable ? "available" : station.isEnabled() ? "locked" : "off";
-        centered(graphics, UtilityToolkitClient.text(status), middle, y + 59, selected ? SELECTED_EDGE : usable ? GRAY : LOCKED_TEXT);
+        centered(graphics, UtilityToolkitClient.text(status), middle, y + 45, selected ? SELECTED_EDGE : usable ? GRAY : LOCKED_STATUS);
     }
 
     /** What you see when you point at a workstation. */
@@ -183,7 +186,8 @@ public class UtilityToolkitScreen extends Screen {
             lines.add(UtilityToolkitClient.text("station_turned_off").withStyle(ChatFormatting.GRAY));
         } else if (!data.has(station)) {
             lines.add(UtilityToolkitClient.text("hint_install_1").withStyle(ChatFormatting.GRAY));
-            lines.add(UtilityToolkitClient.text("hint_install_2", station.displayName()).withStyle(ChatFormatting.GRAY));
+            lines.add(UtilityToolkitClient.text("hint_install_2", station.unlockItemName()).withStyle(ChatFormatting.GRAY));
+            if (station == Workstation.TRASH_CAN) lines.add(VoidFilter.cardHint());
         } else {
             lines.add(UtilityToolkitClient.text(selected ? "hint_selected" : "hint_click").withStyle(ChatFormatting.GRAY));
         }

@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.client.toolkit;
 
 import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
 import com.dhtdesign.toolleveling.network.toolkit.UtilityToolkitPayload;
+import com.dhtdesign.toolleveling.registry.ModMenus;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.toolkit.Workstation;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -35,6 +37,11 @@ public class UtilityToolkitClient {
 
     static MutableComponent text(String key, Object... values) {
         return Component.translatable("toolleveling.utility_toolkit." + key, values);
+    }
+
+    @SubscribeEvent
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.TRASH_CAN, TrashCanScreen::new);
     }
 
     // ---------------- Selecting ----------------

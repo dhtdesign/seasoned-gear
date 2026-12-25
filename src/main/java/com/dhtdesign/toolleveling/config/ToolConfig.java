@@ -1438,7 +1438,7 @@ public class ToolConfig {
 
     // ---------------- Utility Toolkit ----------------
 
-    static { BUILDER.comment("Utility Toolkit: opens vanilla workstations without placing them.").push("utilityToolkit"); }
+    static { BUILDER.comment("Utility Toolkit: opens vanilla workstations and a Trash Can without placing them.").push("utilityToolkit"); }
 
     public static final ModConfigSpec.BooleanValue UTILITY_TOOLKIT_ENABLED = BUILDER
             .comment("false = the Utility Toolkit does nothing. Its installed workstations stay stored.")
@@ -1475,6 +1475,31 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue TOOLKIT_ANVIL_DEGRADATION = BUILDER
             .comment("true = the Anvil wears down like a real one (12% chance per use, breaks after 3 times). false = it lasts forever.")
             .define("toolkitAnvilDegradation", true);
+
+    public static final ModConfigSpec.BooleanValue TOOLKIT_TRASH_CAN_ENABLED = BUILDER
+            .comment("false = the Trash Can can't be installed or opened.")
+            .define("toolkitTrashCanEnabled", true);
+
+    public static final ModConfigSpec.IntValue TOOLKIT_TRASH_CAN_SLOTS = BUILDER
+            .comment("How many slots the Trash Can has, 9 in a row.")
+            .defineInRange("toolkitTrashCanSlots", 27, 1, 54);
+
+    public static final ModConfigSpec.BooleanValue TOOLKIT_TRASH_CAN_DELETE_ON_CLOSE = BUILDER
+            .comment("true = items left in the Trash Can are deleted for good when it closes.",
+                    "false = they go back to the player's inventory, so nothing is ever deleted.")
+            .define("toolkitTrashCanDeleteOnClose", true);
+
+    public static final ModConfigSpec.BooleanValue TOOLKIT_TRASH_CAN_ALLOW_ENCHANTED = BUILDER
+            .comment("false = enchanted items can't be put in the Trash Can.")
+            .define("toolkitTrashCanAllowEnchantedItems", true);
+
+    public static final ModConfigSpec.BooleanValue TOOLKIT_TRASH_CAN_ALLOW_RENAMED = BUILDER
+            .comment("false = renamed items can't be put in the Trash Can.")
+            .define("toolkitTrashCanAllowRenamedItems", true);
+
+    public static final ModConfigSpec.BooleanValue TOOLKIT_TRASH_CAN_ALLOW_FILLED = BUILDER
+            .comment("false = items with other items inside (shulker boxes, bundles, Tool Belts ...) can't be put in the Trash Can.")
+            .define("toolkitTrashCanAllowFilledContainers", true);
 
     static { BUILDER.pop(); }
 

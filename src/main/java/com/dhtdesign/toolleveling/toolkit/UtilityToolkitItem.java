@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /**
- * The Utility Toolkit: opens the windows of up to 8 vanilla workstations without placing a block.
+ * The Utility Toolkit: opens up to 9 workstations without placing a block: 8 vanilla ones and a Trash Can.
  * - Right-click opens the selected workstation: ToolkitMenus.
  * - Sneak + right-click opens the selection window: client/toolkit/UtilityToolkitScreen.
  * - Scrolling over it in the inventory selects the next one: client/toolkit/UtilityToolkitClient.
@@ -78,7 +78,7 @@ public class UtilityToolkitItem extends Item {
         }
         // Sneaking: the player's own game opens the selection window (client/toolkit/UtilityToolkitClient).
         if (!player.isSecondaryUseActive() && player instanceof ServerPlayer serverPlayer) {
-            ToolkitMenus.open(serverPlayer, player.getItemInHand(hand));
+            ToolkitMenus.open(serverPlayer, hand);
         }
         return InteractionResult.SUCCESS;
     }

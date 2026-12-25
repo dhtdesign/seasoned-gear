@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.toolkit;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.registry.ModItems;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.Supplier;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The workstations a Utility Toolkit can hold, in the order of the selection window.
  * The item is also what unlocks it in the smithing table (see UpgradeCards).
- * What each one opens is in ToolkitMenus.
+ * What each one opens is in ToolkitMenus. The Trash Can is the only one that is not a Minecraft block.
  */
 public enum Workstation implements StringRepresentable {
     CRAFTING_TABLE("crafting_table", () -> Items.CRAFTING_TABLE, "container.crafting", Stats.INTERACT_WITH_CRAFTING_TABLE, null),
@@ -32,7 +33,9 @@ public enum Workstation implements StringRepresentable {
             ToolConfig.TOOLKIT_GRINDSTONE_ENABLED),
     ANVIL("anvil", () -> Items.ANVIL, "container.repair", Stats.INTERACT_WITH_ANVIL, ToolConfig.TOOLKIT_ANVIL_ENABLED),
     ENDER_CHEST("ender_chest", () -> Items.ENDER_CHEST, "container.enderchest", Stats.OPEN_ENDERCHEST,
-            ToolConfig.TOOLKIT_ENDER_CHEST_ENABLED);
+            ToolConfig.TOOLKIT_ENDER_CHEST_ENABLED),
+    TRASH_CAN("trash_can", () -> ModItems.VOID_FILTER_CARD.get(), "toolleveling.utility_toolkit.trash_can", null,
+            ToolConfig.TOOLKIT_TRASH_CAN_ENABLED);
 
     public static final Codec<Workstation> CODEC = StringRepresentable.fromEnum(Workstation::values);
     public static final StreamCodec<ByteBuf, Workstation> STREAM_CODEC =
@@ -41,7 +44,7 @@ public enum Workstation implements StringRepresentable {
     private final String name;
     private final Supplier<Item> item;
     private final String title;
-    /** Minecraft's own statistic for using this block. */
+    /** Minecraft's own statistic for using this block. Null for the Trash Can: that isn't a block. */
     public final Identifier stat;
     /** Its switch in the config. The Crafting Table has none: a Toolkit always has at least that. */
     private final ModConfigSpec.BooleanValue enabled;
@@ -69,8 +72,13 @@ public enum Workstation implements StringRepresentable {
         return item.get();
     }
 
-    /** The block's name in the player's language, like "Loom". */
+    /** The workstation's name in the player's language, like "Loom". */
     public Component displayName() {
+        return this == TRASH_CAN ? windowTitle() : unlockItemName();
+    }
+
+    /** The name of the item that unlocks it: the block itself, or the Void Filter Card for the Trash Can. */
+    public Component unlockItemName() {
         return Component.translatable(item().getDescriptionId());
     }
 

@@ -33,7 +33,7 @@ The **Upgrade Smithing Template** puts an upgrade card on a tool or armor piece.
 in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments.
 The template and card are used up, and an item can't get the same card twice.
 
-The template also installs workstation blocks in a [Utility Toolkit](utility_toolkit.md).
+The template also installs workstations in a [Utility Toolkit](utility_toolkit.md).
 
 </Column>
 
@@ -125,6 +125,8 @@ Switch it on or off in Tool Settings.
 <ItemImage id="toolleveling:void_filter_card" scale="2" />
 
 This card can't be crafted. Look for it in the chests of a **Stronghold** or an **End City**: each chest has a 10% chance.
+
+It also unlocks the Trash Can in a [Utility Toolkit](utility_toolkit.md).
 
 Fits any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod. You choose the items you don't want, and they are **destroyed for good**
 when they drop from blocks you break, crops you harvest, sheep you shear, mobs you kill or fish you catch with it.
