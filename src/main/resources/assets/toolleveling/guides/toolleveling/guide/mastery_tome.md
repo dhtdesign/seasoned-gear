@@ -21,6 +21,12 @@ High levels take far more XP, so from **level 40** on a tome gives **2 levels**.
 
 ## 2. Enchant it
 
+<Row gap="0">
+
+![A blank Mastery Tome in the enchanting table](images/mastery_tome_enchanting.png)
+
+<Column gap="0">
+
 Put the blank tome in an enchanting table with **15 bookshelves** around it and **3 lapis lazuli**. Only the bottom button lights up.
 You need 30 experience levels, and it uses **all 30**, not 3 like a normal enchantment.
 
@@ -30,6 +36,10 @@ In a smithing table, put the item in the middle slot and the Mastery Tome in the
 It works on everything that levels up: tools, weapons, armor, shields, bows, crossbows, fishing rods, shears and brushes.
 
 The item keeps its enchantments, upgrade cards and collected XP. Armor is also repaired by 10% for each level it gains. The tome is used up.
+
+</Column>
+
+</Row>
 
 ## Level caps
 

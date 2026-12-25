@@ -52,5 +52,11 @@ The [Quiver](quiver.md) holds your arrows, and bows and crossbows shoot straight
 
 ## Upgrade cards for combat gear
 
-Swords, bows and crossbows can get the **Void Filter** and **Magnet** cards, tridents the **Magnet** card, diamond and netherite chestplates the **Elytra Flight** and **Creative Flight** cards, boots the **Step Assist** card, and all combat gear, spears and tridents too, the
-**Soulbound** card. See [Upgrade Cards](upgrades.md).
+* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**: swords, bows and crossbows
+* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**: swords, bows, crossbows and tridents
+* ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows
+* ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
+* ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: boots
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: all combat gear
+
+See [Upgrade Cards](upgrades.md).

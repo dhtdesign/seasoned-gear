@@ -32,14 +32,29 @@ When it is full they go to your inventory as normal.
 
 ## Arrow counter
 
+<Row gap="0">
+
+![The food and arrow counters](images/hud_counters.png)
+
+<Column gap="0">
+
 While you carry a quiver, a quiver icon left of the hotbar shows how many arrows are in it. The number turns red at 0.
 Loose arrows in your inventory are not counted.
+The food above it is the counter of a [Lunch Bag or Picnic Basket](lunch_box.md).
+
+</Column>
+
+</Row>
 
 ## Choosing an arrow
 
-With a bow or crossbow in your main hand, **hold Shift**, point at an arrow and let go. This only chooses which arrow is shot: nothing leaves the quiver.
+<Row gap="0">
 
 ![The arrow radial menu](images/quiver_menu.png)
+
+<Column gap="0">
+
+With a bow or crossbow in your main hand, **hold Shift**, point at an arrow and let go. This only chooses which arrow is shot: nothing leaves the quiver.
 
 * Arrows of the same kind share one segment, with their total number. The yellow edge marks the arrow that is shot next.
 * Letting go in the middle changes nothing. You can keep walking while the menu is open.
@@ -58,6 +73,10 @@ You can change the key in Options > Controls > Key Binds, under "Seasoned Gear".
 
 Arrows you pick up never change the order.
 Infinity works with arrows in the quiver.
+
+</Column>
+
+</Row>
 
 ## Curios quiver slot
 

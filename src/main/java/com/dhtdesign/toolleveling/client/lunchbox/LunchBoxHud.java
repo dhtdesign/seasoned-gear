@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.client.lunchbox;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.quiver.QuiverHud;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.lunchbox.CarriedBox;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxEvents;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
@@ -71,24 +72,26 @@ public class LunchBoxHud {
     private static void update(Player player) {
         if (updatedAt == ClientEvents.ticks()) return;
         updatedAt = ClientEvents.ticks();
-        List<ItemStack> boxes = LunchBoxEvents.findBoxes(player);
+        List<CarriedBox> boxes = LunchBoxEvents.findBoxes(player);
         if (boxes.isEmpty()) {
             icon = ItemStack.EMPTY;
             return;
         }
 
         // The first box that has something to eat. If none has, the empty box itself with a red 0.
-        ItemStack box = boxes.getFirst();
+        CarriedBox carried = boxes.getFirst();
+        ItemStack box = carried.get();
         int slot = -1;
-        for (ItemStack candidate : boxes) {
-            slot = LunchBoxClient.nextSlot(candidate);
+        for (CarriedBox candidate : boxes) {
+            slot = LunchBoxClient.nextSlot(candidate.get());
             if (slot < 0) continue;
-            box = candidate;
+            carried = candidate;
+            box = candidate.get();
             break;
         }
         LunchBoxData data = LunchBoxItem.data(box);
         icon = slot < 0 ? box : data.get(slot).copyWithCount(1);
         left = slot < 0 ? 0 : data.countOf(icon);
-        automatic = LunchBoxEvents.findAutoBoxes(player).contains(box);
+        automatic = LunchBoxEvents.findAutoBoxes(player).stream().anyMatch(carried::isSame);
     }
 }

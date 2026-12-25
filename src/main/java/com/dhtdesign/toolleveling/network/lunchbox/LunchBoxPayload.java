@@ -59,7 +59,7 @@ public record LunchBoxPayload(int place, int slot, int setting, int value) imple
         switch (place) {
             case OPEN_BOX -> {
                 if (player.containerMenu instanceof LunchBoxMenu menu && menu.stillValid(player)) {
-                    LunchBoxItem.change(menu.box(), setting, value);
+                    menu.changeSetting(setting, value);
                 }
             }
             case INVENTORY -> {

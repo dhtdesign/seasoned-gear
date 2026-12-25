@@ -432,7 +432,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **Magnet** on bows, crossbows and thrown tridents puts loot and XP straight into your inventory, from any distance, even if you switched items before the arrow hit. What doesn't fit drops at your feet.
 - **Elytra Flight** costs the chestplate 1 durability per second while gliding, and stops just before a leveling chestplate breaks.
 - **Creative Flight** costs no durability, and there is no fall damage while it is on. Tool Settings switches between elytra and creative mode.
-- **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
+- **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. **Scroll** while zoomed in to change the zoom (1.5x to 10x); the last one is remembered. You stay zoomed in until you let go of right-click, and only then can you load again. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
 - **Soulbound** isn't used up when you die. Curse of Vanishing still destroys the item.
 
 ## Items
@@ -444,21 +444,22 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 | Holds | 100 points | 1000 points |
 | Repair by hand | Yes | Yes |
 | Repairs by itself | No | Yes |
-| Curios belt slot | No | Yes |
+| Fits in the Tool Belt | No | Yes |
 
 - **Charge it** in a crafting grid: copper ingot 1 point, iron 2, gold 3, emerald 4, diamond 8, netherite 32. Storage blocks give 9 times as much. If the points don't all fit there is no result, so none are lost.
 - **Repair by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 point repairs 25 durability.
-- **Repairs by itself:** every 20 seconds, a Repair Kit in your inventory repairs worn armor at 10% durability or less. In a Curios slot it checks every 30 seconds and repairs held tools too.
-- It then repairs the tools inside your Tool Belt: broken ones first, then those at 10% or less.
+- **Repairs by itself:** every 20 seconds, a Repair Kit in your inventory repairs worn armor at 10% durability or less. In its slot in the Tool Belt it checks every 30 seconds and also repairs held items and items in Curios slots.
+- Both also repair the tools inside your Tool Belt. Broken items always go first, then those at 10% or less.
 
 ### Tool Belt
 
-Holds 8 tools, weapons or other held equipment, also from other mods. No armor and no other Tool Belt.
+Holds 8 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit and a Picnic Basket, which keep working from there.
 
 - **Hold R**, point at a tool and let go. It swaps with the item in the hotbar slot you are holding. Broken tools are red.
 - **Open it** by clicking the middle of that menu, or with sneak + right-click.
+- **Right-click the Picnic Basket** in the open belt to open it.
 - With Curios it has its own slot and only works there. Without Curios it works anywhere in your inventory.
-- A dropped belt with tools in it doesn't burn or disappear.
+- A dropped belt with something in it doesn't burn or disappear.
 
 ### Utility Toolkit
 
@@ -483,13 +484,13 @@ A bundle for arrows. It holds 5 stacks (320 arrows) of any kind, also mixed.
 |---|---|---|
 | Food slots | 3 | 9 |
 | Eats by itself | No | Yes |
-| Curios belt slot | No | Yes |
+| Fits in the Tool Belt | No | Yes |
 
 - **Eat** by holding right-click. It works the same as eating from your hand.
 - **Open** it with sneak + right-click. In the inventory, right-click food onto it to put it in, and scroll over it to select a food.
 - **Modes:** Selected, Sequential, Hunger, Saturation and Variety decide what you eat next.
 - **Locked slots**, golden apples and chorus fruit are only eaten by hand, in the Selected mode.
-- **Automatic eating** starts at 7 shanks or less, which you can change in the window. With Curios the basket must be in a belt slot.
+- **Automatic eating** starts at 7 shanks or less, which you can change in the window. It works from its slot in the Tool Belt. Without Curios it also works loose in your inventory.
 
 ### Potion Vial and Elixir
 
@@ -519,6 +520,7 @@ Holds one enchantment at **one level above its normal maximum**, such as Fortune
 ## Changes to the world and vanilla items
 
 - **Wandering traders** sell 2 random pieces of level 30 gear for 64 emeralds each, on top of their normal trades: diamond tools, weapons and armor, or a bow, crossbow, shield, trident, fishing rod, shears or brush.
+- **Gear in chests** and gear you catch while fishing already has a random level from 5 to 20, with its perks and enchantments. It never goes above the material's top level: copper gets 5 to 10, stone and leather always 5. Chests from other mods count too if their loot table is in a `chests` folder. Mob drops and piglin trades have no levels.
 - **Dig sites are more common** in chunks that are not generated yet: trail ruins and desert wells 4 times, desert pyramids and ocean ruins 2 times.
 - **The Warden** always drops 1 to 5 echo shards on top of its normal drops.
 - **Potions** stack to 3, also splash and lingering ones.
@@ -574,6 +576,7 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | **N** | Switches Step Assist on or off on the boots you wear |
 | **Left Alt** (in the air) | Windrunner |
 | **Right-click / left-click** (loaded Sniper crossbow) | Zooms in / shoots |
+| **Right-click + scroll** (loaded Sniper crossbow) | Changes the zoom |
 | **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
 | **G** (over an item, needs GuideME) | Opens its guide page |
 
@@ -649,6 +652,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
 | `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's gear |
+| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
 **Too strong for a modpack?** Set a switch in `specialPerks` to `false`. Items keep what they unlocked, so turning it back on restores it.
@@ -699,7 +703,7 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
 | `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
 | `tags/item/protected_food.json` | Food that is never eaten automatically |
-| `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass) |
+| `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass, Utility Toolkit) |
 | `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
 
 `data/minecraft/recipe/repair_item.json` replaces Minecraft's own crafting grid repair, so that it refuses leveled items.
@@ -712,8 +716,8 @@ How common the dig sites are is set by files in `data/minecraft/worldgen/`: a sm
 
 With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) installed:
 
-- the Repair Kit and the Picnic Basket fit a belt slot. There are two, so both fit,
-- the Quiver and the Tool Belt each get their own slot,
+- the Quiver and the Tool Belt each get their own slot. The Repair Kit and the Picnic Basket go inside the Tool Belt,
+- a Repair Kit in the Tool Belt also repairs items in Curios slots,
 - the Soulbound Card also fits on items for Curios slots from other mods, such as rings and backpacks.
 
 ### GuideME
@@ -801,6 +805,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | File | What it does |
 |---|---|
 | `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
+| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom (`config/toolleveling-client.toml`) |
 
 **`mixin/`**
 
@@ -970,7 +975,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
 | `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
 | `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
-| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu |
+| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, or that you open the basket in the belt |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
 
@@ -981,16 +986,16 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `RepairKitItem.java` | Both repair kits: points, bar, tooltip and right-click repair in the inventory |
 | `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
 | `SafeRepairRecipe.java` | Minecraft's crafting grid repair, but it refuses items with XP, a level or a card |
-| `RepairKitEvents.java` | Auto-repair of worn armor (and held tools with Curios) |
+| `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items |
 
 **`toolbelt/`**
 
 | File | What it does |
 |---|---|
-| `ToolBeltItem.java` | The Tool Belt: what fits, putting tools in |
-| `ToolBeltData.java` | What a belt saves: its tools |
+| `ToolBeltItem.java` | The Tool Belt: what fits, putting tools and accessories in |
+| `ToolBeltData.java` | What a belt saves: its tools, the Repair Kit and the Picnic Basket |
 | `ToolBelts.java` | Finding the active belt and switching tools |
-| `ToolBeltEvents.java` | A dropped belt with tools in it never disappears |
+| `ToolBeltEvents.java` | A dropped belt with something in it never disappears |
 | `ToolBeltMenu.java` | The slots of an open belt |
 
 **`toolkit/`**
@@ -1017,6 +1022,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `LunchBoxData.java` | What a bag or basket saves: food, locks, mode and settings |
 | `FoodRules.java` | Which food fits, and which food is eaten next |
 | `LunchBoxMenu.java` | The slots of an open bag or basket |
+| `CarriedBox.java` | A bag or basket you carry: a normal item, or in the Tool Belt |
 | `LunchBoxEvents.java` | Automatic eating |
 | `LunchBoxUpgradeRecipe.java` | Crafting the Picnic Basket keeps the food and settings |
 
@@ -1049,6 +1055,12 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `TraderGear.java` | Level 30 gear at wandering traders: which items, adding the offers |
 
+**`loot/`**
+
+| File | What it does |
+|---|---|
+| `LeveledLoot.java` | Random levels on gear from chests and fishing: which loot tables, rolling the level |
+
 **`command/`**
 
 | File | What it does |
@@ -1061,7 +1073,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | File | What it does |
 |---|---|
 | `ModCompat.java` | Checks if optional mods (Curios) are installed |
-| `CuriosCompat.java` | Finds repair kits and quivers in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
+| `CuriosCompat.java` | Finds quivers, Tool Belts and damaged items in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
+| `BeltSlotMigration.java` | Gives back Repair Kits and Picnic Baskets from the old Curios belt slots |
 
 ### Resource files
 
@@ -1073,7 +1086,7 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 |---|---|
 | `assets/toolleveling/lang/en_us.json` | Names of items, keys and config values |
 | `assets/toolleveling/textures/gui/sprites/tooltip/` | The 9x9 tooltip icons |
-| `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots |
+| `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots and the empty accessory slots of the Tool Belt |
 | `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |
 | `data/toolleveling/` | Recipes, loot and tags, see [Data packs](#data-packs) |
 | `data/toolleveling/recipe/card_upgrade.json`, `mastery_tome_smithing.json`, `repair_kit_charge.json`, `potion_charge.json` | Turn on the mod's own recipe types |

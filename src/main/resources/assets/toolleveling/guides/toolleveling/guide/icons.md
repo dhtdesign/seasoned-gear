@@ -13,7 +13,7 @@ Hold **Ctrl** over the item to read what its perks and cards do.
 ## Colored or gray
 
 Perks and cards you can switch have two versions: **colored = on, gray = off**.
-Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them (chestplates and boots: wear them and press it with an empty hand. <Color color="#B98CFF">Night Vision</Color>: wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" />. Step Assist: wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" />). In that screen, a gray icon with a padlock is still locked.
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them (chestplates and boots: wear them and press it with an empty hand. <Color color="#B98CFF">Night Vision</Color>: wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" />. <Color color="#FFAA00">Step Assist</Color>: wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" />). In that screen, a gray icon with a padlock is still locked.
 
 ## Weapons and tools
 
@@ -137,13 +137,13 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 
 | Icon | Card |
 |---|---|
-| ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **3x3 Mining** |
-| ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **5x5 Mining** |
-| ![Torch](icons/torch.png) | **Torch** |
-| ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **Auto Smelt** |
-| ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **Void Filter** |
-| ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **Elytra Flight**, also with the **Creative Flight** upgrade |
-| ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **Step Assist** |
-| ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **Magnet** |
-| ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **Sniper** (gray while Multishot is in use) |
-| ![Soulbound](icons/soulbound.png) | **Soulbound** |
+| ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **<Color color="#FFAA00">3x3 Mining</Color>** |
+| ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **<Color color="#FFAA00">5x5 Mining</Color>** |
+| ![Torch](icons/torch.png) | **<Color color="#FFAA00">Torch</Color>** |
+| ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **<Color color="#FFAA00">Auto Smelt</Color>** |
+| ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **<Color color="#FFAA00">Void Filter</Color>** |
+| ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **<Color color="#FFAA00">Elytra Flight</Color>**, also with the **<Color color="#FFAA00">Creative Flight</Color>** upgrade |
+| ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **<Color color="#FFAA00">Step Assist</Color>** |
+| ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **<Color color="#FFAA00">Magnet</Color>** |
+| ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **<Color color="#FFAA00">Sniper</Color>** (gray while Multishot is in use) |
+| ![Soulbound](icons/soulbound.png) | **<Color color="#FFAA00">Soulbound</Color>** |

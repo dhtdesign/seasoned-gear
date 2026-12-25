@@ -22,7 +22,7 @@ Keep it anywhere in your inventory and it also repairs your armor when it gets l
 <ItemImage id="toolleveling:crude_repair_kit" scale="2" />
 
 A cheap, worn-out kit for the early game. It holds only **100 points** and works **by hand only**: right-click it onto
-damaged tools or armor in your inventory. It never repairs anything by itself and doesn't fit a Curios slot.
+damaged tools or armor in your inventory. It never repairs anything by itself and doesn't fit in a [Tool Belt](tool_belt.md).
 It charges with the same items as the normal kit.
 
 <RecipeFor id="toolleveling:crude_repair_kit" />
@@ -57,12 +57,9 @@ Only the normal Repair Kit does this. Every **20 seconds** the kit checks the ar
 the kit repairs it with the same points. If the kit runs out it repairs as much as it can and tells you it is empty.
 With more than one kit, they are used one after the other.
 
-## Tools in a Tool Belt
+## In a Tool Belt
 
-A kit that repairs by itself also looks inside your [Tool Belt](tool_belt.md). The order is: held items (Curios slot only), worn armor,
-broken tools in the belt, then tools in the belt at **10%** durability or less.
+Put the normal Repair Kit in its own slot in your [Tool Belt](tool_belt.md). Every **30 seconds** it then repairs everything at **10%** durability or less:
+the items in your hands, your armor, items in Curios slots and the tools in the belt. Broken items go first.
 
-## Curios belt slot
-
-If the Curios mod is installed, the normal Repair Kit fits in a **belt** slot (there are two, the other one can hold a [Picnic Basket](lunch_box.md)). From there it auto-repairs your armor **and the tools in your hands**,
-checking every **30 seconds** and again only repairing items at **10%** durability or less.
+A kit in your normal inventory also repairs the tools in the belt, after your armor.

@@ -47,4 +47,8 @@ At 2 uses left the shield stops losing durability and can't block until you repa
 
 ## Upgrade cards
 
-You can add the **Soulbound** card to a shield. See [Upgrade Cards](upgrades.md).
+You can add this card to a shield:
+
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+
+See [Upgrade Cards](upgrades.md).

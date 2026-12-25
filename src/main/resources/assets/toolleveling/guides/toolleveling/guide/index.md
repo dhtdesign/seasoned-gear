@@ -18,9 +18,23 @@ you can upgrade the item to the next material without losing anything.
   <ItemImage id="minecraft:netherite_pickaxe" />
 </Row>
 
-In a leveling item's tooltip, hold **Ctrl** to see its perks and what each installed upgrade card does. The row of icons under the name shows its numbers, perks and cards: see [Tooltip Icons](icons.md) for what each one means.
+<Row gap="0">
+
+![A leveled pickaxe's tooltip while holding Ctrl](images/tooltip_ctrl.png)
+
+<Column gap="0">
+
+In a leveling item's tooltip, hold **Ctrl** to see its perks and what each installed upgrade card does, like on this level 50 pickaxe.
+
+* **Icons under the name:** its numbers, perks and cards. See [Tooltip Icons](icons.md) for what each one means.
+* **Green lines:** perks and cards that are working.
+* **Gray (OFF) lines:** switched off, for example in Tool Settings (<KeyBind id="key.toolleveling.tool_settings" />).
 
 Hover over a leveling item and press the GuideME key (<KeyBind id="key.guideme.guide" />) to jump to its page.
+
+</Column>
+
+</Row>
 
 The numbers in this guide are the defaults. A server or modpack can change them in the config file.
 
@@ -97,6 +111,7 @@ Tools:
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 
 Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](wandering_trader.md) sell level 30 gear for emeralds.
+Gear you find in chests or catch while fishing is already level 5 to 20, or up to its material's top level if that is lower.
 Want Fortune IV? Brush for an [Ancient Tome](ancient_tome.md).
 
 ## Commands (operators)

@@ -58,6 +58,13 @@ public class ToolBelts {
         return belts.isEmpty() ? ItemStack.EMPTY : belts.getFirst();
     }
 
+    /** True if this belt is still where it was: in that inventory slot, or worn in its Curios slot if slot is -1. */
+    public static boolean isStillAt(Player player, ItemStack belt, int slot) {
+        if (belt.isEmpty()) return false;
+        if (slot >= 0) return player.getInventory().getItem(slot) == belt;
+        return carried(player).stream().anyMatch(carried -> carried == belt);
+    }
+
     /** The belt slot this tool came from, if that slot is still empty. Otherwise -1. */
     public static int emptyHome(ToolBeltData data, ItemStack tool) {
         int home = tool.getOrDefault(ModComponents.TOOL_BELT_SLOT.get(), -1);

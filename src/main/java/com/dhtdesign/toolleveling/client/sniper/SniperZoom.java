@@ -1,8 +1,11 @@
 package com.dhtdesign.toolleveling.client.sniper;
 
+import com.dhtdesign.toolleveling.client.ClientEvents;
+import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.sniper.SniperShotPayload;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
+import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,6 +30,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Sniper card, with a loaded crossbow in your main hand: hold right-click to zoom in like a spyglass, left-click to shoot.
+ * Scrolling changes the zoom, and the last zoom is remembered (config/ClientConfig).
+ * After the shot the zoom stays until you let go of right-click, so you can watch the arrow land. Only then can you load again.
  * Minecraft's own spyglass only zooms while the item is being "used", and using a loaded crossbow shoots it.
  * So the parts of the spyglass (zoom, slower mouse, round view, hidden hands, sounds) are done here.
  */
@@ -47,11 +52,41 @@ public class SniperZoom {
     /** Left-click has shot and is still held: it must not start mining the block in front of you. */
     private static boolean shotHeld;
 
+    /** No shot is being watched. */
+    private static final int NOT_WATCHING = -1;
+
+    /** The hotbar slot of the crossbow that shot while right-click was held. Until you let go, it stays zoomed in and doesn't load. */
+    private static int watchedSlot = NOT_WATCHING;
+
+    /** The crossbow has shot and right-click is still held. Ends early if you switch to another slot or lose the crossbow. */
+    private static boolean isWatchingShot(Minecraft mc) {
+        return watchedSlot != NOT_WATCHING && mc.player != null && mc.options.keyUse.isDown()
+                && mc.player.getInventory().getSelectedSlot() == watchedSlot
+                && Sniper.fits(mc.player.getMainHandItem()) && Sniper.isActive(mc.player.getMainHandItem());
+    }
+
+    /** The least you can zoom in, and how much one step of the mouse wheel changes the zoom. */
+    private static final double MIN_ZOOM = 1.5;
+    private static final double ZOOM_STEP = 1.25;
+
+    /** The zoom is shown for this long after scrolling, in ticks. */
+    private static final int ZOOM_TEXT_STAYS = 30;
+    private static final int ZOOM_TEXT_COLOR = 0xFFFFFFFF;
+    private static int scrolledAt = -ZOOM_TEXT_STAYS;
+
+    /** The zoom was changed and still has to be written to the config file. */
+    private static boolean zoomChanged;
+
+    /** The zoom you last used, but never more than the world allows. */
+    private static double zoom() {
+        return Math.min(ClientConfig.SNIPER_LAST_ZOOM.get(), ToolConfig.SNIPER_ZOOM.get());
+    }
+
     public static boolean isZooming() {
         Minecraft mc = Minecraft.getInstance();
         return aiming && mc.player != null && mc.player.isAlive() && mc.gui.screen() == null
                 && mc.options.keyUse.isDown() && mc.options.getCameraType().isFirstPerson()
-                && Sniper.isReady(mc.player);
+                && (Sniper.isReady(mc.player) || isWatchingShot(mc));
     }
 
     /** Right-click reached the crossbow (nothing to open in front of you). Sniper.onRightClick keeps it from shooting. */
@@ -70,7 +105,8 @@ public class SniperZoom {
         if (mc.player == null) return;
         if (event.isUseItem()) {
             // While zoomed in, moving the crosshair over a door or lever must not use it.
-            if (isZooming()) cancel(event);
+            // After a shot, the button that is still held must not load the crossbow again.
+            if (isZooming() || isWatchingShot(mc)) cancel(event);
         } else if (event.isAttack()) {
             if (!mc.options.keyAttack.isDown()) shotHeld = false; // a very short click
             if (shotHeld) {
@@ -78,7 +114,11 @@ public class SniperZoom {
             } else if (Sniper.isReady(mc.player)) {
                 cancel(event);
                 shotHeld = true;
+                if (mc.options.keyUse.isDown()) watchedSlot = mc.player.getInventory().getSelectedSlot();
                 ClientPacketDistributor.sendToServer(new SniperShotPayload(mc.player.getYRot(), mc.player.getXRot()));
+            } else if (isWatchingShot(mc)) {
+                cancel(event); // clicking again while watching must not hit or mine
+                shotHeld = true;
             }
         }
     }
@@ -88,10 +128,27 @@ public class SniperZoom {
         event.setCanceled(true);
     }
 
+    /** While right-click is held with a Sniper crossbow, also while loading it, the wheel never changes the hotbar slot. */
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.isSpectator() || !mc.options.keyUse.isDown()) return;
+        if (!Sniper.fits(mc.player.getMainHandItem()) || !Sniper.isActive(mc.player.getMainHandItem())) return;
+        event.setCanceled(true);
+        if (!isZooming()) return;
+        // Whole steps. On some computers, Shift turns the wheel sideways: Minecraft's hotbar uses that in the same way.
+        int wheel = event.getAccumulatedScrollY() == 0 ? -event.getAccumulatedScrollX() : event.getAccumulatedScrollY();
+        if (wheel == 0) return;
+        // Up zooms in, down zooms out.
+        ClientConfig.SNIPER_LAST_ZOOM.set(Mth.clamp(zoom() * Math.pow(ZOOM_STEP, wheel), MIN_ZOOM, ToolConfig.SNIPER_ZOOM.get()));
+        zoomChanged = true;
+        scrolledAt = ClientEvents.ticks();
+    }
+
     @SubscribeEvent
     public static void onFov(ComputeFovModifierEvent event) {
         if (event.getPlayer() == Minecraft.getInstance().player && isZooming()) {
-            event.setNewFovModifier(1.0F / ToolConfig.SNIPER_ZOOM.get().floatValue());
+            event.setNewFovModifier(1.0F / (float) zoom());
         }
     }
 
@@ -99,7 +156,7 @@ public class SniperZoom {
     @SubscribeEvent
     public static void onTurn(CalculatePlayerTurnEvent event) {
         if (!isZooming()) return;
-        double speed = Math.min(1.0, 1.25 / ToolConfig.SNIPER_ZOOM.get());
+        double speed = Math.min(1.0, 1.25 / zoom());
         // Minecraft turns by (setting * 0.6 + 0.2) to the power of 3, so work back from there to the setting.
         double base = event.getMouseSensitivity() * 0.6 + 0.2;
         event.setMouseSensitivity((base * Math.cbrt(speed) - 0.2) / 0.6);
@@ -115,11 +172,18 @@ public class SniperZoom {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (!mc.options.keyAttack.isDown()) shotHeld = false;
-        if (mc.player == null || !mc.options.keyUse.isDown() || !Sniper.isReady(mc.player)) aiming = false;
+        if (!isWatchingShot(mc)) {
+            watchedSlot = NOT_WATCHING;
+            if (mc.player == null || !mc.options.keyUse.isDown() || !Sniper.isReady(mc.player)) aiming = false;
+        }
 
         boolean zooming = isZooming();
         if (zooming == wasZooming) return;
         wasZooming = zooming;
+        if (!zooming && zoomChanged) {
+            ClientConfig.SPEC.save(); // once, not on every step of the wheel
+            zoomChanged = false;
+        }
         if (mc.player != null) mc.player.playSound(zooming ? SoundEvents.SPYGLASS_USE : SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
     }
 
@@ -154,5 +218,10 @@ public class SniperZoom {
         graphics.fill(RenderPipelines.GUI, 0, 0, screenWidth, top, black);
         graphics.fill(RenderPipelines.GUI, 0, top, left, bottom, black);
         graphics.fill(RenderPipelines.GUI, right, top, screenWidth, bottom, black);
+
+        if (ClientEvents.ticks() - scrolledAt < ZOOM_TEXT_STAYS) {
+            graphics.centeredText(Minecraft.getInstance().font, String.format(Locale.ROOT, "%.1fx", zoom()),
+                    screenWidth / 2, screenHeight / 2 + size / 5, ZOOM_TEXT_COLOR);
+        }
     }
 }

@@ -100,10 +100,20 @@ From level 15, those three and magma blocks do **no** damage. Fire and lava do 5
 
 ### <Color color="#B98CFF">Guardian</Color>
 
+<Row gap="0">
+
+![The Guardian shield](images/guardian_shield.png)
+
+<Column gap="0">
+
 ![Guardian](icons/guardian_on.png) A barrier takes the **first 3 hearts of damage**. It is full again after 15 seconds without damage.
 
 The shield above your XP level shows how much is left: gold rim = full, silver rim = more than 1 heart left, dim = 1 heart or less, dark = empty and recharging.
 Taking the chestplate off removes the barrier, and the 15 seconds start over when you put it back on. The void ignores it.
+
+</Column>
+
+</Row>
 
 ### <Color color="#B98CFF">Last Stand</Color>
 
@@ -171,7 +181,7 @@ Your fall is counted from the second jump, so a well-timed one saves you from a 
 
 ![Windrunner](icons/windrunner_on.png) Press <KeyBind id="key.toolleveling.windrunner" /> in the air to **dash 4 blocks** in the direction you are moving. It costs 2 durability and works every 5 seconds.
 
-**While gliding** with an elytra or the Elytra Flight card, the same key speeds you up in the direction you look, like a short firework rocket. It lasts 0.75 seconds.
+**While gliding** with an elytra or the <Color color="#FFAA00">Elytra Flight card</Color>, the same key speeds you up in the direction you look, like a short firework rocket. It lasts 0.75 seconds.
 Used every 5 seconds, it keeps you at the same height when you look slightly up, and you climb when you look up further. So you don't need rockets to keep flying.
 
 ## With enchantments
@@ -259,8 +269,8 @@ At 2 uses left a piece stops losing durability and gives **no protection** until
 
 You can add these cards to armor:
 
-* Any armor piece: **Soulbound**
-* Diamond and netherite chestplates: **Elytra Flight**, then **Creative Flight**
-* Any boots: **Step Assist**
+* ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
+* ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: any boots
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: any armor piece
 
 See [Upgrade Cards](upgrades.md).

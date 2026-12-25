@@ -3,11 +3,9 @@ package com.dhtdesign.toolleveling.client.toolbelt;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.network.toolbelt.ToolBeltPayload;
 import com.dhtdesign.toolleveling.registry.ModMenus;
-import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
 import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -21,12 +19,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -89,6 +89,15 @@ public class ToolBeltClient {
         }
     }
 
+    /**
+     * A held key keeps sending key presses. After the radial menu closes, they would go to the window that opens next,
+     * where R is also the recipe key of JEI. So ignore them until the key is let go. A new press works as normal.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onKeyPressed(ScreenEvent.KeyPressed.Pre event) {
+        if (waitForRelease && TOOL_BELT_KEY.matches(event.getKeyEvent())) event.setCanceled(true);
+    }
+
     /** Closes the radial menu and tells the server what was picked. */
     static void choose(int choice) {
         Minecraft.getInstance().gui.setScreen(null);
@@ -109,30 +118,25 @@ public class ToolBeltClient {
         lines.add(text("hint_open").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    /** The tools in the belt, 4 per row. */
+    /** The tools in the belt, 4 per row, followed by the Repair Kit and the Picnic Basket. */
     private record Picture(ItemStack belt) implements ClientTooltipComponent {
         private static final int COLUMNS = 4;
         private static final int SLOT = 24;
         private static final int GAP = 4;
         private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("container/bundle/slot_background");
 
-        private List<ItemStack> tools() {
-            ToolBeltData data = ToolBeltItem.data(belt);
-            List<ItemStack> tools = new ArrayList<>();
-            for (int slot = 0; slot < data.usedSlots(); slot++) {
-                if (!data.get(slot).isEmpty()) tools.add(data.get(slot));
-            }
-            return tools;
+        private List<ItemStack> items() {
+            return ToolBeltItem.data(belt).allItems();
         }
 
         @Override
         public int getHeight(Font font) {
-            return (tools().size() + COLUMNS - 1) / COLUMNS * SLOT + GAP;
+            return (items().size() + COLUMNS - 1) / COLUMNS * SLOT + GAP;
         }
 
         @Override
         public int getWidth(Font font) {
-            return Math.min(tools().size(), COLUMNS) * SLOT;
+            return Math.min(items().size(), COLUMNS) * SLOT;
         }
 
         /** Keep showing the tooltip while you hold a tool on the cursor, like a bundle. */
@@ -143,13 +147,13 @@ public class ToolBeltClient {
 
         @Override
         public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
-            List<ItemStack> tools = tools();
-            for (int i = 0; i < tools.size(); i++) {
+            List<ItemStack> items = items();
+            for (int i = 0; i < items.size(); i++) {
                 int slotX = x + i % COLUMNS * SLOT;
                 int slotY = y + i / COLUMNS * SLOT;
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, slotX, slotY, SLOT, SLOT);
-                graphics.item(tools.get(i), slotX + 4, slotY + 4, i);
-                graphics.itemDecorations(font, tools.get(i), slotX + 4, slotY + 4);
+                graphics.item(items.get(i), slotX + 4, slotY + 4, i);
+                graphics.itemDecorations(font, items.get(i), slotX + 4, slotY + 4);
             }
         }
     }

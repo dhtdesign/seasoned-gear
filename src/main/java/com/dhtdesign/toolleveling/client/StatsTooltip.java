@@ -72,7 +72,8 @@ import net.neoforged.neoforge.common.util.AttributeUtil;
 import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
 
 /**
- * Compact icons under the item name, 4 per row, instead of the attribute text lines (like Quark):
+ * Compact icons under the item name instead of the attribute text lines (like Quark). The ones with a number are 4 per row,
+ * the ones without a number follow under them, close together:
  * - Armor (every armor item, leveling or not): armor, toughness, hearts, knockback resistance.
  * - Unlocked perks of leveling armor: each piece adds its own, see ArmorPiece.addPerkIcons.
  * - Weapons and tools (every item with attack damage): damage (including Sharpness-type enchantments) and attack speed.
@@ -433,37 +434,35 @@ public class StatsTooltip {
     }
 
     /**
-     * Draws the icons with their numbers, PER_ROW next to each other and then on to the next row, so the tooltip stays narrow.
-     * Every column is as wide as its widest icon + number, so the icons line up.
+     * Draws the icons with numbers first, PER_ROW next to each other and then on to the next row, so the tooltip stays narrow.
+     * Every column is as wide as its widest icon + number, so they line up.
+     * The icons without a number come under them, close together, as many on a row as fit in that width (at least PER_ROW).
      */
-    public record Renderer(Stats row) implements ClientTooltipComponent {
+    public record Renderer(List<Stat> numbers, List<Stat> iconsOnly) implements ClientTooltipComponent {
         private static final int PER_ROW = 4;
         private static final int ICON = 9;
+        /** Space between the columns of icons with numbers. */
         private static final int GAP = 6;
+        /** Space between two icons without a number. */
+        private static final int ICON_GAP = 3;
         private static final int ROW_HEIGHT = ICON + 2;
 
-        /** Width of one icon plus its number, without the gap after it. */
-        private static int widthOf(Stat stat, Font font) {
-            return stat.text().isEmpty() ? ICON : ICON + 1 + font.width(stat.text());
+        public Renderer(Stats row) {
+            this(row.stats().stream().filter(stat -> !stat.text().isEmpty()).toList(),
+                    row.stats().stream().filter(stat -> stat.text().isEmpty()).toList());
         }
 
         private int columnWidth(int column, Font font) {
             int widest = 0;
-            for (int i = column; i < row.stats().size(); i += PER_ROW) {
-                widest = Math.max(widest, widthOf(row.stats().get(i), font));
+            for (int i = column; i < numbers.size(); i += PER_ROW) {
+                widest = Math.max(widest, ICON + 1 + font.width(numbers.get(i).text()));
             }
             return widest;
         }
 
-        @Override
-        public int getHeight(Font font) {
-            int rows = (row.stats().size() + PER_ROW - 1) / PER_ROW; // rounded up
-            return rows * ROW_HEIGHT;
-        }
-
-        @Override
-        public int getWidth(Font font) {
-            int columns = Math.min(PER_ROW, row.stats().size());
+        /** Width of all columns with numbers, 0 if there are none. */
+        private int numbersWidth(Font font) {
+            int columns = Math.min(PER_ROW, numbers.size());
             int width = 0;
             for (int column = 0; column < columns; column++) {
                 width += columnWidth(column, font) + GAP;
@@ -471,20 +470,45 @@ public class StatsTooltip {
             return Math.max(0, width - GAP);
         }
 
+        /** How many icons without a number go on one row. */
+        private int iconsPerRow(Font font) {
+            return Math.max(PER_ROW, (numbersWidth(font) + ICON_GAP) / (ICON + ICON_GAP));
+        }
+
+        /** How many rows are needed for this many icons, rounded up. */
+        private static int rows(int icons, int perRow) {
+            return (icons + perRow - 1) / perRow;
+        }
+
+        @Override
+        public int getHeight(Font font) {
+            return (rows(numbers.size(), PER_ROW) + rows(iconsOnly.size(), iconsPerRow(font))) * ROW_HEIGHT;
+        }
+
+        @Override
+        public int getWidth(Font font) {
+            int icons = Math.min(iconsPerRow(font), iconsOnly.size());
+            return Math.max(numbersWidth(font), icons * (ICON + ICON_GAP) - ICON_GAP);
+        }
+
         @Override
         public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
             int cursor = x;
-            for (int i = 0; i < row.stats().size(); i++) {
+            for (int i = 0; i < numbers.size(); i++) {
                 int column = i % PER_ROW;
                 if (column == 0) cursor = x;
                 int top = y + i / PER_ROW * ROW_HEIGHT;
-                Stat stat = row.stats().get(i);
+                Stat stat = numbers.get(i);
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, stat.icon(), cursor, top, ICON, ICON);
-                if (!stat.text().isEmpty()) {
-                    graphics.text(font, Component.literal(stat.text()).getVisualOrderText(),
-                            cursor + ICON + 1, top + 1, 0xFFFFFFFF, true);
-                }
+                graphics.text(font, Component.literal(stat.text()).getVisualOrderText(),
+                        cursor + ICON + 1, top + 1, 0xFFFFFFFF, true);
                 cursor += columnWidth(column, font) + GAP;
+            }
+            int iconsTop = y + rows(numbers.size(), PER_ROW) * ROW_HEIGHT;
+            int perRow = iconsPerRow(font);
+            for (int i = 0; i < iconsOnly.size(); i++) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconsOnly.get(i).icon(),
+                        x + i % perRow * (ICON + ICON_GAP), iconsTop + i / perRow * ROW_HEIGHT, ICON, ICON);
             }
         }
     }

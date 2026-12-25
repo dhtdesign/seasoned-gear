@@ -65,12 +65,21 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shovel t
 
 At **level 50** the shovel unlocks <Color color="#B98CFF">Vein Miner</Color>, the same as on a level 50 [pickaxe](pickaxe.md). Hold **Sneak** while digging to dig up to **64 blocks** at once.
 
-* Hold **Sneak** and **scroll** to choose a shape: Shapeless, 1x1, 1x2, Mining Tunnel, Escape Tunnel, or 3x3 with the 3x3 or 5x5 Mining Card.
+* Hold **Sneak** and **scroll** to choose a shape: Shapeless, 1x1, 1x2, Mining Tunnel, Escape Tunnel, or 3x3 with the <Color color="#FFAA00">3x3 or 5x5 Mining Card</Color>.
 * It digs everything a shovel is made for. Stone and other blocks stay, and block the way.
-* **<Color color="#B98CFF">Column Clearer</Color>** and 3x3 Mining do nothing while you dig with <Color color="#B98CFF">Vein Miner</Color>. Let go of Sneak to use them again.
+* **<Color color="#B98CFF">Column Clearer</Color>** and <Color color="#FFAA00">3x3 Mining</Color> do nothing while you dig with <Color color="#B98CFF">Vein Miner</Color>. Let go of Sneak to use them again.
 * The sand and gravel above the hole falls down as usual.
 * It has its own switch in Tool Settings.
 
 ## Upgrade cards
 
-You can add these cards to any shovel: **3x3 Mining**, **5x5 Mining** (diamond or netherite), **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any shovel:
+
+* ![3x3 Mining](icons/area_mining_on.png) **<Color color="#FFAA00">3x3 Mining</Color>**
+* ![5x5 Mining](icons/area_mining_5x5_on.png) **<Color color="#FFAA00">5x5 Mining</Color>**: diamond or netherite
+* ![Auto Smelt](icons/auto_smelt_on.png) **<Color color="#FFAA00">Auto Smelt</Color>**
+* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
+* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+
+See [Upgrade Cards](upgrades.md).

@@ -1,17 +1,27 @@
 package com.dhtdesign.toolleveling.client.toolbelt;
 
+import com.dhtdesign.toolleveling.network.toolbelt.ToolBeltPayload;
+import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltMenu;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * The window of the Tool Belt, opened with sneak + right-click or from the middle of the radial menu.
- * From top to bottom: the tool slots, how many are used, and the inventory. Same look as the Lunch Box window.
+ * From top to bottom: the tool slots, how many are used with the two accessory slots next to it, and the inventory.
+ * Right-click on the Picnic Basket opens it. Same look as the Lunch Box window.
  */
 public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
 
@@ -29,6 +39,9 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
     private static final int GRAY = 0xFF707070;
+
+    /** Slot clicks count the buttons from 0 (left 0, right 1), unlike InputConstants.MOUSE_BUTTON_RIGHT. */
+    private static final int RIGHT_CLICK = 1;
 
     public ToolBeltScreen(ToolBeltMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, PANEL_WIDTH, ToolBeltMenu.INVENTORY_Y + 83);
@@ -61,5 +74,43 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractLabels(graphics, mouseX, mouseY);
         graphics.text(font, ToolBeltClient.text("occupied", menu.toolCount(), menu.toolSlots()), LEFT, COUNT_Y, GRAY, false);
+    }
+
+    // ---------------- The accessory slots ----------------
+
+    /** An empty accessory slot explains what it is for. */
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (getHoveredSlot() instanceof ToolBeltMenu.AccessorySlot slot && !slot.hasItem() && menu.getCarried().isEmpty()) {
+            String key = slot.accessory == ToolBeltData.REPAIR_KIT ? "kit_slot" : "basket_slot";
+            graphics.setTooltipForNextFrame(font, List.of(ToolBeltClient.text(key),
+                    ToolBeltClient.text(key + "_1").withStyle(ChatFormatting.GRAY),
+                    ToolBeltClient.text(key + "_2").withStyle(ChatFormatting.GRAY)), Optional.empty(), mouseX, mouseY);
+            return;
+        }
+        super.extractTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = super.getTooltipFromContainerItem(stack);
+        if (!isBasket(getHoveredSlot())) return lines;
+        lines = new ArrayList<>(lines);
+        lines.add(ToolBeltClient.text("hint_basket").withStyle(ChatFormatting.YELLOW));
+        return lines;
+    }
+
+    private static boolean isBasket(Slot slot) {
+        return slot instanceof ToolBeltMenu.AccessorySlot accessory && accessory.accessory == ToolBeltData.PICNIC_BASKET && slot.hasItem();
+    }
+
+    /** Right-click on the basket with nothing on the cursor: the server opens its window. */
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
+        if (input == ContainerInput.PICKUP && button == RIGHT_CLICK && isBasket(slot) && menu.getCarried().isEmpty()) {
+            ClientPacketDistributor.sendToServer(new ToolBeltPayload(ToolBeltPayload.OPEN_BASKET));
+            return;
+        }
+        super.slotClicked(slot, slotId, button, input);
     }
 }

@@ -123,8 +123,8 @@ public class LunchBoxClient {
     private static MutableComponent autoEatLine(ItemStack box) {
         if (ToolConfig.isLoaded() && !ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get()) return text("auto_disabled");
         if (!LunchBoxItem.data(box).autoEat()) return text("auto_off");
-        boolean belt = ModCompat.curiosLoaded() && ToolConfig.isLoaded() && ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get();
-        return text(belt ? "auto_on_belt" : "auto_on", shanks(LunchBoxItem.threshold(box)));
+        boolean beltOnly = ModCompat.curiosLoaded() && ToolConfig.isLoaded() && ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get();
+        return text(beltOnly ? "auto_on_belt" : "auto_on", shanks(LunchBoxItem.threshold(box)));
     }
 
     static MutableComponent text(String key, Object... values) {

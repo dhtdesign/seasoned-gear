@@ -1314,7 +1314,7 @@ public class ToolConfig {
             .defineInRange("repairKitMaxPoints", 1000, 1, 1000000);
 
     public static final ModConfigSpec.IntValue CRUDE_REPAIR_KIT_MAX_POINTS = BUILDER
-            .comment("Most repair points one Crude Repair Kit can hold. The crude kit never auto-repairs and has no Curios slot.")
+            .comment("Most repair points one Crude Repair Kit can hold. The crude kit never auto-repairs and doesn't fit in a Tool Belt.")
             .defineInRange("crudeRepairKitMaxPoints", 100, 1, 1000000);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REPAIR_KIT_POINTS = BUILDER
@@ -1333,15 +1333,15 @@ public class ToolConfig {
 
     public static final ModConfigSpec.DoubleValue REPAIR_KIT_THRESHOLD = BUILDER
             .comment("The kit auto-repairs worn armor once its durability left is at or below this share. 0.10 = 10%.",
-                    "1.0 = repair any damage. Also used for tools in a Tool Belt, and for held tools with a kit in a Curios slot.")
+                    "1.0 = repair any damage. Also used for tools in a Tool Belt, and for held items and Curios items with a kit in a Tool Belt.")
             .defineInRange("repairKitThreshold", 0.10, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue REPAIR_KIT_CHECK_SECONDS = BUILDER
-            .comment("How often (in seconds) the kit checks your armor for auto-repair.")
+            .comment("How often (in seconds) a kit in your inventory checks your armor for auto-repair.")
             .defineInRange("repairKitCheckSeconds", 20, 1, 3600);
 
     public static final ModConfigSpec.IntValue REPAIR_KIT_CURIOS_CHECK_SECONDS = BUILDER
-            .comment("Only with the Curios mod: how often (in seconds) a kit in a Curios slot checks your armor and held tools.",
+            .comment("How often (in seconds) a kit in the Tool Belt checks held items, armor and items in Curios slots.",
                     "It repairs them at the same durability share as above.")
             .defineInRange("repairKitCuriosCheckSeconds", 30, 1, 3600);
 
@@ -1380,7 +1380,7 @@ public class ToolConfig {
             .defineInRange("lunchBoxAutoEatThreshold", 14, 1, 19);
 
     public static final ModConfigSpec.BooleanValue LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS = BUILDER
-            .comment("Only with the Curios mod: true = automatic eating only works from a Curios belt slot.",
+            .comment("Only with the Curios mod: true = automatic eating only works from the Tool Belt.",
                     "false = also from anywhere in the inventory. Without Curios it always works from the inventory.")
             .define("lunchBoxAutoEatRequiresCurios", true);
 
@@ -1425,7 +1425,7 @@ public class ToolConfig {
             .define("toolBeltAllowBroken", true);
 
     public static final ModConfigSpec.BooleanValue TOOL_BELT_REPAIR_STORED = BUILDER
-            .comment("true = a Repair Kit also repairs tools inside the Tool Belt, after held items and worn armor:",
+            .comment("true = a Repair Kit also repairs tools inside the Tool Belt, after held items, worn armor and Curios items:",
                     "first broken tools, then tools at or below repairKitThreshold. Costs normal repair points.")
             .define("toolBeltRepairStored", true);
 
@@ -1576,6 +1576,26 @@ public class ToolConfig {
     public static final ModConfigSpec.IntValue TRADER_GEAR_STOCK = BUILDER
             .comment("How many times each piece can be bought from one trader.")
             .defineInRange("traderGearStock", 1, 1, 64);
+
+    static { BUILDER.pop(); }
+
+    // ---------------- Leveled loot ----------------
+
+    static { BUILDER.comment("Gear found in chests or caught while fishing already has a random level, with the perks of that level.",
+            "Changes only affect new loot: chests that nobody has opened yet, and new catches.").push("leveledLoot"); }
+
+    public static final ModConfigSpec.BooleanValue LEVELED_LOOT_ENABLED = BUILDER
+            .comment("false = gear from chests and fishing starts at level 0, like crafted gear.")
+            .define("leveledLootEnabled", true);
+
+    public static final ModConfigSpec.IntValue LEVELED_LOOT_MIN_LEVEL = BUILDER
+            .comment("Lowest level the gear can have. An item never goes above its own top level: stone and leather stop at 5.")
+            .defineInRange("leveledLootMinLevel", 5, 0, 1000);
+
+    public static final ModConfigSpec.IntValue LEVELED_LOOT_MAX_LEVEL = BUILDER
+            .comment("Highest level the gear can have. An item never goes above its own top level: copper gets 5 to 10.",
+                    "If this is lower than leveledLootMinLevel, all gear gets this level.")
+            .defineInRange("leveledLootMaxLevel", 20, 0, 1000);
 
     static { BUILDER.pop(); }
 
@@ -1948,7 +1968,8 @@ public class ToolConfig {
             .define("sniperEnabled", true);
 
     public static final ModConfigSpec.DoubleValue SNIPER_ZOOM = BUILDER
-            .comment("How far the Sniper card zooms in. 10 = the same as a spyglass (the most Minecraft allows).")
+            .comment("The most the Sniper card can zoom in. 10 = the same as a spyglass (the most Minecraft allows).",
+                    "Players scroll to zoom less, down to 1.5.")
             .defineInRange("sniperZoom", 10.0, 1.5, 10.0);
 
     public static final ModConfigSpec.DoubleValue SNIPER_CHEST_CHANCE = BUILDER

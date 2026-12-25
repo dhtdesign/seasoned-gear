@@ -38,9 +38,26 @@ Holds **9 stacks** and can feed you by itself. Upgrading a Lunch Bag keeps its f
 Eating from it is the same as eating from your hand: same time, hunger, saturation and effects.
 Empty bowls and bottles go to your inventory, or drop on the ground if it is full.
 
+## The window
+
+<Row gap="0">
+
+![The Picnic Basket window](images/lunch_box_window.png)
+
+<Column gap="0">
+
+From top to bottom:
+
+* **Top right:** how much food is in it, and how much fits.
+* **Food slots:** the food you eat next has a yellow border.
+* **Padlocks:** gray and open = normal, orange = locked by you, purple = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
+* **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
+* **Mode:** click it for the next mode.
+* **Auto-eat (Picnic Basket only):** the slider sets at how many shanks it starts, the switch turns it on (green) or off.
+
 ## Modes
 
-The mode decides what you eat next. The next food has a yellow border.
+The mode decides what you eat next.
 
 | Mode | What it eats |
 | --- | --- |
@@ -51,6 +68,10 @@ The mode decides what you eat next. The next food has a yellow border.
 | Variety | A different kind each time |
 
 Selecting a food, by scrolling or with the arrows, switches to the Selected mode.
+
+</Column>
+
+</Row>
 
 ## Locked and protected food
 
@@ -64,10 +85,20 @@ Your hands stay free, and it takes as long as eating normally. Open the basket t
 
 In the Selected mode it stops when the selected slot is empty. Pick another mode to use up everything in the basket.
 
-If the Curios mod is installed, wear the basket in a **belt** slot. There are two, so a [Repair Kit](repair_kit.md) fits next to it.
-Without Curios it works from anywhere in your inventory.
+Put the basket in its own slot in your [Tool Belt](tool_belt.md). Right-click it there to open it.
+Without the Curios mod it also works from anywhere in your inventory.
 
 ## Food counter
 
+<Row gap="0">
+
+![The food and arrow counters](images/hud_counters.png)
+
+<Column gap="0">
+
 Left of the hotbar you see the next food and how much of it is left. The number turns red at 0.
 A green dot means automatic eating is on. With a [Quiver](quiver.md) as well, the food is shown above the arrows.
+
+</Column>
+
+</Row>

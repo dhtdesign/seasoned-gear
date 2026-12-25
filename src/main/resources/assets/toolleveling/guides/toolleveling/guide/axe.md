@@ -130,4 +130,10 @@ From **level 10** the axe can strip several connected logs at once:
 
 ## Upgrade cards
 
-You can add these cards to any axe: **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any axe:
+
+* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
+* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+
+See [Upgrade Cards](upgrades.md).

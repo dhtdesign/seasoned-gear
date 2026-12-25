@@ -69,7 +69,7 @@ Their icons in the tooltip are colored when on and gray when off. A broken picka
 ### <Color color="#B98CFF">Stone Saver</Color>
 
 ![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) From **level 5**, each natural stone block has a chance to cost **no durability**: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone.
-It works on top of Unbreaking, and every block of 3x3 Mining is rolled separately.
+It works on top of Unbreaking, and every block of <Color color="#FFAA00">3x3 Mining</Color> is rolled separately.
 
 ### <Color color="#B98CFF">Prospector</Color>
 
@@ -111,7 +111,7 @@ At **level 40** both become **40%**, at **level 50** **60%**. Aqua Affinity stil
 | Mastery Tome | 2% |
 
 **<Color color="#B98CFF">Mineral Recovery</Color> and <Color color="#B98CFF">Motherlode</Color>** always come on top of the normal drop. They give no XP and cost no durability, and Fortune doesn't give more of them.
-They don't work with Silk Touch, or on stone made by lava and water. Auto Smelt, Void Filter and Magnet work on what they find.
+They don't work with Silk Touch, or on stone made by lava and water. <Color color="#FFAA00">Auto Smelt</Color>, <Color color="#FFAA00">Void Filter</Color> and <Color color="#FFAA00">Magnet</Color> work on what they find.
 
 ## <Color color="#B98CFF">Vein Miner</Color>
 
@@ -132,11 +132,19 @@ to <KeyBind id="key.toolleveling.vein_miner" /> in Controls.
 
 ### All blocks and tunnels
 
-At **level 50** <Color color="#B98CFF">Vein Miner</Color> works on every block a pickaxe is made for. Hold **Sneak** and **scroll** to choose a shape. It is saved on the pickaxe.
+<Row gap="0">
 
 ![The Vein Miner shapes](images/vein_miner_shapes.png)
 
+<Column gap="0">
+
+At **level 50** <Color color="#B98CFF">Vein Miner</Color> works on every block a pickaxe is made for. Hold **Sneak** and **scroll** to choose a shape. It is saved on the pickaxe.
+
 This panel shows while you hold Sneak and look at a block. The shape with the yellow border is the chosen one. The shapes from left to right:
+
+</Column>
+
+</Row>
 
 | Shape | What it mines | Blocks deep |
 |---|---|---|
@@ -151,32 +159,26 @@ This panel shows while you hold Sneak and look at a block. The shape with the ye
 * Tunnels mine different kinds of blocks, also ores on the way, but nothing more than twice as hard as the block you hit.
 * Only connected blocks are mined: a tunnel ends where it comes out in a cave. Dirt, gravel and other blocks a pickaxe isn't made for stay, and block the way.
 * Hit a floor or ceiling to dig a shaft. The 1x2 shaft is the block you hit and the one in front of you. The Mining and Escape Tunnel go the way you are facing there.
-* **Mining and Escape Tunnel** dig a single diagonal line. Clear the blocks around it, for example with 3x3 Mining, to make stairs you can walk on.
+* **Mining and Escape Tunnel** dig a single diagonal line. Clear the blocks around it, for example with <Color color="#FFAA00">3x3 Mining</Color>, to make stairs you can walk on.
 
 ## Tool Settings
 
-Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open **Tool Settings**. There you switch
-the **special perks** and some upgrade cards on or off, and pick between **Silk Touch** and **Fortune**. Settings are saved on the pickaxe.
-Click a name or its icon to switch it: a colored icon is on, a gray one is off.
-Anything the pickaxe hasn't unlocked yet has a padlock on its icon: point at it to see how to get it.
+<Row gap="0">
 
 ![The Tool Settings screen](images/tool_settings.png)
 
-## Void Filter
+<Column gap="0">
 
-![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) Its icon in the tooltip: colored when on, gray when off.
+Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open **Tool Settings**. Settings are saved on the pickaxe.
 
-With the **Void Filter Card** on your pickaxe, drops you don't want, such as cobblestone, are **destroyed for good** as you mine.
-In Tool Settings, click **Filter** in the top right corner to choose them:
+* Switch the **special perks** and some upgrade cards on or off: click a name or its icon.
+* Pick between **Silk Touch** and **Fortune**.
+* A **colored** icon is on, a **gray** one is off.
+* A **padlock** on an icon means the pickaxe hasn't unlocked it yet: point at it to see how to get it.
 
-![The Void Filter screen](images/void_filter.png)
+</Column>
 
-* **Add:** click an item in your inventory to pick up a copy, then click a filter slot. There is room for 9 kinds of items.
-* **Remove:** right-click a filter slot.
-* A **green border** in your inventory marks items that are already in the filter.
-* The filter starts **switched off**: click the switch at the top when your list is ready.
-
-Items already in your inventory are never touched. See [Upgrade Cards](upgrades.md) for where to find the card and all its rules.
+</Row>
 
 ## Silk Touch and Fortune on one pickaxe
 
@@ -186,4 +188,14 @@ The tooltip shows the one that is switched out. Until the pickaxe has both, Ench
 
 ## Upgrade cards
 
-You can add these cards to any pickaxe: **3x3 Mining**, **5x5 Mining** (diamond or netherite), **Torch**, **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any pickaxe:
+
+* ![3x3 Mining](icons/area_mining_on.png) **<Color color="#FFAA00">3x3 Mining</Color>**
+* ![5x5 Mining](icons/area_mining_5x5_on.png) **<Color color="#FFAA00">5x5 Mining</Color>**: diamond or netherite
+* ![Torch](icons/torch.png) **<Color color="#FFAA00">Torch</Color>**
+* ![Auto Smelt](icons/auto_smelt_on.png) **<Color color="#FFAA00">Auto Smelt</Color>**
+* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
+* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+
+See [Upgrade Cards](upgrades.md).

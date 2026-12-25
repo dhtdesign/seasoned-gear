@@ -1,5 +1,6 @@
 {
   "values": [
-    "minecraft:spyglass"
+    "minecraft:spyglass",
+    "toolleveling:utility_toolkit"
   ]
 }

@@ -1,7 +1,9 @@
 package com.dhtdesign.toolleveling.toolbelt;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.registry.ModItems;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -28,9 +30,11 @@ import net.neoforged.neoforge.common.Tags;
 
 /**
  * The Tool Belt: carries 8 tools and swaps them with the tool you are holding (see ToolBelts).
+ * It also has a slot for a Repair Kit and one for a Picnic Basket. They keep working from there: RepairKitEvents and
+ * LunchBoxEvents look for them in the belt.
  * - Hold the Tool Belt key (R) for the radial menu: client/toolbelt/ToolBeltRadialScreen.
  * - Sneak + right-click opens it: ToolBeltMenu.
- * - In the inventory, right-click a tool onto the belt (or the belt onto a tool) to put it in.
+ * - In the inventory, right-click a tool or accessory onto the belt (or the belt onto it) to put it in.
  */
 public class ToolBeltItem extends Item {
 
@@ -75,7 +79,14 @@ public class ToolBeltItem extends Item {
                 || stack.is(Tags.Items.TOOLS) || stack.is(EXTRA_ITEMS);
     }
 
-    // ---------------- Putting tools in ----------------
+    /** The accessory slot this item belongs in (ToolBeltData.REPAIR_KIT or PICNIC_BASKET), or -1. */
+    public static int accessorySlot(ItemStack stack) {
+        if (stack.is(ModItems.REPAIR_KIT.get())) return ToolBeltData.REPAIR_KIT;
+        if (LunchBoxItem.isAdvanced(stack)) return ToolBeltData.PICNIC_BASKET;
+        return -1;
+    }
+
+    // ---------------- Putting tools and accessories in ----------------
 
     /** The first empty slot, or -1. */
     static int freeSlot(ItemStack belt) {
@@ -86,11 +97,23 @@ public class ToolBeltItem extends Item {
         return -1;
     }
 
-    /** Moves this tool into the belt: the given stack ends up empty. Returns false, and changes nothing, if it doesn't fit. */
-    private static boolean insert(ItemStack belt, ItemStack tool) {
-        int slot = freeSlot(belt);
-        if (slot < 0 || belt.getCount() != 1 || !canStore(tool)) return false;
-        setData(belt, data(belt).withTool(slot, clean(tool.split(1))));
+    /** True if this kind of item goes in the belt at all, also if there is no room for it now. */
+    private static boolean belongsInBelt(ItemStack stack) {
+        return accessorySlot(stack) >= 0 || canStore(stack);
+    }
+
+    private static boolean hasRoomFor(ItemStack belt, ItemStack stack) {
+        if (belt.getCount() != 1) return false;
+        int accessory = accessorySlot(stack);
+        return accessory >= 0 ? data(belt).accessory(accessory).isEmpty() : canStore(stack) && freeSlot(belt) >= 0;
+    }
+
+    /** Moves this item into the belt: the given stack ends up empty. Returns false, and changes nothing, if it doesn't fit. */
+    private static boolean insert(ItemStack belt, ItemStack stack) {
+        if (!hasRoomFor(belt, stack)) return false;
+        int accessory = accessorySlot(stack);
+        ItemStack moved = clean(stack.split(1));
+        setData(belt, accessory >= 0 ? data(belt).withAccessory(accessory, moved) : data(belt).withTool(freeSlot(belt), moved));
         return true;
     }
 
@@ -102,11 +125,11 @@ public class ToolBeltItem extends Item {
         return tool;
     }
 
-    /** Belt on the cursor, right-clicked on a tool in a slot. */
+    /** Belt on the cursor, right-clicked on a tool or accessory in a slot. */
     @Override
     public boolean overrideStackedOnOther(ItemStack belt, Slot slot, ClickAction action, Player player) {
-        if (action != ClickAction.SECONDARY || !canStore(slot.getItem()) || !slot.allowModification(player)) return false;
-        boolean fits = belt.getCount() == 1 && freeSlot(belt) >= 0;
+        if (action != ClickAction.SECONDARY || !belongsInBelt(slot.getItem()) || !slot.allowModification(player)) return false;
+        boolean fits = hasRoomFor(belt, slot.getItem());
         if (fits) {
             ItemStack tool = slot.safeTake(1, 1, player);
             if (!insert(belt, tool)) slot.set(tool); // can't happen, but never lose it
@@ -115,11 +138,11 @@ public class ToolBeltItem extends Item {
         return true;
     }
 
-    /** Tool on the cursor, right-clicked on the belt. */
+    /** Tool or accessory on the cursor, right-clicked on the belt. */
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack belt, ItemStack other, Slot slot, ClickAction action,
                                             Player player, SlotAccess carried) {
-        if (action != ClickAction.SECONDARY || !canStore(other)) return false;
+        if (action != ClickAction.SECONDARY || !belongsInBelt(other)) return false;
         if (!slot.allowModification(player)) return false; // a crafting result, or the belt that is open right now
         boolean inserted = insert(belt, other);
         // Curios slots hand out a copy of their item, so the changed belt must be put back or the tool would be lost.
@@ -143,13 +166,13 @@ public class ToolBeltItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** The belt itself doesn't burn. If something else destroys it (cactus, an explosion), the tools fall out. */
+    /** The belt itself doesn't burn. If something else destroys it (cactus, an explosion), everything in it falls out. */
     @Override
     public void onDestroyed(ItemEntity entity, DamageSource damageSource) {
         ToolBeltData data = data(entity.getItem());
-        if (data.count() == 0) return;
+        if (data.isEmpty()) return;
         setData(entity.getItem(), ToolBeltData.EMPTY);
-        ItemUtils.onContainerDestroyed(entity, data.tools().nonEmptyItemCopyStream());
+        ItemUtils.onContainerDestroyed(entity, data.allItems().stream());
     }
 
     /** Switching tools changes the belt. That must not play the "new item in hand" animation. */
@@ -166,6 +189,6 @@ public class ToolBeltItem extends Item {
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack belt) {
-        return data(belt).count() == 0 ? Optional.empty() : Optional.of(new Tooltip(belt.copy()));
+        return data(belt).isEmpty() ? Optional.empty() : Optional.of(new Tooltip(belt.copy()));
     }
 }

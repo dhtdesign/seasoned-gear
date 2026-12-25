@@ -59,4 +59,5 @@ If you put the Toolkit in there, the window closes, and you need a real Ender Ch
 ## Good to know
 
 * The window closes when you drop the Toolkit. Items in it go back to your inventory, or fall on the ground if it is full.
-* The Toolkit takes the **Soulbound** card: see [Upgrade Cards](upgrades.md).
+* The Toolkit fits in a tool slot of the [Tool Belt](tool_belt.md), so you can pick it from the radial menu.
+* The Toolkit takes the ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>** card: see [Upgrade Cards](upgrades.md).

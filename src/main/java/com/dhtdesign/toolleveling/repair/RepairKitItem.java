@@ -25,11 +25,11 @@ import net.minecraft.world.item.ItemStack;
  * - Tools (any damaged item): pick up the kit and right-click it onto the item in your inventory, or pick up the
  *   item and right-click it onto the kit. Repairs as much as the points allow.
  * - Armor: while the kit is anywhere in your inventory, worn armor that gets low is repaired (RepairKitEvents).
- * - With Curios: a kit in the belt slot also auto-repairs held tools that get low.
+ * - In the accessory slot of a Tool Belt it also auto-repairs held items and items in Curios slots that get low.
  *
  * The Crude Repair Kit is the same item class with crude = true: it holds fewer points (crudeRepairKitMaxPoints, 100)
- * and only works by hand. RepairKitEvents and CuriosCompat look for the normal kit only, and the crude kit is not in
- * the Curios belt tag, so it never repairs anything by itself.
+ * and only works by hand. RepairKitEvents looks for the normal kit only, and the crude kit doesn't fit the
+ * Tool Belt, so it never repairs anything by itself.
  */
 public class RepairKitItem extends Item {
 
@@ -186,10 +186,8 @@ public class RepairKitItem extends Item {
                 .withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.literal("Tools: right-click the kit onto them in your inventory")
                 .withStyle(ChatFormatting.GRAY));
-        if (com.dhtdesign.toolleveling.compat.ModCompat.curiosLoaded()) {
-            tooltip.accept(Component.literal("In a Curios belt slot it also repairs held tools")
-                    .withStyle(ChatFormatting.GRAY));
-        }
+        tooltip.accept(Component.literal("In a Tool Belt it also repairs held items")
+                .withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.literal("Charge: craft with ingots, gems or their blocks")
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.accept(Component.literal("Only takes what fits, so no points are lost")

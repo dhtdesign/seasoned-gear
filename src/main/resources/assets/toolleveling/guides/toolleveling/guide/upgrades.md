@@ -23,15 +23,25 @@ item_ids:
 
 <ItemImage id="toolleveling:upgrade_template" scale="2" />
 
+<Row gap="0">
+
+![An upgrade card in the smithing table](images/smithing_upgrade.png)
+
+<Column gap="0">
+
 The **Upgrade Smithing Template** puts an upgrade card on a tool or armor piece. In a smithing table put the template
 in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments.
 The template and card are used up, and an item can't get the same card twice.
 
 The template also installs workstation blocks in a [Utility Toolkit](utility_toolkit.md).
 
+</Column>
+
+</Row>
+
 <RecipeFor id="toolleveling:upgrade_template" />
 
-## 3x3 Mining Card (pickaxes, shovels, hoes and shears)
+## <Color color="#FFAA00">3x3 Mining Card</Color> (pickaxes, shovels, hoes and shears)
 
 ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -50,26 +60,36 @@ Mining a block also mines the 8 blocks around it, in a flat 3x3 square facing yo
 
 Hold the tool and press <KeyBind id="key.toolleveling.tool_settings" /> to switch it on or off in Tool Settings, or press <KeyBind id="key.toolleveling.area_mining" /> to do it right away.
 
-## 5x5 Mining Card (diamond and netherite pickaxes, shovels and hoes, and shears)
+## <Color color="#FFAA00">5x5 Mining Card</Color> (diamond and netherite pickaxes, shovels and hoes, and shears)
 
 ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) Its icon in the tooltip: colored when on, gray when off. While the 3x3 pattern is chosen, you see the 3x3 icon.
 
 <RecipeFor id="toolleveling:area_mining_5x5_card" />
+
+<Row gap="0">
+
+![The Area Mining Settings window](images/area_mining_window.png)
+
+<Column gap="0">
 
 Made for tunnels: mining a block also mines up to 24 blocks around it. Shears need to be level 20 or higher.
 
 * **Walls:** the 5x5 reaches 3 blocks above and 1 below the block you hit. Hit the block at eye level and the floor of your tunnel stays flat.
 * **Floors and ceilings:** the 5x5 is centered on the block you hit.
 * An outline shows which blocks will break.
-* The rules of the 3x3 Mining Card count here too: which blocks break, 1 durability for each extra block, and 15% more time for each extra block. A full 5x5 takes 4.6 times as long as one block.
+* The rules of the <Color color="#FFAA00">3x3 Mining Card</Color> count here too: which blocks break, 1 durability for each extra block, and 15% more time for each extra block. A full 5x5 takes 4.6 times as long as one block.
 * **Hoe:** tilling one block also tills the 5x5 around it.
 
-If the tool has the 3x3 Mining Card, this card replaces it, and you can still use the 3x3 pattern.
+If the tool has the <Color color="#FFAA00">3x3 Mining Card</Color>, this card replaces it, and you can still use the 3x3 pattern.
 
 Hold the tool and press <KeyBind id="key.toolleveling.area_mining" /> to go from 1x1 (normal mining) to 3x3, 5x5 and back to 1x1.
-You can also press <KeyBind id="key.toolleveling.tool_settings" /> and click **Mining** to choose one.
+You can also press <KeyBind id="key.toolleveling.tool_settings" /> and click **Mining** to choose one in this window: **P** is the block you hit, **X** are the blocks that break with it.
 
-## Torch Card (pickaxes)
+</Column>
+
+</Row>
+
+## <Color color="#FFAA00">Torch Card</Color> (pickaxes)
 
 ![Torch](icons/torch.png) Its icon in the tooltip.
 
@@ -79,7 +99,7 @@ Right-click a block with the pickaxe to place a torch. It uses no torches: each 
 (Unbreaking does not help here). A broken pickaxe can't place any. Chests, doors and other blocks you can use open first:
 sneak to put a torch on them. If you hold a block in your offhand, that block is placed instead.
 
-## Auto Smelt Card (pickaxes and shovels)
+## <Color color="#FFAA00">Auto Smelt Card</Color> (pickaxes and shovels)
 
 ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -91,14 +111,14 @@ Blocks you break with the tool drop their smelted version: raw iron becomes iron
 Everything a furnace can smelt works, also items from other mods.
 
 * **Fortune** counts first, then all the drops are smelted: 3 raw iron becomes 3 iron ingots.
-* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the Magnet Card pulls the smelted items.
+* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color> and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the <Color color="#FFAA00">Magnet Card</Color> pulls the smelted items.
 * You also get the experience a furnace would have given for natural ores, sand, clay and other shovel blocks. Stone and blocks a player placed give none. The tool earns the same XP as without the card.
 * **Silk Touch** wins: while it is active, nothing is smelted.
 * Only blocks the tool is made for: a log broken with a pickaxe stays a log.
 
 Switch it on or off in Tool Settings.
 
-## Void Filter Card (tools, bows and fishing rods)
+## <Color color="#FFAA00">Void Filter Card</Color> (tools, bows and fishing rods)
 
 ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -109,13 +129,29 @@ This card can't be crafted. Look for it in the chests of a **Stronghold** or an 
 Fits any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod. You choose the items you don't want, and they are **destroyed for good**
 when they drop from blocks you break, crops you harvest, sheep you shear, mobs you kill or fish you catch with it.
 
-Hold the tool, press <KeyBind id="key.toolleveling.tool_settings" /> and click **Filter** in the top right corner. Click an item in your inventory
-to pick up a copy, then click a filter slot. Right-click a filter slot to clear it. The filter holds up to 9 kinds of items, and Esc goes back.
-The card starts **switched off**: click the switch at the top when your filter is ready. Hold **Ctrl** over the tool to see what it filters.
+<Row gap="0">
 
-* Works on the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Hedge Trimmer</Color> too, and goes before the Magnet Card.
+![The Void Filter screen](images/void_filter.png)
+
+<Column gap="0">
+
+Hold the tool, press <KeyBind id="key.toolleveling.tool_settings" /> and click **Filter** in the top right corner to choose the items:
+
+* **Add:** click an item in your inventory to pick up a copy, then click a filter slot. There is room for 9 kinds of items.
+* **Remove:** right-click a filter slot.
+* A **green border** in your inventory marks items that are already in the filter.
+* The card starts **switched off**: click the switch at the top when your filter is ready.
+* **Esc** goes back.
+
+Hold **Ctrl** over the tool to see what it filters.
+
+</Column>
+
+</Row>
+
+* Works on the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Hedge Trimmer</Color> too, and goes before the <Color color="#FFAA00">Magnet Card</Color>.
 * On shears it adds **Void** to the drops button of [Hedge Trimmer](shears.md), which destroys everything <Color color="#B98CFF">Hedge Trimmer</Color> cuts. That works even with an empty filter or the filter switched off.
-* With **Auto Smelt** on, select the smelted item: stone instead of cobblestone.
+* With **<Color color="#FFAA00">Auto Smelt</Color>** on, select the smelted item: stone instead of cobblestone.
 * You still get all the XP, and it costs no extra durability.
 * Harvesting with a hoe replants first, so filtering seeds never stops the replanting.
 * Items in your inventory and items you pick up from the ground are never touched.
@@ -123,7 +159,7 @@ The card starts **switched off**: click the switch at the top when your filter i
 
 Switch it on or off in Tool Settings.
 
-## Magnet Card (any tool, bow, crossbow or trident)
+## <Color color="#FFAA00">Magnet Card</Color> (any tool, bow, crossbow or trident)
 
 ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -133,18 +169,18 @@ Fits any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident. It 
 
 **Tools and melee weapons** pull their drops and experience orbs to you, right through walls:
 
-* It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear. Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 and 5x5 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color> count too.
+* It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear. Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 and 5x5 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color> count too.
 * Each item is pulled for up to 5 seconds, from up to 16 blocks away. Drops of blocks you broke farther away, like the end of a long tunnel, still come to you.
 * With a full inventory they still fly to you and stay at your feet. Make room and you pick them up.
-* The pull stops when you put the tool away, switch Magnet off, or the tool breaks. The items stay on the ground.
+* The pull stops when you put the tool away, switch <Color color="#FFAA00">Magnet</Color> off, or the tool breaks. The items stay on the ground.
 * Other items on the ground, and items that you or other players drop, are left alone.
 
 **Bows, crossbows and thrown tridents** put the loot and experience of a kill straight into your inventory, from any distance,
 even if you switch to another item before the arrow hits. What doesn't fit drops at your feet.
 
-The Void Filter goes first, and Mending works as normal. Switch it on or off in Tool Settings.
+The <Color color="#FFAA00">Void Filter</Color> goes first, and Mending works as normal. Switch it on or off in Tool Settings.
 
-## Elytra Flight Card (diamond and netherite chestplates)
+## <Color color="#FFAA00">Elytra Flight Card</Color> (diamond and netherite chestplates)
 
 ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -154,14 +190,14 @@ The chestplate flies like an elytra: jump while falling to glide, and fireworks 
 Gliding uses the chestplate's durability like an elytra (1 per second). A leveling chestplate stops gliding just before it would break.
 Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand to switch it on or off.
 
-## Creative Flight Card (chestplates with Elytra Flight)
+## <Color color="#FFAA00">Creative Flight Card</Color> (chestplates with <Color color="#FFAA00">Elytra Flight</Color>)
 
 <RecipeFor id="toolleveling:creative_flight_card" />
 
 Lets you fly like in creative mode: **double-tap jump** to start and stop, jump to go up and sneak to go down.
-The chestplate needs the **Elytra Flight Card** first. This card upgrades it, so both share one tooltip icon.
+The chestplate needs the **<Color color="#FFAA00">Elytra Flight Card</Color>** first. This card upgrades it, so both share one tooltip icon.
 
-Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand. **Elytra Flight** switches all flying on or off,
+Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand. **<Color color="#FFAA00">Elytra Flight</Color>** switches all flying on or off,
 and the **Mode** row below it switches between elytra and creative flight.
 
 * Creative flight costs no durability, and you take no fall damage while it is switched on.
@@ -174,7 +210,7 @@ The recipe needs 8 **echo shards** and a **Skybound Core**:
 
 The core takes a **heavy core** (from ominous vaults in Trial Chambers), 2 **nether stars**, 2 **dragon's breath** and 4 **resin bricks**.
 
-## Step Assist Card (any boots)
+## <Color color="#FFAA00">Step Assist Card</Color> (any boots)
 
 ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) Its icon in the tooltip: colored when on, gray when off.
 
@@ -183,7 +219,7 @@ The core takes a **heavy core** (from ominous vaults in Trial Chambers), 2 **net
 Walk straight up full blocks without jumping, right away and at any boots level. The recipe needs a **rabbit's foot**, a rare drop from rabbits
 (Looting helps). Wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" /> to switch it on or off. The setting is saved on the boots. Broken boots lose it until repaired.
 
-## Sniper Card (crossbows)
+## <Color color="#FFAA00">Sniper Card</Color> (crossbows)
 
 ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) Its icon in the tooltip: gray while you use Multishot instead.
 
@@ -195,21 +231,23 @@ With the crossbow in your main hand, the mouse buttons work like in a shooter:
 
 * **Right-click** loads it, as always.
 * When it is loaded, **hold right-click** to zoom in like a spyglass. After loading, let go first and then hold it again.
+* **Scroll** while zoomed in to zoom in or out, from 1.5x to 10x. The zoom you last used is remembered, and the wheel doesn't change your hotbar slot while you hold right-click.
 * **Left-click** shoots, zoomed in or not. A loaded crossbow can't hit or mine.
+* After a shot you **stay zoomed in** for as long as you hold right-click, so you can see the arrow land. Let go, then right-click again to load.
 
 Doors, chests and other things you can use still open with right-click. In your offhand the crossbow keeps the normal buttons: right-click shoots.
 
 More to know:
 
 * Arrows still slow down on the way, so a far shot does less damage. After about 200 blocks, or in water, they start to fall.
-* **Multishot:** Sniper and Multishot don't work together. On a crossbow with both, press <KeyBind id="key.toolleveling.tool_settings" /> to choose one in Tool Settings.
-  It starts with Sniper, which shoots one arrow. With Multishot the crossbow shoots three normal arrows, with the normal buttons and no zoom.
+* **Multishot:** <Color color="#FFAA00">Sniper</Color> and Multishot don't work together. On a crossbow with both, press <KeyBind id="key.toolleveling.tool_settings" /> to choose one in Tool Settings.
+  It starts with <Color color="#FFAA00">Sniper</Color>, which shoots one arrow. With Multishot the crossbow shoots three normal arrows, with the normal buttons and no zoom.
 * **Fireworks** fly as they always do, but you can zoom in to aim them.
 
 The recipe needs a **spyglass**, a **nether star** and 4 **echo shards**.
 You can also find the finished card in the chests of an **Ancient City**: each chest has a 5% chance.
 
-## Soulbound Card (any gear and Curios items)
+## <Color color="#FFAA00">Soulbound Card</Color> (any gear and Curios items)
 
 ![Soulbound](icons/soulbound.png) Its icon in the tooltip.
 

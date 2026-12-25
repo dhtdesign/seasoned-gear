@@ -1,8 +1,8 @@
 package com.dhtdesign.toolleveling.lunchbox;
 
-import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +24,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Automatic eating with the Advanced Lunch Box. It takes as long as eating the food by hand, but keeps your hands free.
- * With Curios the box must be in the belt slot (lunchBoxAutoEatRequiresCurios), without Curios anywhere in the inventory.
+ * It works from the accessory slot of the Tool Belt. Loose in the inventory it only works without Curios, or with
+ * lunchBoxAutoEatRequiresCurios turned off.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class LunchBoxEvents {
@@ -33,7 +34,7 @@ public class LunchBoxEvents {
     private static final int CHECK_INTERVAL = 10;
 
     /** An automatic meal: the box, the slot, the food (to notice it when it is swapped) and the ticks left. */
-    private record Meal(ItemStack box, int slot, ItemStack food, int ticksLeft) {
+    private record Meal(CarriedBox box, int slot, ItemStack food, int ticksLeft) {
     }
 
     /** Server side only. */
@@ -41,36 +42,41 @@ public class LunchBoxEvents {
 
     // ---------------- Finding boxes ----------------
 
-    /** All Lunch Boxes the player carries, in the order the counter looks at them: hands, Curios, inventory. */
-    public static List<ItemStack> findBoxes(Player player) {
-        List<ItemStack> boxes = new ArrayList<>();
+    /** All Lunch Boxes the player carries, in the order the counter looks at them: hands, Tool Belt, inventory. */
+    public static List<CarriedBox> findBoxes(Player player) {
+        List<CarriedBox> boxes = new ArrayList<>();
         for (ItemStack held : List.of(player.getMainHandItem(), player.getOffhandItem())) {
-            if (LunchBoxItem.isLunchBox(held)) boxes.add(held);
+            if (LunchBoxItem.isLunchBox(held)) boxes.add(CarriedBox.loose(held));
         }
-        if (ModCompat.curiosLoaded()) boxes.addAll(CuriosCompat.findLunchBoxes(player));
-        for (ItemStack box : inInventory(player)) {
-            if (boxes.stream().noneMatch(found -> found == box)) boxes.add(box);
+        boxes.addAll(inToolBelt(player));
+        for (CarriedBox box : inInventory(player)) {
+            if (boxes.stream().noneMatch(box::isSame)) boxes.add(box);
         }
         return boxes;
     }
 
-    private static List<ItemStack> inInventory(Player player) {
-        List<ItemStack> boxes = new ArrayList<>();
+    /** The basket in the Tool Belt that is in use, if there is one. */
+    private static List<CarriedBox> inToolBelt(Player player) {
+        CarriedBox box = CarriedBox.inBelt(ToolBelts.active(player));
+        return box.get().isEmpty() ? List.of() : List.of(box);
+    }
+
+    private static List<CarriedBox> inInventory(Player player) {
+        List<CarriedBox> boxes = new ArrayList<>();
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (LunchBoxItem.isLunchBox(inventory.getItem(slot))) boxes.add(inventory.getItem(slot));
+            if (LunchBoxItem.isLunchBox(inventory.getItem(slot))) boxes.add(CarriedBox.loose(inventory.getItem(slot)));
         }
         return boxes;
     }
 
     /** The boxes that feed this player by themselves: advanced, switched on, and in the right place. */
-    public static List<ItemStack> findAutoBoxes(Player player) {
-        List<ItemStack> boxes = new ArrayList<>();
+    public static List<CarriedBox> findAutoBoxes(Player player) {
+        List<CarriedBox> boxes = new ArrayList<>();
         if (!ToolConfig.isLoaded() || !ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get()) return boxes;
-        boolean curios = ModCompat.curiosLoaded();
-        if (curios) boxes.addAll(CuriosCompat.findLunchBoxes(player));
-        if (!curios || !ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get()) boxes.addAll(inInventory(player));
-        boxes.removeIf(box -> !LunchBoxItem.isAdvanced(box) || !LunchBoxItem.data(box).autoEat());
+        boxes.addAll(inToolBelt(player));
+        if (!ModCompat.curiosLoaded() || !ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get()) boxes.addAll(inInventory(player));
+        boxes.removeIf(box -> !LunchBoxItem.isAdvanced(box.get()) || !LunchBoxItem.data(box.get()).autoEat());
         return boxes;
     }
 
@@ -98,21 +104,23 @@ public class LunchBoxEvents {
     }
 
     private static void startMeal(ServerPlayer player) {
-        for (ItemStack box : findAutoBoxes(player)) {
+        for (CarriedBox carried : findAutoBoxes(player)) {
+            ItemStack box = carried.get();
             if (player.getFoodData().getFoodLevel() > LunchBoxItem.threshold(box)) continue;
             LunchBoxData data = LunchBoxItem.data(box);
             int slot = FoodRules.nextSlot(data, player, true);
             if (slot < 0 || !FoodRules.canEatNow(player, data.get(slot))) continue;
             ItemStack food = data.get(slot).copyWithCount(1);
-            MEALS.put(player, new Meal(box, slot, food, food.getUseDuration(player)));
+            MEALS.put(player, new Meal(carried, slot, food, food.getUseDuration(player)));
             return;
         }
     }
 
     private static void continueMeal(ServerPlayer player, Meal meal) {
         // Stop if the box was put away, or the food was taken out, swapped or locked in the meantime.
-        LunchBoxData data = LunchBoxItem.data(meal.box());
-        boolean stillThere = findAutoBoxes(player).stream().anyMatch(box -> box == meal.box())
+        ItemStack box = meal.box().get();
+        LunchBoxData data = LunchBoxItem.data(box);
+        boolean stillThere = findAutoBoxes(player).stream().anyMatch(meal.box()::isSame)
                 && ItemStack.isSameItemSameComponents(data.get(meal.slot()), meal.food())
                 && !data.isLocked(meal.slot())
                 && FoodRules.canEatNow(player, meal.food());
@@ -126,7 +134,8 @@ public class LunchBoxEvents {
             return;
         }
         MEALS.remove(player);
-        LunchBoxItem.eat(meal.box(), meal.slot(), player.level(), player);
+        LunchBoxItem.eat(box, meal.slot(), player.level(), player);
+        meal.box().save(box);
     }
 
     /** The eating sound and crumbs. Normally the player's own game makes them, but it doesn't know about this meal. */
