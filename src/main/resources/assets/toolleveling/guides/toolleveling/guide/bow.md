@@ -114,4 +114,4 @@ At 2 uses left the bow can't be drawn until you repair it.
 
 ## Upgrade cards
 
-You can add the **Void Filter** and **Soulbound** cards to a bow or crossbow, and the **Sniper** card to a crossbow. See [Upgrade Cards](upgrades.md).
+You can add the **Void Filter**, **Magnet** and **Soulbound** cards to a bow or crossbow, and the **Sniper** card to a crossbow. See [Upgrade Cards](upgrades.md).

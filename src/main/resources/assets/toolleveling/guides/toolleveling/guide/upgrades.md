@@ -91,7 +91,7 @@ Blocks you break with the tool drop their smelted version: raw iron becomes iron
 Everything a furnace can smelt works, also items from other mods.
 
 * **Fortune** counts first, then all the drops are smelted: 3 raw iron becomes 3 iron ingots.
-* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the Magnet Card picks up the smelted items.
+* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the Magnet Card pulls the smelted items.
 * You also get the experience a furnace would have given for natural ores, sand, clay and other shovel blocks. Stone and blocks a player placed give none. The tool earns the same XP as without the card.
 * **Silk Touch** wins: while it is active, nothing is smelted.
 * Only blocks the tool is made for: a log broken with a pickaxe stays a log.
@@ -123,15 +123,26 @@ The card starts **switched off**: click the switch at the top when your filter i
 
 Switch it on or off in Tool Settings.
 
-## Magnet Card (any tool)
+## Magnet Card (any tool, bow, crossbow or trident)
 
 ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) Its icon in the tooltip: colored when on, gray when off.
 
 <RecipeFor id="toolleveling:magnet_card" />
 
-Fits any pickaxe, axe, shovel, hoe, shears or sword. Blocks you break with the tool put their drops straight into your inventory
-and their XP straight into you, including the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color>. Mobs you kill with it
-do the same with their item drops, and so do sheep and beehives you shear. Anything that doesn't fit falls on the ground. Switch it on or off in Tool Settings.
+Fits any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident. It costs no durability or hunger.
+
+**Tools and melee weapons** pull their drops and experience orbs to you, right through walls:
+
+* It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear. Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 and 5x5 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color> count too.
+* Each item is pulled for up to 5 seconds, from up to 16 blocks away. Drops of blocks you broke farther away, like the end of a long tunnel, still come to you.
+* With a full inventory they still fly to you and stay at your feet. Make room and you pick them up.
+* The pull stops when you put the tool away, switch Magnet off, or the tool breaks. The items stay on the ground.
+* Other items on the ground, and items that you or other players drop, are left alone.
+
+**Bows, crossbows and thrown tridents** put the loot and experience of a kill straight into your inventory, from any distance,
+even if you switch to another item before the arrow hits. What doesn't fit drops at your feet.
+
+The Void Filter goes first, and Mending works as normal. Switch it on or off in Tool Settings.
 
 ## Elytra Flight Card (diamond and netherite chestplates)
 

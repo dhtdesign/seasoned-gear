@@ -174,9 +174,7 @@ public class Reforestation {
         }
         if (kept == 0) return;
         // Not used after all: these drop like the others, so the Void Filter and Magnet cards still count.
-        for (ItemStack rest : Magnet.collectItems(player, axe, List.of(new ItemStack(sapling, kept)))) {
-            Block.popResource(level, spots.getFirst(), rest);
-        }
+        Magnet.dropItems(player, axe, List.of(new ItemStack(sapling, kept)), drop -> Block.popResource(level, spots.getFirst(), drop));
     }
 
     /** Soil, space and spawn protection. */

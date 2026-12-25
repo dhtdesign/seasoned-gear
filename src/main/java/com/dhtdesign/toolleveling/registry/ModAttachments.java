@@ -4,10 +4,12 @@ import com.dhtdesign.toolleveling.armor.chestplate.ChestplateTimers;
 import com.dhtdesign.toolleveling.enchanting.StoredLapis;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
 import com.dhtdesign.toolleveling.tools.trident.ThrownTridentPerks;
+import com.dhtdesign.toolleveling.upgrade.magnet.MagnetPull;
 import com.mojang.serialization.Codec;
 import java.util.function.Supplier;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * TRADER_GEAR_ADDED is saved on each wandering trader that already got its leveled gear, so it never gets more.
  * SUSPICIOUS_LOOT_TABLE is saved on suspicious sand and gravel that somebody started to brush.
  * THROWN_TRIDENT is saved on each trident a player throws.
+ * MAGNET_PULL is on each item and experience orb that the Magnet card pulls to a player.
  * QUICK_NOCK_READY is on players whose next bow shot is faster.
  * GUARDIAN_BARRIER and CHESTPLATE_TIMERS are saved on each player, for the chestplate perks. They start over when you die.
  */
@@ -112,6 +115,13 @@ public class ModAttachments {
             () -> AttachmentType.builder(() -> ThrownTridentPerks.NONE)
                     .serialize(ThrownTridentPerks.MAP_CODEC)
                     .sync(ThrownTridentPerks.STREAM_CODEC)
+                    .build());
+
+    /** Who an item or orb flies to, and for how long (see upgrade/magnet/MagnetPull). Players' games need it too, to draw it smoothly. */
+    public static final Supplier<AttachmentType<MagnetPull>> MAGNET_PULL = ATTACHMENTS.register("magnet_pull",
+            () -> AttachmentType.builder(() -> new MagnetPull(Util.NIL_UUID)) // never used: we only ask for it when it's there
+                    .serialize(MagnetPull.MAP_CODEC)
+                    .sync(MagnetPull.STREAM_CODEC)
                     .build());
 
     /** True while Quick Nock makes the player's next bow shot faster (see tools/bow/BowPerkEvents). Sent to that player only, never saved. */

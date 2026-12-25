@@ -58,7 +58,7 @@ public class AutoSmelt {
         return stack.getOrDefault(ModComponents.AUTO_SMELT.get(), false) && ToolConfig.AUTO_SMELT_ENABLED.get();
     }
 
-    // Low priority: after our own tool XP is counted from the drops (normal), but before Magnet picks them up (lowest).
+    // Low priority: after our own tool XP is counted from the drops (normal), but before Magnet pulls them (lowest).
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onBlockDrops(BlockDropsEvent event) {
         if (event.isCanceled() || !(event.getBreaker() instanceof ServerPlayer)) return;

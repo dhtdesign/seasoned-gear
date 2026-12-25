@@ -65,6 +65,10 @@ public class UpgradeCards {
             Items.WOODEN_SWORD, Items.STONE_SWORD, Items.COPPER_SWORD, Items.IRON_SWORD,
             Items.GOLDEN_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD, Items.SHEARS);
 
+    /** The tools above, and the ranged weapons. */
+    private static final List<Item> MAGNET_ITEMS = Stream.concat(ALL_TOOLS.stream(),
+            Stream.of(Items.BOW, Items.CROSSBOW, Items.TRIDENT)).toList();
+
     /** Every vanilla pickaxe, wood to netherite. */
     private static final List<Item> ALL_PICKAXES = List.of(
             Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.COPPER_PICKAXE, Items.IRON_PICKAXE,
@@ -107,8 +111,8 @@ public class UpgradeCards {
                     VoidFilter::hasUpgrade,
                     stack -> stack.set(ModComponents.VOID_FILTER.get(), VoidFilterData.EMPTY)),
 
-            // Magnet: any pickaxe, axe, shovel, hoe, shears or sword. Starts switched on.
-            new Card(ModItems.MAGNET_CARD, anyOf(ALL_TOOLS),
+            // Magnet: any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident. Starts switched on.
+            new Card(ModItems.MAGNET_CARD, anyOf(MAGNET_ITEMS),
                     stack -> stack.has(ModComponents.MAGNET.get()),
                     stack -> stack.set(ModComponents.MAGNET.get(), true)),
 
