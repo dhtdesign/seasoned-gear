@@ -90,7 +90,7 @@ At the top level, hold the item in your main hand and the material in your offha
 
 | Item | XP from | Levels ending in 5 | Levels ending in 0 | Special perks (first level) |
 |---|---|---|---|---|
-| [Pickaxe](#pickaxe) | Items dropped by ores | +25% durability | +20% mining speed | Vein Miner (24) |
+| [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Vein Miner (24) |
 | [Axe](#axe) | Natural logs | +25% durability | +20% mining speed | Timber Saver (5), Bark Stripper (10), Seed Collector (20), Lumberjack (30), Reforestation (40), Timber Master (50) |
 | [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30) |
 | [Hoe](#hoe) | Ripe crops | +25% durability | None | Area harvest (5), Green Thumb (25) |
@@ -108,7 +108,7 @@ At the top level, hold the item in your main hand and the material in your offha
 
 ### Pickaxe
 
-**XP:** 1 for every item an ore drops, so Fortune gives more. Silk Touch gives 1. The pickaxe must be able to mine the ore. Ores placed by a player give nothing.
+**XP:** 2 for every item an ore drops, so Fortune gives more. Silk Touch gives 2. The pickaxe must be able to mine the ore. Natural stone gives 1 XP for every 20 blocks: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone count together. Ores and stone placed by a player give nothing.
 
 **Vein Miner** mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
 
@@ -584,7 +584,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `perks` | The normal durability and speed bonuses |
 | `upgrade` | The material and amount for each upgrade |
 | `durability` | When the low durability warning and the broken state start |
-| `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes and hunger, the outline's brightness, the mining speed limit |
+| `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes and hunger, the outline's brightness, pickaxe XP from ores and stone, the mining speed limit |
 | `lumberjack`, `barkStripper`, `forestry` | The axe perks |
 | `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
 | `sword` | XP, damage and swing speed of swords, spears and tridents, and Lifesteal |
@@ -633,6 +633,7 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `loot_table/entities/warden_echo_shards.json` | How many echo shards the Warden drops |
 | `tags/block/hedge_trimmer_plants.json` | Small plants Hedge Trimmer cuts |
 | `tags/block/area_mining_skips.json` | Blocks 3x3 Mining leaves alone, besides every block that holds something |
+| `tags/block/pickaxe_xp_stone.json` | The stone that gives pickaxe XP |
 | `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
 | `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
 | `tags/item/protected_food.json` | Food that is never eaten automatically |
@@ -746,7 +747,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `ModComponents.java` | Registers the item data stored on each item. Keep the old `step_progress` entry: boots from before the Step Assist card need it to load |
 | `ModCreativeTabs.java` | The "Seasoned Gear" creative tab |
 | `ModItems.java` | Registers all the mod's items and recipe types |
-| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, vines and cobwebs, and the lapis stored in enchanting tables |
+| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, and the lapis stored in enchanting tables |
 | `ModMenus.java` | Registers the bag and basket window |
 
 **`tools/`**
@@ -757,7 +758,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
 | `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
 | `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
-| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres` and `PlacedVines` share |
+| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres`, `StoneMining` and `PlacedVines` share |
 | `PlacedBlockEvents.java` | Keeps that list right when a piston moves placed blocks or a new tree grows |
 | `axe/Lumberjack.java` | Axe Lumberjack (tree felling and leaf clearing) |
 | `axe/BarkStripper.java` | Axe Bark Stripper: which logs, stripping, durability |
@@ -780,6 +781,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `hoe/HoeEvents.java` | Hoe right-click harvest, replanting and Green Thumb |
 | `pick/VeinMiner.java` | Pickaxe Vein Miner |
 | `pick/PlacedOres.java` | Remembers which ores players placed |
+| `pick/StoneMining.java` | Pickaxe XP for natural stone: counts the blocks and remembers which stone players placed |
 | `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
 | `shears/ShearsEvents.java` | Shearing sheep and beehives: XP, Mass Shearing, Gentle Harvest, Master Shearer, broken state |
 | `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |

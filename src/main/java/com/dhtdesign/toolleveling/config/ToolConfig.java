@@ -256,7 +256,17 @@ public class ToolConfig {
 
     // ---------------- Pickaxe ----------------
 
-    static { BUILDER.comment("Pickaxes: how fast they can mine at most.").push("pickaxe"); }
+    static { BUILDER.comment("Pickaxes: XP from ores and natural stone, and how fast they can mine at most.").push("pickaxe"); }
+
+    public static final ModConfigSpec.DoubleValue ORE_XP_PER_DROP = BUILDER
+            .comment("XP for each item a natural ore drops, so Fortune gives more. Ores a player placed give none.",
+                    "Parts are rounded by chance: 0.5 = every other item on average.")
+            .defineInRange("oreXpPerDrop", 2.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue STONE_BLOCKS_PER_XP = BUILDER
+            .comment("How many natural stone blocks (stone, deepslate, granite, netherrack ...) a pickaxe mines for 1 XP. Placed blocks don't count.",
+                    "20 = 1 XP for every 20 blocks. 0 = no XP from stone.")
+            .defineInRange("stoneBlocksPerXp", 20, 0, 100000);
 
     public static final ModConfigSpec.IntValue PICKAXE_MIN_DIG_TICKS = BUILDER
             .comment("Pickaxes never mine a block faster than this many ticks (20 ticks = 1 second), whatever the level or Efficiency.",

@@ -311,6 +311,8 @@
   "toolleveling.configuration.greenThumbEnabled": "Green Thumb enabled",
   "toolleveling.configuration.hoeHarvestEnabled": "Hoe harvest enabled",
   "toolleveling.configuration.pickaxe": "Pickaxe",
+  "toolleveling.configuration.oreXpPerDrop": "XP per item dropped by an ore",
+  "toolleveling.configuration.stoneBlocksPerXp": "Natural stone blocks per 1 XP",
   "toolleveling.configuration.pickaxeMinDigTicks": "Shortest mining time (ticks)",
   "toolleveling.configuration.shovelMinDigTicks": "Shortest digging time (ticks)",
   "toolleveling.configuration.columnClearerEnabled": "Column Clearer enabled",

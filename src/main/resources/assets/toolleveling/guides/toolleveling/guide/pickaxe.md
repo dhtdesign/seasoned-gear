@@ -20,8 +20,10 @@ item_ids:
 
 ## Earning XP
 
-Pickaxes only earn XP from **ores**. Each item an ore drops is 1 XP, so **Fortune counts**:
-a diamond ore that drops 3 diamonds gives 3 XP. Normal blocks like stone give nothing.
+* **Ores:** each item an ore drops is **2 XP**, so **Fortune counts**: a diamond ore that drops 3 diamonds gives 6 XP.
+* **Natural stone:** every **20 blocks** you mine give **1 XP**. Stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone all count together.
+
+Ores and stone that a player placed give nothing.
 
 ## Perks
 
@@ -43,9 +45,8 @@ Perks and enchantments work together. For a netherite pickaxe:
 * **Instant mining:** only **normal stone** can break instantly, and only with a **level 50** pickaxe while you have **Haste** from a beacon or potion.
   It also needs **Efficiency III** or higher to be fast enough. Everything else takes at least 0.1 s per block.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
-* **Fortune** gives more drops and so more XP. A diamond ore gives 1 XP without it, and on average 1.3 with Fortune I, 1.75 with II and 2.2 with III.
-* **Silk Touch** drops the ore block itself, which is 1 XP.
-* Ores that a player placed give no XP.
+* **Fortune** gives more drops and so more XP. A diamond ore gives 2 XP without it, and on average 2.7 with Fortune I, 3.5 with II and 4.4 with III.
+* **Silk Touch** drops the ore block itself, which is 2 XP.
 
 ## Vein Miner
 

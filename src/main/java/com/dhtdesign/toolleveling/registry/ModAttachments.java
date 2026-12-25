@@ -17,7 +17,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 /**
  * Registers "data attachments": extra data we save on game objects.
  * PLACED_LOGS is saved on each chunk and remembers which logs a player placed (so they don't count as trees).
- * PLACED_SOIL does the same for shovel blocks (dirt, sand, gravel ...), PLACED_VINES for vines and cobwebs, PLACED_ORES for ores.
+ * PLACED_SOIL does the same for shovel blocks (dirt, sand, gravel ...), PLACED_VINES for vines and cobwebs, PLACED_ORES for ores,
+ * PLACED_STONE for natural stone kinds. STONE_MINED is saved on each player: the stone mined since the last pickaxe XP from stone.
  * STORED_LAPIS is the lapis lying in each enchanting table.
  * TRADER_GEAR_ADDED is saved on each wandering trader that already got its leveled gear, so it never gets more.
  * SUSPICIOUS_LOOT_TABLE is saved on suspicious sand and gravel that somebody started to brush.
@@ -52,6 +53,19 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<PlacedBlocks>> PLACED_ORES = ATTACHMENTS.register("placed_ores",
             () -> AttachmentType.builder(() -> new PlacedBlocks())
                     .serialize(PlacedBlocks.MAP_CODEC, ores -> !ores.isEmpty())
+                    .build());
+
+    /** Only for XP too. */
+    public static final Supplier<AttachmentType<PlacedBlocks>> PLACED_STONE = ATTACHMENTS.register("placed_stone",
+            () -> AttachmentType.builder(() -> new PlacedBlocks())
+                    .serialize(PlacedBlocks.MAP_CODEC, stone -> !stone.isEmpty())
+                    .build());
+
+    /** How much natural stone the player mined since the last XP from it (see tools/pick/StoneMining). Kept when you die. */
+    public static final Supplier<AttachmentType<Integer>> STONE_MINED = ATTACHMENTS.register("stone_mined",
+            () -> AttachmentType.builder(() -> 0)
+                    .serialize(Codec.INT.fieldOf("blocks"), blocks -> blocks > 0)
+                    .copyOnDeath()
                     .build());
 
     /** Not sent to players' clients either: the enchanting window shows it. */

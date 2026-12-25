@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.tools.axe.Lumberjack;
 import com.dhtdesign.toolleveling.tools.axe.PlacedLogs;
 import com.dhtdesign.toolleveling.tools.hoe.HoeEvents;
 import com.dhtdesign.toolleveling.tools.pick.PlacedOres;
+import com.dhtdesign.toolleveling.tools.pick.StoneMining;
 import com.dhtdesign.toolleveling.tools.pick.VeinMiner;
 import com.dhtdesign.toolleveling.tools.shears.ShearsEvents;
 import com.dhtdesign.toolleveling.tools.shovel.ColumnClearer;
@@ -73,13 +74,19 @@ public class ToolEvents {
         if (state.is(BlockTags.LOGS)) PlacedLogs.forget(level, event.getPos());
 
         if (ToolProgression.isPickaxe(held)) {
-            // Pickaxe: XP only from ores it can actually mine; 1 XP per item dropped (Fortune helps). None from ores a player placed.
-            if (!state.is(Tags.BlockItems.ORES.block()) || !held.isCorrectToolForDrops(state)) return;
+            // Pickaxe: XP from blocks it can actually mine. Natural stone gives a little (see StoneMining) ...
+            if (!held.isCorrectToolForDrops(state)) return;
+            StoneMining.onMined(player, held, level, event.getPos(), state);
+
+            // ... and ores give XP per item dropped (Fortune helps). None from ores a player placed.
+            if (!state.is(Tags.BlockItems.ORES.block())) return;
             int dropped = 0;
             for (ItemEntity drop : event.getDrops()) {
                 dropped += drop.getItem().getCount();
             }
-            if (dropped > 0 && !PlacedOres.isPlaced(level, event.getPos())) ToolProgression.addXp(player, held, dropped);
+            if (dropped > 0 && !PlacedOres.isPlaced(level, event.getPos())) {
+                addPartialXp(player, held, dropped * ToolConfig.ORE_XP_PER_DROP.get());
+            }
 
             int veinSize = ToolProgression.veinSize(held);
             if (!chaining && ToolProgression.veinMinerOn(held) && VeinMiner.canVeinMine(player)) {

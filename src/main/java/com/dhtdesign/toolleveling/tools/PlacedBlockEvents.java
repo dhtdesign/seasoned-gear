@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.tools;
 
 import com.dhtdesign.toolleveling.registry.ModAttachments;
+import com.dhtdesign.toolleveling.tools.pick.StoneMining;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
 /**
- * Keeps the lists of placed blocks (PlacedLogs, PlacedSoil, PlacedOres) right when blocks change without a player:
+ * Keeps the lists of placed blocks (PlacedLogs, PlacedSoil, PlacedOres, StoneMining) right when blocks change without a player:
  * - A piston moves a placed block: it stays "placed" at its new position.
  * - A tree grows where a placed log once burned or blew up: those old positions are forgotten, so the new tree is natural.
  */
@@ -41,6 +42,7 @@ public class PlacedBlockEvents {
         moveAlong(ModAttachments.PLACED_LOGS, state -> state.is(BlockTags.LOGS), level, event.getPos(), direction);
         moveAlong(ModAttachments.PLACED_SOIL, state -> state.is(BlockTags.MINEABLE_WITH_SHOVEL), level, event.getPos(), direction);
         moveAlong(ModAttachments.PLACED_ORES, state -> state.is(Tags.BlockItems.ORES.block()), level, event.getPos(), direction);
+        moveAlong(ModAttachments.PLACED_STONE, state -> state.is(StoneMining.STONE), level, event.getPos(), direction);
     }
 
     private static void moveAlong(Supplier<AttachmentType<PlacedBlocks>> type, Predicate<BlockState> belongs,
