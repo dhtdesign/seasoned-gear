@@ -96,7 +96,7 @@ public class HedgeTrimmer {
     }
 
     /** True if Hedge Trimmer handles this cut, so the 3x3 Mining card has to wait. */
-    public static boolean takesOver(ServerPlayer player, ItemStack shears, BlockState state) {
+    public static boolean takesOver(Player player, ItemStack shears, BlockState state) {
         return canTrim(shears, state, VeinMiner.isKeyHeld(player));
     }
 

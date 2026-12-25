@@ -91,7 +91,12 @@ These appear once the tool has unlocked the perk.
 
 | Icon | What it means |
 |---|---|
+| ![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) | **Stone Saver**, with the chance that natural stone costs no durability. See [Pickaxe](pickaxe.md). |
+| ![Prospector on](icons/prospector_on.png) ![Prospector off](icons/prospector_off.png) | **Prospector**, with how many blocks away it detects ores. See [Pickaxe](pickaxe.md). |
 | ![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) | **Vein Miner**, with the number of ores it mines at once. See [Pickaxe](pickaxe.md). |
+| ![Mineral Recovery on](icons/mineral_recovery_on.png) ![Mineral Recovery off](icons/mineral_recovery_off.png) | **Mineral Recovery**, with the chance of a mineral from natural stone. See [Pickaxe](pickaxe.md). |
+| ![Deep Miner on](icons/deep_miner_on.png) ![Deep Miner off](icons/deep_miner_off.png) | **Deep Miner**, with how much smaller the mining penalty is underwater and in the air. See [Pickaxe](pickaxe.md). |
+| ![Motherlode on](icons/motherlode_on.png) ![Motherlode off](icons/motherlode_off.png) | **Motherlode**, with the chance of a treasure from deep deepslate. See [Pickaxe](pickaxe.md). |
 | ![Timber Saver on](icons/timber_saver_on.png) ![Timber Saver off](icons/timber_saver_off.png) | **Timber Saver**, with the chance that a natural log costs no durability. See [Axe](axe.md). |
 | ![Lumberjack on](icons/lumberjack_on.png) ![Lumberjack off](icons/lumberjack_off.png) | **Lumberjack**: fells whole trees. See [Axe](axe.md). |
 | ![Bark Stripper on](icons/bark_stripper_on.png) ![Bark Stripper off](icons/bark_stripper_off.png) | **Bark Stripper**, with the number of logs it strips at once. See [Axe](axe.md). |
@@ -133,6 +138,7 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 | Icon | Card |
 |---|---|
 | ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **3x3 Mining** |
+| ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **5x5 Mining** |
 | ![Torch](icons/torch.png) | **Torch** |
 | ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **Auto Smelt** |
 | ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **Void Filter** |

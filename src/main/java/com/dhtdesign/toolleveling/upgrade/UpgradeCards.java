@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.toolkit.Workstation;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
@@ -84,6 +85,11 @@ public class UpgradeCards {
             new Card(ModItems.AREA_MINING_CARD, anyOf(AREA_MINING_TOOLS),
                     stack -> stack.has(ModComponents.AREA_MINING.get()),
                     stack -> stack.set(ModComponents.AREA_MINING.get(), true)),
+
+            // 5x5 Mining: diamond and netherite pickaxes, shovels and hoes, and shears from level 20. Replaces the 3x3 card, but keeps its pattern.
+            new Card(ModItems.AREA_MINING_5X5_CARD, AreaMiner::fits5x5,
+                    AreaMiner::has5x5Upgrade,
+                    AreaMiner::install5x5),
 
             // Torch: any pickaxe. Right-click places a torch for some durability (see TorchPlacer).
             new Card(ModItems.TORCH_CARD, anyOf(ALL_PICKAXES),

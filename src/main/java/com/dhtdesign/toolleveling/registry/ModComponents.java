@@ -104,9 +104,15 @@ public class ModComponents {
                     .persistent(ToolkitData.CODEC)
                     .networkSynchronized(ToolkitData.STREAM_CODEC));
 
-    /** Pickaxes with the 3x3 Mining upgrade: true = on, false = switched off. Missing = no upgrade. */
+    /** Tools with the 3x3 or 5x5 Mining upgrade: true = on, false = switched off (1x1). Missing = no upgrade. */
     public static final Supplier<DataComponentType<Boolean>> AREA_MINING =
             COMPONENTS.registerComponentType("area_mining", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Tools with the 5x5 Mining upgrade: true = the 5x5 pattern is chosen, false = the 3x3 one. Missing = no 5x5 card. See AreaMiningMode. */
+    public static final Supplier<DataComponentType<Boolean>> AREA_MINING_5X5 =
+            COMPONENTS.registerComponentType("area_mining_5x5", builder -> builder
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
@@ -251,6 +257,32 @@ public class ModComponents {
 
     public static final Supplier<DataComponentType<Boolean>> TIMBER_MASTER =
             COMPONENTS.registerComponentType("timber_master", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Pickaxes: false = that perk is switched off in Tool Settings. Missing or true = on (once the pickaxe has unlocked it). See PickaxePerk. */
+    public static final Supplier<DataComponentType<Boolean>> STONE_SAVER =
+            COMPONENTS.registerComponentType("stone_saver", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> PROSPECTOR =
+            COMPONENTS.registerComponentType("prospector", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> MINERAL_RECOVERY =
+            COMPONENTS.registerComponentType("mineral_recovery", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> DEEP_MINER =
+            COMPONENTS.registerComponentType("deep_miner", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> MOTHERLODE =
+            COMPONENTS.registerComponentType("motherlode", builder -> builder
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 

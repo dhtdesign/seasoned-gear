@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.client;
 
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
+import com.dhtdesign.toolleveling.client.areamining.AreaMiningScreen;
 import com.dhtdesign.toolleveling.client.voidfilter.VoidFilterScreen;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.ToolSettingPayload;
@@ -11,6 +12,7 @@ import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -18,6 +20,7 @@ import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
@@ -51,7 +54,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * Tool Settings screen, opened with one key (default V) while holding a tool, or with an empty hand for the chestplate or boots you wear.
  * A light window with the title, the held tool and its name, a Done button, and one cell for each ability the tool has: icon and name.
  * The cells are in two columns, filled from top to bottom. Click a cell to switch.
- *   pickaxe: Vein Miner, 3x3 Mining (with the upgrade), Silk Touch / Fortune switch
+ *   pickaxe: Stone Saver, Prospector, Vein Miner, Mineral Recovery, Deep Miner, Motherlode, 3x3 Mining (with the upgrade), Silk Touch / Fortune switch
  *   axe: Timber Saver, Bark Stripper, Seed Collector, Lumberjack, Reforestation, Timber Master
  *   shovel: Column Clearer, 3x3 Mining (with the upgrade)
  *   hoe: 3x3 Mining (with the upgrade, also tills 3x3)
@@ -70,6 +73,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  *   any tool with the Void Filter card: Void Filter, and a button that opens its item list (VoidFilterScreen)
  *   any tool with the Magnet card: Magnet
  *   a crossbow with the Sniper card and Multishot: Sniper / Multishot switch
+ *   any tool with the 5x5 Mining card: "Mining: 5x5" in place of 3x3 Mining, opens a window to choose 1x1, 3x3 or 5x5 (AreaMiningScreen)
  * Icons are the same as in the tooltip: colored = on, gray = off.
  * Abilities that aren't unlocked yet are gray with a small padlock on the icon, and show a hint when you point at them.
  * Cells only ask the server to switch; the icon changes when the server sends the tool back.
@@ -264,12 +268,18 @@ public class ToolSettingsScreen extends Screen {
                         !perk.allowed() ? "Turned off on this server." : "Unlocks at brush level " + perk.unlockLevel() + ".");
             }
         } else if (ToolProgression.isPickaxe(stack) || AreaMiner.hasUpgrade(stack)) {
+            // The perks in the order they unlock. They fill the left column, the cards get the right one.
+            addPickaxePerkCell(stack, PickaxePerk.STONE_SAVER);
+            addPickaxePerkCell(stack, PickaxePerk.PROSPECTOR);
             boolean veinUnlocked = ToolProgression.veinSize(stack) > 1;
             addCell("Vein Miner", "vein_miner", ToolSettingPayload.VEIN_MINER,
                     () -> ToolProgression.veinMinerOn(held()),
                     veinUnlocked && ToolConfig.VEIN_MINER_ENABLED.get(),
                     !ToolConfig.VEIN_MINER_ENABLED.get() ? "Turned off on this server."
                             : "Unlocks on a diamond pickaxe at level " + ToolConfig.VEIN_PERK_LEVELS.get().get(0) + ".");
+            addPickaxePerkCell(stack, PickaxePerk.MINERAL_RECOVERY);
+            addPickaxePerkCell(stack, PickaxePerk.DEEP_MINER);
+            addPickaxePerkCell(stack, PickaxePerk.MOTHERLODE);
             addAreaMiningCell(stack);
             // Silk Touch / Fortune: locked unless the pickaxe holds both.
             cells.add(new EnchantCell(EnchantSwitch.canSwitch(stack)));
@@ -417,6 +427,15 @@ public class ToolSettingsScreen extends Screen {
                 .bounds(panelLeft + PADDING, top + cellsHeight + DONE_GAP, panelWidth - 2 * PADDING, DONE_HEIGHT).build());
     }
 
+    /** Only for leveling pickaxes: other mods' pickaxes with a card can't unlock these. */
+    private void addPickaxePerkCell(ItemStack stack, PickaxePerk perk) {
+        if (!ToolProgression.isPickaxe(stack)) return;
+        addCell(perk.displayName, perk.icon, ToolSettingPayload.pickaxePerk(perk),
+                () -> perk.isOn(held()),
+                perk.isUnlocked(stack),
+                !perk.allowed() ? "Turned off on this server." : "Unlocks at pickaxe level " + perk.unlockLevel() + ".");
+    }
+
     private void addAxePerkCell(ItemStack stack, AxePerk perk) {
         addCell(perk.displayName, perk.icon, ToolSettingPayload.axePerk(perk),
                 () -> perk.isOn(held()),
@@ -425,8 +444,13 @@ public class ToolSettingsScreen extends Screen {
     }
 
     private void addAreaMiningCell(ItemStack stack) {
+        // With the 5x5 card there are three patterns to choose from: the cell opens a window for that.
+        if (AreaMiner.has5x5Upgrade(stack)) {
+            cells.add(new AreaMiningCell(stack));
+            return;
+        }
         addCell("3x3 Mining", "area_mining", ToolSettingPayload.AREA_MINING,
-                () -> AreaMiner.isOn(held()),
+                () -> AreaMiningMode.of(held()) != AreaMiningMode.ONE,
                 AreaMiner.hasUpgrade(stack) && ToolConfig.AREA_MINING_ENABLED.get(),
                 !ToolConfig.AREA_MINING_ENABLED.get() ? "Turned off on this server."
                         : "Needs the 3x3 Mining Card (smithing table).");
@@ -468,12 +492,13 @@ public class ToolSettingsScreen extends Screen {
         boolean rod = ToolProgression.isFishingRod(stack);
         boolean trident = ToolProgression.isTrident(stack);
         boolean bow = ToolProgression.isNormalBow(stack);
+        boolean pickaxe = ToolProgression.isPickaxe(stack);
         drawCentered(graphics, ChestplatePerk.hasSettings(stack) ? "Chestplate Settings"
-                        : BootsPerk.isBoots(stack) ? "Boots Settings" : rod ? "Fishing Rod Settings" : trident ? "Trident Settings" : bow ? "Bow Settings" : title.getString(),
+                        : BootsPerk.isBoots(stack) ? "Boots Settings" : rod ? "Fishing Rod Settings" : trident ? "Trident Settings" : bow ? "Bow Settings" : pickaxe ? "Pickaxe Settings" : title.getString(),
                 panelTop + PADDING);
         graphics.item(stack, width / 2 - 8, panelTop + PADDING + 11);
         // A very long (renamed) tool name is cut off at the edge of the window.
-        String level = rod || trident || bow ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
+        String level = rod || trident || bow || pickaxe ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
         drawCentered(graphics, font.plainSubstrByWidth(stack.getHoverName().getString(), panelWidth - 2 * PADDING - font.width(level)) + level,
                 panelTop + PADDING + 30);
     }
@@ -610,6 +635,36 @@ public class ToolSettingsScreen extends Screen {
         @Override
         String stateText() {
             return "in use";
+        }
+    }
+
+    /** Tools with the 5x5 Mining card: the name and the icon show the chosen pattern. A click opens AreaMiningScreen. */
+    private class AreaMiningCell extends SettingCell {
+
+        private final boolean on;
+        private final Identifier icon;
+
+        AreaMiningCell(ItemStack stack) {
+            super(Component.literal("Mining: " + AreaMiningMode.of(stack).label()), ToolSettingPayload.AREA_MINING, true,
+                    "Click to choose 1x1, 3x3 or " + AreaMiningMode.FIVE.label() + "."
+                            + (ClientEvents.AREA_MINING_KEY.isUnbound() ? "" : " Quicker: press " + ClientEvents.AREA_MINING_KEY.getTranslatedKeyMessage().getString() + " while you play."));
+            on = AreaMiningMode.of(stack) != AreaMiningMode.ONE;
+            icon = Identifier.fromNamespaceAndPath("toolleveling", "tooltip/" + AreaMiner.iconName(stack) + (on ? "_on" : "_off"));
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            Minecraft.getInstance().gui.setScreen(new AreaMiningScreen());
+        }
+
+        @Override
+        void drawIcon(GuiGraphicsExtractor graphics, int x, int y) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x, y, ICON_SIZE, ICON_SIZE);
+        }
+
+        @Override
+        String stateText() {
+            return on ? "on" : "off";
         }
     }
 

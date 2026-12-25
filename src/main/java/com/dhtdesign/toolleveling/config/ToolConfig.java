@@ -297,6 +297,66 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Pickaxe: perks ----------------
+
+    static { BUILDER.comment("Pickaxe perks: Stone Saver, Prospector, Mineral Recovery, Deep Miner and Motherlode. Each one has its own switch in Tool Settings (V). (Vein Miner: see veinMiner.)",
+            "What Mineral Recovery and Motherlode find is in two loot tables, for data packs: toolleveling:gameplay/mineral_recovery and toolleveling:gameplay/motherlode.").push("pickaxePerks"); }
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> STONE_SAVER_LEVELS = BUILDER
+            .comment("Stone Saver: pickaxe levels at which natural stone more often costs no durability. The first one unlocks it.")
+            .defineList("stoneSaverLevels", List.of(5, 15, 25, 35, 45), () -> 5, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> STONE_SAVER_CHANCE = BUILDER
+            .comment("Chance per natural stone block to use no durability, from each level above. Same order as stoneSaverLevels. 0.25 = 25%. Unbreaking still works too.")
+            .defineList("stoneSaverChance", List.of(0.05, 0.10, 0.15, 0.20, 0.25), () -> 0.05, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> PROSPECTOR_LEVELS = BUILDER
+            .comment("Prospector: pickaxe levels at which it detects ores from farther away. The first one unlocks it.")
+            .defineList("prospectorLevels", List.of(15, 25, 35, 45), () -> 15, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> PROSPECTOR_RADIUS = BUILDER
+            .comment("How many blocks away it detects ores, from each level above. Same order as prospectorLevels. At most 32.")
+            .defineList("prospectorRadius", List.of(4, 6, 8, 10), () -> 4, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue PROSPECTOR_COOLDOWN = BUILDER
+            .comment("Seconds between two scans of the same player, also with another pickaxe.")
+            .defineInRange("prospectorCooldown", 15, 0, 3600);
+
+    public static final ModConfigSpec.IntValue PROSPECTOR_DURABILITY_COST = BUILDER
+            .comment("Durability the pickaxe loses for each scan. 0 = free. Unbreaking doesn't save it.")
+            .defineInRange("prospectorDurabilityCost", 2, 0, 1000);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MINERAL_RECOVERY_LEVELS = BUILDER
+            .comment("Mineral Recovery: pickaxe levels at which natural stone in the Overworld more often drops a mineral too. The first one unlocks it.")
+            .defineList("mineralRecoveryLevels", List.of(30, 40, 50), () -> 30, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> MINERAL_RECOVERY_CHANCE = BUILDER
+            .comment("Chance per natural stone block, from each level above. Same order as mineralRecoveryLevels. 0.015 = 1.5%.")
+            .defineList("mineralRecoveryChance", List.of(0.005, 0.01, 0.015), () -> 0.005, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> DEEP_MINER_LEVELS = BUILDER
+            .comment("Deep Miner: pickaxe levels at which mining underwater and in the air gets less slow. The first one unlocks it.")
+            .defineList("deepMinerLevels", List.of(40, 50), () -> 40, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> DEEP_MINER_REDUCTION = BUILDER
+            .comment("How much smaller the penalty gets, from each level above. Same order as deepMinerLevels.",
+                    "Without it you mine at 20% speed underwater, and at 20% in the air. 0.25 = 40% speed, 0.50 = 60%, 1.0 = no penalty.")
+            .defineList("deepMinerReduction", List.of(0.25, 0.50), () -> 0.25, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue MOTHERLODE_LEVEL = BUILDER
+            .comment("Pickaxe level that unlocks Motherlode: natural deepslate deep in the Overworld very rarely drops a treasure too.")
+            .defineInRange("motherlodeLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue MOTHERLODE_CHANCE = BUILDER
+            .comment("Chance per block. 0.0005 = 0.05%, about one treasure in 2000 blocks.")
+            .defineInRange("motherlodeChance", 0.0005, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue MOTHERLODE_MAX_Y = BUILDER
+            .comment("Highest Y level at which Motherlode works. 0 = at Y 0 and below.")
+            .defineInRange("motherlodeMaxY", 0, -2048, 2048);
+
+    static { BUILDER.pop(); }
+
     // ---------------- Shovel ----------------
 
     static { BUILDER.comment("Shovels: XP from digging natural blocks, and Column Clearer (natural sand and gravel columns come down at once). Toggle with V.").push("shovel"); }
@@ -1466,6 +1526,26 @@ public class ToolConfig {
             .comment("Pickaxe Vein Miner (diamond tier). false = pickaxes only mine one ore at a time.")
             .define("veinMinerEnabled", true);
 
+    public static final ModConfigSpec.BooleanValue STONE_SAVER_ENABLED = BUILDER
+            .comment("Pickaxe Stone Saver (level 5+). false = every stone block costs durability as normal.")
+            .define("stoneSaverEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue PROSPECTOR_ENABLED = BUILDER
+            .comment("Pickaxe Prospector (level 15+). false = the Prospecting key does nothing.")
+            .define("prospectorEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue MINERAL_RECOVERY_ENABLED = BUILDER
+            .comment("Pickaxe Mineral Recovery (level 30+). false = stone never drops minerals.")
+            .define("mineralRecoveryEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue DEEP_MINER_ENABLED = BUILDER
+            .comment("Pickaxe Deep Miner (level 40+). false = mining underwater and in the air is as slow as normal.")
+            .define("deepMinerEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue MOTHERLODE_ENABLED = BUILDER
+            .comment("Pickaxe Motherlode (level 50). false = deepslate never drops treasure.")
+            .define("motherlodeEnabled", true);
+
     public static final ModConfigSpec.BooleanValue LUMBERJACK_ENABLED = BUILDER
             .comment("Axe Lumberjack (level 30+). false = axes only chop one log at a time.")
             .define("lumberjackEnabled", true);
@@ -1658,6 +1738,28 @@ public class ToolConfig {
             .comment("Pickaxe, shovel, hoe and shears 3x3 Mining upgrade (smithing table). false = upgraded tools only mine one block at a time.")
             .define("areaMiningEnabled", true);
 
+    public static final ModConfigSpec.BooleanValue AREA_MINING_5X5_ENABLED = BUILDER
+            .comment("5x5 Mining upgrade (smithing table, diamond and netherite tools). false = tools with the 5x5 card can only mine 3x3 or one block.")
+            .define("areaMining5x5Enabled", true);
+
+    public static final ModConfigSpec.IntValue AREA_MINING_5X5_SIZE = BUILDER
+            .comment("How many blocks wide and high the 5x5 pattern is. Only odd numbers have a middle block: 4 works like 3, 6 like 5.")
+            .defineInRange("areaMining5x5Size", 5, 3, 9);
+
+    public static final ModConfigSpec.IntValue AREA_MINING_5X5_VERTICAL_OFFSET = BUILDER
+            .comment("How many blocks the 5x5 pattern moves up when you mine a wall. 1 = 3 blocks above and 1 below the block you hit, 0 = centered.",
+                    "Floors and ceilings are always centered. The block you hit always stays inside the pattern.")
+            .defineInRange("areaMining5x5VerticalOffset", 1, 0, 4);
+
+    public static final ModConfigSpec.IntValue AREA_MINING_5X5_EXTRA_DURABILITY = BUILDER
+            .comment("Durability each extra block of 5x5 Mining costs (the block you hit costs the normal 1).",
+                    "Always charged in full: Unbreaking doesn't reduce it.")
+            .defineInRange("areaMining5x5ExtraDurability", 1, 0, 100);
+
+    public static final ModConfigSpec.BooleanValue AREA_MINING_5X5_OUTLINE_ENABLED = BUILDER
+            .comment("While 5x5 Mining is chosen, the blocks that will be mined get an outline. false = no outline.")
+            .define("areaMining5x5OutlineEnabled", true);
+
     public static final ModConfigSpec.BooleanValue ARMOR_HEALTH_ENABLED = BUILDER
             .comment("Extra hearts on armor (levels 30, 40 and 50). Off by default. true = armor gives them again, also armor that already has the levels.")
             .define("armorHealthEnabled", false);
@@ -1749,6 +1851,12 @@ public class ToolConfig {
             .comment("Chance to find a Soulbound card in each Ancient City chest. 0.05 = 5%. 0 = never.",
                     "Only counts for chests nobody has opened yet.")
             .defineInRange("soulboundChestChance", 0.05, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue AREA_MINING_EXTRA_TIME_PER_BLOCK = BUILDER
+            .comment("Extra mining time for each extra block that 3x3 or 5x5 Mining breaks. 0.15 = +15%, so a full 3x3 takes 2.2 times",
+                    "as long as one block, and a full 5x5 4.6 times.",
+                    "0 = no slowdown.")
+            .defineInRange("areaMiningExtraTimePerBlock", 0.15, 0.0, 10.0);
 
     public static final ModConfigSpec.IntValue AREA_MINING_DURABILITY_PER_BLOCK = BUILDER
             .comment("Durability each extra block of 3x3 Mining costs (the block you hit costs the normal 1).",

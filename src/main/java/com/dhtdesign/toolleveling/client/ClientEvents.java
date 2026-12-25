@@ -2,7 +2,9 @@ package com.dhtdesign.toolleveling.client;
 
 import com.dhtdesign.toolleveling.client.toolkit.UtilityToolkitClient;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.network.ToolSettingPayload;
 import com.dhtdesign.toolleveling.network.helmet.ToggleNightVisionPayload;
+import com.dhtdesign.toolleveling.network.pick.ProspectPayload;
 import com.dhtdesign.toolleveling.network.pick.VeinKeyPayload;
 import com.dhtdesign.toolleveling.network.stepassist.ToggleStepAssistPayload;
 import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
@@ -10,8 +12,10 @@ import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.pick.VeinMiner;
 import com.dhtdesign.toolleveling.upgrade.CardTooltip;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
@@ -33,7 +37,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
- * Client-only events (value = Dist.CLIENT): tool tooltips, the "Vein Miner (hold)" key, the Tool Settings key, the Step Assist key, the Night Vision key and the Windrunner key.
+ * Client-only events (value = Dist.CLIENT): tool tooltips, the "Vein Miner (hold)" key, the Tool Settings key, the Step Assist key, the Night Vision key, the Windrunner key and the Prospecting key.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class ClientEvents {
@@ -84,6 +88,22 @@ public class ClientEvents {
             InputConstants.KEY_LALT,
             CATEGORY);
 
+    /** Press with a pickaxe in your hand to detect ores nearby (pickaxe level 15, see Prospector). Default key: H. */
+    public static final KeyMapping PROSPECTING_KEY = new KeyMapping(
+            "key.toolleveling.prospecting",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_H,
+            CATEGORY);
+
+    /** Press to go to the next mining pattern: 1x1, 3x3, 5x5 (tools with the 3x3 or 5x5 Mining card, see AreaMiner). Default key: Z. */
+    public static final KeyMapping AREA_MINING_KEY = new KeyMapping(
+            "key.toolleveling.area_mining",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_Z,
+            CATEGORY);
+
     private static int ticks = 0;
 
     /** Counts the client's ticks (20 per second). Things drawn every frame use it to do their slow work only once per tick. */
@@ -102,6 +122,8 @@ public class ClientEvents {
         event.register(TOGGLE_STEP_ASSIST_KEY);
         event.register(TOGGLE_NIGHT_VISION_KEY);
         event.register(WINDRUNNER_KEY);
+        event.register(PROSPECTING_KEY);
+        event.register(AREA_MINING_KEY);
     }
 
     /** True while you hold the Vein Miner key (Sneak, unless you bound another key). */
@@ -116,11 +138,13 @@ public class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             lastSentHeld = false;
+            VeinMiner.setHeldHere(false);
             return;
         }
         boolean held = veinKeyHeld();
         if (held != lastSentHeld) {
             lastSentHeld = held;
+            VeinMiner.setHeldHere(held);
             ClientPacketDistributor.sendToServer(new VeinKeyPayload(held));
         }
         while (TOOL_SETTINGS_KEY.consumeClick()) {
@@ -131,6 +155,12 @@ public class ClientEvents {
         }
         while (TOGGLE_NIGHT_VISION_KEY.consumeClick()) {
             ClientPacketDistributor.sendToServer(new ToggleNightVisionPayload());
+        }
+        while (AREA_MINING_KEY.consumeClick()) {
+            if (AreaMiner.hasUpgrade(mc.player.getMainHandItem())) ClientPacketDistributor.sendToServer(new ToolSettingPayload(ToolSettingPayload.AREA_MINING_NEXT));
+        }
+        while (PROSPECTING_KEY.consumeClick()) {
+            if (ToolProgression.isPickaxe(mc.player.getMainHandItem())) ClientPacketDistributor.sendToServer(new ProspectPayload());
         }
     }
 

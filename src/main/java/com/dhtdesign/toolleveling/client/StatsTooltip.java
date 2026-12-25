@@ -11,12 +11,14 @@ import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingEvents;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
@@ -76,6 +78,7 @@ import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
  * - Weapons and tools (every item with attack damage): damage (including Sharpness-type enchantments) and attack speed.
  * - Mining tools (pickaxes, axes, shovels, hoes, shears): mining speed, with Efficiency and the speed perk included.
  * - Unlocked Vein Miner (with its ore count), Lumberjack, Bark Stripper (with its log count) and Column Clearer (colored = on, gray = off). Their text is under Ctrl.
+ * - Unlocked pickaxe perks: Stone Saver, Mineral Recovery and Motherlode (with their chance), Prospector (blocks) and Deep Miner (smaller penalty).
  * - Unlocked axe perks: Timber Saver, Seed Collector and Timber Master (with their chance), and Reforestation.
  * - Unlocked shears perks: Mass Shearing (with its sheep count), Hedge Trimmer (with its block count), Gentle Harvest and Master Shearer.
  * - Unlocked sword perks: Wide Sweep (extra blocks), Executioner (extra damage), Battle Frenzy, Finishing Blow, and Lifesteal on netherite.
@@ -283,11 +286,17 @@ public class StatsTooltip {
 
     /** Unlocked perks. The ones you can switch: colored = on, gray = off. */
     private static void addPerks(List<Stat> stats, ItemStack stack) {
+        // Pickaxe perks, in the order they unlock.
+        addPickaxePerk(stats, stack, PickaxePerk.STONE_SAVER);
+        addPickaxePerk(stats, stack, PickaxePerk.PROSPECTOR);
         int veinSize = ToolProgression.veinSize(stack);
         if (veinSize > 1) {
             stats.add(new Stat(icon(ToolProgression.veinMinerOn(stack) ? "vein_miner_on" : "vein_miner_off"),
                     String.valueOf(veinSize)));
         }
+        addPickaxePerk(stats, stack, PickaxePerk.MINERAL_RECOVERY);
+        addPickaxePerk(stats, stack, PickaxePerk.DEEP_MINER);
+        addPickaxePerk(stats, stack, PickaxePerk.MOTHERLODE);
         // Axe perks, in the order they unlock.
         addAxePerk(stats, stack, AxePerk.TIMBER_SAVER);
         if (ToolProgression.hasBarkStripper(stack)) {
@@ -333,6 +342,10 @@ public class StatsTooltip {
         }
     }
 
+    private static void addPickaxePerk(List<Stat> stats, ItemStack stack, PickaxePerk perk) {
+        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
+    }
+
     private static void addAxePerk(List<Stat> stats, ItemStack stack, AxePerk perk) {
         if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), perk.iconText(stack)));
     }
@@ -340,8 +353,8 @@ public class StatsTooltip {
     /** The upgrade cards on this item. Works on every item, also ones without numbers (like a backpack). */
     private static void addCards(List<Stat> stats, ItemStack stack) {
         if (AreaMiner.hasUpgrade(stack)) {
-            boolean on = AreaMiner.isOn(stack) && ToolConfig.AREA_MINING_ENABLED.get();
-            stats.add(new Stat(icon(on ? "area_mining_on" : "area_mining_off"), ""));
+            AreaMiningMode mode = AreaMiningMode.of(stack);
+            stats.add(new Stat(icon(AreaMiner.iconName(stack) + (mode != AreaMiningMode.ONE ? "_on" : "_off")), ""));
         }
         if (TorchPlacer.hasUpgrade(stack)) {
             stats.add(new Stat(icon("torch"), ""));

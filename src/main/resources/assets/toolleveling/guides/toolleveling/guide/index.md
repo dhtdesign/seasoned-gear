@@ -77,7 +77,7 @@ warning every time you use the item.
 
 Tools:
 
-* [Pickaxe: Vein Miner](pickaxe.md)
+* [Pickaxe: Vein Miner, Prospector, Motherlode and more](pickaxe.md)
 * [Axe: Lumberjack, Bark Stripper, Reforestation and more](axe.md)
 * [Shovel: Column Clearer](shovel.md)
 * [Hoe: area harvest, replant and Green Thumb](hoe.md)

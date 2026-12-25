@@ -1,6 +1,5 @@
 package com.dhtdesign.toolleveling.upgrade.areamining;
 
-import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,9 +20,10 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 
 /**
  * The 3x3 Mining card on a hoe: tilling one block also tills the 8 blocks around it, on the same height.
+ * With the 5x5 Mining card and its 5x5 pattern: the 24 blocks around it, centered.
  * Minecraft's own tilling does the work, so the same blocks count (dirt, grass, coarse dirt, rooted dirt ...) and the
- * space above each block must be empty. Every extra block costs areaMiningDurabilityPerBlock, like 3x3 mining does.
- * Switched on and off together with 3x3 mining, in Tool Settings (see AreaMiner).
+ * space above each block must be empty. Every extra block costs as much durability as with mining.
+ * Uses the pattern chosen for mining, in Tool Settings (see AreaMiner).
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class AreaTiller {
@@ -35,7 +35,9 @@ public class AreaTiller {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         Player player = event.getPlayer();
         ItemStack hoe = event.getItemStack();
-        if (player == null || !hoe.is(ItemTags.HOES) || !AreaMiner.isOn(hoe) || !ToolConfig.AREA_MINING_ENABLED.get()) return;
+        if (player == null || !hoe.is(ItemTags.HOES)) return;
+        AreaMiningMode mode = AreaMiningMode.of(hoe);
+        if (mode == AreaMiningMode.ONE) return;
 
         Level level = event.getLevel();
         BlockPos center = event.getPos();
@@ -45,14 +47,15 @@ public class AreaTiller {
         InteractionResult result = hoe.getItem().useOn(event.getUseOnContext());
         if (!result.consumesAction()) return; // not something a hoe can till
 
-        // The other 8 only on the server: your game then plays one tilling sound instead of nine at once.
-        if (player instanceof ServerPlayer serverPlayer) tillAround(serverPlayer, hoe, center);
+        // The others only on the server: your game then plays one tilling sound instead of 9 or 25 at once.
+        if (player instanceof ServerPlayer serverPlayer) tillAround(serverPlayer, hoe, center, mode);
         event.cancelWithResult(result);
     }
 
-    private static void tillAround(ServerPlayer player, ItemStack hoe, BlockPos center) {
+    private static void tillAround(ServerPlayer player, ItemStack hoe, BlockPos center, AreaMiningMode mode) {
+        int radius = mode.radius();
         Level level = player.level();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-1, 0, -1), center.offset(1, 0, 1))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             if (pos.equals(center)) continue;
             if (hoe.isEmpty() || isWornOut(hoe)) return;
             if (!level.isEmptyBlock(pos.above())) continue;
@@ -64,7 +67,7 @@ public class AreaTiller {
             InteractionResult result = hoe.getItem()
                     .useOn(new UseOnContext(level, player, InteractionHand.MAIN_HAND, hoe, hit));
             if (result.consumesAction() && !player.hasInfiniteMaterials() && hoe.isDamageableItem()) {
-                AreaMiner.chargeDurability(hoe, hoe.getDamageValue() - damageBefore);
+                AreaMiner.chargeDurability(hoe, hoe.getDamageValue() - damageBefore, mode.durabilityPerBlock());
             }
         }
     }

@@ -18,7 +18,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * Registers "data attachments": extra data we save on game objects.
  * PLACED_LOGS is saved on each chunk and remembers which logs a player placed (so they don't count as trees).
  * PLACED_SOIL does the same for shovel blocks (dirt, sand, gravel ...), PLACED_VINES for vines and cobwebs, PLACED_ORES for ores,
- * PLACED_STONE for natural stone kinds. STONE_MINED is saved on each player: the stone mined since the last pickaxe XP from stone.
+ * PLACED_STONE for natural stone kinds, GENERATED_STONE for stone made by lava and water. STONE_MINED is saved on each player: the stone mined since the last pickaxe XP from stone.
+ * PROSPECTOR_READY_AT is saved on each player: when the pickaxe perk Prospector can scan again.
  * STORED_LAPIS is the lapis lying in each enchanting table.
  * TRADER_GEAR_ADDED is saved on each wandering trader that already got its leveled gear, so it never gets more.
  * SUSPICIOUS_LOOT_TABLE is saved on suspicious sand and gravel that somebody started to brush.
@@ -59,6 +60,19 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<PlacedBlocks>> PLACED_STONE = ATTACHMENTS.register("placed_stone",
             () -> AttachmentType.builder(() -> new PlacedBlocks())
                     .serialize(PlacedBlocks.MAP_CODEC, stone -> !stone.isEmpty())
+                    .build());
+
+    /** Only for the pickaxe perks Mineral Recovery and Motherlode. */
+    public static final Supplier<AttachmentType<PlacedBlocks>> GENERATED_STONE = ATTACHMENTS.register("generated_stone",
+            () -> AttachmentType.builder(() -> new PlacedBlocks())
+                    .serialize(PlacedBlocks.MAP_CODEC, stone -> !stone.isEmpty())
+                    .build());
+
+    /** The game time from which the player can use Prospector again (see tools/pick/Prospector). Kept when you die. */
+    public static final Supplier<AttachmentType<Long>> PROSPECTOR_READY_AT = ATTACHMENTS.register("prospector_ready_at",
+            () -> AttachmentType.builder(() -> 0L)
+                    .serialize(Codec.LONG.fieldOf("time"), time -> time > 0)
+                    .copyOnDeath()
                     .build());
 
     /** How much natural stone the player mined since the last XP from it (see tools/pick/StoneMining). Kept when you die. */

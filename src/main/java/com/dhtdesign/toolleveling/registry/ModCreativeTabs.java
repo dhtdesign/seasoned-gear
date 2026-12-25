@@ -45,6 +45,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.MASTERY_TOME.get());
                         output.accept(ModItems.UPGRADE_TEMPLATE.get());
                         output.accept(ModItems.AREA_MINING_CARD.get());
+                        output.accept(ModItems.AREA_MINING_5X5_CARD.get());
                         output.accept(ModItems.TORCH_CARD.get());
                         output.accept(ModItems.AUTO_SMELT_CARD.get());
                         output.accept(ModItems.VOID_FILTER_CARD.get());

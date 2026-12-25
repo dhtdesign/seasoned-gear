@@ -111,7 +111,8 @@ public class AutoSmelt {
         return state.is(BlockTags.MINEABLE_WITH_SHOVEL) && !PlacedSoil.isPlaced(level, pos);
     }
 
-    private static boolean hasSilkTouch(ServerLevel level, ItemStack tool) {
+    /** Is Silk Touch the active enchantment? */
+    public static boolean hasSilkTouch(ServerLevel level, ItemStack tool) {
         return tool.getEnchantmentLevel(
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH)) > 0;
     }

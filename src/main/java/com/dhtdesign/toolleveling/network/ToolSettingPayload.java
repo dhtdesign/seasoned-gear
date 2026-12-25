@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.tools.axe.BarkStripper;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -14,6 +15,7 @@ import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
@@ -88,6 +90,23 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     /** The six bow perks: 65 to 70, in the order of BowPerk. */
     private static final int FIRST_BOW_PERK = 65;
 
+    /** The five pickaxe perks: 71 to 75, in the order of PickaxePerk. (Vein Miner is 0.) */
+    private static final int FIRST_PICKAXE_PERK = 71;
+
+    /** 1x1, 3x3 or 5x5, for a tool with the 5x5 card: 76 to 78, in the order of AreaMiningMode. */
+    private static final int FIRST_AREA_MINING_MODE = 76;
+
+    /** The key that goes to the next pattern. */
+    public static final int AREA_MINING_NEXT = 79;
+
+    public static int areaMiningMode(AreaMiningMode mode) {
+        return FIRST_AREA_MINING_MODE + mode.ordinal();
+    }
+
+    public static int pickaxePerk(PickaxePerk perk) {
+        return FIRST_PICKAXE_PERK + perk.ordinal();
+    }
+
     public static int bowPerk(BowPerk perk) {
         return FIRST_BOW_PERK + perk.ordinal();
     }
@@ -142,6 +161,7 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
             switch (payload.setting()) {
                 case VEIN_MINER -> ToolProgression.toggleVeinMiner(player);
                 case AREA_MINING -> AreaMiner.toggle(player);
+                case AREA_MINING_NEXT -> AreaMiner.next(player);
                 case LUMBERJACK -> ToolProgression.toggleLumberjack(player);
                 case BARK_STRIPPER -> BarkStripper.toggle(player);
                 case ENCHANT_SWITCH -> EnchantSwitch.toggle(player);
@@ -154,6 +174,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case FLIGHT_MODE -> FlightEvents.toggleMode(player);
                 case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
                 default -> {
+                    for (AreaMiningMode mode : AreaMiningMode.values()) {
+                        if (payload.setting() == areaMiningMode(mode)) AreaMiner.choose(player, mode);
+                    }
                     for (ShearsPerk perk : ShearsPerk.values()) {
                         if (payload.setting() == shearsPerk(perk)) perk.toggle(player);
                     }
@@ -162,6 +185,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                     }
                     for (BootsPerk perk : BootsPerk.values()) {
                         if (payload.setting() == bootsPerk(perk)) perk.toggle(player);
+                    }
+                    for (PickaxePerk perk : PickaxePerk.values()) {
+                        if (payload.setting() == pickaxePerk(perk)) perk.toggle(player);
                     }
                     for (AxePerk perk : AxePerk.values()) {
                         if (payload.setting() == axePerk(perk)) perk.toggle(player);

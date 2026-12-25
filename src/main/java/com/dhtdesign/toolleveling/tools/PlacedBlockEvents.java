@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.tools;
 
 import com.dhtdesign.toolleveling.registry.ModAttachments;
+import com.dhtdesign.toolleveling.tools.pick.PlacedOres;
 import com.dhtdesign.toolleveling.tools.pick.StoneMining;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
 import net.neoforged.neoforge.event.level.PistonEvent;
 
@@ -41,8 +41,9 @@ public class PlacedBlockEvents {
         Direction direction = event.getPistonMoveType().isExtend ? event.getDirection() : event.getDirection().getOpposite();
         moveAlong(ModAttachments.PLACED_LOGS, state -> state.is(BlockTags.LOGS), level, event.getPos(), direction);
         moveAlong(ModAttachments.PLACED_SOIL, state -> state.is(BlockTags.MINEABLE_WITH_SHOVEL), level, event.getPos(), direction);
-        moveAlong(ModAttachments.PLACED_ORES, state -> state.is(Tags.BlockItems.ORES.block()), level, event.getPos(), direction);
-        moveAlong(ModAttachments.PLACED_STONE, state -> state.is(StoneMining.STONE), level, event.getPos(), direction);
+        moveAlong(ModAttachments.PLACED_ORES, PlacedOres::isTracked, level, event.getPos(), direction);
+        moveAlong(ModAttachments.PLACED_STONE, StoneMining::isTracked, level, event.getPos(), direction);
+        moveAlong(ModAttachments.GENERATED_STONE, StoneMining::isTracked, level, event.getPos(), direction);
     }
 
     private static void moveAlong(Supplier<AttachmentType<PlacedBlocks>> type, Predicate<BlockState> belongs,

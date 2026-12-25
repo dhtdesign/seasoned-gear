@@ -4,7 +4,7 @@ A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up
 
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
 - **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Most have their own on/off switch.
-- **10 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
+- **11 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
 - **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
 - **Almost every number can be changed** in one config file, or in the game with a command.
 
@@ -90,7 +90,7 @@ At the top level, hold the item in your main hand and the material in your offha
 
 | Item | XP from | Levels ending in 5 | Levels ending in 0 | Special perks (first level) |
 |---|---|---|---|---|
-| [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Vein Miner (24) |
+| [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Stone Saver (5), Prospector (15), Vein Miner (24), Mineral Recovery (30), Deep Miner (40), Motherlode (50) |
 | [Axe](#axe) | Natural logs | +25% durability | +20% mining speed | Timber Saver (5), Bark Stripper (10), Seed Collector (20), Lumberjack (30), Reforestation (40), Timber Master (50) |
 | [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30) |
 | [Hoe](#hoe) | Ripe crops | +25% durability | None | Area harvest (5), Green Thumb (25) |
@@ -111,7 +111,22 @@ At the top level, hold the item in your main hand and the material in your offha
 
 **XP:** 2 for every item an ore drops, so Fortune gives more. Silk Touch gives 2. The pickaxe must be able to mine the ore. Natural stone gives 1 XP for every 20 blocks: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone count together. Ores and stone placed by a player give nothing.
 
-**Vein Miner** mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
+| Perk | Level 5 | 15 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|
+| Stone Saver | 5% | 10% | 15% | | 20% | | 25% | |
+| Prospector | | 4 blocks | 6 | | 8 | | 10 | |
+| Mineral Recovery | | | | 0.5% | | 1% | | 1.5% |
+| Deep Miner | | | | | | 25% | | 50% |
+| Motherlode | | | | | | | | 0.05% |
+
+- **Stone Saver:** chance that a natural stone block costs no durability, on top of Unbreaking. The same kinds of stone that give XP count.
+- **Prospector:** press **H** to learn which ores are nearby, not where or how many. Placed ores don't count. A scan costs 2 durability, and then you wait 15 seconds, also with another pickaxe.
+- **Mineral Recovery:** chance that natural stone in the Overworld also drops raw copper (35%), raw iron (25%), coal (20%), redstone (10%), lapis (7%) or raw gold (3%).
+- **Deep Miner:** makes the mining penalty smaller. Normally you mine at 20% speed underwater, and at 20% while not standing on the ground. At level 40 that is 40%, at level 50 60%. Aqua Affinity still removes the underwater part completely.
+- **Motherlode:** chance that natural deepslate at Y 0 or lower in the Overworld also drops a diamond (30%), an emerald (25%), a block of raw gold (20%), an amethyst shard (15%), an echo shard (8%) or a Mastery Tome (2%).
+- Mineral Recovery and Motherlode give no XP and cost no durability. Fortune doesn't count, Silk Touch turns them off, and stone made by lava and water gives nothing. Every block of 3x3 Mining counts, and Auto Smelt, Void Filter and Magnet work on the finds.
+
+**Vein Miner** (from level 24) mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
 
 | Level | 24 | 28 | 32 | 36 |
 |---|---|---|---|---|
@@ -376,6 +391,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 | Card | Fits on | What it does | How to get it |
 |---|---|---|---|
 | **3x3 Mining** | Any pickaxe, shovel, hoe or shears | Mines a flat 3x3 facing you. Hoes also till 3x3 | Craft |
+| **5x5 Mining** | Diamond and netherite pickaxes, shovels and hoes, and shears from level 20 | Mines a 5x5 facing you, raised one block for tunnels. Replaces the 3x3 card and keeps its pattern. Hoes also till 5x5 | Craft |
 | **Torch** | Any pickaxe | Right-click a block to place a torch, for 2 durability | Craft |
 | **Auto Smelt** | Any pickaxe or shovel* | Smelts what you mine, after Fortune | Bastion chests, 10% each |
 | **Void Filter** | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod* | Destroys the drops you select, up to 9 kinds | Stronghold and End City chests, 10% each |
@@ -388,7 +404,9 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 
 \* Also from other mods.
 
-- **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that. Vein Miner and Hedge Trimmer take over while they work. It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone.
+- **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that (Stone Saver does). Each extra block also adds 15% mining time, so a full 3x3 takes 2.2 times as long as one block (`areaMiningExtraTimePerBlock`). Vein Miner and Hedge Trimmer take over while they work. It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone.
+- **5x5 Mining** follows the same rules as 3x3 Mining, so a full 5x5 costs 24 extra durability and takes 4.6 times as long as one block. On walls it reaches 3 blocks above and 1 below the block you hit, on floors and ceilings it is centered. An outline shows what will break. Choose 1x1, 3x3 or 5x5 in Tool Settings.
+- **Cracks:** on a pickaxe, every block that 3x3 or 5x5 Mining will break shows the breaking cracks while you mine. Other players only see them on the block you hit.
 - **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
 - **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. It does nothing while Silk Touch is active.
 - **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
@@ -495,6 +513,7 @@ Each group in brackets is one row of the crafting grid.
 |---|---|
 | Upgrade Smithing Template | [iron, copper, iron] [copper, paper, copper] [iron, copper, iron] (ingots) |
 | 3x3 Mining Card | [redstone, paper, redstone] [paper, diamond, paper] [redstone, paper, redstone] |
+| 5x5 Mining Card | [block of redstone, paper, block of redstone] [diamond, 3x3 Mining Card, diamond] [block of redstone, paper, block of redstone] |
 | Torch Card | [torch, paper, torch] [paper, block of coal, paper] [torch, paper, torch] |
 | Magnet Card | [gold, redstone, iron] [lapis, diamond, lapis] [iron, redstone, gold] (ingots) |
 | Elytra Flight Card | [phantom membrane, paper, phantom membrane] [paper, elytra, paper] [phantom membrane, paper, phantom membrane] |
@@ -530,13 +549,14 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | **R** (hold) | Opens the Tool Belt menu |
 | **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
 | **B** | Switches Night Vision on or off on the helmet you wear |
+| **H** (with a pickaxe) | Prospector: tells which ores are nearby |
 | **N** | Switches Step Assist on or off on the boots you wear |
 | **Left Alt** (in the air) | Windrunner |
 | **Right-click / left-click** (loaded Sniper crossbow) | Zooms in / shoots |
 | **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
 | **G** (over an item, needs GuideME) | Opens its guide page |
 
-You can change V, R, B, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
+You can change V, R, B, H, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
 
 ## Tool Settings
 
@@ -544,12 +564,12 @@ Press **V** to open it. Click a name or its icon to switch it: a colored icon is
 
 | Item | What you can switch |
 |---|---|
-| Pickaxe | Vein Miner, Silk Touch / Fortune, 3x3 Mining, Auto Smelt, Void Filter, Magnet |
+| Pickaxe | All six perks, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
 | Axe | All six perks, Void Filter, Magnet |
-| Shovel | Column Clearer, 3x3 Mining, Auto Smelt, Void Filter, Magnet |
-| Hoe | 3x3 Mining, Void Filter, Magnet |
+| Shovel | Column Clearer, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
+| Hoe | 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
 | Fishing rod | All six perks, Void Filter |
-| Shears | All four perks, 3x3 Mining, Void Filter, Magnet |
+| Shears | All four perks, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
 | Brush | All five perks |
 | Sword | All five perks, Void Filter, Magnet |
 | Spear | All four perks |
@@ -600,6 +620,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `upgrade` | The material and amount for each upgrade |
 | `durability` | When the low durability warning and the broken state start |
 | `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes and hunger, the outline's brightness, pickaxe XP from ores and stone, the mining speed limit |
+| `pickaxePerks` | The other five pickaxe perks: levels, chances, Prospector's radius, cooldown and cost |
 | `lumberjack`, `barkStripper`, `forestry` | The axe perks |
 | `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
 | `sword` | XP, damage and swing speed of swords, spears and tridents, and Lifesteal |
@@ -613,7 +634,8 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 
 | For | Switches |
 |---|---|
-| Pickaxe, shovel | `veinMinerEnabled`, `columnClearerEnabled` |
+| Pickaxe | `stoneSaverEnabled`, `prospectorEnabled`, `veinMinerEnabled`, `mineralRecoveryEnabled`, `deepMinerEnabled`, `motherlodeEnabled` |
+| Shovel | `columnClearerEnabled` |
 | Axe | `timberSaverEnabled`, `barkStripperEnabled`, `seedCollectorEnabled`, `lumberjackEnabled`, `reforestationEnabled`, `timberMasterEnabled` |
 | Hoe | `hoeHarvestEnabled`, `greenThumbEnabled` |
 | Fishing rod | `quickCastEnabled`, `bountifulCatchEnabled`, `lureMasterEnabled`, `deepAnglerEnabled`, `treasureSenseEnabled` |
@@ -628,7 +650,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Chestplate | `environmentalProtectionEnabled`, `guardianEnabled`, `lastStandEnabled` |
 | Boots | `softLandingEnabled`, `lightfootEnabled`, `steadyFootingEnabled`, `airStepEnabled`, `windrunnerEnabled` |
 | Armor | `armorHealthEnabled` (extra hearts, off by default) |
-| Cards | `areaMiningEnabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
+| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
 
 - **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled`, and `lunchBoxAutoEatEnabled`.
 - **Shipwreck Treasure** has no switch: set `fishingShipwreckChance` to 0.
@@ -648,7 +670,11 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `loot_table/entities/warden_echo_shards.json` | How many echo shards the Warden drops |
 | `tags/block/hedge_trimmer_plants.json` | Small plants Hedge Trimmer cuts |
 | `tags/block/area_mining_skips.json` | Blocks 3x3 Mining leaves alone, besides every block that holds something |
-| `tags/block/pickaxe_xp_stone.json` | The stone that gives pickaxe XP |
+| `loot_table/gameplay/mineral_recovery.json` | What Mineral Recovery finds |
+| `loot_table/gameplay/motherlode.json` | What Motherlode finds |
+| `tags/block/pickaxe_xp_stone.json` | The stone that gives pickaxe XP, and that Stone Saver and Mineral Recovery work on |
+| `tags/block/prospector_ores.json` | The ores Prospector detects (now: every ore, also from other mods) |
+| `tags/block/motherlode_blocks.json` | The blocks that can hold a Motherlode treasure (now: deepslate) |
 | `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
 | `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
 | `tags/item/protected_food.json` | Food that is never eaten automatically |
@@ -802,9 +828,12 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `fishingrod/LureMasterLoot.java` | Lure Master: the bigger treasure chance |
 | `fishingrod/SpecialFishingLoot.java` | Loads the Treasure Sense loot sources |
 | `hoe/HoeEvents.java` | Hoe right-click harvest, replanting and Green Thumb |
+| `pick/PickaxePerk.java` | The five newer pickaxe perks: unlock levels, switches, texts |
+| `pick/MiningPerks.java` | What Stone Saver, Mineral Recovery, Deep Miner and Motherlode do |
+| `pick/Prospector.java` | Prospector: the scan, its cooldown and message |
 | `pick/VeinMiner.java` | Pickaxe Vein Miner |
 | `pick/PlacedOres.java` | Remembers which ores players placed |
-| `pick/StoneMining.java` | Pickaxe XP for natural stone: counts the blocks and remembers which stone players placed |
+| `pick/StoneMining.java` | Pickaxe XP for natural stone: counts the blocks and remembers which stone players placed, or lava and water made |
 | `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
 | `shears/ShearsEvents.java` | Shearing sheep and beehives: XP, Mass Shearing, Gentle Harvest, Master Shearer, broken state |
 | `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |
@@ -846,8 +875,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
 | `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
 | `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and Riptide / Loyalty on tridents: anvil step and the switch |
-| `areamining/AreaMiner.java` | The 3x3 mining, its toggle and tooltip line |
-| `areamining/AreaTiller.java` | The 3x3 card on a hoe: tills 3x3 |
+| `areamining/AreaMiner.java` | The 3x3 and 5x5 mining: which blocks break, durability, slowdown, choosing the pattern |
+| `areamining/AreaMiningMode.java` | The patterns 1x1, 3x3 and 5x5: size, height, durability, and which one a tool uses |
+| `areamining/AreaTiller.java` | The 3x3 and 5x5 cards on a hoe: tills the same square |
 | `autosmelt/AutoSmelt.java` | Auto Smelt card: smelts the drops, furnace XP, toggle |
 | `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
 | `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
@@ -868,8 +898,11 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
-| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision and Windrunner |
+| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner and Prospector |
 | `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
+| `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
+| `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
+| `areamining/AreaMiningCracks.java` | Pickaxes: breaking cracks on every block 3x3 or 5x5 Mining will break |
 | `axe/BarkStripperOutline.java` | Shows the logs Bark Stripper will strip, with the same outline |
 | `boots/BootsMovement.java` | Air Step and Windrunner themselves: the keys, the second jump and the dash |
 | `brush/ArchaeologistsEye.java` | The outline around nearby suspicious blocks |
@@ -904,6 +937,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `boots/BootsMovePayload.java` | Tells the server you used Air Step or Windrunner |
 | `helmet/ToggleNightVisionPayload.java` | Tells the server you pressed the Night Vision key |
 | `lunchbox/LunchBoxPayload.java` | Tells the server which setting you changed |
+| `pick/ProspectPayload.java` | Tells the server you pressed the Prospecting key |
 | `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
 | `quiver/QuiverPayload.java` | Tells the server which arrow you picked in the quiver's radial menu |
 | `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |

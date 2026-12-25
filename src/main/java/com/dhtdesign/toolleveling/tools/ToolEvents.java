@@ -7,12 +7,14 @@ import com.dhtdesign.toolleveling.tools.axe.PlacedLogs;
 import com.dhtdesign.toolleveling.tools.hoe.HoeEvents;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGearEvents;
+import com.dhtdesign.toolleveling.tools.pick.MiningPerks;
 import com.dhtdesign.toolleveling.tools.pick.PlacedOres;
 import com.dhtdesign.toolleveling.tools.pick.StoneMining;
 import com.dhtdesign.toolleveling.tools.pick.VeinMiner;
 import com.dhtdesign.toolleveling.tools.shears.ShearsEvents;
 import com.dhtdesign.toolleveling.tools.shovel.ColumnClearer;
 import com.dhtdesign.toolleveling.tools.shovel.PlacedSoil;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -78,17 +80,22 @@ public class ToolEvents {
         if (ToolProgression.isPickaxe(held)) {
             // Pickaxe: XP from blocks it can actually mine. Natural stone gives a little (see StoneMining) ...
             if (!held.isCorrectToolForDrops(state)) return;
+            MiningPerks.payForStone(player, held, event); // Stone Saver
             StoneMining.onMined(player, held, level, event.getPos(), state);
 
             // ... and ores give XP per item dropped (Fortune helps). None from ores a player placed.
-            if (!state.is(Tags.BlockItems.ORES.block())) return;
+            boolean ore = state.is(Tags.BlockItems.ORES.block());
             int dropped = 0;
             for (ItemEntity drop : event.getDrops()) {
                 dropped += drop.getItem().getCount();
             }
-            if (dropped > 0 && !PlacedOres.isPlaced(level, event.getPos())) {
+            if (ore && dropped > 0 && !PlacedOres.isPlaced(level, event.getPos())) {
                 addPartialXp(player, held, dropped * ToolConfig.ORE_XP_PER_DROP.get());
             }
+
+            // Mineral Recovery and Motherlode: after the drops were counted, because what they add gives no XP.
+            MiningPerks.addFinds(player, event);
+            if (!ore) return;
 
             int veinSize = ToolProgression.veinSize(held);
             if (!chaining && ToolProgression.veinMinerOn(held) && VeinMiner.canVeinMine(player)) {
@@ -179,6 +186,8 @@ public class ToolEvents {
         if (event.getPlayer() instanceof ServerPlayer player && !player.isCreative()) {
             // Timber Saver: this log costs nothing, so there is nothing to warn about.
             if (Forestry.rollTimberSaver(player, event.getPos(), event.getState(), held)) return;
+            // Stone Saver: whether this block costs anything is only known when it drops. The warning waits for that.
+            if (ToolProgression.isPickaxe(held) && MiningPerks.paysLater(player.level(), event.getPos(), event.getState(), held)) return;
             ToolProgression.checkDurabilityWarnings(player, held);
         }
     }
@@ -212,7 +221,7 @@ public class ToolEvents {
         }
     }
 
-    /** Broken tools can't mine at all; tools with speed perks mine faster; Lumberjack is slower on big trees. */
+    /** Broken tools can't mine at all; tools with speed perks mine faster; Lumberjack is slower on big trees; Deep Miner helps underwater and in the air. */
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         ItemStack held = event.getEntity().getMainHandItem();
@@ -232,6 +241,8 @@ public class ToolEvents {
                     event.getPosition().get(), event.getState());
         }
 
+        multiplier *= MiningPerks.deepMinerSpeed(event.getEntity(), held);
+
         if (multiplier != 1.0f) {
             event.setNewSpeed(event.getNewSpeed() * multiplier);
         }
@@ -241,19 +252,26 @@ public class ToolEvents {
      * Pickaxes and shovels never break a block instantly, whatever the level or Efficiency. Exceptions:
      * - Shovel: any block, while you have Haste.
      * - Pickaxe: only normal stone, at the highest level (netherite 50), while you have Haste.
-     * After that limit, Column Clearer adds the time of every block that comes down.
+     * After that limit, Column Clearer adds the time of every block that comes down, and 3x3 Mining (any tool with the card)
+     * some time for each extra block.
      * Lowest priority: runs after all speed bonuses.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDigSpeedLimit(PlayerEvent.BreakSpeed event) {
         ItemStack held = event.getEntity().getMainHandItem();
         boolean pickaxe = ToolProgression.isPickaxe(held);
-        if (event.isCanceled() || (!pickaxe && !ToolProgression.isShovel(held))) return;
+        if (event.isCanceled()) return;
         Level level = event.getEntity().level();
         BlockState state = event.getState();
         BlockPos pos = event.getPosition().orElse(event.getEntity().blockPosition());
         float hardness = state.getDestroySpeed(level, pos);
         if (hardness <= 0) return; // flowers, torches and so on break instantly with anything
+
+        float areaSlowdown = AreaMiner.slowdown(event.getEntity(), held, pos, state);
+        if (!pickaxe && !ToolProgression.isShovel(held)) { // no speed limit for other tools
+            if (areaSlowdown != 1.0f) event.setNewSpeed(event.getNewSpeed() / areaSlowdown);
+            return;
+        }
 
         boolean haste = event.getEntity().hasEffect(MobEffects.HASTE); // beacon or potion
         boolean mayBeInstant = pickaxe
@@ -267,6 +285,6 @@ public class ToolEvents {
             speed = Math.min(speed, hardness * 30f / minTicks * 1.0001f);
         }
         if (ToolProgression.columnClearerActive(held)) speed /= ColumnClearer.slowdown(level, pos, state);
-        event.setNewSpeed(speed);
+        event.setNewSpeed(speed / areaSlowdown);
     }
 }

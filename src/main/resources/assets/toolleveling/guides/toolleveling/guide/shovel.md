@@ -61,4 +61,4 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shovel t
 
 ## Upgrade cards
 
-You can add these cards to any shovel: **3x3 Mining**, **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any shovel: **3x3 Mining**, **5x5 Mining** (diamond or netherite), **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).

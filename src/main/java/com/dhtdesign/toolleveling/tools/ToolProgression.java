@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
+import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.shield.ShieldEvents;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -40,6 +41,7 @@ import net.minecraft.world.item.Items;
  * - Every level costs 8% more XP than the one before.
  * - Levels ending in 5 give a durability perk; levels ending in 0 give a speed perk (not on hoes). Perks stack and are kept.
  * - Pickaxe: diamond levels 24, 28, 32, 36 give vein miner perks (see VeinMiner).
+ *   Five more perks save durability, detect ores, find minerals and treasure, and help underwater and in the air (see PickaxePerk).
  * - Axe: level 30 unlocks the Lumberjack ability, which fells whole natural trees (see Lumberjack).
  *   From level 10, sneak + right-click strips several connected logs at once (see BarkStripper).
  *   Four more perks save durability, give more saplings and logs, and replant trees (see AxePerk).
@@ -289,9 +291,9 @@ public class ToolProgression {
         return ToolConfig.FISHING_LUCK_BONUS.get() * getProgress(stack).speedPerks();
     }
 
-    /** 0.01 -> "1%", 0.005 -> "0.5%". */
+    /** 0.01 -> "1%", 0.005 -> "0.5%", 0.0005 -> "0.05%". Below 1% it shows two decimals. */
     public static String percent(double share) {
-        double value = Math.round(share * 1000) / 10.0;
+        double value = share < 0.01 ? Math.round(share * 10000) / 100.0 : Math.round(share * 1000) / 10.0;
         return (value == Math.floor(value) ? String.valueOf((int) value) : String.valueOf(value)) + "%";
     }
 
@@ -535,7 +537,8 @@ public class ToolProgression {
         return isLevelingTool(stack) && stack.isDamageableItem() && usesLeft(stack) <= brokenAt(stack);
     }
 
-    private static int lowDurabilityThreshold(ItemStack stack) {
+    /** At this many uses left or fewer, there is a warning every time. */
+    public static int lowDurabilityThreshold(ItemStack stack) {
         return Math.max(brokenAt(stack) + 1, (int) Math.round(stack.getMaxDamage() * ToolConfig.LOW_DURABILITY_WARNING.get()));
     }
 
@@ -614,6 +617,9 @@ public class ToolProgression {
         if (hasLumberjack(stack) && oldLevel < lumberjackLevel() && level >= lumberjackLevel()) message += " Lumberjack unlocked! (Tool Settings key to toggle)";
         if (isAxe(stack) && ToolConfig.BARK_STRIPPER_ENABLED.get() && barkStripperSizeAt(level) > barkStripperSizeAt(oldLevel)) {
             message += " Bark Stripper: " + barkStripperSizeAt(level) + " logs!";
+        }
+        if (isPickaxe(stack)) {
+            for (PickaxePerk perk : PickaxePerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
         if (isAxe(stack)) {
             for (AxePerk perk : AxePerk.values()) message += perk.levelUpMessage(oldLevel, level);
@@ -835,7 +841,7 @@ public class ToolProgression {
             lines.add(Component.literal("Level " + level + " / " + maxLevel).withStyle(ChatFormatting.AQUA));
         }
         if (level < maxLevel) {
-            String how = OtherGear.isOtherGear(stack) ? OtherGear.howToEarnXp(stack) : isBow(stack) ? " (kill mobs with arrows)" : isFishingRod(stack) ? " (catch fish)" : isShears(stack) ? " (shear sheep, cut leaves)" : isBrush(stack) ? " (brush suspicious sand and gravel)" : isShield(stack) ? " (block attacks, kill mobs)" : isArmor(stack) ? " (take damage, kill mobs)" : isAxe(stack) ? " (chop trees)" : isShovel(stack) ? " (dig natural blocks)" : isHoe(stack) ? " (harvest ripe crops)" : isMeleeWeapon(stack) || isTrident(stack) ? " (kill mobs)" : " (mine ores)";
+            String how = OtherGear.isOtherGear(stack) ? OtherGear.howToEarnXp(stack) : isBow(stack) ? " (kill mobs with arrows)" : isFishingRod(stack) ? " (catch fish)" : isShears(stack) ? " (shear sheep, cut leaves)" : isBrush(stack) ? " (brush suspicious sand and gravel)" : isShield(stack) ? " (block attacks, kill mobs)" : isArmor(stack) ? " (take damage, kill mobs)" : isAxe(stack) ? " (chop trees)" : isShovel(stack) ? " (dig natural blocks)" : isHoe(stack) ? " (harvest ripe crops)" : isMeleeWeapon(stack) || isTrident(stack) ? " (kill mobs)" : " (mine ores and natural stone)";
             lines.add(Component.literal("XP: " + progress.xp() + " / " + xpForNextLevel(stack, level) + how)
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -877,11 +883,17 @@ public class ToolProgression {
         for (BrushPerk perk : BrushPerk.values()) {
             if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
+        // Pickaxe perks, in the order they unlock.
+        addPickaxePerk(perks, stack, PickaxePerk.STONE_SAVER);
+        addPickaxePerk(perks, stack, PickaxePerk.PROSPECTOR);
         if (veinSize(stack) > 1) {
             perks.add(Component.literal("Vein Miner " + (progress.abilityOff() ? "(OFF)" : "(ON)") + ": "
                             + veinSizeFor(progress.veinPerks()) + " ores (hold Vein Miner key)")
                     .withStyle(progress.abilityOff() ? ChatFormatting.DARK_GRAY : ChatFormatting.GREEN));
         }
+        addPickaxePerk(perks, stack, PickaxePerk.MINERAL_RECOVERY);
+        addPickaxePerk(perks, stack, PickaxePerk.DEEP_MINER);
+        addPickaxePerk(perks, stack, PickaxePerk.MOTHERLODE);
         // Axe perks, in the order they unlock.
         addAxePerk(perks, stack, AxePerk.TIMBER_SAVER);
         if (hasBarkStripper(stack)) {
@@ -957,6 +969,10 @@ public class ToolProgression {
         // Durability, always the last line.
         if (stack.isDamageableItem()) lines.add(durabilityLine(stack));
         return lines;
+    }
+
+    private static void addPickaxePerk(List<Component> lines, ItemStack stack, PickaxePerk perk) {
+        if (perk.isUnlocked(stack)) lines.add(perk.tooltipLine(stack));
     }
 
     private static void addAxePerk(List<Component> lines, ItemStack stack, AxePerk perk) {

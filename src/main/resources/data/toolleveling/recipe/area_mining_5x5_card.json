@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "DCD",
+    "RPR"
+  ],
+  "key": {
+    "R": "minecraft:redstone_block",
+    "P": "minecraft:paper",
+    "D": "minecraft:diamond",
+    "C": "toolleveling:area_mining_card"
+  },
+  "result": {
+    "id": "toolleveling:area_mining_5x5_card",
+    "count": 1
+  }
+}

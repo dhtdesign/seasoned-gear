@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.upgrade;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
+import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
@@ -31,8 +32,13 @@ public class CardTooltip {
         if (!ToolConfig.isLoaded()) return lines; // no world loaded yet: config not available
 
         if (AreaMiner.hasUpgrade(stack)) {
-            lines.add(toggleLine("3x3 Mining", ToolConfig.AREA_MINING_ENABLED.get(), AreaMiner.isOn(stack),
-                    stack.is(ItemTags.HOES) ? "tills and mines a 3x3 square" : stack.getItem() instanceof ShearsItem ? "cuts a 3x3 square" : "mines a 3x3 square"));
+            // One line for both cards, like the one icon: with the 5x5 card it shows the chosen pattern.
+            AreaMiningMode mode = AreaMiningMode.of(stack);
+            AreaMiningMode biggest = AreaMiner.has5x5Upgrade(stack) ? AreaMiningMode.FIVE : AreaMiningMode.THREE;
+            AreaMiningMode shown = mode == AreaMiningMode.ONE ? biggest : mode;
+            lines.add(toggleLine(biggest.label() + " Mining", biggest.isAllowed() || AreaMiningMode.THREE.isAllowed(), mode != AreaMiningMode.ONE,
+                    (stack.is(ItemTags.HOES) ? "tills and mines a " : stack.getItem() instanceof ShearsItem ? "cuts a " : "mines a ")
+                            + shown.label() + " square"));
         }
         if (TorchPlacer.hasUpgrade(stack)) {
             int cost = ToolConfig.TORCH_DURABILITY_COST.get();

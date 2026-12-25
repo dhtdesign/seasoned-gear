@@ -119,6 +119,10 @@ public class ModItems {
     public static final DeferredItem<Item> AREA_MINING_CARD =
             ITEMS.registerSimpleItem("area_mining_card", properties -> properties.stacksTo(16));
 
+    /** toolleveling:area_mining_5x5_card, adds 5x5 mining to a diamond or netherite tool, and keeps 3x3 mining as a choice. */
+    public static final DeferredItem<Item> AREA_MINING_5X5_CARD =
+            ITEMS.registerSimpleItem("area_mining_5x5_card", properties -> properties.stacksTo(16));
+
     /** toolleveling:flight_card, adds elytra flight to a diamond or netherite chestplate in the smithing table. */
     public static final DeferredItem<Item> FLIGHT_CARD =
             ITEMS.registerSimpleItem("flight_card", properties -> properties.stacksTo(16));

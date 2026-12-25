@@ -121,4 +121,4 @@ At 2 uses left the shears can't cut or shear until you repair them.
 
 ## Upgrade cards
 
-You can add these cards to shears: **3x3 Mining**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to shears: **3x3 Mining**, **5x5 Mining** (from level 20), **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).

@@ -6,6 +6,7 @@ navigation:
 item_ids:
   - toolleveling:upgrade_template
   - toolleveling:area_mining_card
+  - toolleveling:area_mining_5x5_card
   - toolleveling:flight_card
   - toolleveling:skybound_core
   - toolleveling:creative_flight_card
@@ -41,12 +42,32 @@ Mining a block also mines the 8 blocks around it, in a flat 3x3 square facing yo
 * Only blocks the tool can mine properly are broken, and not blocks much harder than the one you hit.
 * It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone. You can still mine those one by one.
 * Every extra block costs 1 durability (Unbreaking does not help here) and gives its drops and XP.
-* **Pickaxe:** while you vein mine an ore, [Vein Miner](pickaxe.md) takes over.
+* Mining takes **15% longer for each extra block** that breaks with it, so a full 3x3 takes 2.2 times as long as one block.
+* **Pickaxe:** all the blocks that will break show cracks while you mine. While you vein mine an ore, [Vein Miner](pickaxe.md) takes over.
 * **Shovel:** with [Column Clearer](shovel.md) on, the sand and gravel above all 9 blocks comes down.
 * **Hoe:** tilling one block also tills the 3x3 around it. Each extra block costs 1 durability, and blocks with something on top are skipped.
 * **Shears:** cuts leaves, vines, cobwebs, wool and glow lichen. While [Hedge Trimmer](shears.md) works, it takes over.
 
-Hold the tool and press <KeyBind id="key.toolleveling.tool_settings" /> to switch it on or off in Tool Settings.
+Hold the tool and press <KeyBind id="key.toolleveling.tool_settings" /> to switch it on or off in Tool Settings, or press <KeyBind id="key.toolleveling.area_mining" /> to do it right away.
+
+## 5x5 Mining Card (diamond and netherite pickaxes, shovels and hoes, and shears)
+
+![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) Its icon in the tooltip: colored when on, gray when off. While the 3x3 pattern is chosen, you see the 3x3 icon.
+
+<RecipeFor id="toolleveling:area_mining_5x5_card" />
+
+Made for tunnels: mining a block also mines up to 24 blocks around it. Shears need to be level 20 or higher.
+
+* **Walls:** the 5x5 reaches 3 blocks above and 1 below the block you hit. Hit the block at eye level and the floor of your tunnel stays flat.
+* **Floors and ceilings:** the 5x5 is centered on the block you hit.
+* An outline shows which blocks will break.
+* The rules of the 3x3 Mining Card count here too: which blocks break, 1 durability for each extra block, and 15% more time for each extra block. A full 5x5 takes 4.6 times as long as one block.
+* **Hoe:** tilling one block also tills the 5x5 around it.
+
+If the tool has the 3x3 Mining Card, this card replaces it, and you can still use the 3x3 pattern.
+
+Hold the tool and press <KeyBind id="key.toolleveling.area_mining" /> to go from 1x1 (normal mining) to 3x3, 5x5 and back to 1x1.
+You can also press <KeyBind id="key.toolleveling.tool_settings" /> and click **Mining** to choose one.
 
 ## Torch Card (pickaxes)
 

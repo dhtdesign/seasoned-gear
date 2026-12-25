@@ -77,4 +77,4 @@ Perks and enchantments work together. For a netherite hoe:
 
 ## Upgrade cards
 
-You can add these cards to any hoe: **3x3 Mining**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any hoe: **3x3 Mining**, **5x5 Mining** (diamond or netherite), **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).

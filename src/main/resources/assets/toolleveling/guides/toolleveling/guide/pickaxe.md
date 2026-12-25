@@ -29,6 +29,7 @@ Ores and stone that a player placed give nothing.
 
 * Levels 5, 15, 25 ...: +25% durability.
 * Levels 10, 20, 30 ...: +20% mining speed.
+* Six special perks between level 5 and 50, see below.
 
 ## With enchantments
 
@@ -45,8 +46,72 @@ Perks and enchantments work together. For a netherite pickaxe:
 * **Instant mining:** only **normal stone** can break instantly, and only with a **level 50** pickaxe while you have **Haste** from a beacon or potion.
   It also needs **Efficiency III** or higher to be fast enough. Everything else takes at least 0.1 s per block.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
+* **Stone Saver** is not in the table: at level 45 and up, natural stone lasts another third longer.
 * **Fortune** gives more drops and so more XP. A diamond ore gives 2 XP without it, and on average 2.7 with Fortune I, 3.5 with II and 4.4 with III.
 * **Silk Touch** drops the ore block itself, which is 2 XP.
+
+## Special perks
+
+Each one has a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the pickaxe.
+Their icons in the tooltip are colored when on and gray when off. A broken pickaxe has no perks until you repair it.
+
+| Perk | 5 | 15 | 24 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|
+| Stone Saver | 5% | 10% | | 15% | | 20% | | 25% | |
+| Prospector | | 4 blocks | | 6 | | 8 | | 10 | |
+| Vein Miner | | | Yes | | | | | | |
+| Mineral Recovery | | | | | 0.5% | | 1% | | 1.5% |
+| Deep Miner | | | | | | | 25% | | 50% |
+| Motherlode | | | | | | | | | 0.05% |
+
+"Natural" below means that no player placed the block.
+
+### Stone Saver
+
+![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) From **level 5**, each natural stone block has a chance to cost **no durability**: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone.
+It works on top of Unbreaking, and every block of 3x3 Mining is rolled separately.
+
+### Prospector
+
+![Prospector on](icons/prospector_on.png) ![Prospector off](icons/prospector_off.png) From **level 15**, press <KeyBind id="key.toolleveling.prospecting" /> with the pickaxe in your hand to learn **which ores are nearby**, for example "Nearby deposits: Diamond, Gold, Iron".
+
+* It doesn't say where they are or how many. The names are always in alphabetical order.
+* Ores a player placed don't count. Ores from other mods do.
+* Each scan costs **2 durability**, also when it finds nothing. After that you wait **15 seconds**, also with another pickaxe.
+
+### Mineral Recovery
+
+![Mineral Recovery on](icons/mineral_recovery_on.png) ![Mineral Recovery off](icons/mineral_recovery_off.png) From **level 30**, natural stone in the **Overworld** sometimes drops a mineral as well:
+
+| Mineral | Chance |
+|---|---|
+| Raw Copper | 35% |
+| Raw Iron | 25% |
+| Coal | 20% |
+| Redstone Dust | 10% |
+| Lapis Lazuli | 7% |
+| Raw Gold | 3% |
+
+### Deep Miner
+
+![Deep Miner on](icons/deep_miner_on.png) ![Deep Miner off](icons/deep_miner_off.png) Normally you mine at 20% speed underwater, and at 20% while you don't stand on the ground: swimming, climbing or falling.
+At **level 40** both become **40%**, at **level 50** **60%**. Aqua Affinity still takes the underwater penalty away completely. Mining Fatigue isn't reduced.
+
+### Motherlode
+
+![Motherlode on](icons/motherlode_on.png) ![Motherlode off](icons/motherlode_off.png) At **level 50**, natural **deepslate** at **Y 0 or lower** in the Overworld drops a treasure about once in 2,000 blocks. You hear a bell and see golden sparks.
+
+| Treasure | Chance |
+|---|---|
+| Diamond | 30% |
+| Emerald | 25% |
+| Block of Raw Gold | 20% |
+| Amethyst Shard | 15% |
+| Echo Shard | 8% |
+| Mastery Tome | 2% |
+
+**Mineral Recovery and Motherlode** always come on top of the normal drop. They give no XP and cost no durability, and Fortune doesn't give more of them.
+They don't work with Silk Touch, or on stone made by lava and water. Auto Smelt, Void Filter and Magnet work on what they find.
 
 ## Vein Miner
 
@@ -73,7 +138,7 @@ to <KeyBind id="key.toolleveling.vein_miner" /> in Controls.
 ## Tool Settings
 
 Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open **Tool Settings**. There you switch
-**Vein Miner** and some upgrade cards on or off, and pick between **Silk Touch** and **Fortune**. Settings are saved on the pickaxe.
+the **special perks** and some upgrade cards on or off, and pick between **Silk Touch** and **Fortune**. Settings are saved on the pickaxe.
 Click a name or its icon to switch it: a colored icon is on, a gray one is off.
 Anything the pickaxe hasn't unlocked yet has a padlock on its icon: point at it to see how to get it.
 
@@ -103,4 +168,4 @@ The tooltip shows the one that is switched out. Until the pickaxe has both, Ench
 
 ## Upgrade cards
 
-You can add these cards to any pickaxe: **3x3 Mining**, **Torch**, **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).
+You can add these cards to any pickaxe: **3x3 Mining**, **5x5 Mining** (diamond or netherite), **Torch**, **Auto Smelt**, **Void Filter**, **Magnet** and **Soulbound**. See [Upgrade Cards](upgrades.md).

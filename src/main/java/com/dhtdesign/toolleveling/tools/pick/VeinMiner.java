@@ -41,12 +41,20 @@ public class VeinMiner {
         KEY_HELD.remove(event.getEntity().getUUID());
     }
 
-    public static boolean isKeyHeld(ServerPlayer player) {
-        return KEY_HELD.contains(player.getUUID());
+    /** Only in the player's own game: is the key held right now? Kept apart from KEY_HELD, because singleplayer runs both sides. */
+    private static boolean heldHere = false;
+
+    /** Called by ClientEvents when you press or release the key. */
+    public static void setHeldHere(boolean held) {
+        heldHere = held;
+    }
+
+    public static boolean isKeyHeld(Player player) {
+        return player.level().isClientSide() ? heldHere : KEY_HELD.contains(player.getUUID());
     }
 
     /** Vein mining needs the key held, and (outside creative) more than 3 hunger shanks, like sprinting. */
-    public static boolean canVeinMine(ServerPlayer player) {
+    public static boolean canVeinMine(Player player) {
         return isKeyHeld(player) && hasEnoughFood(player);
     }
 
