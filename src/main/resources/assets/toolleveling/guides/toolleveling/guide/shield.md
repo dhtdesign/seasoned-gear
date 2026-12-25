@@ -23,23 +23,23 @@ Shields level up too. They have no tiers and can't be upgraded: they just level 
 
 * Levels 5, 15, 25 ...: +25% durability.
 
-## Thorns
+## <Color color="#B98CFF">Thorns</Color>
 
-At **level 30** the shield unlocks Thorns: every attack you block sends 25% of the blocked damage back to the
+At **level 30** the shield unlocks <Color color="#B98CFF">Thorns</Color>: every attack you block sends 25% of the blocked damage back to the
 attacker. A blocked arrow hurts the one who shot it.
 
 ## With enchantments
 
 Shields can only get Unbreaking and Mending as useful enchantments:
 
-| Shield | Durability lasts like | Thorns from a blocked 10 damage hit |
+| Shield | Durability lasts like | <Color color="#B98CFF">Thorns</Color> from a blocked 10 damage hit |
 |---|---|---|
 | Level 0 | 340 | 0 |
 | Level 50 | 760 | 2.5 damage |
 | Level 0, Unbreaking III | 1,340 | 0 |
 | Level 50, Unbreaking III | 3,020 | 2.5 damage |
 
-**Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks. It doesn't change Thorns.
+**Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks. It doesn't change <Color color="#B98CFF">Thorns</Color>.
 
 ## Broken shield
 

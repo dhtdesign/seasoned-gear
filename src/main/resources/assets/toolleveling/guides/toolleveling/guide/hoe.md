@@ -23,7 +23,7 @@ item_ids:
 
 Hoes earn **1 XP per ripe crop** they harvest, by right-click or by breaking it. Crops that aren't ripe give no XP.
 
-## Harvest
+## <Color color="#B98CFF">Harvest</Color>
 
 ![Harvest](icons/harvest.png) Its icon in the tooltip, with the size of the area. It shows from 3x3.
 
@@ -43,11 +43,11 @@ Hoes earn **1 XP per ripe crop** they harvest, by right-click or by breaking it.
 * One right-click costs 1 durability, however many crops it harvests.
 * A stone hoe stops at level 5, so it reaches 3x3. A copper hoe stops at level 10, so 9x9 needs at least an iron hoe.
 
-## Green Thumb
+## <Color color="#B98CFF">Green Thumb</Color>
 
 ![Green Thumb](icons/green_thumb.png) Its icon in the tooltip, with the chance.
 
-At **level 25** the hoe unlocks Green Thumb: every ripe crop you harvest has a **5% chance** to make a nearby crop grow by one stage.
+At **level 25** the hoe unlocks <Color color="#B98CFF">Green Thumb</Color>: every ripe crop you harvest has a **5% chance** to make a nearby crop grow by one stage.
 Green sparkles show which one.
 
 * The lucky crop is a random one that is still growing, up to 3 blocks away. Crops you just replanted count too.

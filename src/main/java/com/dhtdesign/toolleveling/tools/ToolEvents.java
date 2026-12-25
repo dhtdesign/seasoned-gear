@@ -95,12 +95,8 @@ public class ToolEvents {
 
             // Mineral Recovery and Motherlode: after the drops were counted, because what they add gives no XP.
             MiningPerks.addFinds(player, event);
-            if (!ore) return;
 
-            int veinSize = ToolProgression.veinSize(held);
-            if (!chaining && ToolProgression.veinMinerOn(held) && VeinMiner.canVeinMine(player)) {
-                VeinMiner.mineVein(player, level, event.getPos(), state.getBlock(), veinSize - 1);
-            }
+            if (!chaining) VeinMiner.start(player, level, event.getPos());
 
         } else if (ToolProgression.isAxe(held)) {
             // Axe: 1 XP per naturally grown log (logs a player placed give nothing).
@@ -119,7 +115,10 @@ public class ToolEvents {
                 addPartialXp(player, held, ToolConfig.SHOVEL_XP_PER_BLOCK.get());
             }
 
-            if (!chaining && ToolProgression.columnClearerActive(held)) {
+            if (chaining) return;
+            if (VeinMiner.takesOver(player, held, state)) {
+                VeinMiner.start(player, level, event.getPos());
+            } else if (ToolProgression.columnClearerActive(held)) {
                 ColumnClearer.clearColumn(player, level, event.getPos(), state);
             }
 
@@ -284,7 +283,7 @@ public class ToolEvents {
             int minTicks = pickaxe ? ToolConfig.PICKAXE_MIN_DIG_TICKS.get() : ToolConfig.SHOVEL_MIN_DIG_TICKS.get();
             speed = Math.min(speed, hardness * 30f / minTicks * 1.0001f);
         }
-        if (ToolProgression.columnClearerActive(held)) speed /= ColumnClearer.slowdown(level, pos, state);
+        if (ToolProgression.columnClearerActive(held) && !VeinMiner.takesOver(event.getEntity(), held, state)) speed /= ColumnClearer.slowdown(level, pos, state);
         event.setNewSpeed(speed / areaSlowdown);
     }
 }

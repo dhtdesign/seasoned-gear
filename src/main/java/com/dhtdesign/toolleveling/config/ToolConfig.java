@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.config;
 
+import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -136,25 +137,81 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
-    // ---------------- Pickaxe: Vein Miner ----------------
+    // ---------------- Pickaxe and shovel: Vein Miner ----------------
 
-    static { BUILDER.comment("Pickaxe Vein Miner: hold Sneak (or the Vein Miner key) while mining an ore to also mine connected ores of the same kind.").push("veinMiner"); }
+    static { BUILDER.comment("Pickaxe Vein Miner: hold Sneak (or the Vein Miner key) while mining an ore to also mine connected ores of the same kind.",
+            "At level 50 it also works on other blocks, and can dig tunnels. Switch it off completely with veinMinerEnabled (specialPerks).",
+            "Shovels get it too, at shovelVeinMinerLevel. The levels here are only for pickaxes, everything else is for both.").push("veinMiner"); }
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> VEIN_PERK_LEVELS = BUILDER
-            .comment("Diamond pickaxe levels that each unlock the next Vein Miner step.")
-            .defineList("veinPerkLevels", List.of(24, 28, 32, 36), () -> 24, o -> o instanceof Number);
+    public static final ModConfigSpec.IntValue VEIN_MINER_UNLOCK_LEVEL = BUILDER
+            .comment("Pickaxe level that unlocks Vein Miner, with the first number of veinMinerSizes.")
+            .defineInRange("veinMinerUnlockLevel", 5, 0, 1000);
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> VEIN_SIZES = BUILDER
-            .comment("How many ores are mined at once after each step above (the ore you mine counts). Same order as veinPerkLevels.")
-            .defineList("veinSizes", List.of(4, 8, 16, 32), () -> 4, o -> o instanceof Number);
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> VEIN_MINER_LEVELS = BUILDER
+            .comment("Pickaxe levels at which Vein Miner mines more blocks at once, from low to high. The first one is the unlock level: change that with veinMinerUnlockLevel.")
+            .defineList("veinMinerLevels", List.of(5, 10, 15, 20, 25, 30, 35, 40, 45), () -> 5, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> VEIN_MINER_SIZES = BUILDER
+            .comment("How many blocks are mined at once from each of those levels (the block you mine counts). Same order as veinMinerLevels.")
+            .defineList("veinMinerSizes", List.of(4, 8, 16, 24, 32, 40, 48, 56, 64), () -> 4, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue VEIN_MINER_MAX_BLOCKS = BUILDER
+            .comment("Never more blocks at once than this, whatever veinMinerSizes says.")
+            .defineInRange("veinMinerMaxBlocks", 64, 1, 512);
+
+    public static final ModConfigSpec.IntValue VEIN_MINER_ALL_BLOCKS_LEVEL = BUILDER
+            .comment("Pickaxe level from which Shapeless also mines blocks that aren't ores.")
+            .defineInRange("veinMinerAllBlocksLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.IntValue VEIN_MINER_SHAPES_LEVEL = BUILDER
+            .comment("Pickaxe level that unlocks the tunnel shapes.")
+            .defineInRange("veinMinerShapesLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.BooleanValue VEIN_MINER_TUNNELS_ENABLED = BUILDER
+            .comment("false = no tunnel shapes, only Shapeless.")
+            .define("veinMinerTunnelsEnabled", true);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> VEIN_MINER_TUNNEL_SHAPES = BUILDER
+            .comment("The tunnel shapes players can choose: 1x1, 1x2, mining (diagonally down), escape (diagonally up) and 3x3.",
+                    "Shapeless is always there. 3x3 also needs the 3x3 or 5x5 Mining card.")
+            .defineListAllowEmpty("veinMinerTunnelShapes", List.of("1x1", "1x2", "mining", "escape", "3x3"), () -> "1x1", VeinShape::isId);
+
+    public static final ModConfigSpec.ConfigValue<String> VEIN_MINER_DEFAULT_SHAPE = BUILDER
+            .comment("The shape of a tool for which the player hasn't chosen one yet: shapeless, 1x1, 1x2, mining, escape or 3x3.")
+            .define("veinMinerDefaultShape", "shapeless", VeinShape::isId);
+
+    public static final ModConfigSpec.BooleanValue VEIN_MINER_SCROLLING = BUILDER
+            .comment("Hold the Vein Miner key and scroll to change the shape. false = the mouse wheel always changes the hotbar slot.")
+            .define("veinMinerShapeScrolling", true);
+
+    public static final ModConfigSpec.BooleanValue VEIN_MINER_ORE_PRIORITY = BUILDER
+            .comment("true = mining an ore always mines its vein, whatever shape is chosen. false = with a tunnel shape, an ore starts a tunnel too.")
+            .define("veinMinerOrePriority", true);
+
+    public static final ModConfigSpec.IntValue VEIN_MINER_BLOCKS_PER_TICK = BUILDER
+            .comment("How many of the extra blocks are mined per tick (20 ticks = 1 second). Lower = lighter for the server, but slower.")
+            .defineInRange("veinMinerBlocksPerTick", 8, 1, 512);
+
+    public static final ModConfigSpec.DoubleValue VEIN_MINER_MAX_HARDNESS_RATIO = BUILDER
+            .comment("Tunnels leave blocks that are more than this many times harder than the block you mine. 2.0 = the same as 3x3 Mining.")
+            .defineInRange("veinMinerMaxHardnessRatio", 2.0, 1.0, 1000.0);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> VEIN_MINER_BLACKLIST = BUILDER
+            .comment("Blocks Vein Miner never mines, and doesn't start on. A block ID leaves out one block, a mod ID every block of that mod.",
+                    "Example: [\"minecraft:ancient_debris\", \"somemod\"].")
+            .defineListAllowEmpty("veinMinerBlacklist", List.of(), () -> "minecraft:ancient_debris", o -> o instanceof String text && !text.isBlank());
 
     public static final ModConfigSpec.DoubleValue VEIN_EXHAUSTION_PER_BLOCK = BUILDER
-            .comment("Hunger cost for each EXTRA ore, and for each extra block of Hedge Trimmer on Void. 4.0 = 1 point of saturation (or hunger once saturation is empty). 2.0 = half a point.")
-            .defineInRange("exhaustionPerBlock", 2.0, 0.0, 40.0);
+            .comment("Hunger cost for each EXTRA block, and for each extra block of Hedge Trimmer on Void. 4.0 = 1 point of saturation (or hunger once saturation is empty), so 0.25 = 1 point for every 16 blocks.")
+            .defineInRange("exhaustionPerExtraBlock", 0.25, 0.0, 40.0);
+
+    public static final ModConfigSpec.BooleanValue VEIN_MINER_OUTLINE_ENABLED = BUILDER
+            .comment("While the Vein Miner key is held, the blocks that will be mined get an outline.")
+            .define("veinMinerOutlineEnabled", true);
 
     public static final ModConfigSpec.BooleanValue VEIN_OUTLINE_THROUGH_BLOCKS = BUILDER
-            .comment("While the Vein Miner key is held, the ores that will be mined get an outline.",
-                    "true = you also see it through stone. false = only on ores you can already see.")
+            .comment("The outline of ores: true = you also see it through stone. false = only on ores you can already see.",
+                    "Of other blocks you always see only the visible parts.")
             .define("veinOutlineThroughBlocks", true);
 
     static { BUILDER.pop(); }
@@ -388,6 +445,11 @@ public class ToolConfig {
             .comment("Each block that comes down with the one you dig adds this much of one block's digging time.",
                     "1 = the full time: a column of 10 takes 10x as long as one block. 0 = no extra time.")
             .defineInRange("columnClearerTimePerBlock", 1.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue SHOVEL_VEIN_MINER_LEVEL = BUILDER
+            .comment("Shovel level that unlocks Vein Miner, on every block a shovel is made for and with all shapes. Its other settings are in veinMiner.",
+                    "The number of blocks is what veinMinerSizes gives a pickaxe of the same level.")
+            .defineInRange("shovelVeinMinerLevel", 50, 0, 1000);
 
     static { BUILDER.pop(); }
 
@@ -1135,7 +1197,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue HEDGE_TRIMMER_VOID_MAX_BLOCKS = BUILDER
             .comment("Most blocks cut at once while Hedge Trimmer is on Void (Void Filter card: destroys what it cuts), whatever the level.",
-                    "On Void each extra block also costs hunger, as much as an extra ore with Vein Miner (exhaustionPerBlock).")
+                    "On Void each extra block also costs hunger, as much as an extra ore with Vein Miner (exhaustionPerExtraBlock).")
             .defineInRange("hedgeTrimmerVoidMaxBlocks", 64, 1, 1024);
 
     public static final ModConfigSpec.BooleanValue HEDGE_TRIMMER_MIX_PLANTS = BUILDER
@@ -1523,7 +1585,7 @@ public class ToolConfig {
             "Tools keep what they have unlocked: turning a perk back on gives it back.").push("specialPerks"); }
 
     public static final ModConfigSpec.BooleanValue VEIN_MINER_ENABLED = BUILDER
-            .comment("Pickaxe Vein Miner (diamond tier). false = pickaxes only mine one ore at a time.")
+            .comment("Pickaxe Vein Miner (level 5+). false = holding the Vein Miner key does nothing for pickaxes.")
             .define("veinMinerEnabled", true);
 
     public static final ModConfigSpec.BooleanValue STONE_SAVER_ENABLED = BUILDER
@@ -1573,6 +1635,10 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue COLUMN_CLEARER_ENABLED = BUILDER
             .comment("Shovel Column Clearer (level 30+). false = sand and gravel columns fall as normal.")
             .define("columnClearerEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue SHOVEL_VEIN_MINER_ENABLED = BUILDER
+            .comment("Shovel Vein Miner (level 50). false = holding the Vein Miner key does nothing for shovels.")
+            .define("shovelVeinMinerEnabled", true);
 
     public static final ModConfigSpec.BooleanValue HOE_HARVEST_ENABLED = BUILDER
             .comment("Hoe right-click harvest. false = hoes only harvest crops by breaking them.")

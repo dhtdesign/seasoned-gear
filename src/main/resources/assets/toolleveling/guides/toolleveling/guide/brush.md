@@ -48,7 +48,7 @@ So a block with a pottery sherd gives 50 XP. Extra items from the perks below co
 | Level 0, Unbreaking III | 5 s | 248 on average |
 | Level 50, Unbreaking III | 2.5 s | 1,480 on average |
 
-The level 50 rows include Careful Excavation (see below).
+The level 50 rows include <Color color="#B98CFF">Careful Excavation</Color> (see below).
 
 ## Special perks
 
@@ -56,33 +56,33 @@ Hold the brush and press <KeyBind id="key.toolleveling.tool_settings" /> to swit
 
 | Perk | Level 10 | 20 | 30 | 40 | 50 |
 |---|---|---|---|---|---|
-| Careful Excavation | 10% | 20% | 30% | 40% | |
-| Archaeologist's Eye | | 8 blocks | | 16 blocks | |
-| Hidden Relics | | | 10% | 20% | |
-| Artifact Hunter | | | | +20% | +40% |
-| Ancient Discovery | | | | | 2% |
+| <Color color="#B98CFF">Careful Excavation</Color> | 10% | 20% | 30% | 40% | |
+| <Color color="#B98CFF">Archaeologist's Eye</Color> | | 8 blocks | | 16 blocks | |
+| <Color color="#B98CFF">Hidden Relics</Color> | | | 10% | 20% | |
+| <Color color="#B98CFF">Artifact Hunter</Color> | | | | +20% | +40% |
+| <Color color="#B98CFF">Ancient Discovery</Color> | | | | | 2% |
 
-### Careful Excavation
+### <Color color="#B98CFF">Careful Excavation</Color>
 
 ![Careful Excavation](icons/careful_excavation_on.png) A chance that brushing out a block costs **no durability**. It works on top of Unbreaking.
 
-### Archaeologist's Eye
+### <Color color="#B98CFF">Archaeologist's Eye</Color>
 
 ![Archaeologist's Eye](icons/archaeologists_eye_on.png) While you hold the brush in either hand, suspicious sand and gravel within 8 blocks gets a **glowing outline**. From level 40 it reaches 16 blocks.
 You see it through other blocks too, so it also finds buried ones.
 
-### Hidden Relics
+### <Color color="#B98CFF">Hidden Relics</Color>
 
 ![Hidden Relics](icons/hidden_relics_on.png) A chance that **one more item** comes out of the block. It is picked from the same loot as the first one.
 
-### Artifact Hunter
+### <Color color="#B98CFF">Artifact Hunter</Color>
 
 ![Artifact Hunter](icons/artifact_hunter_on.png) Makes the chance of **rare artifacts** bigger: +40% turns a 10% chance into 14%.
 Rare artifacts are smithing templates, music discs and sniffer eggs. Those are only found in trail ruins and warm ocean ruins, so it does nothing in other places.
 
 The item is picked at the first stroke, so start brushing with this brush.
 
-### Ancient Discovery
+### <Color color="#B98CFF">Ancient Discovery</Color>
 
 ![Ancient Discovery](icons/ancient_discovery_on.png) At **level 50**, every suspicious block has a **2% chance** to also hold a treasure you can't brush up in any other way:
 

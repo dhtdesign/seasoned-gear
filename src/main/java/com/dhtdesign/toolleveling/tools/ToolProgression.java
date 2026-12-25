@@ -9,6 +9,7 @@ import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
+import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.shield.ShieldEvents;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -40,12 +41,13 @@ import net.minecraft.world.item.Items;
  * - Levels never reset. Stone (leather for armor) covers levels 0-5, copper 5-10, iron 10-20, diamond 20-40, netherite 40-50.
  * - Every level costs 8% more XP than the one before.
  * - Levels ending in 5 give a durability perk; levels ending in 0 give a speed perk (not on hoes). Perks stack and are kept.
- * - Pickaxe: diamond levels 24, 28, 32, 36 give vein miner perks (see VeinMiner).
+ * - Pickaxe: levels 5, 10, 15 ... 45 let Vein Miner mine more ores at once. Level 50 adds all other blocks and tunnels (see VeinMiner).
  *   Five more perks save durability, detect ores, find minerals and treasure, and help underwater and in the air (see PickaxePerk).
  * - Axe: level 30 unlocks the Lumberjack ability, which fells whole natural trees (see Lumberjack).
  *   From level 10, sneak + right-click strips several connected logs at once (see BarkStripper).
  *   Four more perks save durability, give more saplings and logs, and replant trees (see AxePerk).
  * - Shovel: level 30 unlocks Column Clearer, which brings down natural sand and gravel columns (see ColumnClearer).
+ *   Level 50 gives it the pickaxe's Vein Miner, with all shapes (see VeinMiner).
  * - Hoe: right-click harvests and replants ripe crops, in a bigger square at levels 5, 10 and 15.
  *   Level 25 unlocks Green Thumb: harvesting sometimes makes a nearby crop grow (see HoeEvents).
  * - Sword: more damage and faster swings (see SwordEvents), plus perks of its own (see SwordPerk).
@@ -141,12 +143,6 @@ public class ToolProgression {
     public static int lumberjackLevel() { return ToolConfig.LUMBERJACK_LEVEL.get(); }
     public static int columnClearerLevel() { return ToolConfig.COLUMN_CLEARER_LEVEL.get(); }
     public static int brokenAt() { return ToolConfig.BROKEN_AT_USES_LEFT.get(); }
-
-    /** Diamond pickaxe levels that unlock Vein Miner steps. */
-    public static List<Integer> veinPerkLevels() {
-        // (List<?> + Number: the config file may store numbers as Integer or Long)
-        return ((List<?>) ToolConfig.VEIN_PERK_LEVELS.get()).stream().map(n -> ((Number) n).intValue()).toList();
-    }
 
     /** XP needed to go from `level` to `level + 1`. */
     public static int xpForNextLevel(int level) {
@@ -385,17 +381,32 @@ public class ToolProgression {
         return 1.0f + speedBonus() * getProgress(stack).speedPerks();
     }
 
-    public static int veinSizeFor(int veinPerks) {
-        if (veinPerks <= 0) return 1;
-        List<?> sizes = ToolConfig.VEIN_SIZES.get();
-        if (sizes.isEmpty()) return 1;
-        return ((Number) sizes.get(Math.min(veinPerks, sizes.size()) - 1)).intValue();
+    /** How many blocks Vein Miner mines at once at this pickaxe level, with the one you hit (1 = not unlocked). */
+    public static int veinSizeAt(int level) {
+        if (level < ToolConfig.VEIN_MINER_UNLOCK_LEVEL.get()) return 1;
+        // (List<?> + Number: the config file may store numbers as Integer or Long)
+        List<?> levels = ToolConfig.VEIN_MINER_LEVELS.get();
+        List<?> sizes = ToolConfig.VEIN_MINER_SIZES.get();
+        int size = ((Number) sizes.get(0)).intValue();
+        for (int i = 1; i < Math.min(levels.size(), sizes.size()); i++) {
+            if (level >= ((Number) levels.get(i)).intValue()) size = ((Number) sizes.get(i)).intValue();
+        }
+        return Math.max(1, Math.min(size, ToolConfig.VEIN_MINER_MAX_BLOCKS.get()));
     }
 
-    /** Pickaxe only: how many connected ores it can mine at once (1 = vein miner not unlocked). */
+    /** Pickaxes and shovels: how many blocks Vein Miner can mine at once (1 = not unlocked). Shovels get it later, with the same number of blocks. */
     public static int veinSize(ItemStack stack) {
+        if (isShovel(stack)) {
+            boolean unlocked = ToolConfig.SHOVEL_VEIN_MINER_ENABLED.get() && getLevel(stack) >= ToolConfig.SHOVEL_VEIN_MINER_LEVEL.get();
+            return unlocked ? veinSizeAt(getLevel(stack)) : 1;
+        }
         if (!isPickaxe(stack) || !ToolConfig.VEIN_MINER_ENABLED.get()) return 1;
-        return veinSizeFor(getProgress(stack).veinPerks());
+        return veinSizeAt(getLevel(stack));
+    }
+
+    /** Does Vein Miner also mine blocks that aren't ores? Pickaxes need a higher level for that, shovels do it from the start. */
+    public static boolean veinMinesAllBlocks(ItemStack stack) {
+        return veinSize(stack) > 1 && (isShovel(stack) || getLevel(stack) >= ToolConfig.VEIN_MINER_ALL_BLOCKS_LEVEL.get());
     }
 
     /** Axe only: has this axe unlocked Lumberjack (level 30 or higher)? */
@@ -585,23 +596,19 @@ public class ToolProgression {
         int oldLevel = level;
         int durabilityPerks = progress.durabilityPerks();
         int speedPerks = progress.speedPerks();
-        int veinPerks = progress.veinPerks();
         boolean gotDurability = false;
         boolean gotSpeed = false;
-        boolean gotVein = false;
-        boolean veinTier = isPickaxe(stack) && tierIndex(stack.getItem()) >= DIAMOND_TIER;
 
         while (level < maxLevel && xp >= xpForNextLevel(stack, level)) {
             xp -= xpForNextLevel(stack, level);
             level++;
             if (level % 10 == 5) { durabilityPerks++; gotDurability = true; }
             if (level % 10 == 0) { speedPerks++; gotSpeed = true; }
-            if (veinTier && veinPerkLevels().contains(level)) { veinPerks++; gotVein = true; }
         }
         if (level >= maxLevel) xp = 0;
 
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(xp, level, durabilityPerks, speedPerks, veinPerks, progress.abilityOff()));
+                new ToolProgress(xp, level, durabilityPerks, speedPerks, progress.abilityOff()));
         if (level == oldLevel) return;
 
         applyDurabilityPerk(stack);
@@ -613,7 +620,8 @@ public class ToolProgression {
             if (gotSpeed && OtherGear.isArmor(stack) && OtherGear.hasArmorPoints(stack)) message += " Armor increased!";
         } else if (gotSpeed && !isShield(stack) && !isHoe(stack)) message += isBow(stack) ? " Draw speed and arrow damage increased!" : isFishingRod(stack) ? " Faster bites and better treasure!" : isArmor(stack) ? " Armor increased!" : isMeleeWeapon(stack) ? " Damage and swing speed increased!" : isTrident(stack) ? " Damage increased!" : isShears(stack) ? " Cutting speed increased!" : isBrush(stack) ? " Brushing speed increased!" : " Speed increased!";
         if (isArmor(stack)) message += ArmorPiece.of(stack).specialLevelUpMessage(stack, oldLevel, level);
-        if (gotVein && ToolConfig.VEIN_MINER_ENABLED.get()) message += " Vein Miner: " + veinSizeFor(veinPerks) + " ores!";
+        if (isPickaxe(stack) && veinSize(stack) > veinSizeAt(oldLevel)) message += " Vein Miner: " + veinSize(stack) + " ores!";
+        if (isPickaxe(stack) && veinMinesAllBlocks(stack) && oldLevel < ToolConfig.VEIN_MINER_ALL_BLOCKS_LEVEL.get()) message += " Vein Miner works on all blocks!";
         if (hasLumberjack(stack) && oldLevel < lumberjackLevel() && level >= lumberjackLevel()) message += " Lumberjack unlocked! (Tool Settings key to toggle)";
         if (isAxe(stack) && ToolConfig.BARK_STRIPPER_ENABLED.get() && barkStripperSizeAt(level) > barkStripperSizeAt(oldLevel)) {
             message += " Bark Stripper: " + barkStripperSizeAt(level) + " logs!";
@@ -625,6 +633,7 @@ public class ToolProgression {
             for (AxePerk perk : AxePerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
         if (hasColumnClearer(stack) && oldLevel < columnClearerLevel()) message += " Column Clearer unlocked! (Tool Settings key to toggle)";
+        if (isShovel(stack) && veinSize(stack) > 1 && oldLevel < ToolConfig.SHOVEL_VEIN_MINER_LEVEL.get()) message += " Vein Miner unlocked! (Tool Settings key to toggle)";
         if (canHarvest(stack) && harvestSizeAt(level) > harvestSizeAt(oldLevel)) {
             message += " Harvests " + harvestSizeAt(level) + "x" + harvestSizeAt(level) + " crops!";
         }
@@ -709,17 +718,15 @@ public class ToolProgression {
      */
     public static int setLevel(ItemStack stack, int wantedLevel) {
         int level = Math.max(0, Math.min(wantedLevel, tierMaxLevel(stack.getItem())));
-        boolean veinTool = isPickaxe(stack) && tierIndex(stack.getItem()) >= DIAMOND_TIER;
         rememberOwnDurability(stack);
 
-        int durabilityPerks = 0, speedPerks = 0, veinPerks = 0;
+        int durabilityPerks = 0, speedPerks = 0;
         for (int l = 1; l <= level; l++) {
             if (l % 10 == 5) durabilityPerks++;
             if (l % 10 == 0) speedPerks++;
-            if (veinTool && veinPerkLevels().contains(l)) veinPerks++;
         }
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(0, level, durabilityPerks, speedPerks, veinPerks, getProgress(stack).abilityOff()));
+                new ToolProgress(0, level, durabilityPerks, speedPerks, getProgress(stack).abilityOff()));
         applyDurabilityPerk(stack);
         return level;
     }
@@ -733,34 +740,33 @@ public class ToolProgression {
         int oldLevel = getLevel(stack);
         int maxLevel = tierMaxLevel(stack.getItem());
         int level = Math.min(oldLevel + amount, maxLevel);
-        boolean veinTool = isPickaxe(stack) && tierIndex(stack.getItem()) >= DIAMOND_TIER;
         rememberOwnDurability(stack);
 
-        int durabilityPerks = old.durabilityPerks(), speedPerks = old.speedPerks(), veinPerks = old.veinPerks();
+        int durabilityPerks = old.durabilityPerks(), speedPerks = old.speedPerks();
         for (int l = oldLevel + 1; l <= level; l++) {
             if (l % 10 == 5) durabilityPerks++;
             if (l % 10 == 0) speedPerks++;
-            if (veinTool && veinPerkLevels().contains(l)) veinPerks++;
         }
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(level >= maxLevel ? 0 : old.xp(), level, durabilityPerks, speedPerks, veinPerks, old.abilityOff()));
+                new ToolProgress(level >= maxLevel ? 0 : old.xp(), level, durabilityPerks, speedPerks, old.abilityOff()));
         applyDurabilityPerk(stack);
         repairOnLevelUp(stack, level - oldLevel);
         return level - oldLevel;
     }
 
-    /** Pickaxe only: Vein Miner unlocked and switched on (switched in the Tool Settings screen). */
+    /** Vein Miner unlocked and switched on (switched in the Tool Settings screen). On shovels, abilityOff already belongs to Column Clearer. */
     public static boolean veinMinerOn(ItemStack stack) {
-        return veinSize(stack) > 1 && !getProgress(stack).abilityOff();
+        if (veinSize(stack) <= 1) return false;
+        return isShovel(stack) ? stack.getOrDefault(ModComponents.SHOVEL_VEIN_MINER.get(), true) : !getProgress(stack).abilityOff();
     }
 
-    /** Called from the Tool Settings screen: turns Vein Miner on/off on the held pickaxe. */
+    /** Called from the Tool Settings screen: turns Vein Miner on/off on the held pickaxe or shovel. */
     public static void toggleVeinMiner(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isPickaxe(stack) || veinSize(stack) <= 1) return;
-        ToolProgress progress = getProgress(stack);
-        boolean nowOff = !progress.abilityOff();
-        stack.set(ModComponents.TOOL_PROGRESS.get(), progress.withAbilityOff(nowOff));
+        if (veinSize(stack) <= 1) return;
+        boolean nowOff = veinMinerOn(stack);
+        if (isShovel(stack)) stack.set(ModComponents.SHOVEL_VEIN_MINER.get(), !nowOff);
+        else stack.set(ModComponents.TOOL_PROGRESS.get(), getProgress(stack).withAbilityOff(nowOff));
         player.sendSystemMessage(Component.literal("Vein Miner: " + (nowOff ? "OFF" : "ON"))
                 .withStyle(nowOff ? ChatFormatting.RED : ChatFormatting.GREEN), true);
     }
@@ -883,13 +889,16 @@ public class ToolProgression {
         for (BrushPerk perk : BrushPerk.values()) {
             if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
-        // Pickaxe perks, in the order they unlock.
+        // Pickaxe perks. (Shovels have Vein Miner too.)
         addPickaxePerk(perks, stack, PickaxePerk.STONE_SAVER);
         addPickaxePerk(perks, stack, PickaxePerk.PROSPECTOR);
         if (veinSize(stack) > 1) {
-            perks.add(Component.literal("Vein Miner " + (progress.abilityOff() ? "(OFF)" : "(ON)") + ": "
-                            + veinSizeFor(progress.veinPerks()) + " ores (hold Vein Miner key)")
-                    .withStyle(progress.abilityOff() ? ChatFormatting.DARK_GRAY : ChatFormatting.GREEN));
+            boolean on = veinMinerOn(stack);
+            perks.add(Component.literal("Vein Miner " + (on ? "(ON)" : "(OFF)") + ": "
+                            + veinSize(stack) + (veinMinesAllBlocks(stack) ? " blocks" : " ores")
+                            + (VeinShape.available(stack).size() > 1 ? ", " + VeinShape.of(stack).label() + " (hold Vein Miner key, scroll to change)"
+                            : " (hold Vein Miner key)"))
+                    .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
         }
         addPickaxePerk(perks, stack, PickaxePerk.MINERAL_RECOVERY);
         addPickaxePerk(perks, stack, PickaxePerk.DEEP_MINER);

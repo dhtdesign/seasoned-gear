@@ -20,12 +20,12 @@ Everything you fight with, on one tab. Weapons, armor and shields level up from 
 
 | Item | How it earns XP | Special perk |
 |---|---|---|
-| [Sword](sword.md) | Killing mobs in melee | Wide Sweep, Executioner, Battle Frenzy, Finishing Blow, Lifesteal (netherite) |
-| [Spear](spear.md) | Killing mobs with stabs or charges | Extended Reach, Impale, Armor Piercer, Relentless Charge |
-| [Trident](trident.md) | Killing mobs in melee, with throws or with Riptide | Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery |
+| [Sword](sword.md) | Killing mobs in melee | <Color color="#B98CFF">Wide Sweep</Color>, <Color color="#B98CFF">Executioner</Color>, <Color color="#B98CFF">Battle Frenzy</Color>, <Color color="#B98CFF">Finishing Blow</Color>, <Color color="#B98CFF">Lifesteal</Color> (netherite) |
+| [Spear](spear.md) | Killing mobs with stabs or charges | <Color color="#B98CFF">Extended Reach</Color>, <Color color="#B98CFF">Impale</Color>, <Color color="#B98CFF">Armor Piercer</Color>, <Color color="#B98CFF">Relentless Charge</Color> |
+| [Trident](trident.md) | Killing mobs in melee, with throws or with Riptide | <Color color="#B98CFF">Tidal Thrust</Color>, <Color color="#B98CFF">Storm Channel</Color>, <Color color="#B98CFF">Swift Return</Color>, <Color color="#B98CFF">Aqua Affinity</Color>, <Color color="#B98CFF">Riptide Mastery</Color> |
 | [Armor](armor.md) | Taking damage, killing mobs | Helmet, chestplate and leggings perks |
-| [Shield](shield.md) | Blocking, killing mobs while you hold it | Thorns at level 30 |
-| [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows. Bows: Steady Aim, Mobile Archer, Longshot, Hunter's Mark, Quick Nock, Ricochet |
+| [Shield](shield.md) | Blocking, killing mobs while you hold it | <Color color="#B98CFF">Thorns</Color> at level 30 |
+| [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows. Bows: <Color color="#B98CFF">Steady Aim</Color>, <Color color="#B98CFF">Mobile Archer</Color>, <Color color="#B98CFF">Longshot</Color>, <Color color="#B98CFF">Hunter's Mark</Color>, <Color color="#B98CFF">Quick Nock</Color>, <Color color="#B98CFF">Ricochet</Color> |
 
 Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
 

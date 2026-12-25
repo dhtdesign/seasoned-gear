@@ -77,7 +77,7 @@ import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
  * - Unlocked perks of leveling armor: each piece adds its own, see ArmorPiece.addPerkIcons.
  * - Weapons and tools (every item with attack damage): damage (including Sharpness-type enchantments) and attack speed.
  * - Mining tools (pickaxes, axes, shovels, hoes, shears): mining speed, with Efficiency and the speed perk included.
- * - Unlocked Vein Miner (with its ore count), Lumberjack, Bark Stripper (with its log count) and Column Clearer (colored = on, gray = off). Their text is under Ctrl.
+ * - Unlocked Vein Miner (with its block count), Lumberjack, Bark Stripper (with its log count) and Column Clearer (colored = on, gray = off). Their text is under Ctrl.
  * - Unlocked pickaxe perks: Stone Saver, Mineral Recovery and Motherlode (with their chance), Prospector (blocks) and Deep Miner (smaller penalty).
  * - Unlocked axe perks: Timber Saver, Seed Collector and Timber Master (with their chance), and Reforestation.
  * - Unlocked shears perks: Mass Shearing (with its sheep count), Hedge Trimmer (with its block count), Gentle Harvest and Master Shearer.
@@ -286,7 +286,7 @@ public class StatsTooltip {
 
     /** Unlocked perks. The ones you can switch: colored = on, gray = off. */
     private static void addPerks(List<Stat> stats, ItemStack stack) {
-        // Pickaxe perks, in the order they unlock.
+        // Pickaxe perks.
         addPickaxePerk(stats, stack, PickaxePerk.STONE_SAVER);
         addPickaxePerk(stats, stack, PickaxePerk.PROSPECTOR);
         int veinSize = ToolProgression.veinSize(stack);

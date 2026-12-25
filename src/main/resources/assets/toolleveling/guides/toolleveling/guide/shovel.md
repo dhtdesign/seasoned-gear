@@ -45,11 +45,11 @@ Perks and enchantments work together. For a netherite shovel:
   Extra speed still helps in water, in the air and on harder blocks.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
 
-## Column Clearer
+## <Color color="#B98CFF">Column Clearer</Color>
 
 ![Column Clearer on](icons/column_clearer_on.png) ![Column Clearer off](icons/column_clearer_off.png) Its icon in the tooltip: colored when on, gray when off.
 
-At **level 30** the shovel unlocks Column Clearer: dig a block of natural sand or gravel and everything stacked on top
+At **level 30** the shovel unlocks <Color color="#B98CFF">Column Clearer</Color>: dig a block of natural sand or gravel and everything stacked on top
 of it comes down at once, instead of falling block by block.
 
 * Works on sand, red sand and gravel, also mixed in one column, up to 64 blocks high.
@@ -57,7 +57,19 @@ of it comes down at once, instead of falling block by block.
 * Every block gives its normal drops and XP, and uses durability.
 * Taller columns take longer: every block that comes down adds its digging time, so a column of 10 takes 10 times as long as one block.
 
-Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shovel to open Tool Settings, where you switch Column Clearer on or off.
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shovel to open Tool Settings, where you switch <Color color="#B98CFF">Column Clearer</Color> on or off.
+
+## <Color color="#B98CFF">Vein Miner</Color>
+
+![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. The number next to it is how many blocks it digs at once.
+
+At **level 50** the shovel unlocks <Color color="#B98CFF">Vein Miner</Color>, the same as on a level 50 [pickaxe](pickaxe.md). Hold **Sneak** while digging to dig up to **64 blocks** at once.
+
+* Hold **Sneak** and **scroll** to choose a shape: Shapeless, 1x1, 1x2, Mining Tunnel, Escape Tunnel, or 3x3 with the 3x3 or 5x5 Mining Card.
+* It digs everything a shovel is made for. Stone and other blocks stay, and block the way.
+* **<Color color="#B98CFF">Column Clearer</Color>** and 3x3 Mining do nothing while you dig with <Color color="#B98CFF">Vein Miner</Color>. Let go of Sneak to use them again.
+* The sand and gravel above the hole falls down as usual.
+* It has its own switch in Tool Settings.
 
 ## Upgrade cards
 

@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
+import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -99,6 +100,10 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     /** The key that goes to the next pattern. */
     public static final int AREA_MINING_NEXT = 79;
 
+    /** Scrolling to another Vein Miner shape. */
+    public static final int VEIN_SHAPE_NEXT = 80;
+    public static final int VEIN_SHAPE_PREVIOUS = 81;
+
     public static int areaMiningMode(AreaMiningMode mode) {
         return FIRST_AREA_MINING_MODE + mode.ordinal();
     }
@@ -162,6 +167,8 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case VEIN_MINER -> ToolProgression.toggleVeinMiner(player);
                 case AREA_MINING -> AreaMiner.toggle(player);
                 case AREA_MINING_NEXT -> AreaMiner.next(player);
+                case VEIN_SHAPE_NEXT -> VeinShape.scroll(player, 1);
+                case VEIN_SHAPE_PREVIOUS -> VeinShape.scroll(player, -1);
                 case LUMBERJACK -> ToolProgression.toggleLumberjack(player);
                 case BARK_STRIPPER -> BarkStripper.toggle(player);
                 case ENCHANT_SWITCH -> EnchantSwitch.toggle(player);

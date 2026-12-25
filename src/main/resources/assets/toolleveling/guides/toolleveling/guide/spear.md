@@ -39,23 +39,23 @@ Spears need 50% more XP per level than pickaxes and axes, the same as swords.
 
 | Level | Perk |
 |---|---|
-| 15 | Extended Reach: +0.5 blocks |
-| 25 | Impale: 2 enemies |
-| 30 | Extended Reach: +1 block |
-| 35 | Armor Piercer: 10% |
-| 40 | Impale: 3 enemies, Armor Piercer: 15% |
-| 45 | Extended Reach: +1.5 blocks |
-| 50 | Impale: 4 enemies, Armor Piercer: 25%, Relentless Charge |
+| 15 | <Color color="#B98CFF">Extended Reach</Color>: +0.5 blocks |
+| 25 | <Color color="#B98CFF">Impale</Color>: 2 enemies |
+| 30 | <Color color="#B98CFF">Extended Reach</Color>: +1 block |
+| 35 | <Color color="#B98CFF">Armor Piercer</Color>: 10% |
+| 40 | <Color color="#B98CFF">Impale</Color>: 3 enemies, <Color color="#B98CFF">Armor Piercer</Color>: 15% |
+| 45 | <Color color="#B98CFF">Extended Reach</Color>: +1.5 blocks |
+| 50 | <Color color="#B98CFF">Impale</Color>: 4 enemies, <Color color="#B98CFF">Armor Piercer</Color>: 25%, <Color color="#B98CFF">Relentless Charge</Color> |
 
 You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settings" />.
 
-### Extended Reach
+### <Color color="#B98CFF">Extended Reach</Color>
 
 ![Extended Reach](icons/extended_reach_on.png) Stabs and charges reach further. A normal spear reaches 4.5 blocks, a level 45 spear 6 blocks.
 
-### Impale
+### <Color color="#B98CFF">Impale</Color>
 
-![Impale](icons/impale_on.png) Every spear stab hits all enemies in a line **within its reach** for full damage. With Impale, a stab that hits something drives on **up to 3 blocks past that reach**, into enemies standing behind:
+![Impale](icons/impale_on.png) Every spear stab hits all enemies in a line **within its reach** for full damage. With <Color color="#B98CFF">Impale</Color>, a stab that hits something drives on **up to 3 blocks past that reach**, into enemies standing behind:
 
 | Enemy in the row | Damage beyond normal reach |
 |---|---|
@@ -67,11 +67,11 @@ You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settin
 * Walls stop it, and it skips your own pets.
 * Every enemy it hits costs 1 durability, and kills give normal XP.
 
-### Armor Piercer
+### <Color color="#B98CFF">Armor Piercer</Color>
 
 ![Armor Piercer](icons/armor_piercer_on.png) Stabs and charges ignore part of the enemy's armor protection. If armor would block 10 damage, it blocks 7.5 at level 50.
 
-### Relentless Charge
+### <Color color="#B98CFF">Relentless Charge</Color>
 
 ![Relentless Charge](icons/relentless_charge_on.png) A charge gets weaker the longer you hold it, until it no longer hurts. With this perk, every kill during a charge **restarts it at full power**, and the hit doesn't stop your sprint. Works on foot and on a mount.
 

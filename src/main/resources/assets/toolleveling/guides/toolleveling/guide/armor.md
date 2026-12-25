@@ -63,21 +63,21 @@ They stop working while the piece is broken.
 
 | Level | Perk |
 |---|---|
-| 15 | Longer Breath |
-| 30 | Night Vision |
-| 50 | Clear Sight |
+| 15 | <Color color="#B98CFF">Longer Breath</Color> |
+| 30 | <Color color="#B98CFF">Night Vision</Color> |
+| 50 | <Color color="#B98CFF">Clear Sight</Color> |
 
-### Longer Breath
+### <Color color="#B98CFF">Longer Breath</Color>
 
 ![Longer Breath](icons/helmet_breath.png) Your breath lasts **twice as long underwater**: 30 seconds instead of 15.
 
-### Night Vision
+### <Color color="#B98CFF">Night Vision</Color>
 
 ![Night Vision](icons/night_vision_on.png) Wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" /> to **see in the dark**, and press it again to switch it off. The setting is saved on the helmet.
 
 It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't use up or remove a Night Vision potion.
 
-### Clear Sight
+### <Color color="#B98CFF">Clear Sight</Color>
 
 ![Clear Sight](icons/clear_sight.png) You are **immune to Blindness and Darkness**.
 
@@ -85,27 +85,27 @@ It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't 
 
 | Level | Perk |
 |---|---|
-| 5 | Environmental Protection: cactus, sweet berry bushes, freezing |
-| 15 | Environmental Protection: also magma blocks, fire and lava |
-| 30 | Guardian |
-| 50 | Last Stand |
+| 5 | <Color color="#B98CFF">Environmental Protection</Color>: cactus, sweet berry bushes, freezing |
+| 15 | <Color color="#B98CFF">Environmental Protection</Color>: also magma blocks, fire and lava |
+| 30 | <Color color="#B98CFF">Guardian</Color> |
+| 50 | <Color color="#B98CFF">Last Stand</Color> |
 
 Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the chestplate, or while holding it, to switch these perks and flight on or off.
 
-### Environmental Protection
+### <Color color="#B98CFF">Environmental Protection</Color>
 
 ![Environmental Protection](icons/environmental_protection_on.png) From level 5, cactus, sweet berry bushes and freezing do **50% less damage**.
 
 From level 15, those three and magma blocks do **no** damage. Fire and lava do 50% less damage, and you burn half as long.
 
-### Guardian
+### <Color color="#B98CFF">Guardian</Color>
 
 ![Guardian](icons/guardian_on.png) A barrier takes the **first 3 hearts of damage**. It is full again after 15 seconds without damage.
 
 The shield above your XP level shows how much is left: gold rim = full, silver rim = more than 1 heart left, dim = 1 heart or less, dark = empty and recharging.
 Taking the chestplate off removes the barrier, and the 15 seconds start over when you put it back on. The void ignores it.
 
-### Last Stand
+### <Color color="#B98CFF">Last Stand</Color>
 
 ![Last Stand](icons/last_stand_on.png) When a hit leaves you under 25% health, you take **40% less damage for 10 seconds**. It can start again after 120 seconds.
 
@@ -115,19 +115,19 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 
 | Level | Perk |
 |---|---|
-| 15 | Light Sprint |
-| 30 | Swift Stride |
-| 50 | Unhindered |
+| 15 | <Color color="#B98CFF">Light Sprint</Color> |
+| 30 | <Color color="#B98CFF">Swift Stride</Color> |
+| 50 | <Color color="#B98CFF">Unhindered</Color> |
 
-### Light Sprint
+### <Color color="#B98CFF">Light Sprint</Color>
 
 ![Light Sprint](icons/sprint_hunger.png) Sprinting and sprint-jumping cost **50% less hunger**.
 
-### Swift Stride
+### <Color color="#B98CFF">Swift Stride</Color>
 
 ![Swift Stride](icons/leggings_speed.png) You move **10% faster**.
 
-### Unhindered
+### <Color color="#B98CFF">Unhindered</Color>
 
 ![Unhindered](icons/slowdown.png) Cobwebs, soul sand, honey, sweet berry bushes and powder snow **slow you 50% less**.
 
@@ -135,39 +135,39 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 
 | Level | Perk |
 |---|---|
-| 5 | Soft Landing: -5% |
-| 15 | Soft Landing: -10%, Lightfoot: +15% |
-| 25 | Soft Landing: -15%, Steady Footing: -10% |
-| 30 | Lightfoot: +30% |
-| 35 | Soft Landing: -20%, Steady Footing: -20%, Air Step |
-| 45 | Soft Landing: -25%, Lightfoot: +45%, Steady Footing: -30% |
-| 50 | Windrunner |
+| 5 | <Color color="#B98CFF">Soft Landing</Color>: -5% |
+| 15 | <Color color="#B98CFF">Soft Landing</Color>: -10%, <Color color="#B98CFF">Lightfoot</Color>: +15% |
+| 25 | <Color color="#B98CFF">Soft Landing</Color>: -15%, <Color color="#B98CFF">Steady Footing</Color>: -10% |
+| 30 | <Color color="#B98CFF">Lightfoot</Color>: +30% |
+| 35 | <Color color="#B98CFF">Soft Landing</Color>: -20%, <Color color="#B98CFF">Steady Footing</Color>: -20%, <Color color="#B98CFF">Air Step</Color> |
+| 45 | <Color color="#B98CFF">Soft Landing</Color>: -25%, <Color color="#B98CFF">Lightfoot</Color>: +45%, <Color color="#B98CFF">Steady Footing</Color>: -30% |
+| 50 | <Color color="#B98CFF">Windrunner</Color> |
 
 Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the boots, or while holding them, to switch each perk on or off.
 If you also wear a leveling chestplate, the button in the top left corner goes to the boots and back.
 
-### Soft Landing
+### <Color color="#B98CFF">Soft Landing</Color>
 
 ![Soft Landing](icons/soft_landing_on.png) You take **less fall damage**.
 
-### Lightfoot
+### <Color color="#B98CFF">Lightfoot</Color>
 
 ![Lightfoot](icons/lightfoot_on.png) You **jump higher**. From level 30 you can jump over fences and walls.
 
-### Steady Footing
+### <Color color="#B98CFF">Steady Footing</Color>
 
 ![Steady Footing](icons/steady_footing_on.png) Hits **push you back less**. It is also part of the ![Knockback resistance](icons/knockback.png) number in the tooltip.
 
-### Air Step
+### <Color color="#B98CFF">Air Step</Color>
 
 ![Air Step](icons/air_step_on.png) Press <KeyBind id="key.jump" /> in the air to **jump a second time**. It costs 1 durability, and you can do it again after landing.
 
 Your fall is counted from the second jump, so a well-timed one saves you from a long fall.
 
-* **With an elytra:** the first press in the air is Air Step, the next one opens the elytra. With Air Step switched off, the first press opens it.
+* **With an elytra:** the first press in the air is <Color color="#B98CFF">Air Step</Color>, the next one opens the elytra. With <Color color="#B98CFF">Air Step</Color> switched off, the first press opens it.
 * **With creative flight:** tapping jump twice quickly still starts and stops flying.
 
-### Windrunner
+### <Color color="#B98CFF">Windrunner</Color>
 
 ![Windrunner](icons/windrunner_on.png) Press <KeyBind id="key.toolleveling.windrunner" /> in the air to **dash 4 blocks** in the direction you are moving. It costs 2 durability and works every 5 seconds.
 
@@ -229,11 +229,11 @@ Armor points don't help against falls, but Feather Falling does. For a fall of 2
 | Level 0, Feather Falling IV, Unbreaking III | 10.4 | 4.8 of 10 | 690 |
 | Level 50, Feather Falling IV, Unbreaking III | 7.8 | 6.1 of 10 | 1,550 |
 
-**Feather Falling IV** takes off 48% of the fall damage that Soft Landing leaves over.
+**Feather Falling IV** takes off 48% of the fall damage that <Color color="#B98CFF">Soft Landing</Color> leaves over.
 
 ### Boots and jumping
 
-How high you jump, in blocks. **Jump Boost** potions add to Lightfoot:
+How high you jump, in blocks. **Jump Boost** potions add to <Color color="#B98CFF">Lightfoot</Color>:
 
 | Boots | Jump | With Jump Boost II |
 |---|---|---|
@@ -244,7 +244,7 @@ How high you jump, in blocks. **Jump Boost** potions add to Lightfoot:
 
 ### Boots and knockback
 
-Steady Footing adds up with the 10% knockback resistance of each netherite piece: a full netherite set has 40%, and 70% with level 45 boots.
+<Color color="#B98CFF">Steady Footing</Color> adds up with the 10% knockback resistance of each netherite piece: a full netherite set has 40%, and 70% with level 45 boots.
 
 ## Upgrading
 

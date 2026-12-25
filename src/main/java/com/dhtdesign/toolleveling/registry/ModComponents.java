@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
+import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
 import com.mojang.serialization.Codec;
 import java.util.UUID;
@@ -113,6 +114,18 @@ public class ModComponents {
     /** Tools with the 5x5 Mining upgrade: true = the 5x5 pattern is chosen, false = the 3x3 one. Missing = no 5x5 card. See AreaMiningMode. */
     public static final Supplier<DataComponentType<Boolean>> AREA_MINING_5X5 =
             COMPONENTS.registerComponentType("area_mining_5x5", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Pickaxes and shovels: the shape chosen for Vein Miner. Missing = the default one (veinMinerDefaultShape in the config). */
+    public static final Supplier<DataComponentType<VeinShape>> VEIN_SHAPE =
+            COMPONENTS.registerComponentType("vein_shape", builder -> builder
+                    .persistent(VeinShape.CODEC)
+                    .networkSynchronized(VeinShape.STREAM_CODEC));
+
+    /** Shovels: false = Vein Miner switched off in Tool Settings. Missing or true = on (once the shovel has unlocked it). */
+    public static final Supplier<DataComponentType<Boolean>> SHOVEL_VEIN_MINER =
+            COMPONENTS.registerComponentType("shovel_vein_miner", builder -> builder
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 

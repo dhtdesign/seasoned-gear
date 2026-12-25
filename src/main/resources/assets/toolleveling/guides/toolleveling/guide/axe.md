@@ -30,12 +30,12 @@ placed blocks don't work.
 
 | Level | Special perk | What it does |
 |---|---|---|
-| 5 | Timber Saver | Natural logs sometimes cost no durability |
-| 10 | Bark Stripper | Strips connected logs together |
-| 20 | Seed Collector | Leaves sometimes drop a second sapling |
-| 30 | Lumberjack | Fells the whole tree |
-| 40 | Reforestation | Replants the tree |
-| 50 | Timber Master | Natural logs sometimes drop one more log |
+| 5 | <Color color="#B98CFF">Timber Saver</Color> | Natural logs sometimes cost no durability |
+| 10 | <Color color="#B98CFF">Bark Stripper</Color> | Strips connected logs together |
+| 20 | <Color color="#B98CFF">Seed Collector</Color> | Leaves sometimes drop a second sapling |
+| 30 | <Color color="#B98CFF">Lumberjack</Color> | Fells the whole tree |
+| 40 | <Color color="#B98CFF">Reforestation</Color> | Replants the tree |
+| 50 | <Color color="#B98CFF">Timber Master</Color> | Natural logs sometimes drop one more log |
 
 Each one has a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the axe.
 
@@ -52,21 +52,21 @@ Perks and enchantments work together. For a netherite axe:
 
 * **Efficiency** is added first, then the speed perk multiplies the total: (9 + 26) x 2 = 70.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
-* **Timber Saver** is not in the table. At 25% it makes natural logs cost a quarter less, so the axe lasts a third longer on trees.
-* **Fortune** gives more saplings, sticks and apples from the leaves Lumberjack clears.
+* **<Color color="#B98CFF">Timber Saver</Color>** is not in the table. At 25% it makes natural logs cost a quarter less, so the axe lasts a third longer on trees.
+* **Fortune** gives more saplings, sticks and apples from the leaves <Color color="#B98CFF">Lumberjack</Color> clears.
 
-## Lumberjack
+## <Color color="#B98CFF">Lumberjack</Color>
 
 ![Lumberjack on](icons/lumberjack_on.png) ![Lumberjack off](icons/lumberjack_off.png) Its icon in the tooltip: colored when on, gray when off.
 
-At **level 30** the axe unlocks Lumberjack: chop one log of a natural tree and the whole tree comes down.
+At **level 30** the axe unlocks <Color color="#B98CFF">Lumberjack</Color>: chop one log of a natural tree and the whole tree comes down.
 
 * Only natural trees with natural leaves, so your log house is safe. Stripped trees count too, as long as they still have their leaves.
 * The tree's leaves are cleared too and drop saplings, sticks and apples at normal Minecraft chances. Fortune on the axe raises them.
 * Every log still gives XP and uses durability.
 * Bigger trees take longer to chop: each extra log adds 13% of one log's time.
 
-## Bark Stripper
+## <Color color="#B98CFF">Bark Stripper</Color>
 
 ![Bark Stripper on](icons/bark_stripper_on.png) ![Bark Stripper off](icons/bark_stripper_off.png) Its icon in the tooltip, with the number of logs: colored when on, gray when off.
 
@@ -91,9 +91,9 @@ From **level 10** the axe can strip several connected logs at once:
 * Logs in someone else's claim are skipped, even if the outline shows them.
 * With the material for the next tier in your offhand, sneak + right-click on a maxed axe upgrades it and strips nothing.
 
-## Timber Saver
+## <Color color="#B98CFF">Timber Saver</Color>
 
-![Timber Saver on](icons/timber_saver_on.png) ![Timber Saver off](icons/timber_saver_off.png) From **level 5**, each natural log has a chance to cost **no durability**. Lumberjack's logs are rolled one by one. It works on top of Unbreaking.
+![Timber Saver on](icons/timber_saver_on.png) ![Timber Saver off](icons/timber_saver_off.png) From **level 5**, each natural log has a chance to cost **no durability**. <Color color="#B98CFF">Lumberjack</Color>'s logs are rolled one by one. It works on top of Unbreaking.
 
 | Axe level | Chance |
 |---|---|
@@ -103,9 +103,9 @@ From **level 10** the axe can strip several connected logs at once:
 | 35 | 20% |
 | 45 | 25% |
 
-## Seed Collector
+## <Color color="#B98CFF">Seed Collector</Color>
 
-![Seed Collector on](icons/seed_collector_on.png) ![Seed Collector off](icons/seed_collector_off.png) From **level 20**, when natural leaves drop a sapling, there is a chance of **one more** of the same kind. It works on leaves Lumberjack clears and on leaves you break with the axe. Sticks and apples stay the same.
+![Seed Collector on](icons/seed_collector_on.png) ![Seed Collector off](icons/seed_collector_off.png) From **level 20**, when natural leaves drop a sapling, there is a chance of **one more** of the same kind. It works on leaves <Color color="#B98CFF">Lumberjack</Color> clears and on leaves you break with the axe. Sticks and apples stay the same.
 
 | Axe level | Chance |
 |---|---|
@@ -114,9 +114,9 @@ From **level 10** the axe can strip several connected logs at once:
 | 40 | 30% |
 | 50 | 40% |
 
-## Reforestation
+## <Color color="#B98CFF">Reforestation</Color>
 
-![Reforestation on](icons/reforestation_on.png) ![Reforestation off](icons/reforestation_off.png) At **level 40**, a tree you fell with Lumberjack is **replanted** where it stood.
+![Reforestation on](icons/reforestation_on.png) ![Reforestation off](icons/reforestation_off.png) At **level 40**, a tree you fell with <Color color="#B98CFF">Lumberjack</Color> is **replanted** where it stood.
 
 * Chop the **lowest log**. If you start higher up, the stump is still in the way and nothing is planted.
 * It uses the saplings the tree dropped first, then the ones in your inventory. It never makes free ones.
@@ -124,9 +124,9 @@ From **level 10** the axe can strip several connected logs at once:
 * It needs soil the sapling can grow on, and a place where you are allowed to build. Mangroves usually stand on roots instead of soil, so those are not replanted.
 * It costs no durability.
 
-## Timber Master
+## <Color color="#B98CFF">Timber Master</Color>
 
-![Timber Master on](icons/timber_master_on.png) ![Timber Master off](icons/timber_master_off.png) At **level 50**, every natural log has a **10%** chance to drop one more log. That log costs no durability and gives no XP. Placed logs and Bark Stripper don't count.
+![Timber Master on](icons/timber_master_on.png) ![Timber Master off](icons/timber_master_off.png) At **level 50**, every natural log has a **10%** chance to drop one more log. That log costs no durability and gives no XP. Placed logs and <Color color="#B98CFF">Bark Stripper</Color> don't count.
 
 ## Upgrade cards
 

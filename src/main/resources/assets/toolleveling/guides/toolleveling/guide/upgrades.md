@@ -43,8 +43,8 @@ Mining a block also mines the 8 blocks around it, in a flat 3x3 square facing yo
 * It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone. You can still mine those one by one.
 * Every extra block costs 1 durability (Unbreaking does not help here) and gives its drops and XP.
 * Mining takes **15% longer for each extra block** that breaks with it, so a full 3x3 takes 2.2 times as long as one block.
-* **Pickaxe:** all the blocks that will break show cracks while you mine. While you vein mine an ore, [Vein Miner](pickaxe.md) takes over.
-* **Shovel:** with [Column Clearer](shovel.md) on, the sand and gravel above all 9 blocks comes down.
+* **Pickaxe:** all the blocks that will break show cracks while you mine. While [Vein Miner](pickaxe.md) works, it takes over. At level 50 this card also gives it a 3x3 tunnel.
+* **Shovel:** with [Column Clearer](shovel.md) on, the sand and gravel above all 9 blocks comes down. While <Color color="#B98CFF">Vein Miner</Color> works (level 50), it takes over, and this card gives it a 3x3 tunnel.
 * **Hoe:** tilling one block also tills the 3x3 around it. Each extra block costs 1 durability, and blocks with something on top are skipped.
 * **Shears:** cuts leaves, vines, cobwebs, wool and glow lichen. While [Hedge Trimmer](shears.md) works, it takes over.
 
@@ -91,7 +91,7 @@ Blocks you break with the tool drop their smelted version: raw iron becomes iron
 Everything a furnace can smelt works, also items from other mods.
 
 * **Fortune** counts first, then all the drops are smelted: 3 raw iron becomes 3 iron ingots.
-* Extra blocks from Vein Miner, 3x3 Mining and Column Clearer are smelted too, and the Magnet Card picks up the smelted items.
+* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the Magnet Card picks up the smelted items.
 * You also get the experience a furnace would have given for natural ores, sand, clay and other shovel blocks. Stone and blocks a player placed give none. The tool earns the same XP as without the card.
 * **Silk Touch** wins: while it is active, nothing is smelted.
 * Only blocks the tool is made for: a log broken with a pickaxe stays a log.
@@ -113,8 +113,8 @@ Hold the tool, press <KeyBind id="key.toolleveling.tool_settings" /> and click *
 to pick up a copy, then click a filter slot. Right-click a filter slot to clear it. The filter holds up to 9 kinds of items, and Esc goes back.
 The card starts **switched off**: click the switch at the top when your filter is ready. Hold **Ctrl** over the tool to see what it filters.
 
-* Works on the extra blocks from Vein Miner, 3x3 Mining, Lumberjack, Column Clearer and Hedge Trimmer too, and goes before the Magnet Card.
-* On shears it adds **Void** to the drops button of [Hedge Trimmer](shears.md), which destroys everything Hedge Trimmer cuts. That works even with an empty filter or the filter switched off.
+* Works on the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Hedge Trimmer</Color> too, and goes before the Magnet Card.
+* On shears it adds **Void** to the drops button of [Hedge Trimmer](shears.md), which destroys everything <Color color="#B98CFF">Hedge Trimmer</Color> cuts. That works even with an empty filter or the filter switched off.
 * With **Auto Smelt** on, select the smelted item: stone instead of cobblestone.
 * You still get all the XP, and it costs no extra durability.
 * Harvesting with a hoe replants first, so filtering seeds never stops the replanting.
@@ -130,7 +130,7 @@ Switch it on or off in Tool Settings.
 <RecipeFor id="toolleveling:magnet_card" />
 
 Fits any pickaxe, axe, shovel, hoe, shears or sword. Blocks you break with the tool put their drops straight into your inventory
-and their XP straight into you, including the extra blocks from Vein Miner, 3x3 Mining, Lumberjack, Column Clearer and the hoe's Harvest. Mobs you kill with it
+and their XP straight into you, including the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, 3x3 Mining, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color>. Mobs you kill with it
 do the same with their item drops, and so do sheep and beehives you shear. Anything that doesn't fit falls on the ground. Switch it on or off in Tool Settings.
 
 ## Elytra Flight Card (diamond and netherite chestplates)

@@ -47,7 +47,7 @@ saddles, nautilus shells) and less junk.
 | Level 0, Lure III, Luck of the Sea III | 10 s | 11% |
 | Level 50, Lure III, Luck of the Sea III | 6.3 s | 28% |
 
-The level 50 rows include Lure Master (see below).
+The level 50 rows include <Color color="#B98CFF">Lure Master</Color> (see below).
 
 Treasure only bites in **open water**: keep the 5x5 area around the bobber free of blocks, both in the water and above it.
 Rain makes fish bite faster, and a roof over the water makes them slower.
@@ -58,34 +58,34 @@ Hold the rod and press **V** to switch each one on or off.
 
 | Perk | Level 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Quick Cast | -5% | | -10% | | -15% | | -20% | | -25% | |
-| Bountiful Catch | | 5% | | 10% | | 15% | | 20% | | |
-| Lure Master | | | | +10% | | +20% | | +30% | | |
-| Deep Angler | | | | | | 2 blocks | | 3 blocks | | 4 blocks |
-| Treasure Sense | | | | | | | | +25% | | +50% |
-| Shipwreck Treasure | | | | | | | | | | 1% |
+| <Color color="#B98CFF">Quick Cast</Color> | -5% | | -10% | | -15% | | -20% | | -25% | |
+| <Color color="#B98CFF">Bountiful Catch</Color> | | 5% | | 10% | | 15% | | 20% | | |
+| <Color color="#B98CFF">Lure Master</Color> | | | | +10% | | +20% | | +30% | | |
+| <Color color="#B98CFF">Deep Angler</Color> | | | | | | 2 blocks | | 3 blocks | | 4 blocks |
+| <Color color="#B98CFF">Treasure Sense</Color> | | | | | | | | +25% | | +50% |
+| <Color color="#B98CFF">Shipwreck Treasure</Color> | | | | | | | | | | 1% |
 
-### Quick Cast
+### <Color color="#B98CFF">Quick Cast</Color>
 
 ![Quick Cast](icons/quick_cast_on.png) The bobber flies to the water in less time and lands in the same place. The wait for a bite stays the same.
 
-### Bountiful Catch
+### <Color color="#B98CFF">Bountiful Catch</Color>
 
 ![Bountiful Catch](icons/bountiful_catch_on.png) A chance to catch **a second fish** of the same kind. Only for fish, not for junk or treasure.
 The second fish gives its own XP and costs no durability.
 
-### Lure Master
+### <Color color="#B98CFF">Lure Master</Color>
 
 ![Lure Master](icons/lure_master_on.png) Makes your treasure chance bigger, after all luck is counted: +30% turns a 20% chance into 26%.
 Fish and junk get rarer to make room. It still needs open water.
 
-### Deep Angler
+### <Color color="#B98CFF">Deep Angler</Color>
 
 ![Deep Angler](icons/deep_angler_on.png) The bobber **sinks** up to 2, 3 or 4 blocks below the surface and fishes there. It stops higher up in shallow water,
 and never goes so deep that open water stops counting. When a fish bites, the water splashes above it.
 Catches also fly to you 25%, 50% or 75% faster. Mobs you hook are pulled as usual.
 
-### Treasure Sense
+### <Color color="#B98CFF">Treasure Sense</Color>
 
 ![Treasure Sense](icons/treasure_sense_on.png) Opens three new kinds of loot, on top of the normal catch and without open water:
 
@@ -95,11 +95,11 @@ Catches also fly to you 25%, 50% or 75% faster. Mobs you hook are pulled as usua
 | Buried treasure | One item from a buried treasure chest, maybe a Heart of the Sea | 0.63% | 0.75% |
 | Rare find | An enchanted book, an Auto Smelt Card or a Void Filter Card | 0.63% | 0.75% |
 
-It makes Shipwreck Treasure likelier too.
+It makes <Color color="#B98CFF">Shipwreck Treasure</Color> likelier too.
 
-### Shipwreck Treasure
+### <Color color="#B98CFF">Shipwreck Treasure</Color>
 
-![Shipwreck Treasure](icons/shipwreck_treasure_on.png) At **level 50**, every catch has a **1% chance** (1.5% with Treasure Sense) to also bring up one random item from the
+![Shipwreck Treasure](icons/shipwreck_treasure_on.png) At **level 50**, every catch has a **1% chance** (1.5% with <Color color="#B98CFF">Treasure Sense</Color>) to also bring up one random item from the
 treasure chest of a shipwreck. That's mostly iron, emeralds, lapis and nuggets, and rarely a diamond, nautilus armor or the Coast armor trim.
 It doesn't need open water.
 

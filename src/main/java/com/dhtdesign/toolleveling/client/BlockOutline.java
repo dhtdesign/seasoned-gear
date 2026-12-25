@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 
 /**
- * One outline around a group of blocks, used for ores (VeinOutline), logs (BarkStripperOutline) and leaves (HedgeTrimmerOutline).
+ * One outline around a group of blocks, used for Vein Miner (VeinOutline), logs (BarkStripperOutline) and leaves (HedgeTrimmerOutline).
  * ArchaeologistsEye uses only its lines.
  *
  * The lines must be drawn every frame, but finding the blocks is slow. So the search only runs again when a game tick has
@@ -40,7 +40,7 @@ public class BlockOutline {
 
     /** Draws the outline. `search` finds the blocks to go around (an empty list = no outline). */
     public void draw(ExtractBlockOutlineRenderStateEvent event, ItemStack heldNow, boolean keyHeldNow, boolean throughBlocks,
-              Supplier<? extends Collection<BlockPos>> search) {
+                     Supplier<? extends Collection<BlockPos>> search) {
         Direction faceNow = event.getHitResult().getDirection();
         if (tick != ClientEvents.ticks() || !event.getBlockPos().equals(target) || faceNow != face
                 || heldNow != held || keyHeldNow != keyHeld) {

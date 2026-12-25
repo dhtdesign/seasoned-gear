@@ -90,9 +90,9 @@ At the top level, hold the item in your main hand and the material in your offha
 
 | Item | XP from | Levels ending in 5 | Levels ending in 0 | Special perks (first level) |
 |---|---|---|---|---|
-| [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Stone Saver (5), Prospector (15), Vein Miner (24), Mineral Recovery (30), Deep Miner (40), Motherlode (50) |
+| [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Stone Saver (5), Vein Miner (5), Prospector (15), Mineral Recovery (30), Deep Miner (40), Motherlode (50) |
 | [Axe](#axe) | Natural logs | +25% durability | +20% mining speed | Timber Saver (5), Bark Stripper (10), Seed Collector (20), Lumberjack (30), Reforestation (40), Timber Master (50) |
-| [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30) |
+| [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30), Vein Miner (50) |
 | [Hoe](#hoe) | Ripe crops | +25% durability | None | Area harvest (5), Green Thumb (25) |
 | [Fishing rod](#fishing-rod) | Catches | +50% durability | +20% bite speed, +1 luck | Quick Cast (5), Bountiful Catch (10), Lure Master (20), Deep Angler (30), Treasure Sense (40), Shipwreck Treasure (50) |
 | [Shears](#shears) | Wool, honeycomb, natural leaves, vines, cobwebs | +50% durability | +20% cutting speed | Mass Shearing (10), Hedge Trimmer (10), Gentle Harvest (30), Master Shearer (50) |
@@ -126,15 +126,31 @@ At the top level, hold the item in your main hand and the material in your offha
 - **Motherlode:** chance that natural deepslate at Y 0 or lower in the Overworld also drops a diamond (30%), an emerald (25%), a block of raw gold (20%), an amethyst shard (15%), an echo shard (8%) or a Mastery Tome (2%).
 - Mineral Recovery and Motherlode give no XP and cost no durability. Fortune doesn't count, Silk Touch turns them off, and stone made by lava and water gives nothing. Every block of 3x3 Mining counts, and Auto Smelt, Void Filter and Magnet work on the finds.
 
-**Vein Miner** (from level 24) mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
+**Vein Miner** (from level 5) mines connected ores of the same kind at once. Hold **Sneak** while mining, or the Vein Miner key if you set one.
 
-| Level | 24 | 28 | 32 | 36 |
-|---|---|---|---|---|
-| Ores at once | 4 | 8 | 16 | 32 |
+| Level | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Blocks at once | 4 | 8 | 16 | 24 | 32 | 40 | 48 | 56 | 64 | 64, all blocks |
 
-- An outline shows the ores that will be mined, also through stone.
-- Every ore gives its own drops and XP, and uses durability.
-- Each extra ore costs half a point of saturation or hunger. It doesn't work with 3 shanks or fewer.
+At level 50 it works on every block a pickaxe is made for. Hold **Sneak** and scroll to choose a shape, which is saved on the pickaxe:
+
+| Shape | What it mines | Blocks deep |
+|---|---|---|
+| Shapeless | Connected blocks of the same kind in front of you, the closest first | |
+| 1x1 Tunnel | A straight line | 64 |
+| 1x2 Tunnel | The block you hit (at eye level) and the one below it | 32 |
+| Mining Tunnel | One block forward and one down each time, straight into the side you hit | 64 |
+| Escape Tunnel | One block forward and one up each time, straight into the side you hit | 64 |
+| 3x3 Tunnel | All around the block you hit. Needs the 3x3 or 5x5 Mining card | 7 |
+
+- **Ores go first:** hitting an ore always mines its vein, whatever shape is chosen.
+- An outline shows the blocks that will be mined: ores through stone too, of other blocks the visible parts. It can't know about land that other mods protect.
+- Every block gives its own drops and XP, and uses durability. The extra blocks break 8 per tick, so 64 take about 0.4 seconds.
+- Hunger: 16 extra blocks cost 1 point of saturation, or of hunger once saturation is empty, so 64 blocks cost about 4 points (2 shanks). It doesn't work with 3 shanks or fewer.
+- It stops when you change tools or get too hungry, and before the pickaxe becomes broken.
+- Tunnels mine different kinds of blocks, but nothing more than twice as hard as the block you hit. Only connected blocks are mined, so a tunnel ends where it comes out in a cave. Dirt, gravel and other blocks a pickaxe isn't made for block the way, and so do blocks that hold something.
+- Hit a floor or ceiling to dig a shaft. The 1x2 shaft is the block you hit and the one in front of you. The Mining and Escape Tunnel go the way you are facing there.
+- **Mining Tunnel** and **Escape Tunnel** dig a single diagonal line of blocks. You clear the blocks around it yourself, for example with 3x3 Mining, to make stairs of it.
 
 **Speed limit:** a block takes at least 0.1 seconds. Only normal stone can break instantly, with a level 50 pickaxe while you have Haste.
 
@@ -170,6 +186,8 @@ If a maxed axe is ready to upgrade and you hold the material, sneak + right-clic
 **XP:** 1 per natural block, for everything a shovel is made for except thin snow layers. Blocks placed by a player give nothing.
 
 **Column Clearer** (level 30): dig a natural sand, red sand or gravel block, and the natural sand and gravel stacked on it comes down at once, up to 64 blocks. Every block gives drops and XP, uses durability and adds its digging time.
+
+**Vein Miner** (level 50): works as on a [level 50 pickaxe](#pickaxe), with the same shapes, 64 blocks and hunger cost, on every block a shovel is made for. While it works, Column Clearer and 3x3 Mining do nothing. Sand and gravel are dug all at once instead of 8 per tick, because they would fall away. It has its own switch in Tool Settings.
 
 **Speed limit:** a block takes at least 0.1 seconds, unless you have Haste.
 
@@ -545,10 +563,12 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | Key | What it does |
 |---|---|
 | **Sneak** (hold) | Vein Miner, Hedge Trimmer, Bark Stripper and Mass Shearing |
+| **Sneak + scroll** (level 50 pickaxe or shovel) | Next or previous Vein Miner shape |
 | **V** | Opens Tool Settings for the item in your hand. With an empty hand: for the chestplate or boots you wear |
 | **R** (hold) | Opens the Tool Belt menu |
 | **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
 | **B** | Switches Night Vision on or off on the helmet you wear |
+| **Z** (with the 3x3 or 5x5 Mining card) | Next mining size: 1x1, 3x3, 5x5. On QWERTZ keyboards this is the key marked Y |
 | **H** (with a pickaxe) | Prospector: tells which ores are nearby |
 | **N** | Switches Step Assist on or off on the boots you wear |
 | **Left Alt** (in the air) | Windrunner |
@@ -556,7 +576,7 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
 | **G** (over an item, needs GuideME) | Opens its guide page |
 
-You can change V, R, B, H, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
+You can change V, R, Z, B, H, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
 
 ## Tool Settings
 
@@ -566,7 +586,7 @@ Press **V** to open it. Click a name or its icon to switch it: a colored icon is
 |---|---|
 | Pickaxe | All six perks, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
 | Axe | All six perks, Void Filter, Magnet |
-| Shovel | Column Clearer, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
+| Shovel | Column Clearer, Vein Miner, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
 | Hoe | 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
 | Fishing rod | All six perks, Void Filter |
 | Shears | All four perks, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
@@ -598,7 +618,7 @@ These need cheats or operator rights.
 | `/toolleveling level set <level>` | Sets its level, with the matching perks |
 | `/toolleveling config list` | Shows every config value |
 | `/toolleveling config get <name>` | Shows one value, its default and its description |
-| `/toolleveling config set <name> <value>` | Changes it, for example `config set veinSizes 4,8,16,32` |
+| `/toolleveling config set <name> <value>` | Changes it, for example `config set veinMinerSizes 4,8,16,24,32,40,48,56,64` |
 | `/toolleveling config reset <name>` | Puts it back to the default |
 
 To get an Ancient Tome: `/give @s toolleveling:ancient_tome[stored_enchantments={"minecraft:fortune":4}]`
@@ -619,7 +639,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `perks` | The normal durability and speed bonuses |
 | `upgrade` | The material and amount for each upgrade |
 | `durability` | When the low durability warning and the broken state start |
-| `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes and hunger, the outline's brightness, pickaxe XP from ores and stone, the mining speed limit |
+| `veinMiner`, `outline`, `pickaxe` | Vein Miner levels, sizes, shapes, speed, block blacklist and hunger, the outline's brightness, pickaxe XP from ores and stone, the mining speed limit |
 | `pickaxePerks` | The other five pickaxe perks: levels, chances, Prospector's radius, cooldown and cost |
 | `lumberjack`, `barkStripper`, `forestry` | The axe perks |
 | `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
@@ -831,7 +851,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `pick/PickaxePerk.java` | The five newer pickaxe perks: unlock levels, switches, texts |
 | `pick/MiningPerks.java` | What Stone Saver, Mineral Recovery, Deep Miner and Motherlode do |
 | `pick/Prospector.java` | Prospector: the scan, its cooldown and message |
-| `pick/VeinMiner.java` | Pickaxe Vein Miner |
+| `pick/VeinMiner.java` | Pickaxe and shovel Vein Miner: when it works, and the mining itself |
+| `pick/VeinPlan.java` | Which blocks Vein Miner will mine, for the mining and the outline |
+| `pick/VeinShape.java` | The Vein Miner shapes: Shapeless and the tunnels |
 | `pick/PlacedOres.java` | Remembers which ores players placed |
 | `pick/StoneMining.java` | Pickaxe XP for natural stone: counts the blocks and remembers which stone players placed, or lava and water made |
 | `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
@@ -898,7 +920,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
-| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner and Prospector |
+| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner, Prospector and the mining size |
 | `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
 | `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
 | `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
@@ -913,7 +935,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket |
 | `lunchbox/LunchBoxClient.java` | Scrolling over the bag or basket, and its tooltip |
 | `lunchbox/LunchBoxHud.java` | The food counter left of the hotbar |
-| `pick/VeinOutline.java` | Draws the outline around the ores Vein Miner will mine |
+| `pick/VeinOutline.java` | Draws the outline around the blocks Vein Miner will mine |
+| `pick/VeinShapeHud.java` | Changing the Vein Miner shape with the mouse wheel, and the panel that shows it |
 | `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
 | `quiver/QuiverClient.java` | The Shift key, scrolling through the quiver's arrows, and its tooltip lines |
 | `quiver/QuiverRadialScreen.java` | The quiver's radial menu |

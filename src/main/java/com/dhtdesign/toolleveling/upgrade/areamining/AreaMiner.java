@@ -30,7 +30,6 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
@@ -41,7 +40,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
  * Each extra block drops its items, gives XP (ores) and always uses durability (areaMiningDurabilityPerBlock,
  * Unbreaking doesn't save it, the pickaxe perk Stone Saver does). Switch it on/off in the Tool Settings screen (default key V).
  * Every extra block also makes mining a bit slower (see slowdown).
- * Vein Miner wins: while you vein mine an ore, the 3x3 doesn't fire.
+ * Vein Miner wins: while it works (see VeinMiner), the 3x3 doesn't fire.
  * On shears it cuts leaves, vines, cobwebs, wool and glow lichen. While Hedge Trimmer works, the 3x3 doesn't fire.
  * On a hoe it also tills 3x3 (see AreaTiller).
  * Works together with the shovel's Column Clearer: the sand and gravel above all the blocks comes down too.
@@ -63,7 +62,7 @@ public class AreaMiner {
      * Never broken as an extra block: the ones in the tag (budding amethyst, rails), and every block that holds something, like
      * suspicious sand with its loot, spawners, hoppers and shulker boxes. You can still mine them one by one.
      */
-    private static boolean isKept(BlockState state) {
+    public static boolean isKept(BlockState state) {
         return state.hasBlockEntity() || state.is(SKIPPED);
     }
 
@@ -140,8 +139,8 @@ public class AreaMiner {
     /** Would mining this block also mine the ones around it? A pattern has to be chosen already. Works in the player's own game too. */
     private static boolean worksOn(Player player, ItemStack held, BlockState origin) {
         if (!canMine(held, origin)) return false;
-        // Vein Miner takes over on ores while its key is held.
-        if (ToolProgression.veinMinerOn(held) && VeinMiner.canVeinMine(player) && origin.is(Tags.BlockItems.ORES.block())) return false;
+        // Vein Miner takes over while its key is held: on ores, and at level 50 on other blocks too.
+        if (VeinMiner.takesOver(player, held, origin)) return false;
         // Shears: Hedge Trimmer does the same while the key is held.
         return !HedgeTrimmer.takesOver(player, held, origin);
     }
@@ -225,7 +224,7 @@ public class AreaMiner {
     }
 
     /** Which side of the block the player is looking at. */
-    private static Direction hitFace(Player player) {
+    public static Direction hitFace(Player player) {
         HitResult hit = player.pick(player.blockInteractionRange(), 1.0f, false);
         if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
             return blockHit.getDirection();

@@ -46,7 +46,7 @@ Perks and enchantments work together. For a netherite pickaxe:
 * **Instant mining:** only **normal stone** can break instantly, and only with a **level 50** pickaxe while you have **Haste** from a beacon or potion.
   It also needs **Efficiency III** or higher to be fast enough. Everything else takes at least 0.1 s per block.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
-* **Stone Saver** is not in the table: at level 45 and up, natural stone lasts another third longer.
+* **<Color color="#B98CFF">Stone Saver</Color>** is not in the table: at level 45 and up, natural stone lasts another third longer.
 * **Fortune** gives more drops and so more XP. A diamond ore gives 2 XP without it, and on average 2.7 with Fortune I, 3.5 with II and 4.4 with III.
 * **Silk Touch** drops the ore block itself, which is 2 XP.
 
@@ -55,23 +55,23 @@ Perks and enchantments work together. For a netherite pickaxe:
 Each one has a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the pickaxe.
 Their icons in the tooltip are colored when on and gray when off. A broken pickaxe has no perks until you repair it.
 
-| Perk | 5 | 15 | 24 | 25 | 30 | 35 | 40 | 45 | 50 |
-|---|---|---|---|---|---|---|---|---|---|
-| Stone Saver | 5% | 10% | | 15% | | 20% | | 25% | |
-| Prospector | | 4 blocks | | 6 | | 8 | | 10 | |
-| Vein Miner | | | Yes | | | | | | |
-| Mineral Recovery | | | | | 0.5% | | 1% | | 1.5% |
-| Deep Miner | | | | | | | 25% | | 50% |
-| Motherlode | | | | | | | | | 0.05% |
+| Perk | 5 | 15 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|
+| <Color color="#B98CFF">Stone Saver</Color> | 5% | 10% | 15% | | 20% | | 25% | |
+| <Color color="#B98CFF">Vein Miner</Color> | 4 blocks | 16 | 32 | 40 | 48 | 56 | 64 | All blocks |
+| <Color color="#B98CFF">Prospector</Color> | | 4 blocks | 6 | | 8 | | 10 | |
+| <Color color="#B98CFF">Mineral Recovery</Color> | | | | 0.5% | | 1% | | 1.5% |
+| <Color color="#B98CFF">Deep Miner</Color> | | | | | | 25% | | 50% |
+| <Color color="#B98CFF">Motherlode</Color> | | | | | | | | 0.05% |
 
 "Natural" below means that no player placed the block.
 
-### Stone Saver
+### <Color color="#B98CFF">Stone Saver</Color>
 
 ![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) From **level 5**, each natural stone block has a chance to cost **no durability**: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone.
 It works on top of Unbreaking, and every block of 3x3 Mining is rolled separately.
 
-### Prospector
+### <Color color="#B98CFF">Prospector</Color>
 
 ![Prospector on](icons/prospector_on.png) ![Prospector off](icons/prospector_off.png) From **level 15**, press <KeyBind id="key.toolleveling.prospecting" /> with the pickaxe in your hand to learn **which ores are nearby**, for example "Nearby deposits: Diamond, Gold, Iron".
 
@@ -79,7 +79,7 @@ It works on top of Unbreaking, and every block of 3x3 Mining is rolled separatel
 * Ores a player placed don't count. Ores from other mods do.
 * Each scan costs **2 durability**, also when it finds nothing. After that you wait **15 seconds**, also with another pickaxe.
 
-### Mineral Recovery
+### <Color color="#B98CFF">Mineral Recovery</Color>
 
 ![Mineral Recovery on](icons/mineral_recovery_on.png) ![Mineral Recovery off](icons/mineral_recovery_off.png) From **level 30**, natural stone in the **Overworld** sometimes drops a mineral as well:
 
@@ -92,12 +92,12 @@ It works on top of Unbreaking, and every block of 3x3 Mining is rolled separatel
 | Lapis Lazuli | 7% |
 | Raw Gold | 3% |
 
-### Deep Miner
+### <Color color="#B98CFF">Deep Miner</Color>
 
 ![Deep Miner on](icons/deep_miner_on.png) ![Deep Miner off](icons/deep_miner_off.png) Normally you mine at 20% speed underwater, and at 20% while you don't stand on the ground: swimming, climbing or falling.
 At **level 40** both become **40%**, at **level 50** **60%**. Aqua Affinity still takes the underwater penalty away completely. Mining Fatigue isn't reduced.
 
-### Motherlode
+### <Color color="#B98CFF">Motherlode</Color>
 
 ![Motherlode on](icons/motherlode_on.png) ![Motherlode off](icons/motherlode_off.png) At **level 50**, natural **deepslate** at **Y 0 or lower** in the Overworld drops a treasure about once in 2,000 blocks. You hear a bell and see golden sparks.
 
@@ -110,30 +110,48 @@ At **level 40** both become **40%**, at **level 50** **60%**. Aqua Affinity stil
 | Echo Shard | 8% |
 | Mastery Tome | 2% |
 
-**Mineral Recovery and Motherlode** always come on top of the normal drop. They give no XP and cost no durability, and Fortune doesn't give more of them.
+**<Color color="#B98CFF">Mineral Recovery</Color> and <Color color="#B98CFF">Motherlode</Color>** always come on top of the normal drop. They give no XP and cost no durability, and Fortune doesn't give more of them.
 They don't work with Silk Touch, or on stone made by lava and water. Auto Smelt, Void Filter and Magnet work on what they find.
 
-## Vein Miner
+## <Color color="#B98CFF">Vein Miner</Color>
 
-![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. The number next to it is how many ores it mines at once.
-
-Diamond and netherite pickaxes unlock Vein Miner in steps:
-
-| Level | Ores mined at once |
-|---|---|
-| 24 | 4 |
-| 28 | 8 |
-| 32 | 16 |
-| 36 | 32 |
+![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) Its icon in the tooltip: colored when on, gray when off. The number next to it is how many blocks it mines at once.
 
 Hold **Sneak** while mining an ore to also mine the connected ores of the same kind. You can bind a different key
 to <KeyBind id="key.toolleveling.vein_miner" /> in Controls.
 
-* While you hold the key and look at an ore, a white outline shows every ore that will be mined, also behind stone.
-  No outline means Vein Miner won't work right now, for example because you are too hungry or it is switched off.
-* Only ores, only the same kind as the one you broke.
-* Every extra ore drops its items (with Fortune), gives XP and uses durability.
-* Each extra ore makes you hungrier, and you need more than 3 hunger shanks to vein mine.
+| Level | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Blocks at once | 4 | 8 | 16 | 24 | 32 | 40 | 48 | 56 | 64 | 64, all blocks |
+
+* An outline shows every block that will be mined. You see ores through stone too, and of other blocks the visible parts.
+  No outline means <Color color="#B98CFF">Vein Miner</Color> won't work right now, for example because you are too hungry or it is switched off.
+* Every extra block gives its own drops (with Fortune or Silk Touch) and XP, uses durability and makes you hungrier.
+* You need more than 3 hunger shanks. It also stops when you change tools, and before the pickaxe breaks.
+* Blocks that hold something, such as chests and spawners, are left alone.
+
+### All blocks and tunnels
+
+At **level 50** <Color color="#B98CFF">Vein Miner</Color> works on every block a pickaxe is made for. Hold **Sneak** and **scroll** to choose a shape. It is saved on the pickaxe.
+
+![The Vein Miner shapes](images/vein_miner_shapes.png)
+
+This panel shows while you hold Sneak and look at a block. The shape with the yellow border is the chosen one. The shapes from left to right:
+
+| Shape | What it mines | Blocks deep |
+|---|---|---|
+| Shapeless | Connected blocks of the same kind in front of you, the closest first | |
+| 1x1 Tunnel | A straight line | 64 |
+| 1x2 Tunnel | The block you hit (at eye level) and the one below it | 32 |
+| Mining Tunnel | One block forward and one down each time, straight into the side you hit | 64 |
+| Escape Tunnel | One block forward and one up each time, straight into the side you hit | 64 |
+| 3x3 Tunnel | All around the block you hit. Needs the [3x3 or 5x5 Mining Card](upgrades.md) | 7 |
+
+* **Ores go first:** hit an ore and you mine its vein, whatever shape is chosen.
+* Tunnels mine different kinds of blocks, also ores on the way, but nothing more than twice as hard as the block you hit.
+* Only connected blocks are mined: a tunnel ends where it comes out in a cave. Dirt, gravel and other blocks a pickaxe isn't made for stay, and block the way.
+* Hit a floor or ceiling to dig a shaft. The 1x2 shaft is the block you hit and the one in front of you. The Mining and Escape Tunnel go the way you are facing there.
+* **Mining and Escape Tunnel** dig a single diagonal line. Clear the blocks around it, for example with 3x3 Mining, to make stairs you can walk on.
 
 ## Tool Settings
 

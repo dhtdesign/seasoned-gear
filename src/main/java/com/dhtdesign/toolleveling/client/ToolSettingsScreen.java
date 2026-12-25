@@ -196,6 +196,11 @@ public class ToolSettingsScreen extends Screen {
                         ToolProgression.hasColumnClearer(stack),
                         !ToolConfig.COLUMN_CLEARER_ENABLED.get() ? "Turned off on this server."
                                 : "Unlocks at shovel level " + ToolProgression.columnClearerLevel() + ".");
+                addCell("Vein Miner", "vein_miner", ToolSettingPayload.VEIN_MINER,
+                        () -> ToolProgression.veinMinerOn(held()),
+                        ToolProgression.veinSize(stack) > 1,
+                        !ToolConfig.SHOVEL_VEIN_MINER_ENABLED.get() ? "Turned off on this server."
+                                : "Unlocks at shovel level " + ToolConfig.SHOVEL_VEIN_MINER_LEVEL.get() + ".");
             }
             addAreaMiningCell(stack);
         } else if (ToolProgression.isHoe(stack) || (stack.is(ItemTags.HOES) && AreaMiner.hasUpgrade(stack))) {
@@ -268,7 +273,7 @@ public class ToolSettingsScreen extends Screen {
                         !perk.allowed() ? "Turned off on this server." : "Unlocks at brush level " + perk.unlockLevel() + ".");
             }
         } else if (ToolProgression.isPickaxe(stack) || AreaMiner.hasUpgrade(stack)) {
-            // The perks in the order they unlock. They fill the left column, the cards get the right one.
+            // The perks fill the left column, the cards get the right one.
             addPickaxePerkCell(stack, PickaxePerk.STONE_SAVER);
             addPickaxePerkCell(stack, PickaxePerk.PROSPECTOR);
             boolean veinUnlocked = ToolProgression.veinSize(stack) > 1;
@@ -276,7 +281,7 @@ public class ToolSettingsScreen extends Screen {
                     () -> ToolProgression.veinMinerOn(held()),
                     veinUnlocked && ToolConfig.VEIN_MINER_ENABLED.get(),
                     !ToolConfig.VEIN_MINER_ENABLED.get() ? "Turned off on this server."
-                            : "Unlocks on a diamond pickaxe at level " + ToolConfig.VEIN_PERK_LEVELS.get().get(0) + ".");
+                            : "Unlocks at pickaxe level " + ToolConfig.VEIN_MINER_UNLOCK_LEVEL.get() + ".");
             addPickaxePerkCell(stack, PickaxePerk.MINERAL_RECOVERY);
             addPickaxePerkCell(stack, PickaxePerk.DEEP_MINER);
             addPickaxePerkCell(stack, PickaxePerk.MOTHERLODE);

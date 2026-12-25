@@ -77,22 +77,22 @@ warning every time you use the item.
 
 Tools:
 
-* [Pickaxe: Vein Miner, Prospector, Motherlode and more](pickaxe.md)
-* [Axe: Lumberjack, Bark Stripper, Reforestation and more](axe.md)
-* [Shovel: Column Clearer](shovel.md)
-* [Hoe: area harvest, replant and Green Thumb](hoe.md)
-* [Shears: Mass Shearing, Hedge Trimmer, Gentle Harvest and Master Shearer](shears.md)
-* [Fishing Rod: faster bites, more fish and special treasure](fishing_rod.md)
-* [Brush: Archaeologist's Eye and more, rarer finds](brush.md)
+* [Pickaxe](pickaxe.md): <Color color="#B98CFF">Vein Miner</Color>, <Color color="#B98CFF">Prospector</Color>, <Color color="#B98CFF">Motherlode</Color> and more
+* [Axe](axe.md): <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Bark Stripper</Color>, <Color color="#B98CFF">Reforestation</Color> and more
+* [Shovel](shovel.md): <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Vein Miner</Color>
+* [Hoe](hoe.md): area harvest, replant and <Color color="#B98CFF">Green Thumb</Color>
+* [Shears](shears.md): <Color color="#B98CFF">Mass Shearing</Color>, <Color color="#B98CFF">Hedge Trimmer</Color>, <Color color="#B98CFF">Gentle Harvest</Color> and <Color color="#B98CFF">Master Shearer</Color>
+* [Fishing Rod](fishing_rod.md): faster bites, more fish and special treasure
+* [Brush](brush.md): <Color color="#B98CFF">Archaeologist's Eye</Color> and more, rarer finds
 
 [Combat](combat.md):
 
-* [Sword](sword.md): Wide Sweep (level 10), Executioner (20), Battle Frenzy (30), Finishing Blow (40) and Lifesteal (netherite)
-* [Spear](spear.md): Extended Reach (level 15), Impale (25), Armor Piercer (35) and Relentless Charge (50)
-* [Trident](trident.md): Tidal Thrust (level 5), Storm Channel (15), Swift Return (25), Aqua Affinity (35) and Riptide Mastery (50)
-* [Armor: Night Vision on helmets, a Guardian barrier on chestplates, faster leggings, a double jump and a dash on boots](armor.md)
-* [Shield: Thorns](shield.md)
-* [Bow and Crossbow](bow.md): faster draw and stronger arrows. Bows also get Steady Aim (level 5), Mobile Archer (15), Longshot (25), Hunter's Mark (35), Quick Nock (45) and Ricochet (50)
+* [Sword](sword.md): <Color color="#B98CFF">Wide Sweep</Color> (level 10), <Color color="#B98CFF">Executioner</Color> (20), <Color color="#B98CFF">Battle Frenzy</Color> (30), <Color color="#B98CFF">Finishing Blow</Color> (40) and <Color color="#B98CFF">Lifesteal</Color> (netherite)
+* [Spear](spear.md): <Color color="#B98CFF">Extended Reach</Color> (level 15), <Color color="#B98CFF">Impale</Color> (25), <Color color="#B98CFF">Armor Piercer</Color> (35) and <Color color="#B98CFF">Relentless Charge</Color> (50)
+* [Trident](trident.md): <Color color="#B98CFF">Tidal Thrust</Color> (level 5), <Color color="#B98CFF">Storm Channel</Color> (15), <Color color="#B98CFF">Swift Return</Color> (25), <Color color="#B98CFF">Aqua Affinity</Color> (35) and <Color color="#B98CFF">Riptide Mastery</Color> (50)
+* [Armor](armor.md): <Color color="#B98CFF">Night Vision</Color> on helmets, a <Color color="#B98CFF">Guardian</Color> barrier on chestplates, faster leggings, a double jump and a dash on boots
+* [Shield](shield.md): <Color color="#B98CFF">Thorns</Color>
+* [Bow and Crossbow](bow.md): faster draw and stronger arrows. Bows also get <Color color="#B98CFF">Steady Aim</Color> (level 5), <Color color="#B98CFF">Mobile Archer</Color> (15), <Color color="#B98CFF">Longshot</Color> (25), <Color color="#B98CFF">Hunter's Mark</Color> (35), <Color color="#B98CFF">Quick Nock</Color> (45) and <Color color="#B98CFF">Ricochet</Color> (50)
 
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 

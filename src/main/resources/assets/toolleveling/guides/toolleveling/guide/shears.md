@@ -35,13 +35,13 @@ Leaves, vines and cobwebs that players placed give none. Grass, flowers and othe
 
 | Level | Unlocks |
 |---|---|
-| 10 | Mass Shearing and Hedge Trimmer. Both get bigger at 20, 30, 40 and 50 |
-| 30 | Gentle Harvest |
-| 50 | Master Shearer |
+| 10 | <Color color="#B98CFF">Mass Shearing</Color> and <Color color="#B98CFF">Hedge Trimmer</Color>. Both get bigger at 20, 30, 40 and 50 |
+| 30 | <Color color="#B98CFF">Gentle Harvest</Color> |
+| 50 | <Color color="#B98CFF">Master Shearer</Color> |
 
 Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears to switch each of these perks on or off.
 
-## Mass Shearing
+## <Color color="#B98CFF">Mass Shearing</Color>
 
 ![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) Its icon in the tooltip, with the number of sheep: colored when on, gray when off.
 
@@ -58,11 +58,11 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears t
 
 Only grown sheep with wool count. Each sheep gives its own wool and XP and costs durability. The sheep you click may be bare: then only the others are sheared.
 
-## Hedge Trimmer
+## <Color color="#B98CFF">Hedge Trimmer</Color>
 
 ![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) Its icon in the tooltip, with the number of blocks: colored when on, gray when off.
 
-Hold **Sneak** and cut a leaf, vine or cobweb: connected blocks of the same kind are cut too. If you set a Vein Miner key, hold that key instead.
+Hold **Sneak** and cut a leaf, vine or cobweb: connected blocks of the same kind are cut too. If you set a <Color color="#B98CFF">Vein Miner</Color> key, hold that key instead.
 
 It also works on small plants: short and tall grass, ferns, dry grass, bushes, leaf litter, petals, flowers, nether roots, seagrass and kelp. Different plants next to each other are cut together, so you can clear a whole meadow.
 
@@ -88,17 +88,17 @@ The button in the top left corner of Tool Settings chooses what the blocks drop.
 | **Break** | What you get without shears: seeds from grass, saplings and sticks from leaves. Vines give nothing |
 | **Void** | Nothing, everything is destroyed. Only with the [Void Filter Card](upgrades.md) |
 
-It only counts for blocks you cut with Hedge Trimmer. Without holding **Sneak**, shears always shear.
+It only counts for blocks you cut with <Color color="#B98CFF">Hedge Trimmer</Color>. Without holding **Sneak**, shears always shear.
 
-On Void it cuts at most 64 blocks at once. Each extra block makes you hungrier, and you need more than 3 hunger shanks, the same as with Vein Miner.
+On Void it cuts at most 64 blocks at once. Each extra block makes you hungrier, and you need more than 3 hunger shanks, the same as with <Color color="#B98CFF">Vein Miner</Color>.
 
-## Gentle Harvest
+## <Color color="#B98CFF">Gentle Harvest</Color>
 
 ![Gentle Harvest on](icons/gentle_harvest_on.png) ![Gentle Harvest off](icons/gentle_harvest_off.png) Its icon in the tooltip: colored when on, gray when off.
 
 At **level 30** you can take honeycomb from beehives and bee nests without a campfire. The bees stay calm and inside.
 
-## Master Shearer
+## <Color color="#B98CFF">Master Shearer</Color>
 
 ![Master Shearer on](icons/master_shearer_on.png) ![Master Shearer off](icons/master_shearer_off.png) Its icon in the tooltip: colored when on, gray when off.
 

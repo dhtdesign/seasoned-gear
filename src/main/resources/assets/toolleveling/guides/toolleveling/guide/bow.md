@@ -40,41 +40,41 @@ at full draw.
 
 | Level | Perk |
 |---|---|
-| 5 | Steady Aim: -10% |
-| 15 | Steady Aim: -20%, Mobile Archer: 35% |
-| 25 | Steady Aim: -30%, Longshot: up to +10% |
-| 30 | Mobile Archer: 50% |
-| 35 | Steady Aim: -40%, Longshot: up to +20%, Hunter's Mark: 3 s |
-| 45 | Steady Aim: -50%, Mobile Archer: 65%, Longshot: up to +30%, Hunter's Mark: 5 s, Quick Nock |
-| 50 | Hunter's Mark: 8 s, Ricochet |
+| 5 | <Color color="#B98CFF">Steady Aim</Color>: -10% |
+| 15 | <Color color="#B98CFF">Steady Aim</Color>: -20%, <Color color="#B98CFF">Mobile Archer</Color>: 35% |
+| 25 | <Color color="#B98CFF">Steady Aim</Color>: -30%, <Color color="#B98CFF">Longshot</Color>: up to +10% |
+| 30 | <Color color="#B98CFF">Mobile Archer</Color>: 50% |
+| 35 | <Color color="#B98CFF">Steady Aim</Color>: -40%, <Color color="#B98CFF">Longshot</Color>: up to +20%, <Color color="#B98CFF">Hunter's Mark</Color>: 3 s |
+| 45 | <Color color="#B98CFF">Steady Aim</Color>: -50%, <Color color="#B98CFF">Mobile Archer</Color>: 65%, <Color color="#B98CFF">Longshot</Color>: up to +30%, <Color color="#B98CFF">Hunter's Mark</Color>: 5 s, <Color color="#B98CFF">Quick Nock</Color> |
+| 50 | <Color color="#B98CFF">Hunter's Mark</Color>: 8 s, <Color color="#B98CFF">Ricochet</Color> |
 
 You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settings" />.
-Steady Aim, Longshot, Hunter's Mark and Ricochet need a **fully drawn** bow.
+<Color color="#B98CFF">Steady Aim</Color>, <Color color="#B98CFF">Longshot</Color>, <Color color="#B98CFF">Hunter's Mark</Color> and <Color color="#B98CFF">Ricochet</Color> need a **fully drawn** bow.
 
-### Steady Aim
+### <Color color="#B98CFF">Steady Aim</Color>
 
 ![Steady Aim](icons/steady_aim_on.png) Arrows spread less, so they land closer to where you aim. They still drop on the way.
 
-### Mobile Archer
+### <Color color="#B98CFF">Mobile Archer</Color>
 
 ![Mobile Archer](icons/mobile_archer_on.png) You keep more of your walking speed while you draw: normally only 20%. You still can't sprint while drawing.
 
-### Longshot
+### <Color color="#B98CFF">Longshot</Color>
 
 ![Longshot](icons/longshot_on.png) More damage to enemies far away. The bonus starts at **15 blocks**, grows evenly and is full from **40 blocks** on. It doesn't raise the damage from Power.
 
-### Hunter's Mark
+### <Color color="#B98CFF">Hunter's Mark</Color>
 
 ![Hunter's Mark](icons/hunters_mark_on.png) A hostile mob you hit gets an orange outline that you also see through blocks. Only you see it. Another hit restarts the time.
 
-### Quick Nock
+### <Color color="#B98CFF">Quick Nock</Color>
 
 ![Quick Nock](icons/quick_nock_on.png) Killing a hostile mob with an arrow makes your **next shot** draw in 25% less time. Start drawing within 5 seconds and keep the bow in your hand. If you stop drawing without shooting, you keep the bonus.
 
-### Ricochet
+### <Color color="#B98CFF">Ricochet</Color>
 
 ![Ricochet](icons/ricochet_on.png) A hit on a hostile mob has a **25% chance** to bounce to the nearest other hostile mob within 6 blocks, and from there to one more.
-The first bounce does 50% of the arrow's base damage, the second 25%. Power, Longshot, critical hits, Punch, Flame and potion effects don't count for bounces.
+The first bounce does 50% of the arrow's base damage, the second 25%. Power, <Color color="#B98CFF">Longshot</Color>, critical hits, Punch, Flame and potion effects don't count for bounces.
 
 * Each bounce that hits costs 1 durability. Kills give XP as usual.
 * It never goes through blocks, hits the same mob twice, or picks players, pets, Endermen or calm neutral mobs such as zombified piglins.

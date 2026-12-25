@@ -148,7 +148,7 @@ public class ConfigCommands {
             if (defaultValue instanceof Boolean) return Boolean.parseBoolean(text);
             if (defaultValue instanceof String) return text;
             if (defaultValue instanceof List<?> defaults) {
-                // A list of decimals (e.g. armorHealthSteps 2.0,2.0,1.0) or of whole numbers (e.g. veinSizes 4,8,16,32).
+                // A list of decimals (e.g. armorHealthSteps 2.0,2.0,1.0) or of whole numbers (e.g. veinMinerSizes 4,8,16,32).
                 // Or a list of text (e.g. repairKitPoints minecraft:iron_ingot=2,minecraft:diamond=8).
                 boolean decimals = !defaults.isEmpty() && defaults.get(0) instanceof Double;
                 boolean texts = defaults.isEmpty() || defaults.get(0) instanceof String; // empty by default: lunchBoxBlacklist
