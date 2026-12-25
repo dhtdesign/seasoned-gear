@@ -78,8 +78,19 @@ An outline shows the blocks that will be cut.
 
 * Works on placed leaves too, for trimming hedges. Those give no XP.
 * A tall plant counts as one block: both halves of tall grass, or a whole kelp from the sea floor to the top.
-* Every block drops what shears normally get from it and costs durability. It costs no hunger, except on Void. With little durability left, fewer blocks are outlined and cut.
-* **Quick clearing:** with the [Void Filter Card](upgrades.md) on the shears, Tool Settings has a **Keep** button in the top left corner. Click it to change it to **Void**: everything Hedge Trimmer cuts is then destroyed instead of dropped. On Void it cuts at most 64 blocks at once. Each extra block makes you hungrier, and you need more than 3 hunger shanks, the same as with Vein Miner.
+* Every block costs durability. It costs no hunger, except on Void. With little durability left, fewer blocks are outlined and cut.
+
+The button in the top left corner of Tool Settings chooses what the blocks drop. Click it to go to the next one:
+
+| Button | Drops |
+|---|---|
+| **Shear** | What shears get: the grass, leaves or vines themselves |
+| **Break** | What you get without shears: seeds from grass, saplings and sticks from leaves. Vines give nothing |
+| **Void** | Nothing, everything is destroyed. Only with the [Void Filter Card](upgrades.md) |
+
+It only counts for blocks you cut with Hedge Trimmer. Without holding **Sneak**, shears always shear.
+
+On Void it cuts at most 64 blocks at once. Each extra block makes you hungrier, and you need more than 3 hunger shanks, the same as with Vein Miner.
 
 ## Gentle Harvest
 

@@ -66,8 +66,8 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     public static final int FLIGHT = 33;
     /** Elytra or creative flight (with the Creative Flight card). */
     public static final int FLIGHT_MODE = 34;
-    /** The Keep / Void button in the Hedge Trimmer row (with the Void Filter card). */
-    public static final int HEDGE_TRIMMER_VOID = 35;
+    /** Hedge Trimmer's Shear / Break / Void button (Void only with the Void Filter card). */
+    public static final int HEDGE_TRIMMER_MODE = 35;
 
     /** The six fishing rod perks: 40 to 45, in the order of FishingPerk. */
     private static final int FIRST_FISHING_PERK = 40;
@@ -144,7 +144,7 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case VOID_FILTER -> VoidFilter.toggle(player);
                 case FLIGHT -> FlightEvents.toggle(player);
                 case FLIGHT_MODE -> FlightEvents.toggleMode(player);
-                case HEDGE_TRIMMER_VOID -> HedgeTrimmer.toggleVoid(player);
+                case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
                 default -> {
                     for (ShearsPerk perk : ShearsPerk.values()) {
                         if (payload.setting() == shearsPerk(perk)) perk.toggle(player);

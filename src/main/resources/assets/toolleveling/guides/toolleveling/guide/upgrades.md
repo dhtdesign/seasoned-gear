@@ -93,7 +93,7 @@ to pick up a copy, then click a filter slot. Right-click a filter slot to clear 
 The card starts **switched off**: click the switch at the top when your filter is ready. Hold **Ctrl** over the tool to see what it filters.
 
 * Works on the extra blocks from Vein Miner, 3x3 Mining, Lumberjack, Column Clearer and Hedge Trimmer too, and goes before the Magnet Card.
-* On shears it adds a **Keep / Void** button to [Hedge Trimmer](shears.md), which destroys everything Hedge Trimmer cuts. That works even with an empty filter or the filter switched off.
+* On shears it adds **Void** to the drops button of [Hedge Trimmer](shears.md), which destroys everything Hedge Trimmer cuts. That works even with an empty filter or the filter switched off.
 * With **Auto Smelt** on, select the smelted item: stone instead of cobblestone.
 * You still get all the XP, and it costs no extra durability.
 * Harvesting with a hoe replants first, so filtering seeds never stops the replanting.
