@@ -130,30 +130,36 @@ public enum ChestplatePerk {
         };
     }
 
+    /** What it does at a level, with its numbers. For the Ctrl lines, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        return switch (this) {
+            case ENVIRONMENTAL_PROTECTION -> environmentalStage(level) == 1
+                    ? ToolProgression.percent(ToolConfig.ENVIRONMENTAL_FIRST_REDUCTION.get()) + " less damage from cactus, berry bushes and freezing"
+                    : "no damage from magma, cactus, berry bushes and freezing";
+            case GUARDIAN -> "a barrier absorbs " + hearts() + ", back after " + ToolConfig.GUARDIAN_RECHARGE_TIME.get() + "s without damage";
+            case LAST_STAND -> "under " + ToolProgression.percent(ToolConfig.LAST_STAND_HEALTH_THRESHOLD.get())
+                    + " health, take " + ToolProgression.percent(ToolConfig.LAST_STAND_DAMAGE_REDUCTION.get()) + " less damage for "
+                    + ToolConfig.LAST_STAND_DURATION.get() + "s (every " + ToolConfig.LAST_STAND_COOLDOWN.get() + "s)";
+        };
+    }
+
+    /** A second line for Environmental Protection once it is complete, for the others nothing. */
+    public String extraDescription(int level) {
+        if (this != ENVIRONMENTAL_PROTECTION || environmentalStage(level) != 2) return "";
+        return "Fire -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_FIRE_REDUCTION.get())
+                + ", lava -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_LAVA_REDUCTION.get())
+                + ", burning time -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_BURN_TIME_REDUCTION.get());
+    }
+
     /** The Ctrl lines in the tooltip. */
     public void addTooltip(ItemStack stack, List<Component> lines) {
         if (!isUnlocked(stack)) return;
         boolean on = isOn(stack);
         ChatFormatting color = on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY;
-        String start = displayName + (on ? " (ON): " : " (OFF): ");
-        switch (this) {
-            case ENVIRONMENTAL_PROTECTION -> {
-                if (environmentalStage(ToolProgression.getLevel(stack)) == 1) {
-                    lines.add(Component.literal(start + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_FIRST_REDUCTION.get())
-                            + " less damage from cactus, berry bushes and freezing").withStyle(color));
-                } else {
-                    lines.add(Component.literal(start + "no damage from magma, cactus, berry bushes and freezing").withStyle(color));
-                    lines.add(Component.literal("  Fire -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_FIRE_REDUCTION.get())
-                            + ", lava -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_LAVA_REDUCTION.get())
-                            + ", burning time -" + ToolProgression.percent(ToolConfig.ENVIRONMENTAL_BURN_TIME_REDUCTION.get())).withStyle(color));
-                }
-            }
-            case GUARDIAN -> lines.add(Component.literal(start + "a barrier absorbs " + hearts() + ", back after "
-                    + ToolConfig.GUARDIAN_RECHARGE_TIME.get() + "s without damage").withStyle(color));
-            case LAST_STAND -> lines.add(Component.literal(start + "under " + ToolProgression.percent(ToolConfig.LAST_STAND_HEALTH_THRESHOLD.get())
-                    + " health, take " + ToolProgression.percent(ToolConfig.LAST_STAND_DAMAGE_REDUCTION.get()) + " less damage for "
-                    + ToolConfig.LAST_STAND_DURATION.get() + "s (every " + ToolConfig.LAST_STAND_COOLDOWN.get() + "s)").withStyle(color));
-        }
+        int level = ToolProgression.getLevel(stack);
+        lines.add(Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + description(level)).withStyle(color));
+        String extra = extraDescription(level);
+        if (!extra.isEmpty()) lines.add(Component.literal("  " + extra).withStyle(color));
     }
 
     /** What a level-up message adds for this perk, or nothing. */

@@ -137,11 +137,11 @@ public enum BowPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        double value = value(ToolProgression.getLevel(stack));
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        double value = value(level);
         String percent = ToolProgression.percent(value);
-        String what = switch (this) {
+        return switch (this) {
             case STEADY_AIM -> percent + " less arrow spread at full draw";
             case MOBILE_ARCHER -> "you keep " + percent + " of your speed while drawing";
             case LONGSHOT -> "up to +" + percent + " damage at " + SpearPerk.number(ToolConfig.LONGSHOT_MAX_DISTANCE.get()) + " blocks, at full draw";
@@ -149,6 +149,11 @@ public enum BowPerk {
             case QUICK_NOCK -> "killing a hostile mob makes your next draw " + percent + " shorter";
             case RICOCHET -> percent + " chance that a fully drawn hit bounces to another hostile mob";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

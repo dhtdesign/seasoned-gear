@@ -9,7 +9,6 @@ import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -95,13 +94,17 @@ public enum BootsPerk {
 
     /** Soft Landing, Lightfoot and Steady Footing: how much they do at this item's level. 0.15 = 15%. */
     public double amount(ItemStack stack) {
+        return amountAt(ToolProgression.getLevel(stack));
+    }
+
+    private double amountAt(int level) {
         double perStep = switch (this) {
             case SOFT_LANDING -> ToolConfig.SOFT_LANDING_REDUCTION.get();
             case LIGHTFOOT -> ToolConfig.LIGHTFOOT_JUMP_HEIGHT.get();
             case STEADY_FOOTING -> ToolConfig.STEADY_FOOTING_RESISTANCE.get();
             case AIR_STEP, WINDRUNNER -> 0.0;
         };
-        double amount = perStep * steps(ToolProgression.getLevel(stack));
+        double amount = perStep * steps(level);
         return this == LIGHTFOOT ? amount : Math.min(1, amount); // nothing can be reduced by more than 100%
     }
 
@@ -133,20 +136,29 @@ public enum BootsPerk {
         };
     }
 
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        return switch (this) {
+            case SOFT_LANDING -> ToolProgression.percent(amountAt(level)) + " less fall damage";
+            case LIGHTFOOT -> "jump " + ToolProgression.percent(amountAt(level)) + " higher";
+            case STEADY_FOOTING -> ToolProgression.percent(amountAt(level)) + " less knockback";
+            case AIR_STEP -> "press " + key("key.jump") + " in the air to jump again";
+            case WINDRUNNER -> "press " + key("key.toolleveling.windrunner") + " in the air to dash, or to speed up an elytra (every "
+                    + ToolConfig.WINDRUNNER_COOLDOWN.get() + "s)";
+        };
+    }
+
+    /** The name of the button this key is set to, for example "Space". */
+    private static String key(String name) {
+        return Component.keybind(name).getString();
+    }
+
     /** The Ctrl line in the tooltip. */
     public void addTooltip(ItemStack stack, List<Component> lines) {
         if (!isUnlocked(stack)) return;
         boolean on = isOn(stack);
-        MutableComponent line = Component.literal(displayName + (on ? " (ON): " : " (OFF): "));
-        switch (this) {
-            case SOFT_LANDING -> line.append(ToolProgression.percent(amount(stack)) + " less fall damage");
-            case LIGHTFOOT -> line.append("jump " + ToolProgression.percent(amount(stack)) + " higher");
-            case STEADY_FOOTING -> line.append(ToolProgression.percent(amount(stack)) + " less knockback");
-            case AIR_STEP -> line.append("press ").append(Component.keybind("key.jump")).append(" in the air to jump again");
-            case WINDRUNNER -> line.append("press ").append(Component.keybind("key.toolleveling.windrunner"))
-                    .append(" in the air to dash, or to speed up an elytra (every " + ToolConfig.WINDRUNNER_COOLDOWN.get() + "s)");
-        }
-        lines.add(line.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+        lines.add(Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + description(ToolProgression.getLevel(stack)))
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
     }
 
     /** What a level-up message adds for this perk, or nothing. */

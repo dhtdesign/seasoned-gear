@@ -117,15 +117,20 @@ public enum AxePerk {
         return this == REFORESTATION ? "" : ToolProgression.percent(chanceAt(ToolProgression.getLevel(stack)));
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        String chance = ToolProgression.percent(chanceAt(ToolProgression.getLevel(stack)));
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        String chance = ToolProgression.percent(chanceAt(level));
+        return switch (this) {
             case TIMBER_SAVER -> chance + " chance to use no durability on natural logs";
             case SEED_COLLECTOR -> chance + " chance of a second sapling when leaves drop one";
             case REFORESTATION -> "replants trees felled with Lumberjack";
             case TIMBER_MASTER -> chance + " chance of an additional log from natural logs";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

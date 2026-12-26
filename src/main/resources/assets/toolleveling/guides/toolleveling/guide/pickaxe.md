@@ -173,10 +173,13 @@ This panel shows while you hold Sneak and look at a block. The shape with the ye
 
 Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open **Tool Settings**. Settings are saved on the pickaxe.
 
-* Switch **special perks** and some upgrade cards on or off: click a name or its icon. Perks that are always active are not in this window.
-* Pick between **Silk Touch** and **Fortune**.
-* A **colored** icon is on, a **gray** one is off.
-* A **padlock** on an icon means the pickaxe hasn't unlocked it yet: point at it to see how to get it.
+* **Left:** all perks, in the order they unlock. The green line shows how far your level has come.
+* **Right:** upgrade cards, and the choice between **Silk Touch** and **Fortune**.
+* **Point** at a box to read what it does. **Click** it to switch it.
+* **Green** is on, **red** is off, **blue** is always on.
+* **Gray** with a padlock is still locked: point at it to see how to get it.
+
+All other items with perks have this window too. For armor, press the key with an **empty hand** while you wear it.
 
 </Column>
 
@@ -186,7 +189,9 @@ Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open
 
 Enchant the pickaxe with one of them, then put it in an anvil with an enchanted book of the other (5 levels). Other enchantments on that book that fit are added too, for their normal price.
 The pickaxe now holds both. Only one works at a time: switch between them in Tool Settings.
-The tooltip shows the one that is switched out. Until the pickaxe has both, Enchant shows a padlock.
+The tooltip shows the one that is switched out. Until the pickaxe has one of them, Enchant shows a padlock.
+
+With **only Silk Touch**, you can switch it off and on there, for example to use <Color color="#FFAA00">Auto Smelt</Color>. The enchantment stays on the pickaxe, and the tooltip shows it as OFF.
 
 ## Upgrade cards
 

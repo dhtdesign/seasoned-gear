@@ -80,7 +80,7 @@ An outline shows the blocks that will be cut.
 * A tall plant counts as one block: both halves of tall grass, or a whole kelp from the sea floor to the top.
 * Every block costs durability. It costs no hunger, except on Void. With little durability left, fewer blocks are outlined and cut.
 
-The button in the top left corner of Tool Settings chooses what the blocks drop. Click it to go to the next one:
+The **Shear** button in the top right corner of Tool Settings chooses what the blocks drop. Click it to go to the next one:
 
 | Button | Drops |
 |---|---|

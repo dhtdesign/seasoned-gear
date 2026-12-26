@@ -25,6 +25,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
+import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
 
 /**
  * Enchantments that Minecraft doesn't allow together, on one item: Silk Touch and Fortune on a pickaxe or shovel, Riptide and Loyalty on a trident.
@@ -34,6 +35,9 @@ import net.neoforged.neoforge.event.GrindstoneEvent;
  * Getting both: anvil with an item that has one side (left) and an enchanted book with the other (right).
  * The book's enchantment is stored as the spare. Costs ANVIL_XP_COST levels (a guess), plus the normal price of the book's other
  * enchantments, and uses up the book. A grindstone takes off both sides.
+ *
+ * A pickaxe or shovel with only Silk Touch can switch it off and on: switched off, it waits in the same place with nothing active.
+ * Adding Fortune then goes like on a normal tool, and the tool holds both.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class EnchantSwitch {
@@ -59,13 +63,32 @@ public class EnchantSwitch {
         return found.toImmutable();
     }
 
+    /** The ones that are switched out. One you have put on the item again since then doesn't count: the active one is used. */
     private static ItemEnchantments spare(ItemStack stack) {
-        return stack.getOrDefault(ModComponents.SPARE_ENCHANT.get(), ItemEnchantments.EMPTY);
+        ItemEnchantments stored = stack.getOrDefault(ModComponents.SPARE_ENCHANT.get(), ItemEnchantments.EMPTY);
+        if (stored.isEmpty()) return stored;
+        ItemEnchantments active = active(stack);
+        ItemEnchantments.Mutable spare = new ItemEnchantments.Mutable(stored);
+        spare.removeIf(enchant -> active.keySet().stream().anyMatch(other -> side(stack, other) == side(stack, enchant)));
+        return spare.toImmutable();
     }
 
     /** True when the item has both sides: one active and one spare. The switch button is locked otherwise. */
     public static boolean canSwitch(ItemStack stack) {
         return hasSpare(stack) && !active(stack).isEmpty();
+    }
+
+    /** True for a pickaxe or shovel with Silk Touch and no Fortune, also while it is switched off. Then the button switches Silk Touch on and off. */
+    public static boolean hasOnlySilkTouch(ItemStack stack) {
+        if (!fits(stack) || ToolProgression.isTrident(stack)) return false;
+        ItemEnchantments active = active(stack);
+        ItemEnchantments only = active.isEmpty() ? spare(stack) : hasSpare(stack) ? ItemEnchantments.EMPTY : active;
+        return only.size() == 1 && only.keySet().iterator().next().is(Enchantments.SILK_TOUCH);
+    }
+
+    /** Is an enchantment switched off, with nothing active in its place? */
+    private static boolean isSwitchedOff(ItemStack stack) {
+        return hasSpare(stack) && active(stack).isEmpty();
     }
 
     /** "Fortune III", or "Loyalty III, Channeling". */
@@ -87,8 +110,9 @@ public class EnchantSwitch {
         return shown == null ? Component.literal("none") : Enchantment.getFullname(shown.getKey(), shown.getIntValue());
     }
 
-    /** Tooltip line for the spare side, e.g. "Switch to: Silk Touch". */
+    /** Tooltip line for the spare side, e.g. "Switch to: Silk Touch", or "Silk Touch (OFF)" when nothing is active in its place. */
     public static Component spareLine(ItemStack stack) {
+        if (isSwitchedOff(stack)) return Component.empty().append(names(spare(stack))).append(" (OFF)").withStyle(ChatFormatting.DARK_GRAY);
         return Component.literal("Switch to: ").append(names(spare(stack))).withStyle(ChatFormatting.DARK_PURPLE);
     }
 
@@ -101,20 +125,22 @@ public class EnchantSwitch {
         return spare(stack).keySet().stream().anyMatch(enchant -> enchant.is(enchantment));
     }
 
-    /** Called from the Tool Settings screen: swaps the active and spare enchantments on the held item. */
+    /** Called from the Tool Settings screen: swaps the active and spare enchantments on the held item, or switches a single Silk Touch on or off. */
     public static void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!canSwitch(stack)) return;
+        if (!canSwitch(stack) && !hasOnlySilkTouch(stack)) return;
         ItemEnchantments oldActive = active(stack);
         ItemEnchantments oldSpare = spare(stack);
         EnchantmentHelper.updateEnchantments(stack, mutable -> {
             mutable.removeIf(enchant -> side(stack, enchant) != 0);
             for (Object2IntMap.Entry<Holder<Enchantment>> entry : oldSpare.entrySet()) mutable.set(entry.getKey(), entry.getIntValue());
         });
-        stack.set(ModComponents.SPARE_ENCHANT.get(), oldActive);
+        if (oldActive.isEmpty()) stack.remove(ModComponents.SPARE_ENCHANT.get());
+        else stack.set(ModComponents.SPARE_ENCHANT.get(), oldActive);
 
-        player.sendSystemMessage(Component.literal("Now using ").append(names(oldSpare))
-                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        MutableComponent message = oldSpare.isEmpty() ? Component.empty().append(names(oldActive)).append(" switched off")
+                : Component.literal("Now using ").append(names(oldSpare));
+        player.sendSystemMessage(message.withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
     /** Only pickaxes, shovels and tridents have the switch. (Hoes can have the 3x3 card too, but no switch.) */
@@ -182,6 +208,14 @@ public class EnchantSwitch {
         return cost;
     }
 
+    // ---------------- Enchanting table ----------------
+
+    /** An item whose only enchantment is switched off looks new to the enchanting table, which would enchant it once more. Level 0 = no offer. */
+    @SubscribeEvent
+    public static void onEnchantingTable(EnchantmentLevelSetEvent event) {
+        if (isSwitchedOff(event.getItem())) event.setEnchantLevel(0);
+    }
+
     // ---------------- Grindstone ----------------
 
     /**
@@ -195,12 +229,12 @@ public class EnchantSwitch {
         if (top.getCount() > 1 || bottom.getCount() > 1 || !event.getOutput().isEmpty()) return;
         if (top.isEmpty() || bottom.isEmpty()) {
             ItemStack only = top.isEmpty() ? bottom : top;
-            if (hasSpare(only)) event.setOutput(ground(only.copy()));
+            if (only.has(ModComponents.SPARE_ENCHANT.get())) event.setOutput(ground(only.copy()));
             return;
         }
         if (!ItemStack.isSameItem(top, bottom) || !top.isDamageableItem() || !top.isCombineRepairable()) return;
         boolean bottomIsBetter = ToolProgression.isLevelingTool(top) && ToolProgression.getLevel(bottom) > ToolProgression.getLevel(top);
-        if (!bottomIsBetter && !hasSpare(top) && !hasSpare(bottom)) return;
+        if (!bottomIsBetter && !top.has(ModComponents.SPARE_ENCHANT.get()) && !bottom.has(ModComponents.SPARE_ENCHANT.get())) return;
 
         ItemStack kept = bottomIsBetter ? bottom : top;
         ItemStack used = bottomIsBetter ? top : bottom;

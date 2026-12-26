@@ -55,6 +55,15 @@ public abstract class ArmorPiece {
     public void addPerkIcons(ItemStack stack, BiConsumer<String, String> icons) {
     }
 
+    /** A perk that is always active, for Tool Settings: icon is the name of its picture, allowed is false when the config turned it off. */
+    public record PassivePerk(String name, String icon, int level, boolean allowed, String description) {
+    }
+
+    /** This piece's own perks that have no switch, locked ones too. */
+    public List<PassivePerk> passivePerks() {
+        return List.of();
+    }
+
     /** Extra text for the level-up message, e.g. " Night vision unlocked!". Empty = nothing. */
     public String specialLevelUpMessage(ItemStack stack, int oldLevel, int newLevel) {
         return "";

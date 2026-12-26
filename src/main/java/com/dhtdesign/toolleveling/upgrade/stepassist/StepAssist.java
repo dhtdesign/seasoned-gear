@@ -57,7 +57,16 @@ public class StepAssist {
 
     /** Called by the Step Assist key (see ToggleStepAssistPayload): turns it on/off on the worn boots. */
     public static void toggle(ServerPlayer player) {
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
+        toggle(player, player.getItemBySlot(EquipmentSlot.FEET));
+    }
+
+    /** Called from the Tool Settings screen: the boots in your hand, or the worn ones when that hand is empty. */
+    public static void toggleSetting(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        toggle(player, held.isEmpty() ? player.getItemBySlot(EquipmentSlot.FEET) : held);
+    }
+
+    private static void toggle(ServerPlayer player, ItemStack boots) {
         if (!ToolConfig.STEP_ASSIST_ENABLED.get()) {
             player.sendSystemMessage(Component.literal("Step Assist is turned off on this server.")
                     .withStyle(ChatFormatting.GRAY), true);

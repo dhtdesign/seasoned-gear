@@ -316,6 +316,22 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Hoes: false = that perk is switched off in Tool Settings. Missing or true = on (once the hoe has unlocked it). See HoePerk. */
+    public static final Supplier<DataComponentType<Boolean>> MASS_PLANTING =
+            COMPONENTS.registerComponentType("mass_planting", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> CULTIVATOR =
+            COMPONENTS.registerComponentType("cultivator", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> BOUNTIFUL_HARVEST =
+            COMPONENTS.registerComponentType("bountiful_harvest", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Brushes: false = that perk is switched off in Tool Settings. Missing or true = on (once the brush has unlocked it). See BrushPerk.
      * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> CAREFUL_EXCAVATION =

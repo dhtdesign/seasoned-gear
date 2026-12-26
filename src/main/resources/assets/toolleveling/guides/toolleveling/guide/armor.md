@@ -59,6 +59,30 @@ Every level a piece gains repairs **10% of its durability**. Levels from a [Mast
 Each piece also has special perks of its own, below. Their icons show in the tooltip once the piece has unlocked them. Hold **Ctrl** over the piece to read what they do.
 They stop working while the piece is broken.
 
+## Gear Settings
+
+<Row gap="0">
+
+![Gear Settings for boots, with the armor tabs on the left](images/armor_settings.png)
+
+<Column gap="0">
+
+Wear your armor and press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** to open **Gear Settings**.
+
+* **Tabs on the left:** your helmet, chestplate, leggings, boots, and the [shield](shield.md) in your offhand. Click one to see its perks and cards.
+* A **faded** tab can't be opened: that slot is empty, or the piece has no perks. Point at it to see which.
+  Armor without perks can be opened once it has an upgrade card that can be switched.
+* You need at least one piece that can be opened, or the key does nothing.
+* **Point** at a perk or card to read what it does. **Click** it to switch it on or off.
+* **Green** is on, **red** is off, **blue** is always on. **Gray** with a padlock is still locked.
+
+You can also hold one piece in your hand and press <KeyBind id="key.toolleveling.tool_settings" />. Then you see only that piece, without tabs.
+Settings are saved on the piece itself.
+
+</Column>
+
+</Row>
+
 ## Helmet perks
 
 | Level | Perk |
@@ -73,7 +97,7 @@ They stop working while the piece is broken.
 
 ### <Color color="#B98CFF">Night Vision</Color>
 
-![Night Vision](icons/night_vision_on.png) Wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" /> to **see in the dark**, and press it again to switch it off. The setting is saved on the helmet.
+![Night Vision](icons/night_vision_on.png) Wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" /> to **see in the dark**, and press it again to switch it off. You can also switch it in Gear Settings. The setting is saved on the helmet.
 
 It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't use up or remove a Night Vision potion.
 
@@ -90,7 +114,7 @@ It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't 
 | 30 | <Color color="#B98CFF">Guardian</Color> |
 | 50 | <Color color="#B98CFF">Last Stand</Color> |
 
-Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the chestplate, or while holding it, to switch these perks and flight on or off.
+You can switch these perks and flight on or off in [Gear Settings](armor.md#gear-settings).
 
 ### <Color color="#B98CFF">Environmental Protection</Color>
 
@@ -153,8 +177,7 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 | 45 | <Color color="#B98CFF">Soft Landing</Color>: -25%, <Color color="#B98CFF">Lightfoot</Color>: +45%, <Color color="#B98CFF">Steady Footing</Color>: -30% |
 | 50 | <Color color="#B98CFF">Windrunner</Color> |
 
-Press <KeyBind id="key.toolleveling.tool_settings" /> with an **empty hand** while you wear the boots, or while holding them, to switch each perk on or off.
-If you also wear a leveling chestplate, the button in the top left corner goes to the boots and back.
+You can switch each perk on or off in [Gear Settings](armor.md#gear-settings).
 
 ### <Color color="#B98CFF">Soft Landing</Color>
 

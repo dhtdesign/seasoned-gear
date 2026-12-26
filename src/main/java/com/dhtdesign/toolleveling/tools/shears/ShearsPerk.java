@@ -105,7 +105,11 @@ public enum ShearsPerk {
 
     /** The same for these shears: fewer while Hedge Trimmer is on Void. */
     public static int maxBlocks(ItemStack shears) {
-        int blocks = maxBlocks(ToolProgression.getLevel(shears));
+        return maxBlocks(shears, ToolProgression.getLevel(shears));
+    }
+
+    private static int maxBlocks(ItemStack shears, int level) {
+        int blocks = maxBlocks(level);
         return HedgeTrimmer.voidsDrops(shears) ? Math.min(blocks, ToolConfig.HEDGE_TRIMMER_VOID_MAX_BLOCKS.get()) : blocks;
     }
 
@@ -134,15 +138,19 @@ public enum ShearsPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        int level = ToolProgression.getLevel(stack);
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(ItemStack stack, int level) {
+        return switch (this) {
             case MASS_SHEARING -> "sneak + right-click shears up to " + maxSheep(level) + " sheep within " + sheepRadius(level) + " blocks";
-            case HEDGE_TRIMMER -> "cuts up to " + maxBlocks(stack) + " connected leaves, vines or plants (hold Vein Miner key)";
+            case HEDGE_TRIMMER -> "cuts up to " + maxBlocks(stack, level) + " connected leaves, vines or plants (hold Vein Miner key)";
             case GENTLE_HARVEST -> "take honeycomb without angering the bees";
             case MASTER_SHEARER -> "+" + extraWoolText() + " wool per sheep";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(stack, ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

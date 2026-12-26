@@ -141,19 +141,23 @@ public enum BrushPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        int level = ToolProgression.getLevel(stack);
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
         double value = value(level);
-        String what = switch (this) {
+        return switch (this) {
             case CAREFUL_EXCAVATION -> ToolProgression.percent(value) + " chance to use no durability";
             case ARCHAEOLOGISTS_EYE -> "outlines suspicious blocks within " + SpearPerk.blocks(value);
             case HIDDEN_RELICS -> ToolProgression.percent(value) + " chance of an additional item";
             case ARTIFACT_HUNTER -> ToolProgression.percent(value) + " better chance of rare artifacts";
             case ANCIENT_DISCOVERY -> ToolProgression.percent(value) + " chance of an exclusive treasure";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
-        return Component.literal(displayName + rank(level) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + rank(ToolProgression.getLevel(stack)) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

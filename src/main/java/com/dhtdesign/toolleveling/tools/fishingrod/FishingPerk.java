@@ -164,11 +164,10 @@ public enum FishingPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        int level = ToolProgression.getLevel(stack);
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(ItemStack stack, int level) {
         double value = value(level);
-        String what = switch (this) {
+        return switch (this) {
             case QUICK_CAST -> "the bobber reaches the water in " + ToolProgression.percent(value) + " less time";
             case BOUNTIFUL_CATCH -> ToolProgression.percent(value) + " chance to catch an additional fish";
             case LURE_MASTER -> "treasure chance x" + SpearPerk.number(Math.round((1 + value) * 100) / 100.0) + " in open water";
@@ -178,8 +177,13 @@ public enum FishingPerk {
             case SHIPWRECK_TREASURE -> ToolProgression.percent(value * specialLootMultiplier(stack))
                     + " chance of an extra item from a shipwreck";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(stack, ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
-        return Component.literal(displayName + rank(level) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + rank(ToolProgression.getLevel(stack)) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

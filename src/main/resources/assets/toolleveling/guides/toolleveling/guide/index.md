@@ -95,7 +95,7 @@ Tools:
 * [Pickaxe](pickaxe.md): <Color color="#B98CFF">Vein Miner</Color>, <Color color="#B98CFF">Prospector</Color>, <Color color="#B98CFF">Motherlode</Color> and more
 * [Axe](axe.md): <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Bark Stripper</Color>, <Color color="#B98CFF">Reforestation</Color> and more
 * [Shovel](shovel.md): <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Vein Miner</Color>
-* [Hoe](hoe.md): area harvest, replant and <Color color="#B98CFF">Green Thumb</Color>
+* [Hoe](hoe.md): harvest, replant, plant and fertilize whole squares
 * [Shears](shears.md): <Color color="#B98CFF">Mass Shearing</Color>, <Color color="#B98CFF">Hedge Trimmer</Color>, <Color color="#B98CFF">Gentle Harvest</Color> and <Color color="#B98CFF">Master Shearer</Color>
 * [Fishing Rod](fishing_rod.md): faster bites, more fish and special treasure
 * [Brush](brush.md): <Color color="#B98CFF">Archaeologist's Eye</Color> and more, rarer finds

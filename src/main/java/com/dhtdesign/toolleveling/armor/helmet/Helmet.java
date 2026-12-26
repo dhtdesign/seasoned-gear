@@ -80,7 +80,7 @@ public class Helmet extends ArmorPiece {
     // ---------- Level 30: Night Vision ----------
 
     /** Unlocked on this helmet and allowed by the config. */
-    private boolean hasNightVision(ItemStack stack) {
+    public boolean hasNightVision(ItemStack stack) {
         return unlocked(stack, ToolConfig.HELMET_NIGHT_VISION_LEVEL.get()) && ToolConfig.NIGHT_VISION_ENABLED.get();
     }
 
@@ -93,20 +93,29 @@ public class Helmet extends ArmorPiece {
 
     /** Called by the Night Vision key (see ToggleNightVisionPayload): turns it on/off on the worn helmet. */
     public static void toggleNightVision(ServerPlayer player) {
-        ItemStack worn = player.getItemBySlot(EquipmentSlot.HEAD);
+        toggleNightVision(player, player.getItemBySlot(EquipmentSlot.HEAD));
+    }
+
+    /** Called from the Tool Settings screen: the helmet in your hand, or the worn one when that hand is empty. */
+    public static void toggleNightVisionSetting(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        toggleNightVision(player, held.isEmpty() ? player.getItemBySlot(EquipmentSlot.HEAD) : held);
+    }
+
+    private static void toggleNightVision(ServerPlayer player, ItemStack helmet) {
         if (!ToolConfig.NIGHT_VISION_ENABLED.get()) {
             player.sendSystemMessage(Component.literal("Helmet Night Vision is turned off on this server.")
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        if (!INSTANCE.hasNightVision(worn)) {
+        if (!INSTANCE.hasNightVision(helmet)) {
             player.sendSystemMessage(Component.literal("Wear a helmet of level " + ToolConfig.HELMET_NIGHT_VISION_LEVEL.get()
                     + " or higher to use Night Vision.").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        ToolProgress progress = ToolProgression.getProgress(worn);
+        ToolProgress progress = ToolProgression.getProgress(helmet);
         boolean nowOff = !progress.abilityOff();
-        worn.set(ModComponents.TOOL_PROGRESS.get(), progress.withAbilityOff(nowOff));
+        helmet.set(ModComponents.TOOL_PROGRESS.get(), progress.withAbilityOff(nowOff));
         player.sendSystemMessage(Component.literal("Night Vision: " + (nowOff ? "OFF" : "ON"))
                 .withStyle(nowOff ? ChatFormatting.RED : ChatFormatting.GREEN), true);
     }
@@ -139,6 +148,16 @@ public class Helmet extends ArmorPiece {
     }
 
     // ---------- Texts ----------
+
+    /** Night Vision is not here: it has a switch. */
+    @Override
+    public List<PassivePerk> passivePerks() {
+        return List.of(
+                new PassivePerk("Longer Breath", "helmet_breath", ToolConfig.HELMET_BREATH_LEVEL.get(), ToolConfig.HELMET_BREATH_BONUS.get() > 0,
+                        "your breath lasts " + ToolProgression.percent(ToolConfig.HELMET_BREATH_BONUS.get()) + " longer underwater"),
+                new PassivePerk("Clear Sight", "clear_sight", ToolConfig.HELMET_IMMUNITY_LEVEL.get(), ToolConfig.HELMET_IMMUNITY_ENABLED.get(),
+                        "immune to Blindness and Darkness"));
+    }
 
     @Override
     public void addPerkIcons(ItemStack stack, BiConsumer<String, String> icons) {

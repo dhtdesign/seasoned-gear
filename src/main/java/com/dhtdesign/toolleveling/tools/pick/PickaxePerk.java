@@ -126,16 +126,21 @@ public enum PickaxePerk {
         return valueText(ToolProgression.getLevel(stack));
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        String value = valueText(ToolProgression.getLevel(stack));
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        String value = valueText(level);
+        return switch (this) {
             case STONE_SAVER -> value + " chance to use no durability on natural stone";
             case PROSPECTOR -> "press the Prospecting key to detect ores within " + value + " blocks";
             case MINERAL_RECOVERY -> value + " chance of a mineral from natural stone (Overworld)";
             case DEEP_MINER -> value + " less mining slowdown underwater and in the air";
             case MOTHERLODE -> value + " chance of treasure from natural deepslate at Y " + ToolConfig.MOTHERLODE_MAX_Y.get() + " or lower";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

@@ -108,10 +108,9 @@ public enum SwordPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        int level = ToolProgression.getLevel(stack);
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        return switch (this) {
             case WIDE_SWEEP -> "sweep attacks reach " + SpearPerk.blocks(extraSweep(level)) + " further";
             case EXECUTIONER -> "+" + ToolProgression.percent(executionerDamage(level)) + " damage to enemies below "
                     + ToolProgression.percent(ToolConfig.EXECUTIONER_HEALTH.get()) + " health";
@@ -121,6 +120,11 @@ public enum SwordPerk {
             case FINISHING_BLOW -> "killing a hostile mob with a fully charged attack recharges the sword at once";
             case LIFESTEAL -> "heals " + ToolProgression.percent(ToolConfig.SWORD_LIFESTEAL.get()) + " of damage dealt";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

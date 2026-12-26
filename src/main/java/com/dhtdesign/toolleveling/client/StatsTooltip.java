@@ -11,6 +11,7 @@ import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingEvents;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.hoe.HoePerk;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
@@ -323,10 +324,18 @@ public class StatsTooltip {
         }
         ArmorPiece piece = ArmorPiece.of(stack);
         if (piece != null) piece.addPerkIcons(stack, (name, text) -> stats.add(new Stat(icon(name), "")));
-        if (ToolProgression.harvestSize(stack) > 1) stats.add(new Stat(icon("harvest"), ""));
+        // Hoe perks, in the order they unlock.
+        if (ToolProgression.hasAreaHarvest(stack)) {
+            stats.add(new Stat(icon(ToolProgression.areaHarvestActive(stack) ? "harvest_on" : "harvest_off"), ""));
+        }
+        addHoePerk(stats, stack, HoePerk.MASS_PLANTING);
+        addHoePerk(stats, stack, HoePerk.SEED_SAVER);
         if (ToolProgression.hasGreenThumb(stack)) {
             stats.add(new Stat(icon("green_thumb"), ""));
         }
+        addHoePerk(stats, stack, HoePerk.SOIL_KEEPER);
+        addHoePerk(stats, stack, HoePerk.CULTIVATOR);
+        addHoePerk(stats, stack, HoePerk.BOUNTIFUL_HARVEST);
     }
 
     private static void addPickaxePerk(List<Stat> stats, ItemStack stack, PickaxePerk perk) {
@@ -334,6 +343,10 @@ public class StatsTooltip {
     }
 
     private static void addAxePerk(List<Stat> stats, ItemStack stack, AxePerk perk) {
+        if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
+    }
+
+    private static void addHoePerk(List<Stat> stats, ItemStack stack, HoePerk perk) {
         if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
     }
 

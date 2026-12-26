@@ -121,10 +121,10 @@ public enum TridentPerk {
         return (this == SWIFT_RETURN ? "-" : "+") + number;
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        String number = ToolProgression.percent(value(ToolProgression.getLevel(stack)));
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        String number = ToolProgression.percent(value(level));
+        return switch (this) {
             case TIDAL_THRUST -> "+" + number + " swimming speed";
             case STORM_CHANNEL -> "+" + number + " damage while rain falls on you";
             case SWIFT_RETURN -> "returns in " + number + " less time";
@@ -133,6 +133,11 @@ public enum TridentPerk {
             case RIPTIDE_MASTERY -> "+" + number + " Riptide power, " + ToolProgression.percent(ToolConfig.RIPTIDE_MASTERY_DURABILITY_SAVING.get())
                     + " chance to use no durability";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         String missing = missing(stack);
         if (!missing.isEmpty()) what += " (" + missing + ")";
         return Component.literal(displayName + ": " + what)

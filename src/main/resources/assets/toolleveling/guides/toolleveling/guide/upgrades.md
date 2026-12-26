@@ -114,7 +114,7 @@ Everything a furnace can smelt works, also items from other mods.
 * Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color> and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the <Color color="#FFAA00">Magnet Card</Color> pulls the smelted items.
 * You also get the experience a furnace would have given for natural ores, sand, clay and other shovel blocks. Stone and blocks a player placed give none. The tool earns the same XP as without the card.
 * **Stone and deepslate cost 1 extra durability for every 5 blocks**, because they drop as themselves, like with Silk Touch. **Sand that becomes glass** costs the same. Unbreaking and <Color color="#B98CFF">Stone Saver</Color> don't reduce that. Ores, clay and everything else cost nothing extra.
-* **Silk Touch** wins: while it is active, nothing is smelted.
+* **Silk Touch** wins: while it is active, nothing is smelted, and Tool Settings shows the card in gray as "Not in use". Switch Silk Touch off or swap to Fortune there to smelt again.
 * Only blocks the tool is made for: a log broken with a pickaxe stays a log.
 
 **<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">if you need stone, use Silk Touch or pay the extra durability. Glass costs extra too. Use</Color> <Color color="#FFAA00">Auto Smelt</Color> <Color color="#55FF55">sparingly, and switch it off when you only want to dig.</Color>
@@ -174,7 +174,7 @@ Fits any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident. It 
 
 **Tools and melee weapons** pull their drops and experience orbs to you, right through walls:
 
-* It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear. Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 and 5x5 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Harvest</Color> count too.
+* It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear. Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 and 5x5 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Area Harvest</Color> count too.
 * Each item is pulled for up to 5 seconds, from up to 16 blocks away. Drops of blocks you broke farther away, like the end of a long tunnel, still come to you.
 * With a full inventory they still fly to you and stay at your feet. Make room and you pick them up.
 * The pull stops when you put the tool away, switch <Color color="#FFAA00">Magnet</Color> off, or the tool breaks. The items stay on the ground.
@@ -203,7 +203,7 @@ Lets you fly like in creative mode: **double-tap jump** to start and stop, jump 
 The chestplate needs the **<Color color="#FFAA00">Elytra Flight Card</Color>** first. This card upgrades it, so both share one tooltip icon.
 
 Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand. **<Color color="#FFAA00">Elytra Flight</Color>** switches all flying on or off,
-and the **Mode** row below it switches between elytra and creative flight.
+and the **Mode** box below it switches between elytra and creative flight.
 
 * Creative flight costs no durability, and you take no fall damage while it is switched on.
 * Switching it off, taking the chestplate off or letting it break in the air makes you fall.
@@ -222,7 +222,7 @@ The core takes a **heavy core** (from ominous vaults in Trial Chambers), 2 **net
 <RecipeFor id="toolleveling:step_assist_card" />
 
 Walk straight up full blocks without jumping, right away and at any boots level. The recipe needs a **rabbit's foot**, a rare drop from rabbits
-(Looting helps). Wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" /> to switch it on or off. The setting is saved on the boots. Broken boots lose it until repaired.
+(Looting helps). Wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" /> to switch it on or off, or do it in [Gear Settings](armor.md#gear-settings). The setting is saved on the boots. Broken boots lose it until repaired.
 
 ## <Color color="#FFAA00">Sniper Card</Color> (crossbows)
 

@@ -28,6 +28,9 @@ Shields level up too. They have no tiers and can't be upgraded: they just level 
 At **level 30** the shield unlocks <Color color="#B98CFF">Thorns</Color>: every attack you block sends 25% of the blocked damage back to the
 attacker. A blocked arrow hurts the one who shot it.
 
+To see its perk and cards, press <KeyBind id="key.toolleveling.tool_settings" /> with the shield in your main hand.
+With the shield in your offhand and an empty main hand, it has its own tab next to your armor. See [Gear Settings](armor.md#gear-settings).
+
 ## With enchantments
 
 Shields can only get Unbreaking and Mending as useful enchantments:

@@ -93,7 +93,7 @@ At the top level, hold the item in your main hand and the material in your offha
 | [Pickaxe](#pickaxe) | Items dropped by ores, natural stone | +25% durability | +20% mining speed | Stone Saver (5), Vein Miner (5), Prospector (15), Mineral Recovery (30), Deep Miner (40), Motherlode (50) |
 | [Axe](#axe) | Natural logs | +25% durability | +20% mining speed | Timber Saver (5), Bark Stripper (10), Seed Collector (20), Lumberjack (30), Reforestation (40), Timber Master (50) |
 | [Shovel](#shovel) | Natural blocks | +25% durability | +20% mining speed | Column Clearer (30), Vein Miner (50) |
-| [Hoe](#hoe) | Ripe crops | +25% durability | None | Area harvest (5), Green Thumb (25) |
+| [Hoe](#hoe) | Ripe crops | +25% durability | None | Area Harvest (4), Mass Planting (6), Seed Saver (10), Green Thumb (25), Soil Keeper (30), Cultivator (40), Bountiful Harvest (50) |
 | [Fishing rod](#fishing-rod) | Catches | +50% durability | +20% bite speed, +1 luck | Quick Cast (5), Bountiful Catch (10), Lure Master (20), Deep Angler (30), Treasure Sense (40), Shipwreck Treasure (50) |
 | [Shears](#shears) | Wool, honeycomb, natural leaves, vines, cobwebs | +50% durability | +20% cutting speed | Mass Shearing (10), Hedge Trimmer (10), Gentle Harvest (30), Master Shearer (50) |
 | [Brush](#brush) | Suspicious blocks | +50% durability | +20% brushing speed | Careful Excavation (10), Archaeologist's Eye (20), Hidden Relics (30), Artifact Hunter (40), Ancient Discovery (50) |
@@ -154,7 +154,7 @@ At level 50 it works on every block a pickaxe is made for. Hold **Sneak** and sc
 
 **Speed limit:** a block takes at least 0.1 seconds. Only normal stone can break instantly, with a level 50 pickaxe while you have Haste.
 
-**Silk Touch and Fortune on one pickaxe:** in an anvil, combine a pickaxe that has one of them with an enchanted book of the other (5 levels). Only one is active at a time, and you swap them in Tool Settings.
+**Silk Touch and Fortune on one pickaxe:** in an anvil, combine a pickaxe that has one of them with an enchanted book of the other (5 levels). Only one is active at a time, and you swap them in Tool Settings. With only Silk Touch, you can switch it off and on there. While it is off, the enchanting table offers nothing for that pickaxe.
 
 ### Axe
 
@@ -197,17 +197,34 @@ If a maxed axe is ready to upgrade and you hold the material, sneak + right-clic
 
 **XP:** 1 per ripe crop, harvested with right-click or broken by hand.
 
-**Harvest:** right-click a crop to harvest the ripe ones and plant them again.
+**Area Harvest:** right-click a crop to harvest the ripe ones. The soil stays empty until the hoe has Mass Planting.
 
-| Level | 0 | 5 | 10 | 15 |
-|---|---|---|---|---|
-| Area | 1 crop | 3x3 | 5x5 | 9x9 |
+| Level | 0 | 4 | 8 | 20 | 30 |
+|---|---|---|---|---|---|
+| Area | 1 crop | 3x3 | 5x5 | 9x9 | 11x11 |
 
 - Works on wheat, carrots, potatoes, beetroots, nether wart and most crops from other mods.
-- Replanting takes 1 seed or crop from the drops, or from your inventory if the drops have none.
 - One right-click costs 1 durability for the whole area. Fortune works on every crop.
+- Switched off in Tool Settings, it harvests only the crop you click.
+
+**Mass Planting** (from level 6):
+
+- **Replanting:** every crop you harvest with right-click is planted again, over the whole harvested area. That takes 1 seed or crop from the drops, or from your inventory if the drops have none.
+- **Planting:** sneak + right-click farmland with seeds in your offhand to plant a square. It uses 1 seed per crop, from your offhand first and then the same seeds from your inventory. One click costs 1 durability and gives no XP.
+
+| Level | 6 | 10 | 25 | 35 |
+|---|---|---|---|---|
+| Area | 3x3 | 5x5 | 9x9 | 11x11 |
+
+**Seed Saver** (levels 10, 20, 30, 40, 50): each crop harvested with right-click has a 5, 10, 15, 20 or 25% chance to be replanted without using a seed. Mass Planting does the replanting, so with that switched off it does nothing.
 
 **Green Thumb** (level 25): each ripe crop you harvest has a 5% chance to make a random growing crop within 3 blocks grow by one stage.
+
+**Soil Keeper** (levels 30, 40, 50): while you hold the hoe in either hand, you have a 50, 75 or 100% chance not to trample farmland. Other players and mobs still do.
+
+**Cultivator** (levels 40, 45, 50): sneak + right-click a growing crop with bone meal in your offhand to fertilize a 3x3, 5x5 or 7x7. It uses 1 bone meal per crop from your offhand, skips ripe crops and nether wart, costs 1 durability per click and gives no XP.
+
+**Bountiful Harvest** (level 50): each ripe crop has a 10% chance to drop one more, not raised by Fortune. That is about 12 more in a full 11x11.
 
 Hoes get no mining speed. Their harvest area grows instead.
 
@@ -433,7 +450,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **Magnet** on tools and melee weapons pulls the drops and experience orbs of blocks you break, mobs you kill and animals you shear, through walls. Each item is pulled for up to 5 seconds from up to 16 blocks away. Drops of blocks farther away, such as the end of a Vein Miner tunnel, still come to you. With a full inventory they stay at your feet. The pull stops when you put the tool away, switch Magnet off or the tool breaks.
 - **Magnet** on bows, crossbows and thrown tridents puts loot and XP straight into your inventory, from any distance, even if you switched items before the arrow hit. What doesn't fit drops at your feet.
 - **Elytra Flight** costs the chestplate 1 durability per second while gliding, and stops just before a leveling chestplate breaks.
-- **Creative Flight** costs no durability, and there is no fall damage while it is on. Tool Settings switches between elytra and creative mode.
+- **Creative Flight** costs no durability, and there is no fall damage while it is on. Gear Settings switches between elytra and creative mode.
 - **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. **Scroll** while zoomed in to change the zoom (1.5x to 10x); the last one is remembered. You stay zoomed in until you let go of right-click, and only then can you load again. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
 - **Soulbound** isn't used up when you die. Curse of Vanishing still destroys the item.
 
@@ -581,7 +598,7 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 |---|---|
 | **Sneak** (hold) | Vein Miner, Hedge Trimmer, Bark Stripper and Mass Shearing |
 | **Sneak + scroll** (level 50 pickaxe or shovel) | Next or previous Vein Miner shape |
-| **V** | Opens Tool Settings for the item in your hand. With an empty hand: for the chestplate or boots you wear |
+| **V** | Opens Tool Settings for the item in your hand. With an empty hand, Gear Settings: for the armor you wear and the shield in your offhand |
 | **R** (hold) | Opens the Tool Belt menu |
 | **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
 | **B** | Switches Night Vision on or off on the helmet you wear |
@@ -598,14 +615,18 @@ You can change V, R, Z, B, H, N, Left Alt and the quiver key in Options > Contro
 
 ## Tool Settings
 
-Press **V** to open it. Click a name or its icon to switch it: a colored icon is on, a gray one is off. A padlock means it isn't unlocked yet, and pointing at it shows how to get it. The settings are saved on the item. Perks that are not in the table below, such as Stone Saver, are always active once unlocked.
+Press **V** to open it. It works for every item that has perks, and for other leveling items with an upgrade card that can be switched. The left side shows all perks in the order they unlock, the right side the upgrade cards. Point at a box to read what it does, and click it to switch it. The settings are saved on the item.
+
+- **Green:** on. **Red:** off.
+- **Blue:** always on, it has no switch.
+- **Gray:** locked (with a padlock), or not in use, such as Swift Return without Loyalty. Pointing at it shows what it needs.
 
 | Item | What you can switch |
 |---|---|
 | Pickaxe | Prospector, Vein Miner, Mineral Recovery, Motherlode, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
 | Axe | Bark Stripper, Lumberjack, Reforestation, Void Filter, Magnet |
 | Shovel | Column Clearer, Vein Miner, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
-| Hoe | 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
+| Hoe | Area Harvest, Mass Planting, Cultivator, Bountiful Harvest, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
 | Fishing rod | Deep Angler, Void Filter |
 | Shears | Mass Shearing, Hedge Trimmer, Gentle Harvest, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
 | Brush | Archaeologist's Eye |
@@ -615,9 +636,11 @@ Press **V** to open it. Click a name or its icon to switch it: a colored icon is
 | Bow | Hunter's Mark, Ricochet, Void Filter, Magnet |
 | Crossbow | Void Filter, Magnet. With both on it: Sniper / Multishot |
 | Chestplate | All three perks, Elytra Flight, Creative Flight |
-| Boots | All five perks |
+| Boots | All five perks, Step Assist |
+| Helmet | Night Vision |
+| Leggings, shield | Nothing, the window only shows their perks |
 
-If you wear both a leveling chestplate and leveling boots, the button in the top left corner switches between them.
+For armor and shields the window is called Gear Settings. With an empty hand, the tabs on the left of it go through the armor you wear and the shield in your offhand. All five tabs are always there; the ones for empty slots and for gear without perks are faded and say so when you point at them.
 
 ## Tooltips
 
@@ -676,7 +699,7 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Pickaxe | `stoneSaverEnabled`, `prospectorEnabled`, `veinMinerEnabled`, `mineralRecoveryEnabled`, `deepMinerEnabled`, `motherlodeEnabled` |
 | Shovel | `columnClearerEnabled` |
 | Axe | `timberSaverEnabled`, `barkStripperEnabled`, `seedCollectorEnabled`, `lumberjackEnabled`, `reforestationEnabled`, `timberMasterEnabled` |
-| Hoe | `hoeHarvestEnabled`, `greenThumbEnabled` |
+| Hoe | `hoeHarvestEnabled`, `seedSaverEnabled`, `massPlantingEnabled`, `greenThumbEnabled`, `soilKeeperEnabled`, `cultivatorEnabled`, `bountifulHarvestEnabled` |
 | Fishing rod | `quickCastEnabled`, `bountifulCatchEnabled`, `lureMasterEnabled`, `deepAnglerEnabled`, `treasureSenseEnabled` |
 | Shears | `massShearingEnabled`, `hedgeTrimmerEnabled`, `gentleHarvestEnabled`, `masterShearerEnabled` |
 | Brush | `carefulExcavationEnabled`, `archaeologistsEyeEnabled`, `hiddenRelicsEnabled`, `artifactHunterEnabled`, `ancientDiscoveryEnabled` |
@@ -870,7 +893,9 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `fishingrod/FishingBobber.java` | The bobber: faster bites, Quick Cast, Deep Angler's depth |
 | `fishingrod/LureMasterLoot.java` | Lure Master: the bigger treasure chance |
 | `fishingrod/SpecialFishingLoot.java` | Loads the Treasure Sense loot sources |
-| `hoe/HoeEvents.java` | Hoe right-click harvest, replanting and Green Thumb |
+| `hoe/HoeEvents.java` | Hoe right-click harvest, replanting, Seed Saver, Green Thumb and Bountiful Harvest |
+| `hoe/HoePerk.java` | The five newer hoe perks: unlock levels, switches, texts |
+| `hoe/FieldWork.java` | What Mass Planting, Cultivator and Soil Keeper do |
 | `pick/PickaxePerk.java` | The five newer pickaxe perks: unlock levels, switches, texts |
 | `pick/MiningPerks.java` | What Stone Saver, Mineral Recovery, Deep Miner and Motherlode do |
 | `pick/Prospector.java` | Prospector: the scan, its cooldown and message |

@@ -126,6 +126,7 @@ public class ToolEvents {
             // Hoe: XP for ripe crops only, broken by hand or with the right-click harvest (see HoeEvents).
             if (HoeEvents.isRipeCrop(state)) {
                 addPartialXp(player, held, ToolConfig.HOE_XP_PER_CROP.get());
+                HoeEvents.bountifulHarvest(player, held, event);
                 // Broken by hand. (The right-click harvest does this itself, once everything is replanted.)
                 if (!chaining) HoeEvents.greenThumb(level, held, List.of(event.getPos()));
             }

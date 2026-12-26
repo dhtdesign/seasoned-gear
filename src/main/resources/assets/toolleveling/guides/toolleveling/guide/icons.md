@@ -13,9 +13,9 @@ Only stats, such as attack damage, have a number next to them. Hold **Ctrl** ove
 ## Colored or gray
 
 Perks and cards you can switch have two versions: **colored = on, gray = off**.
-Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them (chestplates and boots: wear them and press it with an empty hand. <Color color="#B98CFF">Night Vision</Color>: wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" />. <Color color="#FFAA00">Step Assist</Color>: wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" />). In that screen, a gray icon with a padlock is still locked.
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them. For armor, wear it and press the key with an empty hand. <Color color="#B98CFF">Night Vision</Color> and <Color color="#FFAA00">Step Assist</Color> also have their own keys: <KeyBind id="key.toolleveling.toggle_night_vision" /> and <KeyBind id="key.toolleveling.toggle_step_assist" />. In that screen, a gray icon with a padlock is still locked.
 
-Perks and cards with only one icon in these tables have no switch: they are always active.
+Perks and cards with only one icon in these tables have no switch: they are always active, and blue in Tool Settings.
 
 ## Weapons and tools
 
@@ -106,8 +106,13 @@ These appear once the tool has unlocked the perk.
 | ![Reforestation on](icons/reforestation_on.png) ![Reforestation off](icons/reforestation_off.png) | **<Color color="#B98CFF">Reforestation</Color>**: replants felled trees. See [Axe](axe.md). |
 | ![Timber Master](icons/timber_master_on.png) | **<Color color="#B98CFF">Timber Master</Color>**: a chance of one more log. See [Axe](axe.md). |
 | ![Column Clearer on](icons/column_clearer_on.png) ![Column Clearer off](icons/column_clearer_off.png) | **<Color color="#B98CFF">Column Clearer</Color>**: brings down sand and gravel columns. See [Shovel](shovel.md). |
-| ![Harvest](icons/harvest.png) | **<Color color="#B98CFF">Harvest</Color>**: one right-click harvests and replants an area. See [Hoe](hoe.md). |
+| ![Area Harvest on](icons/harvest_on.png) ![Area Harvest off](icons/harvest_off.png) | **<Color color="#B98CFF">Area Harvest</Color>**: one right-click harvests an area. See [Hoe](hoe.md). |
+| ![Mass Planting on](icons/mass_planting_on.png) ![Mass Planting off](icons/mass_planting_off.png) | **<Color color="#B98CFF">Mass Planting</Color>**: replants what you harvest, and plants a whole square of seeds. See [Hoe](hoe.md). |
+| ![Seed Saver](icons/seed_saver_on.png) | **<Color color="#B98CFF">Seed Saver</Color>**: a chance to replant a crop without a seed. See [Hoe](hoe.md). |
 | ![Green Thumb](icons/green_thumb.png) | **<Color color="#B98CFF">Green Thumb</Color>**: a chance for each harvested crop to make a nearby crop grow. See [Hoe](hoe.md). |
+| ![Soil Keeper](icons/soil_keeper_on.png) | **<Color color="#B98CFF">Soil Keeper</Color>**: a chance that you don't trample farmland. See [Hoe](hoe.md). |
+| ![Cultivator on](icons/cultivator_on.png) ![Cultivator off](icons/cultivator_off.png) | **<Color color="#B98CFF">Cultivator</Color>**: bone meals a whole square of crops. See [Hoe](hoe.md). |
+| ![Bountiful Harvest on](icons/bountiful_harvest_on.png) ![Bountiful Harvest off](icons/bountiful_harvest_off.png) | **<Color color="#B98CFF">Bountiful Harvest</Color>**: a chance of one more crop. See [Hoe](hoe.md). |
 | ![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) | **<Color color="#B98CFF">Mass Shearing</Color>**: shears several sheep at once. See [Shears](shears.md). |
 | ![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) | **<Color color="#B98CFF">Hedge Trimmer</Color>**: cuts connected leaves, vines, cobwebs or small plants at once. See [Shears](shears.md). |
 | ![Gentle Harvest on](icons/gentle_harvest_on.png) ![Gentle Harvest off](icons/gentle_harvest_off.png) | **<Color color="#B98CFF">Gentle Harvest</Color>**: honeycomb without angry bees. See [Shears](shears.md). |

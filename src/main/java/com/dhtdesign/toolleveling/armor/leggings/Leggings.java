@@ -162,6 +162,17 @@ public class Leggings extends ArmorPiece {
     // ---------- Texts ----------
 
     @Override
+    public List<PassivePerk> passivePerks() {
+        return List.of(
+                new PassivePerk("Light Sprint", "sprint_hunger", ToolConfig.LEGGINGS_SPRINT_LEVEL.get(), ToolConfig.LEGGINGS_SPRINT_SAVING.get() > 0,
+                        "sprinting costs " + ToolProgression.percent(ToolConfig.LEGGINGS_SPRINT_SAVING.get()) + " less hunger"),
+                new PassivePerk("Swift Stride", "leggings_speed", ToolConfig.LEGGINGS_SPEED_LEVEL.get(), ToolConfig.LEGGINGS_SPEED_BONUS.get() > 0,
+                        "+" + ToolProgression.percent(ToolConfig.LEGGINGS_SPEED_BONUS.get()) + " movement speed"),
+                new PassivePerk("Unhindered", "slowdown", ToolConfig.LEGGINGS_SLOWDOWN_LEVEL.get(), ToolConfig.LEGGINGS_SLOWDOWN_REDUCTION.get() > 0,
+                        "cobwebs, soul sand and similar blocks slow you " + ToolProgression.percent(ToolConfig.LEGGINGS_SLOWDOWN_REDUCTION.get()) + " less"));
+    }
+
+    @Override
     public void addPerkIcons(ItemStack stack, BiConsumer<String, String> icons) {
         if (ToolConfig.LEGGINGS_SPRINT_SAVING.get() > 0 && unlocked(stack, ToolConfig.LEGGINGS_SPRINT_LEVEL.get())) {
             icons.accept("sprint_hunger", "-" + ToolProgression.percent(ToolConfig.LEGGINGS_SPRINT_SAVING.get()));

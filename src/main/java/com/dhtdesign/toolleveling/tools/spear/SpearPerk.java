@@ -132,15 +132,19 @@ public enum SpearPerk {
         };
     }
 
-    /** The Ctrl line in the tooltip. */
-    public Component tooltipLine(ItemStack stack) {
-        int level = ToolProgression.getLevel(stack);
-        String what = switch (this) {
+    /** What it does at a level, with its numbers. For the Ctrl line, and for the hover text in Tool Settings. */
+    public String description(int level) {
+        return switch (this) {
             case EXTENDED_REACH -> "+" + blocks(extraReach(level)) + " reach for stabs and charges";
             case IMPALE -> "stabs drive on to enemies behind your target, up to " + maxTargets(level) + " in a row";
             case ARMOR_PIERCER -> "ignores " + ToolProgression.percent(armorIgnored(level)) + " of the enemy's armor protection";
             case RELENTLESS_CHARGE -> "a kill during a charge restarts it at full power";
         };
+    }
+
+    /** The Ctrl line in the tooltip. */
+    public Component tooltipLine(ItemStack stack) {
+        String what = description(ToolProgression.getLevel(stack));
         boolean on = isOn(stack);
         return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);

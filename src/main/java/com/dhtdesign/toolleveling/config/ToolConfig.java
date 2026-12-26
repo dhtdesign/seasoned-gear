@@ -456,20 +456,20 @@ public class ToolConfig {
 
     // ---------------- Hoe ----------------
 
-    static { BUILDER.comment("Hoes: right-click a crop to harvest and replant the ripe crops around it.").push("hoe"); }
+    static { BUILDER.comment("Hoes: right-click a crop to harvest the ripe crops around it, and the perks that come with levels.").push("hoe"); }
 
     public static final ModConfigSpec.DoubleValue HOE_XP_PER_CROP = BUILDER
             .comment("XP for each ripe crop harvested with a hoe, by right-click or by breaking it. Unripe crops give none.",
                     "Parts are rounded by chance: 0.5 = every other crop on average.")
             .defineInRange("hoeXpPerCrop", 1.0, 0.0, 100.0);
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> HOE_HARVEST_LEVELS = BUILDER
-            .comment("Hoe levels that make the harvested square bigger. Pairs with hoeHarvestSizes. Below the first one only the clicked crop is harvested.")
-            .defineList("hoeHarvestLevels", List.of(5, 10, 15), () -> 5, o -> o instanceof Number);
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> AREA_HARVEST_LEVELS = BUILDER
+            .comment("Area Harvest: hoe levels that make the harvested square bigger. Pairs with areaHarvestSizes. Below the first one only the clicked crop is harvested.")
+            .defineList("areaHarvestLevels", List.of(4, 8, 20, 30), () -> 4, o -> o instanceof Number);
 
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> HOE_HARVEST_SIZES = BUILDER
-            .comment("Width of the harvested square at each of those levels: 3 = 3x3, 5 = 5x5, 9 = 9x9. Use odd numbers, 15 at most.")
-            .defineList("hoeHarvestSizes", List.of(3, 5, 9), () -> 3, o -> o instanceof Number);
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> AREA_HARVEST_SIZES = BUILDER
+            .comment("Width of the harvested square at each of those levels: 3 = 3x3, 11 = 11x11. Use odd numbers, 15 at most.")
+            .defineList("areaHarvestSizes", List.of(3, 5, 9, 11), () -> 3, o -> o instanceof Number);
 
     public static final ModConfigSpec.IntValue HOE_HARVEST_DURABILITY = BUILDER
             .comment("Durability one right-click harvest costs, however many crops it harvests. Unbreaking helps. 0 = free.")
@@ -481,7 +481,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.DoubleValue GREEN_THUMB_CHANCE = BUILDER
             .comment("Green Thumb: chance for each ripe crop you harvest to make one nearby crop grow. 0.05 = 5%,",
-                    "so a full 9x9 harvest (81 crops) makes about 4 crops grow.")
+                    "so a full 11x11 harvest (121 crops) makes about 6 crops grow.")
             .defineInRange("greenThumbChance", 0.05, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue GREEN_THUMB_RADIUS = BUILDER
@@ -491,6 +491,54 @@ public class ToolConfig {
     public static final ModConfigSpec.IntValue GREEN_THUMB_STAGES = BUILDER
             .comment("Green Thumb: growth stages it adds. Wheat, carrots and potatoes need 7 stages to ripen, beetroots and nether wart 3.")
             .defineInRange("greenThumbStages", 1, 1, 7);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> SEED_SAVER_LEVELS = BUILDER
+            .comment("Seed Saver: hoe levels at which a harvested crop is more often replanted without using a seed. The first one unlocks it. Only does something while Mass Planting replants.")
+            .defineList("seedSaverLevels", List.of(10, 20, 30, 40, 50), () -> 10, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> SEED_SAVER_CHANCE = BUILDER
+            .comment("Chance per harvested crop, from each level above. Same order as seedSaverLevels. 0.25 = 25%.")
+            .defineList("seedSaverChance", List.of(0.05, 0.10, 0.15, 0.20, 0.25), () -> 0.05, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MASS_PLANTING_LEVELS = BUILDER
+            .comment("Mass Planting: hoe levels at which sneak + right-click with seeds in the offhand plants a bigger square. The first one unlocks it, and from then on harvested crops are replanted too.")
+            .defineList("massPlantingAreaLevels", List.of(6, 10, 25, 35), () -> 6, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MASS_PLANTING_SIZES = BUILDER
+            .comment("Width of the planted square at each of those levels: 3 = 3x3, 11 = 11x11. Use odd numbers, 15 at most.")
+            .defineList("massPlantingSizes", List.of(3, 5, 9, 11), () -> 3, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue MASS_PLANTING_DURABILITY = BUILDER
+            .comment("Durability one Mass Planting click costs, however many crops it plants. Unbreaking helps. 0 = free.")
+            .defineInRange("massPlantingDurability", 1, 0, 1000);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> SOIL_KEEPER_LEVELS = BUILDER
+            .comment("Soil Keeper: hoe levels at which the player holding the hoe tramples farmland less often. The first one unlocks it.")
+            .defineList("soilKeeperLevels", List.of(30, 40, 50), () -> 30, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Double>> SOIL_KEEPER_CHANCE = BUILDER
+            .comment("Chance that farmland is not trampled, from each level above. Same order as soilKeeperLevels. 1.0 = never trampled.")
+            .defineList("soilKeeperChance", List.of(0.50, 0.75, 1.0), () -> 0.50, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> CULTIVATOR_LEVELS = BUILDER
+            .comment("Cultivator: hoe levels at which sneak + right-click with bone meal in the offhand fertilizes a bigger square. The first one unlocks it.")
+            .defineList("cultivatorLevels", List.of(40, 45, 50), () -> 40, o -> o instanceof Number);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> CULTIVATOR_SIZES = BUILDER
+            .comment("Width of the fertilized square at each of those levels: 3 = 3x3, 7 = 7x7. Use odd numbers, 15 at most.")
+            .defineList("cultivatorSizes", List.of(3, 5, 7), () -> 3, o -> o instanceof Number);
+
+    public static final ModConfigSpec.IntValue CULTIVATOR_DURABILITY = BUILDER
+            .comment("Durability one Cultivator click costs, however many crops it fertilizes. Unbreaking helps. 0 = free.")
+            .defineInRange("cultivatorDurability", 1, 0, 1000);
+
+    public static final ModConfigSpec.IntValue BOUNTIFUL_HARVEST_LEVEL = BUILDER
+            .comment("Hoe level that unlocks Bountiful Harvest: ripe crops sometimes drop one more.")
+            .defineInRange("bountifulHarvestLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue BOUNTIFUL_HARVEST_CHANCE = BUILDER
+            .comment("Bountiful Harvest: chance per ripe crop. 0.10 = 10%, so a full 11x11 harvest (121 crops) gives about 12 more. Fortune doesn't raise it.")
+            .defineInRange("bountifulHarvestChance", 0.10, 0.0, 1.0);
 
     static { BUILDER.pop(); }
 
@@ -1740,6 +1788,26 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue GREEN_THUMB_ENABLED = BUILDER
             .comment("Hoe Green Thumb (level 25+). false = harvesting never makes other crops grow.")
             .define("greenThumbEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue SEED_SAVER_ENABLED = BUILDER
+            .comment("Hoe Seed Saver (level 10+). false = replanting always uses a seed.")
+            .define("seedSaverEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue MASS_PLANTING_ENABLED = BUILDER
+            .comment("Hoe Mass Planting (level 6+). false = seeds are only planted one at a time, and harvested crops are not replanted.")
+            .define("massPlantingEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue SOIL_KEEPER_ENABLED = BUILDER
+            .comment("Hoe Soil Keeper (level 30+). false = holding a hoe never stops trampling.")
+            .define("soilKeeperEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue CULTIVATOR_ENABLED = BUILDER
+            .comment("Hoe Cultivator (level 40+). false = bone meal only works on one crop at a time.")
+            .define("cultivatorEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue BOUNTIFUL_HARVEST_ENABLED = BUILDER
+            .comment("Hoe Bountiful Harvest (level 50). false = never an additional crop.")
+            .define("bountifulHarvestEnabled", true);
 
     public static final ModConfigSpec.BooleanValue MASS_SHEARING_ENABLED = BUILDER
             .comment("Shears Mass Shearing (level 10+). false = shears only shear one sheep at a time.")

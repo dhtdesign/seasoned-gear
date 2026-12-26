@@ -75,7 +75,9 @@ At **level 50** the shovel unlocks <Color color="#B98CFF">Vein Miner</Color>, th
 
 Enchant the shovel with one of them, then put it in an anvil with an enchanted book of the other (5 levels). Other enchantments on that book that fit are added too, for their normal price.
 The shovel now holds both. Only one works at a time: switch between them in Tool Settings.
-The tooltip shows the one that is switched out. Until the shovel has both, Enchant shows a padlock.
+The tooltip shows the one that is switched out. Until the shovel has one of them, Enchant shows a padlock.
+
+With **only Silk Touch**, you can switch it off and on there, for example to use <Color color="#FFAA00">Auto Smelt</Color>. The enchantment stays on the shovel, and the tooltip shows it as OFF.
 
 * **Silk Touch** gives you grass blocks, mycelium, podzol and whole clay blocks.
 * **Fortune** gives more flint from gravel. At level III, every gravel block drops flint.

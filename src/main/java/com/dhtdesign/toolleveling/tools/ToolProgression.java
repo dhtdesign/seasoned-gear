@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.hoe.HoePerk;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
@@ -48,8 +49,9 @@ import net.minecraft.world.item.Items;
  *   Four more perks save durability, give more saplings and logs, and replant trees (see AxePerk).
  * - Shovel: level 30 unlocks Column Clearer, which brings down natural sand and gravel columns (see ColumnClearer).
  *   Level 50 gives it the pickaxe's Vein Miner, with all shapes (see VeinMiner).
- * - Hoe: right-click harvests and replants ripe crops, in a bigger square at levels 5, 10 and 15.
+ * - Hoe: right-click harvests ripe crops, in a bigger square at levels 4, 8, 20 and 30. Mass Planting replants them.
  *   Level 25 unlocks Green Thumb: harvesting sometimes makes a nearby crop grow (see HoeEvents).
+ *   Five more perks save seeds, plant and fertilize whole squares, protect farmland and give extra crops (see HoePerk).
  * - Sword: more damage and faster swings (see SwordEvents), plus perks of its own (see SwordPerk).
  * - Spear: levels like a sword, with the same shared perks (see SwordEvents), plus four perks of its own (see SpearPerk).
  * - Fishing rod: one tier (0-50); levels ending in 0 give faster bites and more luck, and it has six perks (see FishingPerk).
@@ -464,9 +466,24 @@ public class ToolProgression {
         return isHoe(stack) && ToolConfig.isLoaded() && ToolConfig.HOE_HARVEST_ENABLED.get();
     }
 
+    /** Hoe only: has this hoe unlocked Area Harvest (level 4 or higher)? Before that, right-click harvests only the crop you click. */
+    public static boolean hasAreaHarvest(ItemStack stack) {
+        return canHarvest(stack) && harvestSizeAt(getLevel(stack)) > 1;
+    }
+
+    /** Hoe only: Area Harvest unlocked and switched on. */
+    public static boolean areaHarvestActive(ItemStack stack) {
+        return hasAreaHarvest(stack) && !getProgress(stack).abilityOff();
+    }
+
+    /** The hoe level that unlocks Area Harvest. */
+    public static int areaHarvestLevel() {
+        return SpearPerk.firstLevel(ToolConfig.AREA_HARVEST_LEVELS.get());
+    }
+
     /** Hoe only: width of the square one right-click harvests (1 = just the crop you click, 3 = 3x3 ...). */
     public static int harvestSize(ItemStack stack) {
-        return canHarvest(stack) ? harvestSizeAt(getLevel(stack)) : 1;
+        return areaHarvestActive(stack) ? harvestSizeAt(getLevel(stack)) : 1;
     }
 
     /** Hoe only: has this hoe unlocked Green Thumb (level 25 or higher)? */
@@ -476,8 +493,8 @@ public class ToolProgression {
     }
 
     private static int harvestSizeAt(int level) {
-        List<?> levels = ToolConfig.HOE_HARVEST_LEVELS.get();
-        List<?> sizes = ToolConfig.HOE_HARVEST_SIZES.get();
+        List<?> levels = ToolConfig.AREA_HARVEST_LEVELS.get();
+        List<?> sizes = ToolConfig.AREA_HARVEST_SIZES.get();
         int size = 1;
         for (int i = 0; i < Math.min(levels.size(), sizes.size()); i++) {
             if (level >= ((Number) levels.get(i)).intValue()) size = Math.max(size, ((Number) sizes.get(i)).intValue());
@@ -636,6 +653,9 @@ public class ToolProgression {
         if (isShovel(stack) && veinSize(stack) > 1 && oldLevel < ToolConfig.SHOVEL_VEIN_MINER_LEVEL.get()) message += " Vein Miner unlocked! (Tool Settings key to toggle)";
         if (canHarvest(stack) && harvestSizeAt(level) > harvestSizeAt(oldLevel)) {
             message += " Harvests " + harvestSizeAt(level) + "x" + harvestSizeAt(level) + " crops!";
+        }
+        if (isHoe(stack)) {
+            for (HoePerk perk : HoePerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
         if (hasGreenThumb(stack) && oldLevel < ToolConfig.GREEN_THUMB_LEVEL.get()) message += " Green Thumb unlocked!";
         if (isShears(stack)) {
@@ -802,6 +822,17 @@ public class ToolProgression {
                 .withStyle(nowOff ? ChatFormatting.RED : ChatFormatting.GREEN), true);
     }
 
+    /** Called from the Tool Settings screen: turns Area Harvest on/off on the held hoe. */
+    public static void toggleAreaHarvest(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
+        if (!hasAreaHarvest(stack)) return;
+        ToolProgress progress = getProgress(stack);
+        boolean nowOff = !progress.abilityOff();
+        stack.set(ModComponents.TOOL_PROGRESS.get(), progress.withAbilityOff(nowOff));
+        player.sendSystemMessage(Component.literal("Area Harvest: " + (nowOff ? "OFF" : "ON"))
+                .withStyle(nowOff ? ChatFormatting.RED : ChatFormatting.GREEN), true);
+    }
+
     /**
      * Armor only: total extra max health (in health points, 2 = 1 heart) for a piece at this level.
      * +2 at level 30, +2 at 40, +1 at 50 = 5 points = 2.5 hearts per piece. 0 while it's switched off (armorHealthEnabled, off by default).
@@ -927,16 +958,25 @@ public class ToolProgression {
                     .withStyle(progress.abilityOff() ? ChatFormatting.DARK_GRAY : ChatFormatting.GREEN));
         }
         if (canHarvest(stack)) {
-            int size = harvestSize(stack);
-            perks.add(Component.literal("Harvest" + (size > 1 ? " " + size + "x" + size : "")
-                            + ": right-click ripe crops to harvest and replant")
-                    .withStyle(ChatFormatting.GREEN));
+            int size = harvestSizeAt(getLevel(stack));
+            if (hasAreaHarvest(stack)) {
+                boolean on = areaHarvestActive(stack);
+                perks.add(Component.literal("Area Harvest " + (on ? "(ON)" : "(OFF)") + ": right-click ripe crops to harvest " + size + "x" + size)
+                        .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+            } else {
+                perks.add(Component.literal("Harvest: right-click a ripe crop to harvest it").withStyle(ChatFormatting.GREEN));
+            }
         }
+        addHoePerk(perks, stack, HoePerk.MASS_PLANTING);
+        addHoePerk(perks, stack, HoePerk.SEED_SAVER);
         if (hasGreenThumb(stack)) {
             perks.add(Component.literal("Green Thumb: " + percent(ToolConfig.GREEN_THUMB_CHANCE.get())
                             + " chance per harvested crop to make a nearby crop grow")
                     .withStyle(ChatFormatting.GREEN));
         }
+        addHoePerk(perks, stack, HoePerk.SOIL_KEEPER);
+        addHoePerk(perks, stack, HoePerk.CULTIVATOR);
+        addHoePerk(perks, stack, HoePerk.BOUNTIFUL_HARVEST);
         for (ShearsPerk perk : ShearsPerk.values()) {
             if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
@@ -991,6 +1031,10 @@ public class ToolProgression {
     }
 
     private static void addAxePerk(List<Component> lines, ItemStack stack, AxePerk perk) {
+        if (perk.isUnlocked(stack)) lines.add(perk.tooltipLine(stack));
+    }
+
+    private static void addHoePerk(List<Component> lines, ItemStack stack, HoePerk perk) {
         if (perk.isUnlocked(stack)) lines.add(perk.tooltipLine(stack));
     }
 

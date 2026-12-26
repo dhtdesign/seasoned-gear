@@ -2,11 +2,13 @@ package com.dhtdesign.toolleveling.network;
 
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
+import com.dhtdesign.toolleveling.armor.helmet.Helmet;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.axe.BarkStripper;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
 import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
+import com.dhtdesign.toolleveling.tools.hoe.HoePerk;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
@@ -21,6 +23,7 @@ import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
+import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -100,6 +103,19 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     public static final int VEIN_SHAPE_NEXT = 80;
     public static final int VEIN_SHAPE_PREVIOUS = 81;
 
+    public static final int AREA_HARVEST = 82;
+
+    /** The five newer hoe perks: 83 to 87, in the order of HoePerk. */
+    private static final int FIRST_HOE_PERK = 83;
+
+    /** These two also have their own key. */
+    public static final int NIGHT_VISION = 88;
+    public static final int STEP_ASSIST = 89;
+
+    public static int hoePerk(HoePerk perk) {
+        return FIRST_HOE_PERK + perk.ordinal();
+    }
+
     public static int areaMiningMode(AreaMiningMode mode) {
         return FIRST_AREA_MINING_MODE + mode.ordinal();
     }
@@ -165,12 +181,15 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case BARK_STRIPPER -> BarkStripper.toggle(player);
                 case ENCHANT_SWITCH -> EnchantSwitch.toggle(player);
                 case COLUMN_CLEARER -> ToolProgression.toggleColumnClearer(player);
+                case AREA_HARVEST -> ToolProgression.toggleAreaHarvest(player);
                 case MAGNET -> Magnet.toggle(player);
                 case AUTO_SMELT -> AutoSmelt.toggle(player);
                 case SNIPER_SWITCH -> Sniper.toggle(player);
                 case VOID_FILTER -> VoidFilter.toggle(player);
                 case FLIGHT -> FlightEvents.toggle(player);
                 case FLIGHT_MODE -> FlightEvents.toggleMode(player);
+                case NIGHT_VISION -> Helmet.toggleNightVisionSetting(player);
+                case STEP_ASSIST -> StepAssist.toggleSetting(player);
                 case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
                 default -> {
                     for (AreaMiningMode mode : AreaMiningMode.values()) {
@@ -187,6 +206,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                     }
                     for (PickaxePerk perk : PickaxePerk.values()) {
                         if (payload.setting() == pickaxePerk(perk)) perk.toggle(player);
+                    }
+                    for (HoePerk perk : HoePerk.values()) {
+                        if (payload.setting() == hoePerk(perk)) perk.toggle(player);
                     }
                     for (AxePerk perk : AxePerk.values()) {
                         if (payload.setting() == axePerk(perk)) perk.toggle(player);

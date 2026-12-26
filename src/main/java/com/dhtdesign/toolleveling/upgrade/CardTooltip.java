@@ -34,13 +34,10 @@ public class CardTooltip {
         if (!ToolConfig.isLoaded()) return lines; // no world loaded yet: config not available
 
         if (AreaMiner.hasUpgrade(stack)) {
-            // One line for both cards, like the one icon: with the 5x5 card it shows the chosen pattern.
-            AreaMiningMode mode = AreaMiningMode.of(stack);
-            AreaMiningMode biggest = AreaMiner.has5x5Upgrade(stack) ? AreaMiningMode.FIVE : AreaMiningMode.THREE;
-            AreaMiningMode shown = mode == AreaMiningMode.ONE ? biggest : mode;
-            lines.add(toggleLine(biggest.label() + " Mining", biggest.isAllowed() || AreaMiningMode.THREE.isAllowed(), mode != AreaMiningMode.ONE,
+            lines.add(AreaMiner.has5x5Upgrade(stack) ? areaMiningLine(stack) : toggleLine("3x3 Mining", AreaMiningMode.THREE.isAllowed(),
+                    AreaMiningMode.of(stack) != AreaMiningMode.ONE,
                     (stack.is(ItemTags.HOES) ? "tills and mines a " : stack.getItem() instanceof ShearsItem ? "cuts a " : "mines a ")
-                            + shown.label() + " square"));
+                            + AreaMiningMode.THREE.label() + " square"));
         }
         if (TorchPlacer.hasUpgrade(stack)) {
             int cost = ToolConfig.TORCH_DURABILITY_COST.get();
@@ -64,7 +61,7 @@ public class CardTooltip {
                         FlightEvents.isOn(stack), "double-tap jump to fly like in creative mode"));
             } else {
                 lines.add(toggleLine("Elytra Flight", ToolConfig.FLIGHT_ENABLED.get(), FlightEvents.isOn(stack), "glide like an elytra"
-                        + (FlightEvents.canSwitchMode(stack) ? " (creative flight: see Tool Settings)" : "")));
+                        + (FlightEvents.canSwitchMode(stack) ? " (creative flight: see Gear Settings)" : "")));
             }
         }
         if (StepAssist.hasUpgrade(stack)) {
@@ -88,7 +85,18 @@ public class CardTooltip {
         return lines;
     }
 
-    private static String magnetText(ItemStack stack) {
+    /** Tools with the 5x5 card: "Area Mining (ON) - 3x3 - (Press Z to change size)", with the key you have set. 1x1 counts as off. */
+    private static Component areaMiningLine(ItemStack stack) {
+        if (!AreaMiningMode.FIVE.isAllowed() && !AreaMiningMode.THREE.isAllowed()) return turnedOff("Area Mining");
+        AreaMiningMode mode = AreaMiningMode.of(stack);
+        boolean on = mode != AreaMiningMode.ONE;
+        return Component.literal("Area Mining " + (on ? "(ON)" : "(OFF)") + " - " + mode.label() + " - (Press ")
+                .append(Component.keybind("key.toolleveling.area_mining")).append(" to change size)")
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
+    }
+
+    /** What the Magnet card does on this item. Also used in Tool Settings. */
+    public static String magnetText(ItemStack stack) {
         boolean instant = ToolConfig.MAGNET_RANGED_INSTANT_PICKUP.get();
         if (stack.getItem() instanceof TridentItem && instant) return "loot flies to you, and goes into your inventory when thrown";
         if (stack.getItem() instanceof ProjectileWeaponItem && instant) return "loot goes into your inventory" + (ToolConfig.MAGNET_RANGED_UNLIMITED_RANGE.get() ? " from any distance" : "");
