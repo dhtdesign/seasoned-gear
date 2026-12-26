@@ -33,6 +33,8 @@ public class ModCreativeTabs {
                         output.accept(fullKit(ModItems.CRUDE_REPAIR_KIT.get())); // handy for testing
                         output.accept(ModItems.REPAIR_KIT.get());
                         output.accept(fullKit(ModItems.REPAIR_KIT.get())); // handy for testing
+                        output.accept(ModItems.ADVANCED_REPAIR_KIT.get());
+                        output.accept(fullKit(ModItems.ADVANCED_REPAIR_KIT.get())); // handy for testing
                         output.accept(ModItems.TOOL_BELT.get());
                         output.accept(ModItems.UTILITY_TOOLKIT.get());
                         output.accept(fullToolkit()); // handy for testing
@@ -68,10 +70,10 @@ public class ModCreativeTabs {
         return toolkit;
     }
 
-    /** A repair kit (normal or crude) already filled to its max. */
+    /** A repair kit (any of the three) already filled to its max. */
     private static ItemStack fullKit(RepairKitItem item) {
         ItemStack kit = new ItemStack(item);
-        RepairKitItem.setPoints(kit, RepairKitItem.maxPoints(kit));
+        RepairKitItem.setStored(kit, RepairKitItem.capacity(kit));
         return kit;
     }
 }

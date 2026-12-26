@@ -13,25 +13,32 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Five perks of pickaxes. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * Five perks of pickaxes. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do:
  * - Stone Saver, Mineral Recovery, Deep Miner and Motherlode: MiningPerks
  * - Prospector: Prospector
  * The older pickaxe perk, Vein Miner, is not in this list: see VeinMiner and ToolProgression.
  */
 public enum PickaxePerk {
-    STONE_SAVER("Stone Saver", "stone_saver", ModComponents.STONE_SAVER),
+    STONE_SAVER("Stone Saver", "stone_saver"),
     PROSPECTOR("Prospector", "prospector", ModComponents.PROSPECTOR),
     MINERAL_RECOVERY("Mineral Recovery", "mineral_recovery", ModComponents.MINERAL_RECOVERY),
-    DEEP_MINER("Deep Miner", "deep_miner", ModComponents.DEEP_MINER),
+    DEEP_MINER("Deep Miner", "deep_miner"),
     MOTHERLODE("Motherlode", "motherlode", ModComponents.MOTHERLODE);
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the pickaxe: false = switched off. Missing or true = on. */
+    /** Saved on the pickaxe: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    PickaxePerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     PickaxePerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -65,15 +72,20 @@ public enum PickaxePerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held pickaxe. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -125,7 +137,7 @@ public enum PickaxePerk {
             case MOTHERLODE -> value + " chance of treasure from natural deepslate at Y " + ToolConfig.MOTHERLODE_MAX_Y.get() + " or lower";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

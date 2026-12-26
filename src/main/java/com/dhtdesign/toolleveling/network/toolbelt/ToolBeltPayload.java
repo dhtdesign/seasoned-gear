@@ -13,10 +13,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * Sent to the server when the player picks something in the radial menu of the Tool Belt, or opens the basket in its window.
+ * Sent to the server when the player picks something in the radial menu of the Tool Belt, or opens the
+ * basket or the Advanced Repair Kit in its window.
  * The server finds the active belt itself and checks everything again.
  *
- * @param choice a belt slot (0-8), ToolBelts.EMPTY_HAND, OPEN_BELT or OPEN_BASKET
+ * @param choice a belt slot (0-8), ToolBelts.EMPTY_HAND, OPEN_BELT, OPEN_BASKET or OPEN_KIT
  */
 @EventBusSubscriber(modid = "toolleveling")
 public record ToolBeltPayload(int choice) implements CustomPacketPayload {
@@ -25,6 +26,8 @@ public record ToolBeltPayload(int choice) implements CustomPacketPayload {
     public static final int OPEN_BELT = -2;
     /** Open the Picnic Basket that is in the belt. Only while the belt's window is open. */
     public static final int OPEN_BASKET = -3;
+    /** Open the Advanced Repair Kit that is in the belt. Only while the belt's window is open. */
+    public static final int OPEN_KIT = -4;
 
     public static final Type<ToolBeltPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"));
@@ -45,6 +48,8 @@ public record ToolBeltPayload(int choice) implements CustomPacketPayload {
                 ToolBelts.select(player, payload.choice);
             } else if (payload.choice == OPEN_BASKET) {
                 if (player.isAlive() && player.containerMenu instanceof ToolBeltMenu menu) menu.openBasket(player);
+            } else if (payload.choice == OPEN_KIT) {
+                if (player.isAlive() && player.containerMenu instanceof ToolBeltMenu menu) menu.openKit(player);
             } else if (payload.choice == OPEN_BELT && player.isAlive() && player.containerMenu == player.inventoryMenu) {
                 ToolBeltMenu.open(player, ToolBelts.active(player));
             }

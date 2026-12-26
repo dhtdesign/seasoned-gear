@@ -81,3 +81,9 @@ Infinity works with arrows in the quiver.
 ## Curios quiver slot
 
 The quiver works from anywhere in your inventory. If the Curios mod is installed, it also has its own **quiver** slot.
+
+## Upgrade cards
+
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: you keep the quiver and the arrows in it when you die, in your inventory or in its Curios slot
+
+See [Upgrade Cards](upgrades.md).

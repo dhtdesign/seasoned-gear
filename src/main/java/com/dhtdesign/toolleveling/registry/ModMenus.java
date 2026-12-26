@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.registry;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
+import com.dhtdesign.toolleveling.repair.RepairKitMenu;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltMenu;
 import com.dhtdesign.toolleveling.toolkit.TrashCanMenu;
 import net.minecraft.core.registries.Registries;
@@ -13,8 +14,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
  * Windows with real item slots. Registers itself, so nothing has to be added to the main class.
- * What they look like is in client/lunchbox/LunchBoxScreen, client/toolbelt/ToolBeltScreen
- * and client/toolkit/TrashCanScreen.
+ * What they look like is in client/lunchbox/LunchBoxScreen, client/toolbelt/ToolBeltScreen,
+ * client/toolkit/TrashCanScreen and client/repair/RepairKitScreen.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ModMenus {
@@ -28,10 +29,14 @@ public class ModMenus {
     /** toolleveling:trash_can, the Trash Can of the Utility Toolkit. */
     public static final MenuType<TrashCanMenu> TRASH_CAN = IMenuTypeExtension.create(TrashCanMenu::new);
 
+    /** toolleveling:repair_kit, the settings and charging slots of the Advanced Repair Kit. */
+    public static final MenuType<RepairKitMenu> REPAIR_KIT = IMenuTypeExtension.create(RepairKitMenu::new);
+
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "lunch_box"), () -> LUNCH_BOX);
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"), () -> TOOL_BELT);
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "trash_can"), () -> TRASH_CAN);
+        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "repair_kit"), () -> REPAIR_KIT);
     }
 }

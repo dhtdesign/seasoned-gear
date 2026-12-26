@@ -52,9 +52,11 @@ The level 50 rows include <Color color="#B98CFF">Lure Master</Color> (see below)
 Treasure only bites in **open water**: keep the 5x5 area around the bobber free of blocks, both in the water and above it.
 Rain makes fish bite faster, and a roof over the water makes them slower.
 
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">fish in open water under the open sky, best while it rains. You then get treasure and the fastest bites.</Color>
+
 ## Special perks
 
-Hold the rod and press **V** to switch each one on or off.
+These perks are always active. Only <Color color="#B98CFF">Deep Angler</Color> can be switched off: hold the rod and press <KeyBind id="key.toolleveling.tool_settings" />.
 
 | Perk | Level 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
 |---|---|---|---|---|---|---|---|---|---|---|

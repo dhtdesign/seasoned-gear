@@ -71,6 +71,15 @@ At **level 50** the shovel unlocks <Color color="#B98CFF">Vein Miner</Color>, th
 * The sand and gravel above the hole falls down as usual.
 * It has its own switch in Tool Settings.
 
+## Silk Touch and Fortune on one shovel
+
+Enchant the shovel with one of them, then put it in an anvil with an enchanted book of the other (5 levels). Other enchantments on that book that fit are added too, for their normal price.
+The shovel now holds both. Only one works at a time: switch between them in Tool Settings.
+The tooltip shows the one that is switched out. Until the shovel has both, Enchant shows a padlock.
+
+* **Silk Touch** gives you grass blocks, mycelium, podzol and whole clay blocks.
+* **Fortune** gives more flint from gravel. At level III, every gravel block drops flint.
+
 ## Upgrade cards
 
 You can add these cards to any shovel:

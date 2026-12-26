@@ -13,27 +13,34 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The five special perks of brushes. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The five special perks of brushes. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do:
  * - Careful Excavation, Hidden Relics and Ancient Discovery: BrushEvents
  * - Artifact Hunter: ArtifactHunterLoot
  * - Archaeologist's Eye: client/brush/ArchaeologistsEye
  */
 public enum BrushPerk {
-    CAREFUL_EXCAVATION("Careful Excavation", "careful_excavation", ModComponents.CAREFUL_EXCAVATION),
+    CAREFUL_EXCAVATION("Careful Excavation", "careful_excavation"),
     ARCHAEOLOGISTS_EYE("Archaeologist's Eye", "archaeologists_eye", ModComponents.ARCHAEOLOGISTS_EYE),
-    HIDDEN_RELICS("Hidden Relics", "hidden_relics", ModComponents.HIDDEN_RELICS),
-    ARTIFACT_HUNTER("Artifact Hunter", "artifact_hunter", ModComponents.ARTIFACT_HUNTER),
-    ANCIENT_DISCOVERY("Ancient Discovery", "ancient_discovery", ModComponents.ANCIENT_DISCOVERY);
+    HIDDEN_RELICS("Hidden Relics", "hidden_relics"),
+    ARTIFACT_HUNTER("Artifact Hunter", "artifact_hunter"),
+    ANCIENT_DISCOVERY("Ancient Discovery", "ancient_discovery");
 
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the brush: false = switched off. Missing or true = on. */
+    /** Saved on the brush: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    BrushPerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     BrushPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -72,9 +79,14 @@ public enum BrushPerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** On, and the brush isn't broken: the perk does its work. */
@@ -85,7 +97,7 @@ public enum BrushPerk {
     /** Called from the Tool Settings screen: switches this perk on/off on the held brush. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -141,7 +153,7 @@ public enum BrushPerk {
             case ANCIENT_DISCOVERY -> ToolProgression.percent(value) + " chance of an exclusive treasure";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + rank(level) + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + rank(level) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

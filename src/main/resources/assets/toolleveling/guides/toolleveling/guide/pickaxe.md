@@ -25,6 +25,8 @@ item_ids:
 
 Ores and stone that a player placed give nothing.
 
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">use Fortune while you level up: more drops give more XP. Silk Touch also stops</Color> <Color color="#B98CFF">Mineral Recovery</Color> <Color color="#55FF55">and</Color> <Color color="#B98CFF">Motherlode</Color><Color color="#55FF55">.</Color>
+
 ## Perks
 
 * Levels 5, 15, 25 ...: +25% durability.
@@ -52,7 +54,7 @@ Perks and enchantments work together. For a netherite pickaxe:
 
 ## Special perks
 
-Each one has a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the pickaxe.
+<Color color="#B98CFF">Stone Saver</Color> and <Color color="#B98CFF">Deep Miner</Color> are always active. The others have a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the pickaxe.
 Their icons in the tooltip are colored when on and gray when off. A broken pickaxe has no perks until you repair it.
 
 | Perk | 5 | 15 | 25 | 30 | 35 | 40 | 45 | 50 |
@@ -171,7 +173,7 @@ This panel shows while you hold Sneak and look at a block. The shape with the ye
 
 Hold a pickaxe and press <KeyBind id="key.toolleveling.tool_settings" /> to open **Tool Settings**. Settings are saved on the pickaxe.
 
-* Switch the **special perks** and some upgrade cards on or off: click a name or its icon.
+* Switch **special perks** and some upgrade cards on or off: click a name or its icon. Perks that are always active are not in this window.
 * Pick between **Silk Touch** and **Fortune**.
 * A **colored** icon is on, a **gray** one is off.
 * A **padlock** on an icon means the pickaxe hasn't unlocked it yet: point at it to see how to get it.

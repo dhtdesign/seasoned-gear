@@ -120,7 +120,8 @@ public class LunchBoxClient {
         lines.add(text("hint_open").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static MutableComponent autoEatLine(ItemStack box) {
+    /** "Auto-eat: at 7 shanks", or that it is off. */
+    static MutableComponent autoEatLine(ItemStack box) {
         if (ToolConfig.isLoaded() && !ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get()) return text("auto_disabled");
         if (!LunchBoxItem.data(box).autoEat()) return text("auto_off");
         boolean beltOnly = ModCompat.curiosLoaded() && ToolConfig.isLoaded() && ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get();

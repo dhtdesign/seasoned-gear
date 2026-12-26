@@ -13,24 +13,31 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The four forestry perks of axes. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The four forestry perks of axes. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do:
  * - Timber Saver, Seed Collector and Timber Master: Forestry
  * - Reforestation: Reforestation
  * The two older axe perks, Bark Stripper and Lumberjack, are not in this list: see BarkStripper, Lumberjack and ToolProgression.
  */
 public enum AxePerk {
-    TIMBER_SAVER("Timber Saver", "timber_saver", ModComponents.TIMBER_SAVER),
-    SEED_COLLECTOR("Seed Collector", "seed_collector", ModComponents.SEED_COLLECTOR),
+    TIMBER_SAVER("Timber Saver", "timber_saver"),
+    SEED_COLLECTOR("Seed Collector", "seed_collector"),
     REFORESTATION("Reforestation", "reforestation", ModComponents.REFORESTATION),
-    TIMBER_MASTER("Timber Master", "timber_master", ModComponents.TIMBER_MASTER);
+    TIMBER_MASTER("Timber Master", "timber_master");
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the axe: false = switched off. Missing or true = on. */
+    /** Saved on the axe: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    AxePerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     AxePerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -62,15 +69,20 @@ public enum AxePerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held axe. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -115,7 +127,7 @@ public enum AxePerk {
             case TIMBER_MASTER -> chance + " chance of an additional log from natural logs";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

@@ -3,7 +3,7 @@ package com.dhtdesign.toolleveling.toolbelt;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.registry.ModComponents;
-import com.dhtdesign.toolleveling.registry.ModItems;
+import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -81,7 +81,7 @@ public class ToolBeltItem extends Item {
 
     /** The accessory slot this item belongs in (ToolBeltData.REPAIR_KIT or PICNIC_BASKET), or -1. */
     public static int accessorySlot(ItemStack stack) {
-        if (stack.is(ModItems.REPAIR_KIT.get())) return ToolBeltData.REPAIR_KIT;
+        if (RepairKitItem.isAutomatic(stack)) return ToolBeltData.REPAIR_KIT;
         if (LunchBoxItem.isAdvanced(stack)) return ToolBeltData.PICNIC_BASKET;
         return -1;
     }

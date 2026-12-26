@@ -14,24 +14,31 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The six special perks of bows. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The six special perks of bows. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * Crossbows don't get these. What they do is in BowPerkEvents (faster draw of Quick Nock: BowEvents, walking speed of
  * Mobile Archer: client/bow/MobileArcher).
  */
 public enum BowPerk {
-    STEADY_AIM("Steady Aim", "steady_aim", ModComponents.STEADY_AIM),
-    MOBILE_ARCHER("Mobile Archer", "mobile_archer", ModComponents.MOBILE_ARCHER),
-    LONGSHOT("Longshot", "longshot", ModComponents.LONGSHOT),
+    STEADY_AIM("Steady Aim", "steady_aim"),
+    MOBILE_ARCHER("Mobile Archer", "mobile_archer"),
+    LONGSHOT("Longshot", "longshot"),
     HUNTERS_MARK("Hunter's Mark", "hunters_mark", ModComponents.HUNTERS_MARK),
-    QUICK_NOCK("Quick Nock", "quick_nock", ModComponents.QUICK_NOCK),
+    QUICK_NOCK("Quick Nock", "quick_nock"),
     RICOCHET("Ricochet", "ricochet", ModComponents.RICOCHET);
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the bow: false = switched off. Missing or true = on. */
+    /** Saved on the bow: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    BowPerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     BowPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -67,15 +74,20 @@ public enum BowPerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held bow. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -138,7 +150,7 @@ public enum BowPerk {
             case RICOCHET -> percent + " chance that a fully drawn hit bounces to another hostile mob";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

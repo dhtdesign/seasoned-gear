@@ -16,7 +16,6 @@ import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
-import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
@@ -52,20 +51,21 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Tool Settings screen, opened with one key (default V) while holding a tool, or with an empty hand for the chestplate or boots you wear.
- * A light window with the title, the held tool and its name, a Done button, and one cell for each ability the tool has: icon and name.
+ * A light window with the title, the held tool and its name, a Done button, and one cell for each ability you can switch: icon and name.
+ * Perks that are always active (canSwitch() is false in FishingPerk and the like) have no cell.
  * The cells are in two columns, filled from top to bottom. Click a cell to switch.
- *   pickaxe: Stone Saver, Prospector, Vein Miner, Mineral Recovery, Deep Miner, Motherlode, 3x3 Mining (with the upgrade), Silk Touch / Fortune switch
- *   axe: Timber Saver, Bark Stripper, Seed Collector, Lumberjack, Reforestation, Timber Master
- *   shovel: Column Clearer, 3x3 Mining (with the upgrade)
+ *   pickaxe: Prospector, Vein Miner, Mineral Recovery, Motherlode, 3x3 Mining (with the upgrade), Silk Touch / Fortune switch
+ *   axe: Bark Stripper, Lumberjack, Reforestation
+ *   shovel: Column Clearer, Vein Miner, 3x3 Mining (with the upgrade), Silk Touch / Fortune switch
  *   hoe: 3x3 Mining (with the upgrade, also tills 3x3)
- *   shears: Mass Shearing, Hedge Trimmer, Gentle Harvest, Master Shearer, 3x3 Mining (with the upgrade)
+ *   shears: Mass Shearing, Hedge Trimmer, Gentle Harvest, 3x3 Mining (with the upgrade)
  *           Hedge Trimmer also has a Shear / Break / Void button for its drops (Void only with the Void Filter card)
  *   sword: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow, Lifesteal
  *   spear: Extended Reach, Impale, Armor Piercer, Relentless Charge
- *   trident: Tidal Thrust, Storm Channel, Swift Return, Aqua Affinity, Riptide Mastery, Riptide / Loyalty switch
- *   bow: Steady Aim, Mobile Archer, Longshot, Hunter's Mark, Quick Nock, Ricochet
- *   fishing rod: Quick Cast, Bountiful Catch, Lure Master, Deep Angler, Treasure Sense, Shipwreck Treasure
- *   brush: Careful Excavation, Archaeologist's Eye, Hidden Relics, Artifact Hunter, Ancient Discovery
+ *   trident: Riptide / Loyalty switch
+ *   bow: Hunter's Mark, Ricochet
+ *   fishing rod: Deep Angler
+ *   brush: Archaeologist's Eye
  *   chestplate: Environmental Protection, Guardian, Last Stand, Elytra Flight (with the card), elytra or creative flight (with the Creative Flight card)
  *   boots: Soft Landing, Lightfoot, Steady Footing, Air Step, Windrunner
  *           wearing both, a button in the top left corner goes from the chestplate to the boots and back
@@ -203,10 +203,13 @@ public class ToolSettingsScreen extends Screen {
                                 : "Unlocks at shovel level " + ToolConfig.SHOVEL_VEIN_MINER_LEVEL.get() + ".");
             }
             addAreaMiningCell(stack);
+            // Silk Touch / Fortune: locked unless the shovel holds both.
+            cells.add(new EnchantCell(EnchantSwitch.canSwitch(stack)));
         } else if (ToolProgression.isHoe(stack) || (stack.is(ItemTags.HOES) && AreaMiner.hasUpgrade(stack))) {
             addAreaMiningCell(stack);
         } else if (ToolProgression.isShears(stack)) {
             for (ShearsPerk perk : ShearsPerk.values()) {
+                if (!perk.canSwitch()) continue; // always active
                 addCell(perk.displayName, perk.icon, ToolSettingPayload.shearsPerk(perk),
                         () -> perk.isOn(held()),
                         perk.isUnlocked(stack),
@@ -239,20 +242,11 @@ public class ToolSettingsScreen extends Screen {
                         !perk.allowed() ? "Turned off on this server." : "Unlocks at spear level " + perk.unlockLevel() + ".");
             }
         } else if (ToolProgression.isTrident(stack)) {
-            for (TridentPerk perk : TridentPerk.values()) {
-                // Swift Return and Riptide Mastery are locked while their enchantment is missing or switched out, so only one of them can be on.
-                String missing = perk.missing(stack);
-                String need = missing.isEmpty() ? "" : missing.startsWith("switch") ? "Works with the other enchantment: click the enchanted book to " + missing + "."
-                        : "This perk " + missing + ".";
-                addCell(perk.displayName, perk.icon, ToolSettingPayload.tridentPerk(perk),
-                        () -> perk.isOn(held()), perk.isUnlocked(stack) && missing.isEmpty(),
-                        !perk.allowed() ? "Turned off on this server."
-                                : perk.isUnlocked(stack) ? need : ("Unlocks at trident level " + perk.unlockLevel() + ". " + need).trim());
-            }
             // Riptide / Loyalty: locked unless the trident holds both.
             cells.add(new EnchantCell(EnchantSwitch.canSwitch(stack)));
         } else if (ToolProgression.isNormalBow(stack)) {
             for (BowPerk perk : BowPerk.values()) {
+                if (!perk.canSwitch()) continue; // always active
                 addCell(perk.displayName, perk.icon, ToolSettingPayload.bowPerk(perk),
                         () -> perk.isOn(held()),
                         perk.isUnlocked(stack),
@@ -260,6 +254,7 @@ public class ToolSettingsScreen extends Screen {
             }
         } else if (ToolProgression.isFishingRod(stack)) {
             for (FishingPerk perk : FishingPerk.values()) {
+                if (!perk.canSwitch()) continue; // always active
                 addCell(perk.displayName, perk.icon, ToolSettingPayload.fishingPerk(perk),
                         () -> perk.isOn(held()),
                         perk.isUnlocked(stack),
@@ -267,14 +262,14 @@ public class ToolSettingsScreen extends Screen {
             }
         } else if (ToolProgression.isBrush(stack)) {
             for (BrushPerk perk : BrushPerk.values()) {
+                if (!perk.canSwitch()) continue; // always active
                 addCell(perk.displayName, perk.icon, ToolSettingPayload.brushPerk(perk),
                         () -> perk.isOn(held()),
                         perk.isUnlocked(stack),
                         !perk.allowed() ? "Turned off on this server." : "Unlocks at brush level " + perk.unlockLevel() + ".");
             }
         } else if (ToolProgression.isPickaxe(stack) || AreaMiner.hasUpgrade(stack)) {
-            // The perks fill the left column, the cards get the right one.
-            addPickaxePerkCell(stack, PickaxePerk.STONE_SAVER);
+            // Stone Saver and Deep Miner are always active: no cell.
             addPickaxePerkCell(stack, PickaxePerk.PROSPECTOR);
             boolean veinUnlocked = ToolProgression.veinSize(stack) > 1;
             addCell("Vein Miner", "vein_miner", ToolSettingPayload.VEIN_MINER,
@@ -283,27 +278,23 @@ public class ToolSettingsScreen extends Screen {
                     !ToolConfig.VEIN_MINER_ENABLED.get() ? "Turned off on this server."
                             : "Unlocks at pickaxe level " + ToolConfig.VEIN_MINER_UNLOCK_LEVEL.get() + ".");
             addPickaxePerkCell(stack, PickaxePerk.MINERAL_RECOVERY);
-            addPickaxePerkCell(stack, PickaxePerk.DEEP_MINER);
             addPickaxePerkCell(stack, PickaxePerk.MOTHERLODE);
             addAreaMiningCell(stack);
             // Silk Touch / Fortune: locked unless the pickaxe holds both.
             cells.add(new EnchantCell(EnchantSwitch.canSwitch(stack)));
         } else if (ToolProgression.isAxe(stack)) {
-            // In the order they unlock.
-            addAxePerkCell(stack, AxePerk.TIMBER_SAVER);
+            // In the order they unlock. Timber Saver, Seed Collector and Timber Master are always active: no cell.
             addCell("Bark Stripper", "bark_stripper", ToolSettingPayload.BARK_STRIPPER,
                     () -> ToolProgression.barkStripperActive(held()),
                     ToolProgression.hasBarkStripper(stack),
                     !ToolConfig.BARK_STRIPPER_ENABLED.get() ? "Turned off on this server."
                             : "Unlocks at axe level " + ToolProgression.barkStripperLevel() + ".");
-            addAxePerkCell(stack, AxePerk.SEED_COLLECTOR);
             addCell("Lumberjack", "lumberjack", ToolSettingPayload.LUMBERJACK,
                     () -> ToolProgression.lumberjackActive(held()),
                     ToolProgression.hasLumberjack(stack) && ToolConfig.LUMBERJACK_ENABLED.get(),
                     !ToolConfig.LUMBERJACK_ENABLED.get() ? "Turned off on this server."
                             : "Unlocks at axe level " + ToolProgression.lumberjackLevel() + ".");
             addAxePerkCell(stack, AxePerk.REFORESTATION);
-            addAxePerkCell(stack, AxePerk.TIMBER_MASTER);
         }
 
         // Chestplate: its three perks, and Elytra Flight, locked without the card so players learn it exists.
@@ -504,7 +495,8 @@ public class ToolSettingsScreen extends Screen {
                 panelTop + PADDING);
         graphics.item(stack, width / 2 - 8, panelTop + PADDING + 11);
         // A very long (renamed) tool name is cut off at the edge of the window.
-        String level = rod || trident || bow || pickaxe ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
+        // Items that only have a card and never level up show just their name.
+        String level = ToolProgression.isLevelingTool(stack) ? " \u00b7 Level " + ToolProgression.getLevel(stack) : "";
         drawCentered(graphics, font.plainSubstrByWidth(stack.getHoverName().getString(), panelWidth - 2 * PADDING - font.width(level)) + level,
                 panelTop + PADDING + 30);
     }
@@ -614,17 +606,17 @@ public class ToolSettingsScreen extends Screen {
         }
     }
 
-    /** Hover text of the enchantment switch, for a pickaxe or a trident. */
+    /** Hover text of the enchantment switch, for a pickaxe, a shovel or a trident. */
     private static String enchantHint(boolean unlocked) {
         if (ToolProgression.isTrident(held())) {
             return unlocked ? "Click to swap Riptide and Loyalty. Channeling goes with Loyalty."
                     : "Needs Riptide and Loyalty: enchant the trident with one, then add a book with the other in an anvil.";
         }
         return unlocked ? "Click to swap Silk Touch and Fortune."
-                : "Needs Silk Touch and Fortune: enchant the pickaxe with one, then add a book with the other in an anvil.";
+                : "Needs Silk Touch and Fortune: enchant the " + (held().is(ItemTags.SHOVELS) ? "shovel" : "pickaxe") + " with one, then add a book with the other in an anvil.";
     }
 
-    /** Silk Touch / Fortune on a pickaxe, Riptide / Loyalty on a trident. Never off: the name shows the one in use. */
+    /** Silk Touch / Fortune on a pickaxe or shovel, Riptide / Loyalty on a trident. Never off: the name shows the one in use. */
     private class EnchantCell extends SettingCell {
 
         EnchantCell(boolean unlocked) {

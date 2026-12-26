@@ -33,27 +33,21 @@ Holds **9 stacks** and can feed you by itself. Upgrading a Lunch Bag keeps its f
 | Right-click food onto the bag or basket in your inventory (or the other way around) | Put it in |
 | Scroll over it in your inventory | Select a food |
 | Shift + click in the open bag or basket | Move food in or out |
-| Click a padlock | Lock or unlock that slot |
+| Middle-click a food slot in the open bag or basket | Lock or unlock it |
 
 Eating from it is the same as eating from your hand: same time, hunger, saturation and effects.
 Empty bowls and bottles go to your inventory, or drop on the ground if it is full.
 
 ## The window
 
-<Row gap="0">
+![The Picnic Basket window with its side panel](images/lunch_box_window.png)
 
-![The Picnic Basket window](images/lunch_box_window.png)
-
-<Column gap="0">
-
-From top to bottom:
-
-* **Top right:** how much food is in it, and how much fits.
-* **Food slots:** the food you eat next has a yellow border.
-* **Padlocks:** gray and open = normal, orange = locked by you, purple = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
+* **Top right:** how much food is in it, how much fits, and the button that opens and closes the side panel. The button shows the mode. In the Selected mode it is the food you selected.
+* **The light next to that button (Picnic Basket only):** green = auto-eat is on, gray = off.
+* **Food slots:** the food you eat next has a yellow border. An orange padlock = locked by you, a purple one = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
 * **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
-* **Mode:** click it for the next mode.
-* **Auto-eat (Picnic Basket only):** the slider sets at how many shanks it starts, the switch turns it on (green) or off.
+* **Side panel:** click a mode to choose it.
+* **Auto-eat (Picnic Basket only):** the switch turns it on (green) or off. Click a shank to choose at how many shanks it starts.
 
 ## Modes
 
@@ -69,10 +63,6 @@ The mode decides what you eat next.
 
 Selecting a food, by scrolling or with the arrows, switches to the Selected mode.
 
-</Column>
-
-</Row>
-
 ## Locked and protected food
 
 **Locked** slots are only eaten by hand, in the Selected mode. The other modes and automatic eating skip them.
@@ -81,7 +71,7 @@ Golden apples, enchanted golden apples and chorus fruit are **protected**: they 
 ## Automatic eating
 
 Only the Picnic Basket does this. When your hunger is at **7 shanks** or less, it feeds you with the food its mode picks.
-Your hands stay free, and it takes as long as eating normally. Open the basket to turn it on or off, or to move the slider from 1 to 9 shanks.
+Your hands stay free, and it takes as long as eating normally. Open the basket to turn it on or off, or to choose from 1 to 9 shanks.
 
 In the Selected mode it stops when the selected slot is empty. Pick another mode to use up everything in the basket.
 
@@ -102,3 +92,13 @@ A green dot means automatic eating is on. With a [Quiver](quiver.md) as well, th
 </Column>
 
 </Row>
+
+## Upgrade cards
+
+* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: only the Picnic Basket. You keep the basket and the food in it when you die
+
+You can't put this card on a Lunch Bag.
+
+If you carry the basket in a [Tool Belt](tool_belt.md), put the card on the belt instead. You then keep the belt and everything in it.
+
+How to get and use the card: [Upgrade Cards](upgrades.md).

@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.toolbelt;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import com.dhtdesign.toolleveling.registry.ModMenus;
+import com.dhtdesign.toolleveling.repair.RepairKitMenu;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
@@ -109,6 +110,13 @@ public class ToolBeltMenu extends AbstractContainerMenu {
     public void openBasket(ServerPlayer player) {
         if (contents instanceof BeltContainer container && stillValid(player) && getCarried().isEmpty()) {
             LunchBoxMenu.openInBelt(player, container.belt, beltSlot);
+        }
+    }
+
+    /** Right-click on the Advanced Repair Kit: opens its own window instead of this one. */
+    public void openKit(ServerPlayer player) {
+        if (contents instanceof BeltContainer container && stillValid(player) && getCarried().isEmpty()) {
+            RepairKitMenu.openInBelt(player, container.belt, beltSlot);
         }
     }
 

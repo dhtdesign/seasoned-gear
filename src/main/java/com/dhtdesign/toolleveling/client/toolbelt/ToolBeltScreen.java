@@ -1,12 +1,14 @@
 package com.dhtdesign.toolleveling.client.toolbelt;
 
 import com.dhtdesign.toolleveling.network.toolbelt.ToolBeltPayload;
+import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltMenu;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -21,7 +23,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 /**
  * The window of the Tool Belt, opened with sneak + right-click or from the middle of the radial menu.
  * From top to bottom: the tool slots, how many are used with the two accessory slots next to it, and the inventory.
- * Right-click on the Picnic Basket opens it. Same look as the Lunch Box window.
+ * Right-click on the Picnic Basket or the Advanced Repair Kit opens it. Same look as the Lunch Box window.
  */
 public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
 
@@ -94,21 +96,34 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
     @Override
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> lines = super.getTooltipFromContainerItem(stack);
-        if (!isBasket(getHoveredSlot())) return lines;
+        boolean kit = isAdvancedKit(getHoveredSlot());
+        if (!kit && !isBasket(getHoveredSlot())) return lines;
         lines = new ArrayList<>(lines);
-        lines.add(ToolBeltClient.text("hint_basket").withStyle(ChatFormatting.YELLOW));
+        lines.add(ToolBeltClient.text(kit ? "hint_kit" : "hint_basket").withStyle(ChatFormatting.YELLOW));
         return lines;
+    }
+
+    /** True while the mouse is on this kit in the belt's Repair Kit slot. Its tooltip then shows the belt's repair interval. */
+    public static boolean isHoveredKit(ItemStack kit) {
+        return Minecraft.getInstance().gui.screen() instanceof ToolBeltScreen screen
+                && screen.getHoveredSlot() instanceof ToolBeltMenu.AccessorySlot slot
+                && slot.accessory == ToolBeltData.REPAIR_KIT && slot.getItem() == kit;
     }
 
     private static boolean isBasket(Slot slot) {
         return slot instanceof ToolBeltMenu.AccessorySlot accessory && accessory.accessory == ToolBeltData.PICNIC_BASKET && slot.hasItem();
     }
 
-    /** Right-click on the basket with nothing on the cursor: the server opens its window. */
+    private static boolean isAdvancedKit(Slot slot) {
+        return slot instanceof ToolBeltMenu.AccessorySlot && RepairKitItem.isAdvanced(slot.getItem());
+    }
+
+    /** Right-click on the basket or the Advanced Repair Kit with nothing on the cursor: the server opens its window. */
     @Override
     protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
-        if (input == ContainerInput.PICKUP && button == RIGHT_CLICK && isBasket(slot) && menu.getCarried().isEmpty()) {
-            ClientPacketDistributor.sendToServer(new ToolBeltPayload(ToolBeltPayload.OPEN_BASKET));
+        boolean kit = isAdvancedKit(slot);
+        if (input == ContainerInput.PICKUP && button == RIGHT_CLICK && (kit || isBasket(slot)) && menu.getCarried().isEmpty()) {
+            ClientPacketDistributor.sendToServer(new ToolBeltPayload(kit ? ToolBeltPayload.OPEN_KIT : ToolBeltPayload.OPEN_BASKET));
             return;
         }
         super.slotClicked(slot, slotId, button, input);

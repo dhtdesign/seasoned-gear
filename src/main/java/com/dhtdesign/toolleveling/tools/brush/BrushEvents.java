@@ -47,7 +47,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - XP for every suspicious block you brush out: 30 (brushXpPerBlock), plus 20 for each pottery sherd (brushXpSherd) and
  *   30 for each smithing template (brushXpTemplate) that comes out of it.
  * - Levels ending in 0: speedBonus (20%) faster brushing. Levels ending in 5: +50% durability (brushDurabilityBonus).
- * - Five perks with their own switch, see BrushPerk. Hidden Relics and Ancient Discovery give extra items: they appear in the
+ * - Five perks, see BrushPerk. Hidden Relics and Ancient Discovery give extra items: they appear in the
  *   same place as the normal one, cost no durability and never start each other.
  * - Any brush, also at level 0, can find an Ancient Tome (tome/AncientTome) in a suspicious block: ancientTomeChance (3%).
  * - Broken at a few uses left: it can't brush until repaired.

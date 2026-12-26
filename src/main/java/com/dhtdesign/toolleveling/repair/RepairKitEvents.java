@@ -3,13 +3,13 @@ package com.dhtdesign.toolleveling.repair;
 import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.config.ToolConfig;
-import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
 import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,11 +21,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Repair kit auto-repair. Only items whose durability left is at or below repairKitThreshold (10%) are repaired, as far
- * as the kit's points allow. There are two ways to carry a kit:
- * - Loose in your inventory: repairs worn armor, every repairKitCheckSeconds (20 s).
+ * Repair kit auto-repair. Only items whose durability left is at or below a threshold are repaired, as far as the
+ * durability stored in the kit allows. For the normal kit that is repairKitThreshold (10%). The player sets up the
+ * Advanced Repair Kit, see RepairKitSettings and smartRepair. There are two ways to carry a kit:
+ * - Loose in your inventory: repairs worn armor, every repairKitInventoryCheckSeconds (30 s).
  * - In the accessory slot of the Tool Belt you use: repairs held items, worn armor and items in Curios slots, every
- *   repairKitCuriosCheckSeconds (30 s; the name is from when the kit had its own Curios slot).
+ *   repairKitCuriosCheckSeconds (30 s; the name is from when the kit had its own Curios slot). The advanced kit: every advancedRepairKitIntervalTicks (10 s).
  * Both also repair the tools inside that belt (toolBeltRepairStored). Broken items go first, then the ones that are low.
  * Other tools are repaired by hand (see RepairKitItem).
  */
@@ -38,28 +39,124 @@ public class RepairKitEvents {
 
         int inventoryTicks = Math.max(1, ToolConfig.REPAIR_KIT_CHECK_SECONDS.get() * 20);
         if (player.tickCount % inventoryTicks == 0) {
-            repairLowGear(player, findChargedKits(player.getInventory()), wornArmor(player));
+            repairLowGear(player, findKits(player.getInventory(), false), wornArmor(player));
+            for (ItemStack kit : findKits(player.getInventory(), true)) smartRepair(player, kit, false);
         }
 
         int beltTicks = Math.max(1, ToolConfig.REPAIR_KIT_CURIOS_CHECK_SECONDS.get() * 20);
-        if (player.tickCount % beltTicks == 0) useKitInToolBelt(player);
+        int advancedTicks = Math.max(1, ToolConfig.ADVANCED_REPAIR_KIT_INTERVAL_TICKS.get());
+        boolean normalTurn = player.tickCount % beltTicks == 0;
+        boolean advancedTurn = player.tickCount % advancedTicks == 0;
+        if (normalTurn || advancedTurn) useKitInToolBelt(player, normalTurn, advancedTurn);
     }
 
-    /** The kit in the accessory slot of the belt the player is using. */
-    private static void useKitInToolBelt(ServerPlayer player) {
+    /** The kit in the accessory slot of the belt the player is using, if it is the turn of that kind of kit. */
+    private static void useKitInToolBelt(ServerPlayer player, boolean normalTurn, boolean advancedTurn) {
         ItemStack belt = ToolBelts.active(player);
         if (belt.isEmpty()) return;
-        ItemStack kit = ToolBeltItem.data(belt).accessory(ToolBeltData.REPAIR_KIT); // a copy, so it must be put back
-        int points = RepairKitItem.getPoints(kit);
-        if (points <= 0) return;
+        CarriedKit carried = CarriedKit.inBelt(belt);
+        ItemStack kit = carried.get(); // a copy, so it must be put back
+        boolean advanced = RepairKitItem.isAdvanced(kit);
+        if (!(advanced ? advancedTurn : normalTurn)) return;
+        int stored = RepairKitItem.getStored(kit);
+        if (stored <= 0) return;
 
-        List<ItemStack> gear = new ArrayList<>(List.of(player.getMainHandItem(), player.getOffhandItem()));
-        gear.addAll(wornArmor(player));
-        if (ModCompat.curiosLoaded()) gear.addAll(CuriosCompat.findDamaged(player));
-        repairLowGear(player, List.of(kit), gear);
-        if (RepairKitItem.getPoints(kit) != points) {
-            ToolBeltItem.setData(belt, ToolBeltItem.data(belt).withAccessory(ToolBeltData.REPAIR_KIT, kit));
+        if (advanced) {
+            smartRepair(player, kit, true);
+        } else {
+            List<ItemStack> gear = new ArrayList<>(heldItems(player));
+            gear.addAll(wornArmor(player));
+            gear.addAll(curios(player));
+            repairLowGear(player, List.of(kit), gear);
         }
+        if (RepairKitItem.getStored(kit) != stored) carried.save(kit);
+    }
+
+    // ---------------- The Advanced Repair Kit ----------------
+
+    /**
+     * One round of automatic repairs with the player's own settings: first everything that is broken, then everything that
+     * is at or below the threshold of its category. Both in the player's order. Only broken items may use the reserve.
+     * A loose kit skips held items and Curios items, like the normal kit.
+     */
+    static void smartRepair(ServerPlayer player, ItemStack kit, boolean inToolBelt) {
+        RepairKitSettings settings = RepairKitItem.settings(kit);
+        int before = RepairKitItem.getStored(kit);
+        if (!settings.auto() || before <= 0) return;
+        for (boolean broken : new boolean[] {true, false}) {
+            if (!broken && settings.mode() == RepairKitSettings.Mode.EMERGENCY) break;
+            int reserve = broken ? 0 : settings.reserve();
+            for (RepairKitSettings.Rule rule : settings.rules()) {
+                if (rule.on()) repairCategory(player, kit, rule, settings, broken, reserve, inToolBelt);
+            }
+        }
+        warn(player, kit, settings, before);
+    }
+
+    private static void repairCategory(ServerPlayer player, ItemStack kit, RepairKitSettings.Rule rule, RepairKitSettings settings,
+                                       boolean broken, int reserve, boolean inToolBelt) {
+        double threshold = rule.threshold() / 100.0;
+        double target = switch (settings.mode()) {
+            case FULL -> 1.0;
+            case MAINTENANCE -> threshold + ToolConfig.ADVANCED_REPAIR_KIT_MAINTENANCE_INCREASE.get();
+            case EMERGENCY -> ToolConfig.ADVANCED_REPAIR_KIT_EMERGENCY_TARGET.get();
+        };
+        // Returns true if it repaired something.
+        Predicate<ItemStack> repair = item -> {
+            if (!(broken ? ToolProgression.isBroken(item) : isLow(item, threshold))) return false;
+            int restored = RepairKitItem.repairUpTo(item, kit, target, RepairKitItem.getStored(kit) - reserve);
+            if (restored > 0 && settings.messages() == RepairKitSettings.Messages.ALL) {
+                notifyPlayer(player, "repaired", ChatFormatting.GREEN, item.getHoverName(), RepairKitItem.number(restored));
+            }
+            return restored > 0;
+        };
+        switch (rule.category()) {
+            case ARMOR -> {
+                wornArmor(player).forEach(repair::test);
+                if (inToolBelt) curios(player).forEach(repair::test);
+            }
+            case HELD -> {
+                if (inToolBelt) heldItems(player).forEach(repair::test);
+            }
+            case TOOL_BELT -> {
+                ItemStack belt = ToolBelts.active(player);
+                if (belt.isEmpty() || !ToolConfig.TOOL_BELT_REPAIR_STORED.get()) return;
+                for (int slot = 0; slot < ToolBeltData.MAX_SLOTS; slot++) {
+                    ItemStack tool = ToolBeltItem.data(belt).get(slot); // a copy, so it must be put back
+                    if (repair.test(tool)) ToolBeltItem.setData(belt, ToolBeltItem.data(belt).withTool(slot, tool));
+                }
+            }
+        }
+    }
+
+    /** Warns once when the kit drops below advancedRepairKitLowWarning (10%), when it reaches the reserve, and when it is empty. */
+    private static void warn(ServerPlayer player, ItemStack kit, RepairKitSettings settings, int before) {
+        if (settings.messages() == RepairKitSettings.Messages.OFF) return;
+        int now = RepairKitItem.getStored(kit);
+        if (now == before) return;
+        if (now <= 0) {
+            notifyPlayer(player, "empty", ChatFormatting.RED);
+            return;
+        }
+        double warning = ToolConfig.ADVANCED_REPAIR_KIT_LOW_WARNING.get();
+        double low = RepairKitItem.capacity(kit) * warning;
+        if (before >= low && now < low) notifyPlayer(player, "low", ChatFormatting.YELLOW, Math.round(warning * 100));
+        if (before > settings.reserve() && now <= settings.reserve()) notifyPlayer(player, "reserve", ChatFormatting.GOLD);
+    }
+
+    /** A chat message that starts with [Repair Kit]. The texts are toolleveling.repair_kit.notify.... */
+    private static void notifyPlayer(ServerPlayer player, String key, ChatFormatting color, Object... values) {
+        player.sendSystemMessage(Component.translatable("toolleveling.repair_kit.notify." + key, values).withStyle(color), false);
+    }
+
+    // ---------------- The player's gear ----------------
+
+    private static List<ItemStack> heldItems(ServerPlayer player) {
+        return List.of(player.getMainHandItem(), player.getOffhandItem());
+    }
+
+    private static List<ItemStack> curios(ServerPlayer player) {
+        return ModCompat.curiosLoaded() ? CuriosCompat.findDamaged(player) : List.of();
     }
 
     private static List<ItemStack> wornArmor(ServerPlayer player) {
@@ -68,6 +165,8 @@ public class RepairKitEvents {
                 .map(player::getItemBySlot)
                 .toList();
     }
+
+    // ---------------- The normal Repair Kit ----------------
 
     /** Repairs this gear and the tools in the Tool Belt: first everything that is broken, then everything that is low. */
     private static void repairLowGear(ServerPlayer player, List<ItemStack> kits, List<ItemStack> gear) {
@@ -94,37 +193,47 @@ public class RepairKitEvents {
     }
 
     private static boolean needsRepair(ItemStack item, boolean broken) {
-        return broken ? ToolProgression.isBroken(item) : isLow(item);
+        return broken ? ToolProgression.isBroken(item) : isLow(item, ToolConfig.REPAIR_KIT_THRESHOLD.get());
     }
 
-    /** True if the durability left is at or below repairKitThreshold (10%). */
-    private static boolean isLow(ItemStack gear) {
+    /** True if the durability left is at or below this share. 0.10 = 10%. */
+    private static boolean isLow(ItemStack gear, double threshold) {
         if (!gear.isDamageableItem() || !gear.isDamaged()) return false;
         int max = gear.getMaxDamage();
-        return max - gear.getDamageValue() <= max * ToolConfig.REPAIR_KIT_THRESHOLD.get();
+        return max - gear.getDamageValue() <= max * threshold;
     }
 
     private static boolean repair(ServerPlayer player, ItemStack gear, List<ItemStack> kits) {
         int repaired = RepairKitItem.repair(gear, kits);
         if (repaired <= 0) return false;
+        tellRepaired(player, gear, repaired);
+        return true;
+    }
+
+    private static void tellRepaired(ServerPlayer player, ItemStack gear, int repaired) {
         player.sendSystemMessage(Component.literal("Repair kit fixed ")
                 .append(gear.getHoverName())
                 .append(Component.literal(" (+" + repaired + " durability)"))
                 .withStyle(ChatFormatting.AQUA), true);
-        return true;
     }
 
     private static boolean kitsAreEmpty(ServerPlayer player, List<ItemStack> kits) {
-        if (kits.stream().anyMatch(kit -> RepairKitItem.getPoints(kit) > 0)) return false;
-        player.sendSystemMessage(Component.literal("Your repair kit is empty.").withStyle(ChatFormatting.YELLOW), true);
+        if (kits.stream().anyMatch(kit -> RepairKitItem.getStored(kit) > 0)) return false;
+        tellEmpty(player);
         return true;
     }
 
-    private static List<ItemStack> findChargedKits(Inventory inventory) {
+    private static void tellEmpty(ServerPlayer player) {
+        player.sendSystemMessage(Component.literal("Your repair kit is empty.").withStyle(ChatFormatting.YELLOW), true);
+    }
+
+    /** Loose kits that aren't empty: the normal ones, or the advanced ones. */
+    private static List<ItemStack> findKits(Inventory inventory, boolean advanced) {
         List<ItemStack> kits = new ArrayList<>();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (stack.is(ModItems.REPAIR_KIT.get()) && RepairKitItem.getPoints(stack) > 0) kits.add(stack);
+            if (!RepairKitItem.isAutomatic(stack) || RepairKitItem.isAdvanced(stack) != advanced) continue;
+            if (RepairKitItem.getStored(stack) > 0) kits.add(stack);
         }
         return kits;
     }

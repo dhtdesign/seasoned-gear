@@ -52,7 +52,7 @@ The level 50 rows include <Color color="#B98CFF">Careful Excavation</Color> (see
 
 ## Special perks
 
-Hold the brush and press <KeyBind id="key.toolleveling.tool_settings" /> to switch each one on or off.
+These perks are always active. Only <Color color="#B98CFF">Archaeologist's Eye</Color> can be switched off: hold the brush and press <KeyBind id="key.toolleveling.tool_settings" />.
 
 | Perk | Level 10 | 20 | 30 | 40 | 50 |
 |---|---|---|---|---|---|

@@ -1,15 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "toolleveling:repair_kit_upgrade",
   "category": "equipment",
   "pattern": [
-    " L ",
-    "IDI",
-    "III"
+    "DGD",
+    "IKI",
+    "DGD"
   ],
   "key": {
-    "L": "minecraft:leather",
+    "D": "minecraft:diamond",
+    "G": "minecraft:gold_ingot",
     "I": "minecraft:iron_ingot",
-    "D": "minecraft:diamond_block"
+    "K": "toolleveling:crude_repair_kit"
   },
   "result": {
     "id": "toolleveling:repair_kit",

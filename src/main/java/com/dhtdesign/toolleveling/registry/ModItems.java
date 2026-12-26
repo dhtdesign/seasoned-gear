@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.repair.RepairKitChargeRecipe;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
+import com.dhtdesign.toolleveling.repair.RepairKitUpgradeRecipe;
 import com.dhtdesign.toolleveling.repair.SafeRepairRecipe;
 import com.dhtdesign.toolleveling.tome.MasteryTomeRecipe;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
@@ -44,11 +45,19 @@ public class ModItems {
 
     /** toolleveling:repair_kit, one per slot. */
     public static final DeferredItem<RepairKitItem> REPAIR_KIT =
-            ITEMS.registerItem("repair_kit", properties -> new RepairKitItem(properties, false), properties -> properties.stacksTo(1));
+            ITEMS.registerItem("repair_kit", properties -> new RepairKitItem(properties, RepairKitItem.Tier.NORMAL), properties -> properties.stacksTo(1));
 
-    /** toolleveling:crude_repair_kit, the cheap kit: 100 points, manual repair only, no Curios slot. */
+    /** toolleveling:crude_repair_kit, the cheap kit: 1,000 stored durability, manual repair only, no Curios slot. */
     public static final DeferredItem<RepairKitItem> CRUDE_REPAIR_KIT =
-            ITEMS.registerItem("crude_repair_kit", properties -> new RepairKitItem(properties, true), properties -> properties.stacksTo(1));
+            ITEMS.registerItem("crude_repair_kit", properties -> new RepairKitItem(properties, RepairKitItem.Tier.CRUDE), properties -> properties.stacksTo(1));
+
+    /** toolleveling:advanced_repair_kit, 25,000 stored durability, with settings for automatic repairs and its own window. */
+    public static final DeferredItem<RepairKitItem> ADVANCED_REPAIR_KIT =
+            ITEMS.registerItem("advanced_repair_kit", properties -> new RepairKitItem(properties, RepairKitItem.Tier.ADVANCED), properties -> properties.stacksTo(1));
+
+    /** toolleveling:repair_kit_upgrade, a shaped recipe that keeps the stored durability, name and card (data/toolleveling/recipe/repair_kit.json and advanced_repair_kit.json). */
+    public static final Supplier<RecipeSerializer<ShapedRecipe>> REPAIR_KIT_UPGRADE =
+            RECIPE_SERIALIZERS.register("repair_kit_upgrade", () -> RepairKitUpgradeRecipe.SERIALIZER);
 
     /** toolleveling:repair_kit_charge, the "kit + ingots/gems" crafting recipe (data/toolleveling/recipe/repair_kit_charge.json). */
     public static final Supplier<RecipeSerializer<RepairKitChargeRecipe>> REPAIR_KIT_CHARGE =

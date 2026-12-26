@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.tools.pick.VeinMiner;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -202,7 +203,9 @@ public class AreaMiner {
         int damageBefore = held.getDamageValue();
         boolean broken = player.gameMode.destroyBlock(pos);
         if (broken && !player.isCreative() && held.isDamageableItem() && !MiningPerks.wasFree(pos)) {
-            chargeDurability(held, held.getDamageValue() - damageBefore, durabilityPerBlock);
+            // What Auto Smelt took for smelting stone comes on top.
+            int taken = held.getDamageValue() - damageBefore - AutoSmelt.extraCostAt(pos);
+            chargeDurability(held, taken, durabilityPerBlock);
         }
     }
 

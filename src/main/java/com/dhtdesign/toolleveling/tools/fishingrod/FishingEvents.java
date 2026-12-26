@@ -48,7 +48,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * - Levels ending in 0: fish bite biteSpeedBonus (20%) faster (see FishingBobber), and fishingLuckBonus (+1) luck.
  *   Luck works like the Luck of the Sea enchantment: more treasure, less junk. Both add to Lure and Luck of the Sea.
  * - Levels ending in 5: +50% durability (fishingDurabilityBonus) instead of the usual 25%.
- * - Six perks with their own switch, see FishingPerk. The ones that give extra items are here: they come on top of the catch,
+ * - Six perks, see FishingPerk. The ones that give extra items are here: they come on top of the catch,
  *   cost no durability, give no experience orbs, go through the Void Filter and never start another perk.
  * - Broken at a few uses left: it can't be cast until repaired.
  */

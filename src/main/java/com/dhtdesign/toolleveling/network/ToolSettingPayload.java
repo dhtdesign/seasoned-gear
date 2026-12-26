@@ -13,7 +13,6 @@ import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
-import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
@@ -85,9 +84,6 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     /** The four forestry perks of axes: 56 to 59, in the order of AxePerk. */
     private static final int FIRST_AXE_PERK = 56;
 
-    /** The five trident perks: 60 to 64, in the order of TridentPerk. */
-    private static final int FIRST_TRIDENT_PERK = 60;
-
     /** The six bow perks: 65 to 70, in the order of BowPerk. */
     private static final int FIRST_BOW_PERK = 65;
 
@@ -114,10 +110,6 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
 
     public static int bowPerk(BowPerk perk) {
         return FIRST_BOW_PERK + perk.ordinal();
-    }
-
-    public static int tridentPerk(TridentPerk perk) {
-        return FIRST_TRIDENT_PERK + perk.ordinal();
     }
 
     public static int axePerk(AxePerk perk) {
@@ -201,9 +193,6 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                     }
                     for (SpearPerk perk : SpearPerk.values()) {
                         if (payload.setting() == spearPerk(perk)) perk.toggle(player);
-                    }
-                    for (TridentPerk perk : TridentPerk.values()) {
-                        if (payload.setting() == tridentPerk(perk)) perk.toggle(player);
                     }
                     for (BowPerk perk : BowPerk.values()) {
                         if (payload.setting() == bowPerk(perk)) perk.toggle(player);

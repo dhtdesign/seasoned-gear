@@ -25,7 +25,7 @@ In an anvil, put the item on the left and the tome on the right. It costs **10 l
 
 * The item doesn't need to have the enchantment yet. A lower level is replaced.
 * It has to fit the item, like an enchanted book: no Fortune on a sword, and no Smite next to Sharpness.
-* A pickaxe with Silk Touch takes a Fortune tome as its second enchantment. A trident takes a Riptide tome next to Loyalty, and the other way round.
+* A pickaxe or shovel with Silk Touch takes a Fortune tome as its second enchantment. A trident takes a Riptide tome next to Loyalty, and the other way round.
 * Combining the item in an anvil later keeps the extra level.
 * Tomes can't be put on books or combined with each other.
 

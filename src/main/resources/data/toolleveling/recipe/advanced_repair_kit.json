@@ -1,0 +1,19 @@
+{
+  "type": "toolleveling:repair_kit_upgrade",
+  "category": "equipment",
+  "pattern": [
+    "DED",
+    "NKN",
+    "DED"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "E": "minecraft:echo_shard",
+    "N": "minecraft:netherite_ingot",
+    "K": "toolleveling:repair_kit"
+  },
+  "result": {
+    "id": "toolleveling:advanced_repair_kit",
+    "count": 1
+  }
+}

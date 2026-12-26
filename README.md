@@ -3,7 +3,7 @@
 A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up as you use them, unlock perks, and can be upgraded to the next material without losing anything.
 
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
-- **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Most have their own on/off switch.
+- **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Many have their own on/off switch, the rest are always active.
 - **11 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
 - **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
 - **Almost every number can be changed** in one config file, or in the game with a command.
@@ -44,7 +44,7 @@ All numbers below are the defaults. A server or modpack can change them.
 1. Craft any stone, copper, iron or diamond tool and use it. The tooltip shows its level and XP.
 2. Hold **Ctrl** over the item to read what its perks do.
 3. When it reaches the top level of its material, put the next material in your offhand and **sneak + right-click** in the air to upgrade it.
-4. Press **V** with the item in your hand to switch its perks on or off.
+4. Press **V** with the item in your hand to switch perks on or off.
 5. Craft an **Upgrade Smithing Template** and a card to add more abilities in a smithing table.
 
 ## How leveling works
@@ -188,6 +188,8 @@ If a maxed axe is ready to upgrade and you hold the material, sneak + right-clic
 **Column Clearer** (level 30): dig a natural sand, red sand or gravel block, and the natural sand and gravel stacked on it comes down at once, up to 64 blocks. Every block gives drops and XP, uses durability and adds its digging time.
 
 **Vein Miner** (level 50): works as on a [level 50 pickaxe](#pickaxe), with the same shapes, 64 blocks and hunger cost, on every block a shovel is made for. While it works, Column Clearer and 3x3 Mining do nothing. Sand and gravel are dug all at once instead of 8 per tick, because they would fall away. It has its own switch in Tool Settings.
+
+**Silk Touch and Fortune on one shovel:** works the same as on the [pickaxe](#pickaxe).
 
 **Speed limit:** a block takes at least 0.1 seconds, unless you have Haste.
 
@@ -426,7 +428,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **5x5 Mining** follows the same rules as 3x3 Mining, so a full 5x5 costs 24 extra durability and takes 4.6 times as long as one block. On walls it reaches 3 blocks above and 1 below the block you hit, on floors and ceilings it is centered. An outline shows what will break. Choose 1x1, 3x3 or 5x5 in Tool Settings.
 - **Cracks:** on a pickaxe, every block that 3x3 or 5x5 Mining will break shows the breaking cracks while you mine. Other players only see them on the block you hit.
 - **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
-- **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. It does nothing while Silk Touch is active.
+- **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. Stone and deepslate drop as themselves, like with Silk Touch, so every 5 blocks cost 1 extra durability that Unbreaking and Stone Saver don't reduce (`autoSmeltBlocksPerDurability`). Sand that becomes glass costs the same. It does nothing while Silk Touch is active.
 - **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
 - **Magnet** on tools and melee weapons pulls the drops and experience orbs of blocks you break, mobs you kill and animals you shear, through walls. Each item is pulled for up to 5 seconds from up to 16 blocks away. Drops of blocks farther away, such as the end of a Vein Miner tunnel, still come to you. With a full inventory they stay at your feet. The pull stops when you put the tool away, switch Magnet off or the tool breaks.
 - **Magnet** on bows, crossbows and thrown tridents puts loot and XP straight into your inventory, from any distance, even if you switched items before the arrow hit. What doesn't fit drops at your feet.
@@ -439,21 +441,29 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 
 ### Repair kits
 
-| | Crude Repair Kit | Repair Kit |
-|---|---|---|
-| Holds | 100 points | 1000 points |
-| Repair by hand | Yes | Yes |
-| Repairs by itself | No | Yes |
-| Fits in the Tool Belt | No | Yes |
+| | Crude Repair Kit | Repair Kit | Advanced Repair Kit |
+|---|---|---|---|
+| Stores | 1,000 durability | 10,000 durability | 25,000 durability |
+| Repair by hand | Yes | Yes | Yes |
+| Repairs by itself | No | Yes | Yes, with your own settings |
+| Fits in the Tool Belt | No | Yes | Yes |
 
-- **Charge it** in a crafting grid: copper ingot 1 point, iron 2, gold 3, emerald 4, diamond 8, netherite 32. Storage blocks give 9 times as much. If the points don't all fit there is no result, so none are lost.
-- **Repair by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 point repairs 25 durability.
-- **Repairs by itself:** every 20 seconds, a Repair Kit in your inventory repairs worn armor at 10% durability or less. In its slot in the Tool Belt it checks every 30 seconds and also repairs held items and items in Curios slots.
+- **Charge it** in a crafting grid: copper ingot 5 durability, iron 15, gold 30, emerald 50, diamond 200, netherite 1,000. Storage blocks give 9 times as much. If it doesn't all fit there is no result, so nothing is lost.
+- **Repair by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 stored durability repairs exactly 1 durability.
+- **Repairs by itself:** every 30 seconds, a Repair Kit in your inventory repairs worn armor at 10% durability or less. In its slot in the Tool Belt it also repairs held items and items in Curios slots.
 - Both also repair the tools inside your Tool Belt. Broken items always go first, then those at 10% or less.
+- **Advanced Repair Kit:** right-click it in the open Tool Belt, or sneak + right-click with it, for its window.
+  - Armor, held items and Tool Belt each have their own threshold, place in the order and switch. In the belt it repairs every 10 seconds; loose it does only armor and the belt's tools, every 30 seconds.
+  - Modes: Full Repair (to 100%), Maintenance (to 25 percentage points above the threshold), Emergency Repair (only broken items, to 25%).
+  - Emergency reserve: up to 5,000 durability that automatic repairs keep for broken items.
+  - Charging tab: 9 slots and a Charge button. It uses only whole items that fit, and gives the rest back.
+  - A counter right of the hotbar shows what is left while it is in the belt.
+  - Chat messages: warnings when it is below 10%, reaches its reserve or is empty. A message for every repaired item is off by default. Each kit has its own choice: Warnings only, All or Off.
+- **Kits from older versions:** each repair point becomes 25 stored durability. A kit can be over the new limit this way: you can use all of it, but not charge it until it is below the limit.
 
 ### Tool Belt
 
-Holds 9 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit and a Picnic Basket, which keep working from there.
+Holds 9 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit (normal or advanced) and a Picnic Basket, which keep working from there.
 
 - **Hold R**, point at a tool and let go. It swaps with the item in the hotbar slot you are holding. Broken tools are red.
 - **Open it** by clicking the middle of that menu, or with sneak + right-click.
@@ -490,6 +500,8 @@ A bundle for arrows. It holds 5 stacks (320 arrows) of any kind, also mixed.
 - **Eat** by holding right-click. It works the same as eating from your hand.
 - **Open** it with sneak + right-click. In the inventory, right-click food onto it to put it in, and scroll over it to select a food.
 - **Modes:** Selected, Sequential, Hunger, Saturation and Variety decide what you eat next.
+- **The window** has a side panel with the modes and automatic eating. The button in the top right corner opens and closes it, and shows the mode. In the Selected mode it is the selected food.
+- **Middle-click** a food slot in the window to lock it.
 - **Locked slots**, golden apples and chorus fruit are only eaten by hand, in the Selected mode.
 - **Automatic eating** starts at 7 shanks or less, which you can change in the window. It works from its slot in the Tool Belt. Without Curios it also works loose in your inventory.
 
@@ -548,7 +560,8 @@ Each group in brackets is one row of the crafting grid.
 | Potion Vial | [empty, diamond, empty] [glass, glass bottle, glass] [empty, glass, empty] |
 | Elixir | [empty, nether star, empty] [gold, Potion Vial, gold] [empty, gold, empty] (ingots); keeps the vial's potion and charges |
 | Crude Repair Kit | [empty, leather, empty] [iron, copper, iron] [iron, iron, iron] (ingots) |
-| Repair Kit | [empty, leather, empty] [iron ingot, block of diamond, iron ingot] [iron ingot, iron ingot, iron ingot] |
+| Repair Kit | [diamond, gold ingot, diamond] [iron ingot, Crude Repair Kit, iron ingot] [diamond, gold ingot, diamond]. Keeps the stored durability and name |
+| Advanced Repair Kit | [diamond, echo shard, diamond] [netherite ingot, Repair Kit, netherite ingot] [diamond, echo shard, diamond]. Keeps the stored durability, name and Soulbound card |
 | Lunch Bag | [leather, leather, leather] [copper, empty, copper] [copper, copper, copper] (ingots) |
 | Picnic Basket | [iron, iron, iron] [iron, Lunch Bag, iron] [iron, diamond, iron] (ingots) |
 | Tool Belt | [leather, iron, leather] [leather, chest, leather] [leather, iron, leather] (ingots) |
@@ -585,21 +598,21 @@ You can change V, R, Z, B, H, N, Left Alt and the quiver key in Options > Contro
 
 ## Tool Settings
 
-Press **V** to open it. Click a name or its icon to switch it: a colored icon is on, a gray one is off. A padlock means it isn't unlocked yet, and pointing at it shows how to get it. The settings are saved on the item.
+Press **V** to open it. Click a name or its icon to switch it: a colored icon is on, a gray one is off. A padlock means it isn't unlocked yet, and pointing at it shows how to get it. The settings are saved on the item. Perks that are not in the table below, such as Stone Saver, are always active once unlocked.
 
 | Item | What you can switch |
 |---|---|
-| Pickaxe | All six perks, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
-| Axe | All six perks, Void Filter, Magnet |
-| Shovel | Column Clearer, Vein Miner, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
+| Pickaxe | Prospector, Vein Miner, Mineral Recovery, Motherlode, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
+| Axe | Bark Stripper, Lumberjack, Reforestation, Void Filter, Magnet |
+| Shovel | Column Clearer, Vein Miner, Silk Touch / Fortune, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Auto Smelt, Void Filter, Magnet |
 | Hoe | 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
-| Fishing rod | All six perks, Void Filter |
-| Shears | All four perks, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
-| Brush | All five perks |
+| Fishing rod | Deep Angler, Void Filter |
+| Shears | Mass Shearing, Hedge Trimmer, Gentle Harvest, 3x3 Mining (with the 5x5 card: 1x1, 3x3 or 5x5), Void Filter, Magnet |
+| Brush | Archaeologist's Eye |
 | Sword | All five perks, Void Filter, Magnet |
 | Spear | All four perks |
-| Trident | All five perks, Riptide / Loyalty, Magnet |
-| Bow | All six perks, Void Filter, Magnet |
+| Trident | Riptide / Loyalty, Magnet |
+| Bow | Hunter's Mark, Ricochet, Void Filter, Magnet |
 | Crossbow | Void Filter, Magnet. With both on it: Sniper / Multishot |
 | Chestplate | All three perks, Elytra Flight, Creative Flight |
 | Boots | All five perks |
@@ -806,13 +819,16 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | File | What it does |
 |---|---|
 | `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
-| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom (`config/toolleveling-client.toml`) |
+| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, and whether the Lunch Bag window's side panel is open (`config/toolleveling-client.toml`) |
 
 **`mixin/`**
 
 | File | What it does |
 |---|---|
-| `ItemStackMixin.java` | The only change inside Minecraft's own code: other gear stops wearing at its broken point. Listed in `toolleveling.mixins.json` |
+| `ItemStackMixin.java` | Other gear stops wearing at its broken point |
+| `ContainerScreenAccessor.java` | Lets the Lunch Bag window get wider when its side panel opens |
+
+These are the only changes inside Minecraft's own code. Both are listed in `toolleveling.mixins.json`.
 
 **`registry/`**
 
@@ -876,7 +892,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `sword/SwordEvents.java` | Sword and spear XP, damage and swing speed bonuses, broken spears |
 | `sword/SwordPerk.java` | The sword perks: unlock levels, switches, texts |
 | `sword/SwordPerkEvents.java` | What the sword perks do: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow |
-| `trident/TridentPerk.java` | The five trident perks: unlock levels, switches, texts |
+| `trident/TridentPerk.java` | The five trident perks: unlock levels, texts (always active, no switches) |
 | `trident/TridentEvents.java` | Trident XP, damage and broken state, and what the perks do |
 | `trident/ThrownTridentPerks.java` | What the perks give one thrown trident |
 
@@ -903,7 +919,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `UpgradeSmithingRecipe.java` | The universal smithing recipe for upgrade cards |
 | `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
 | `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
-| `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and Riptide / Loyalty on tridents: anvil step and the switch |
+| `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and shovels, and Riptide / Loyalty on tridents: anvil step and the switch |
 | `areamining/AreaMiner.java` | The 3x3 and 5x5 mining: which blocks break, durability, slowdown, choosing the pattern |
 | `areamining/AreaMiningMode.java` | The patterns 1x1, 3x3 and 5x5: size, height, durability, and which one a tool uses |
 | `areamining/AreaTiller.java` | The 3x3 and 5x5 cards on a hoe: tills the same square |
@@ -928,7 +944,9 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
+| `RepairKitBar.java` | The green bar in the tooltip of the repair kits |
 | `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner, Prospector and the mining size |
+| `HotbarCounter.java` | Draws the counters next to the hotbar: arrows and food on the left, the Advanced Repair Kit on the right |
 | `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
 | `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
 | `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
@@ -940,12 +958,14 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `bow/MobileArcher.java` | Mobile Archer: faster walking while drawing |
 | `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
 | `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
-| `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket |
+| `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket, with its side panel |
 | `lunchbox/LunchBoxClient.java` | Scrolling over the bag or basket, and its tooltip |
 | `lunchbox/LunchBoxHud.java` | The food counter left of the hotbar |
 | `pick/VeinOutline.java` | Draws the outline around the blocks Vein Miner will mine |
 | `pick/VeinShapeHud.java` | Changing the Vein Miner shape with the mouse wheel, and the panel that shows it |
 | `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
+| `repair/RepairKitScreen.java` | The window of the Advanced Repair Kit |
+| `repair/RepairKitHud.java` | The durability counter right of the hotbar |
 | `quiver/QuiverClient.java` | The Shift key, scrolling through the quiver's arrows, and its tooltip lines |
 | `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
 | `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
@@ -977,7 +997,8 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
 | `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
 | `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
-| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, or that you open the basket in the belt |
+| `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the Advanced Repair Kit |
+| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, or that you open the basket or the Advanced Repair Kit in the belt |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
 
@@ -985,10 +1006,14 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 
 | File | What it does |
 |---|---|
-| `RepairKitItem.java` | Both repair kits: points, bar, tooltip and right-click repair in the inventory |
+| `RepairKitItem.java` | All three repair kits: stored durability, bar, tooltip and right-click repair in the inventory |
 | `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
+| `RepairKitUpgradeRecipe.java` | Recipes of the Repair Kit and the Advanced Repair Kit, keep what the kit before it had |
+| `RepairKitSettings.java` | What the player set up on an Advanced Repair Kit: categories, mode, reserve, counter |
+| `RepairKitMenu.java` | The slots and buttons of the Advanced Repair Kit's window, on the server |
+| `CarriedKit.java` | A kit the player carries: loose, or inside a Tool Belt |
 | `SafeRepairRecipe.java` | Minecraft's crafting grid repair, but it refuses items with XP, a level or a card |
-| `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items |
+| `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items, the advanced kit with its own settings |
 
 **`toolbelt/`**
 

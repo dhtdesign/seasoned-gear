@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.GrindstoneEvent;
 
 /**
- * Enchantments that Minecraft doesn't allow together, on one item: Silk Touch and Fortune on a pickaxe, Riptide and Loyalty on a trident.
+ * Enchantments that Minecraft doesn't allow together, on one item: Silk Touch and Fortune on a pickaxe or shovel, Riptide and Loyalty on a trident.
  * Only one side is ever active: the other one waits in toolleveling:spare_enchant, and the Tool Settings screen swaps them.
  * Channeling belongs to Loyalty's side, because Minecraft doesn't allow it with Riptide either.
  *
@@ -117,10 +117,10 @@ public class EnchantSwitch {
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 
-    /** Only pickaxes and tridents have the switch. (Shovels and hoes can have the 3x3 card too, but no switch.) */
+    /** Only pickaxes, shovels and tridents have the switch. (Hoes can have the 3x3 card too, but no switch.) */
     private static boolean fits(ItemStack stack) {
-        if (ToolProgression.isTrident(stack) || ToolProgression.isPickaxe(stack)) return true;
-        return AreaMiner.hasUpgrade(stack) && !stack.is(ItemTags.SHOVELS) && !stack.is(ItemTags.HOES);
+        if (ToolProgression.isTrident(stack) || ToolProgression.isPickaxe(stack) || ToolProgression.isShovel(stack)) return true;
+        return AreaMiner.hasUpgrade(stack) && !stack.is(ItemTags.HOES);
     }
 
     /** True for an item with one side active, when this enchantment is on the other side. */
@@ -140,19 +140,19 @@ public class EnchantSwitch {
         return result;
     }
 
-    /** Anvil: pickaxe with Silk Touch + book with Fortune, trident with Loyalty + book with Riptide (or the other way round). */
+    /** Anvil: pickaxe or shovel with Silk Touch + book with Fortune, trident with Loyalty + book with Riptide (or the other way round). */
     @SubscribeEvent
     public static void onAnvil(AnvilUpdateEvent event) {
         ItemStack item = event.getLeft();
         ItemStack book = event.getRight();
         if (book.is(ModItems.ANCIENT_TOME.get())) return; // see tome/AncientTome
-        // A pickaxe that already holds both is done. A trident can still get Channeling next to a spare Loyalty.
+        // A pickaxe or shovel that already holds both is done. A trident can still get Channeling next to a spare Loyalty.
         if (hasSpare(item) && !ToolProgression.isTrident(item)) return;
 
         ItemEnchantments bookEnchants = book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
         ItemStack result = ItemStack.EMPTY;
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : bookEnchants.entrySet()) {
-            // The book must hold the OTHER side (Silk Touch if the pickaxe has Fortune, and the other way round).
+            // The book must hold the OTHER side (Silk Touch if the tool has Fortune, and the other way round).
             if (!isSecondEnchantment(item, entry.getKey())) continue;
             ItemStack next = withSpare(result.isEmpty() ? item : result, entry.getKey(), entry.getIntValue());
             if (!next.isEmpty()) result = next;

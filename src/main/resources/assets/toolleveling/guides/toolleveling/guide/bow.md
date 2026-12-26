@@ -48,7 +48,8 @@ at full draw.
 | 45 | <Color color="#B98CFF">Steady Aim</Color>: -50%, <Color color="#B98CFF">Mobile Archer</Color>: 65%, <Color color="#B98CFF">Longshot</Color>: up to +30%, <Color color="#B98CFF">Hunter's Mark</Color>: 5 s, <Color color="#B98CFF">Quick Nock</Color> |
 | 50 | <Color color="#B98CFF">Hunter's Mark</Color>: 8 s, <Color color="#B98CFF">Ricochet</Color> |
 
-You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settings" />.
+You can switch <Color color="#B98CFF">Hunter's Mark</Color> and <Color color="#B98CFF">Ricochet</Color> on or off with <KeyBind id="key.toolleveling.tool_settings" />. The other perks are always active.
+
 <Color color="#B98CFF">Steady Aim</Color>, <Color color="#B98CFF">Longshot</Color>, <Color color="#B98CFF">Hunter's Mark</Color> and <Color color="#B98CFF">Ricochet</Color> need a **fully drawn** bow.
 
 ### <Color color="#B98CFF">Steady Aim</Color>

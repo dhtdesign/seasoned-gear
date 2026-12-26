@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.registry;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
+import com.dhtdesign.toolleveling.repair.RepairKitSettings;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Registers our custom item data ("data component") with the game.
  * In-game they are called toolleveling:tool_progress, toolleveling:step_assist (boots with the Step Assist card),
- * toolleveling:repair_points (repair kit only) and toolleveling:area_mining (pickaxes with the 3x3 upgrade).
+ * toolleveling:stored_durability (repair kits only) and toolleveling:area_mining (pickaxes with the 3x3 upgrade).
  */
 public class ModComponents {
 
@@ -54,11 +55,23 @@ public class ModComponents {
                     .persistent(Unit.CODEC)
                     .networkSynchronized(Unit.STREAM_CODEC));
 
-    /** Repair kit only: how many repair points are stored in it. */
-    public static final Supplier<DataComponentType<Integer>> REPAIR_POINTS =
+    /** Repair kits: how much durability is stored in it. 1 stored = 1 repaired. */
+    public static final Supplier<DataComponentType<Integer>> STORED_DURABILITY =
+            COMPONENTS.registerComponentType("stored_durability", builder -> builder
+                    .persistent(Codec.INT)
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Only on repair kits from before stored durability: their repair points, worth 25 durability each. RepairKitItem converts them. Keep this registered. */
+    public static final Supplier<DataComponentType<Integer>> OLD_REPAIR_POINTS =
             COMPONENTS.registerComponentType("repair_points", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Advanced Repair Kits: the settings from its window. Missing = the defaults in the config. */
+    public static final Supplier<DataComponentType<RepairKitSettings>> REPAIR_KIT_SETTINGS =
+            COMPONENTS.registerComponentType("repair_kit_settings", builder -> builder
+                    .persistent(RepairKitSettings.CODEC)
+                    .networkSynchronized(RepairKitSettings.STREAM_CODEC));
 
     /** Potion Vial and Elixir: how many drinks are left. The potion itself is in the game's own minecraft:potion_contents. */
     public static final Supplier<DataComponentType<Integer>> POTION_CHARGES =
@@ -135,7 +148,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Shears: false = that perk is switched off in Tool Settings. Missing or true = on (once the shears have unlocked it). See ShearsPerk. */
+    /** Shears: false = that perk is switched off in Tool Settings. Missing or true = on (once the shears have unlocked it). See ShearsPerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> MASS_SHEARING =
             COMPONENTS.registerComponentType("mass_shearing", builder -> builder
                     .persistent(Codec.BOOL)
@@ -195,7 +209,7 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Tridents: false = that perk is switched off in Tool Settings. Missing or true = on (once the trident has unlocked it). See TridentPerk. */
+    /** Tridents: no longer used, because their perks are always active now. They must stay registered: without them, Minecraft can't load tridents that still have one. */
     public static final Supplier<DataComponentType<Boolean>> TIDAL_THRUST =
             COMPONENTS.registerComponentType("tidal_thrust", builder -> builder
                     .persistent(Codec.BOOL)
@@ -221,7 +235,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Bows: false = that perk is switched off in Tool Settings. Missing or true = on (once the bow has unlocked it). See BowPerk. */
+    /** Bows: false = that perk is switched off in Tool Settings. Missing or true = on (once the bow has unlocked it). See BowPerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> STEADY_AIM =
             COMPONENTS.registerComponentType("steady_aim", builder -> builder
                     .persistent(Codec.BOOL)
@@ -252,7 +267,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Axes: false = that perk is switched off in Tool Settings. Missing or true = on (once the axe has unlocked it). See AxePerk. */
+    /** Axes: false = that perk is switched off in Tool Settings. Missing or true = on (once the axe has unlocked it). See AxePerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> TIMBER_SAVER =
             COMPONENTS.registerComponentType("timber_saver", builder -> builder
                     .persistent(Codec.BOOL)
@@ -273,7 +289,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Pickaxes: false = that perk is switched off in Tool Settings. Missing or true = on (once the pickaxe has unlocked it). See PickaxePerk. */
+    /** Pickaxes: false = that perk is switched off in Tool Settings. Missing or true = on (once the pickaxe has unlocked it). See PickaxePerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> STONE_SAVER =
             COMPONENTS.registerComponentType("stone_saver", builder -> builder
                     .persistent(Codec.BOOL)
@@ -299,7 +316,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Brushes: false = that perk is switched off in Tool Settings. Missing or true = on (once the brush has unlocked it). See BrushPerk. */
+    /** Brushes: false = that perk is switched off in Tool Settings. Missing or true = on (once the brush has unlocked it). See BrushPerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> CAREFUL_EXCAVATION =
             COMPONENTS.registerComponentType("careful_excavation", builder -> builder
                     .persistent(Codec.BOOL)
@@ -325,7 +343,8 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Fishing rods: false = that perk is switched off in Tool Settings. Missing or true = on (once the rod has unlocked it). See FishingPerk. */
+    /** Fishing rods: false = that perk is switched off in Tool Settings. Missing or true = on (once the rod has unlocked it). See FishingPerk.
+     * The perks that are always active don't read theirs any more, but it must stay registered: without it, Minecraft can't load items that still have it. */
     public static final Supplier<DataComponentType<Boolean>> QUICK_CAST =
             COMPONENTS.registerComponentType("quick_cast", builder -> builder
                     .persistent(Codec.BOOL)
@@ -472,7 +491,7 @@ public class ModComponents {
                     .persistent(Unit.CODEC)
                     .networkSynchronized(Unit.STREAM_CODEC));
 
-    /** Pickaxes holding both Silk Touch and Fortune: the one that is switched out right now (see EnchantSwitch). */
+    /** Pickaxes and shovels holding both Silk Touch and Fortune, tridents holding both Riptide and Loyalty: the one that is switched out right now (see EnchantSwitch). */
     public static final Supplier<DataComponentType<ItemEnchantments>> SPARE_ENCHANT =
             COMPONENTS.registerComponentType("spare_enchant", builder -> builder
                     .persistent(ItemEnchantments.CODEC)

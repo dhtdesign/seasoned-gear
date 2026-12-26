@@ -13,7 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The six special perks of fishing rods. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The six special perks of fishing rods. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do:
  * - Quick Cast and the depth of Deep Angler: FishingBobber
  * - Bountiful Catch, Shipwreck Treasure and the faster retrieval of Deep Angler: FishingEvents
@@ -21,12 +22,12 @@ import net.minecraft.world.item.ItemStack;
  * - Treasure Sense: SpecialFishingLoot
  */
 public enum FishingPerk {
-    QUICK_CAST("Quick Cast", "quick_cast", ModComponents.QUICK_CAST),
-    BOUNTIFUL_CATCH("Bountiful Catch", "bountiful_catch", ModComponents.BOUNTIFUL_CATCH),
-    LURE_MASTER("Lure Master", "lure_master", ModComponents.LURE_MASTER),
+    QUICK_CAST("Quick Cast", "quick_cast"),
+    BOUNTIFUL_CATCH("Bountiful Catch", "bountiful_catch"),
+    LURE_MASTER("Lure Master", "lure_master"),
     DEEP_ANGLER("Deep Angler", "deep_angler", ModComponents.DEEP_ANGLER),
-    TREASURE_SENSE("Treasure Sense", "treasure_sense", ModComponents.TREASURE_SENSE),
-    SHIPWRECK_TREASURE("Shipwreck Treasure", "shipwreck_treasure", ModComponents.SHIPWRECK_TREASURE);
+    TREASURE_SENSE("Treasure Sense", "treasure_sense"),
+    SHIPWRECK_TREASURE("Shipwreck Treasure", "shipwreck_treasure");
 
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
     /** The deepest a bobber can go, whatever the config says. */
@@ -35,9 +36,15 @@ public enum FishingPerk {
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the rod: false = switched off. Missing or true = on. */
+    /** Saved on the rod: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    FishingPerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     FishingPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -78,9 +85,14 @@ public enum FishingPerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** On, and the rod isn't broken: the perk does its work. */
@@ -91,7 +103,7 @@ public enum FishingPerk {
     /** Called from the Tool Settings screen: switches this perk on/off on the held rod. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -167,7 +179,7 @@ public enum FishingPerk {
                     + " chance of an extra item from a shipwreck";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + rank(level) + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + rank(level) + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

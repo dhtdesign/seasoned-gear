@@ -15,6 +15,8 @@ Only stats, such as attack damage, have a number next to them. Hold **Ctrl** ove
 Perks and cards you can switch have two versions: **colored = on, gray = off**.
 Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them (chestplates and boots: wear them and press it with an empty hand. <Color color="#B98CFF">Night Vision</Color>: wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" />. <Color color="#FFAA00">Step Assist</Color>: wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" />). In that screen, a gray icon with a padlock is still locked.
 
+Perks and cards with only one icon in these tables have no switch: they are always active.
+
 ## Weapons and tools
 
 | Icon | What it means |
@@ -36,12 +38,12 @@ Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to 
 |---|---|
 | ![Bite time](icons/bite.png) | **Bite time**: average seconds until a fish bites, with Lure and the bite speed perk included. |
 | ![Luck](icons/treasure.png) | **Luck**: more treasure and less junk, with Luck of the Sea included. See [Fishing Rod](fishing_rod.md). |
-| ![Quick Cast on](icons/quick_cast_on.png) ![Quick Cast off](icons/quick_cast_off.png) | **<Color color="#B98CFF">Quick Cast</Color>**: the bobber reaches the water sooner. |
-| ![Bountiful Catch on](icons/bountiful_catch_on.png) ![Bountiful Catch off](icons/bountiful_catch_off.png) | **<Color color="#B98CFF">Bountiful Catch</Color>**: a chance of a second fish. |
-| ![Lure Master on](icons/lure_master_on.png) ![Lure Master off](icons/lure_master_off.png) | **<Color color="#B98CFF">Lure Master</Color>**: a bigger treasure chance. |
+| ![Quick Cast](icons/quick_cast_on.png) | **<Color color="#B98CFF">Quick Cast</Color>**: the bobber reaches the water sooner. |
+| ![Bountiful Catch](icons/bountiful_catch_on.png) | **<Color color="#B98CFF">Bountiful Catch</Color>**: a chance of a second fish. |
+| ![Lure Master](icons/lure_master_on.png) | **<Color color="#B98CFF">Lure Master</Color>**: a bigger treasure chance. |
 | ![Deep Angler on](icons/deep_angler_on.png) ![Deep Angler off](icons/deep_angler_off.png) | **<Color color="#B98CFF">Deep Angler</Color>**: the bobber fishes deeper. |
-| ![Treasure Sense on](icons/treasure_sense_on.png) ![Treasure Sense off](icons/treasure_sense_off.png) | **<Color color="#B98CFF">Treasure Sense</Color>**: special loot is likelier. |
-| ![Shipwreck Treasure on](icons/shipwreck_treasure_on.png) ![Shipwreck Treasure off](icons/shipwreck_treasure_off.png) | **<Color color="#B98CFF">Shipwreck Treasure</Color>** (level 50): a chance per catch of an extra item from a shipwreck. |
+| ![Treasure Sense](icons/treasure_sense_on.png) | **<Color color="#B98CFF">Treasure Sense</Color>**: special loot is likelier. |
+| ![Shipwreck Treasure](icons/shipwreck_treasure_on.png) | **<Color color="#B98CFF">Shipwreck Treasure</Color>** (level 50): a chance per catch of an extra item from a shipwreck. |
 
 ## Brushes
 
@@ -49,11 +51,11 @@ See [Brush](brush.md).
 
 | Icon | What it means |
 |---|---|
-| ![Careful Excavation on](icons/careful_excavation_on.png) ![Careful Excavation off](icons/careful_excavation_off.png) | **<Color color="#B98CFF">Careful Excavation</Color>**: a chance that brushing costs no durability. |
+| ![Careful Excavation](icons/careful_excavation_on.png) | **<Color color="#B98CFF">Careful Excavation</Color>**: a chance that brushing costs no durability. |
 | ![Archaeologist's Eye on](icons/archaeologists_eye_on.png) ![Archaeologist's Eye off](icons/archaeologists_eye_off.png) | **<Color color="#B98CFF">Archaeologist's Eye</Color>**: shows suspicious sand and gravel nearby. |
-| ![Hidden Relics on](icons/hidden_relics_on.png) ![Hidden Relics off](icons/hidden_relics_off.png) | **<Color color="#B98CFF">Hidden Relics</Color>**: a chance of an additional item. |
-| ![Artifact Hunter on](icons/artifact_hunter_on.png) ![Artifact Hunter off](icons/artifact_hunter_off.png) | **<Color color="#B98CFF">Artifact Hunter</Color>**: a bigger chance of rare artifacts. |
-| ![Ancient Discovery on](icons/ancient_discovery_on.png) ![Ancient Discovery off](icons/ancient_discovery_off.png) | **<Color color="#B98CFF">Ancient Discovery</Color>** (level 50): a chance of an exclusive treasure. |
+| ![Hidden Relics](icons/hidden_relics_on.png) | **<Color color="#B98CFF">Hidden Relics</Color>**: a chance of an additional item. |
+| ![Artifact Hunter](icons/artifact_hunter_on.png) | **<Color color="#B98CFF">Artifact Hunter</Color>**: a bigger chance of rare artifacts. |
+| ![Ancient Discovery](icons/ancient_discovery_on.png) | **<Color color="#B98CFF">Ancient Discovery</Color>** (level 50): a chance of an exclusive treasure. |
 
 ## Armor
 
@@ -91,25 +93,25 @@ These appear once the tool has unlocked the perk.
 
 | Icon | What it means |
 |---|---|
-| ![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) | **<Color color="#B98CFF">Stone Saver</Color>**: a chance that natural stone costs no durability. See [Pickaxe](pickaxe.md). |
+| ![Stone Saver](icons/stone_saver_on.png) | **<Color color="#B98CFF">Stone Saver</Color>**: a chance that natural stone costs no durability. See [Pickaxe](pickaxe.md). |
 | ![Prospector on](icons/prospector_on.png) ![Prospector off](icons/prospector_off.png) | **<Color color="#B98CFF">Prospector</Color>**: detects ores nearby. See [Pickaxe](pickaxe.md). |
 | ![Vein Miner on](icons/vein_miner_on.png) ![Vein Miner off](icons/vein_miner_off.png) | **<Color color="#B98CFF">Vein Miner</Color>**: mines connected blocks at once. See [Pickaxe](pickaxe.md) and [Shovel](shovel.md). |
 | ![Mineral Recovery on](icons/mineral_recovery_on.png) ![Mineral Recovery off](icons/mineral_recovery_off.png) | **<Color color="#B98CFF">Mineral Recovery</Color>**: a chance of a mineral from natural stone. See [Pickaxe](pickaxe.md). |
-| ![Deep Miner on](icons/deep_miner_on.png) ![Deep Miner off](icons/deep_miner_off.png) | **<Color color="#B98CFF">Deep Miner</Color>**: a smaller mining penalty underwater and in the air. See [Pickaxe](pickaxe.md). |
+| ![Deep Miner](icons/deep_miner_on.png) | **<Color color="#B98CFF">Deep Miner</Color>**: a smaller mining penalty underwater and in the air. See [Pickaxe](pickaxe.md). |
 | ![Motherlode on](icons/motherlode_on.png) ![Motherlode off](icons/motherlode_off.png) | **<Color color="#B98CFF">Motherlode</Color>**: a chance of a treasure from deep deepslate. See [Pickaxe](pickaxe.md). |
-| ![Timber Saver on](icons/timber_saver_on.png) ![Timber Saver off](icons/timber_saver_off.png) | **<Color color="#B98CFF">Timber Saver</Color>**: a chance that a natural log costs no durability. See [Axe](axe.md). |
+| ![Timber Saver](icons/timber_saver_on.png) | **<Color color="#B98CFF">Timber Saver</Color>**: a chance that a natural log costs no durability. See [Axe](axe.md). |
 | ![Lumberjack on](icons/lumberjack_on.png) ![Lumberjack off](icons/lumberjack_off.png) | **<Color color="#B98CFF">Lumberjack</Color>**: fells whole trees. See [Axe](axe.md). |
 | ![Bark Stripper on](icons/bark_stripper_on.png) ![Bark Stripper off](icons/bark_stripper_off.png) | **<Color color="#B98CFF">Bark Stripper</Color>**: strips connected logs at once. See [Axe](axe.md). |
-| ![Seed Collector on](icons/seed_collector_on.png) ![Seed Collector off](icons/seed_collector_off.png) | **<Color color="#B98CFF">Seed Collector</Color>**: a chance of a second sapling. See [Axe](axe.md). |
+| ![Seed Collector](icons/seed_collector_on.png) | **<Color color="#B98CFF">Seed Collector</Color>**: a chance of a second sapling. See [Axe](axe.md). |
 | ![Reforestation on](icons/reforestation_on.png) ![Reforestation off](icons/reforestation_off.png) | **<Color color="#B98CFF">Reforestation</Color>**: replants felled trees. See [Axe](axe.md). |
-| ![Timber Master on](icons/timber_master_on.png) ![Timber Master off](icons/timber_master_off.png) | **<Color color="#B98CFF">Timber Master</Color>**: a chance of one more log. See [Axe](axe.md). |
+| ![Timber Master](icons/timber_master_on.png) | **<Color color="#B98CFF">Timber Master</Color>**: a chance of one more log. See [Axe](axe.md). |
 | ![Column Clearer on](icons/column_clearer_on.png) ![Column Clearer off](icons/column_clearer_off.png) | **<Color color="#B98CFF">Column Clearer</Color>**: brings down sand and gravel columns. See [Shovel](shovel.md). |
 | ![Harvest](icons/harvest.png) | **<Color color="#B98CFF">Harvest</Color>**: one right-click harvests and replants an area. See [Hoe](hoe.md). |
 | ![Green Thumb](icons/green_thumb.png) | **<Color color="#B98CFF">Green Thumb</Color>**: a chance for each harvested crop to make a nearby crop grow. See [Hoe](hoe.md). |
 | ![Mass Shearing on](icons/mass_shearing_on.png) ![Mass Shearing off](icons/mass_shearing_off.png) | **<Color color="#B98CFF">Mass Shearing</Color>**: shears several sheep at once. See [Shears](shears.md). |
 | ![Hedge Trimmer on](icons/hedge_trimmer_on.png) ![Hedge Trimmer off](icons/hedge_trimmer_off.png) | **<Color color="#B98CFF">Hedge Trimmer</Color>**: cuts connected leaves, vines, cobwebs or small plants at once. See [Shears](shears.md). |
 | ![Gentle Harvest on](icons/gentle_harvest_on.png) ![Gentle Harvest off](icons/gentle_harvest_off.png) | **<Color color="#B98CFF">Gentle Harvest</Color>**: honeycomb without angry bees. See [Shears](shears.md). |
-| ![Master Shearer on](icons/master_shearer_on.png) ![Master Shearer off](icons/master_shearer_off.png) | **<Color color="#B98CFF">Master Shearer</Color>**: extra wool from every sheep. See [Shears](shears.md). |
+| ![Master Shearer](icons/master_shearer_on.png) | **<Color color="#B98CFF">Master Shearer</Color>**: extra wool from every sheep. See [Shears](shears.md). |
 | ![Wide Sweep on](icons/wide_sweep_on.png) ![Wide Sweep off](icons/wide_sweep_off.png) | **<Color color="#B98CFF">Wide Sweep</Color>**: sweep attacks reach further. See [Sword](sword.md). |
 | ![Executioner on](icons/executioner_on.png) ![Executioner off](icons/executioner_off.png) | **<Color color="#B98CFF">Executioner</Color>**: extra damage against weakened enemies. See [Sword](sword.md). |
 | ![Battle Frenzy on](icons/battle_frenzy_on.png) ![Battle Frenzy off](icons/battle_frenzy_off.png) | **<Color color="#B98CFF">Battle Frenzy</Color>**: kills make you attack faster. See [Sword](sword.md). |
@@ -119,16 +121,16 @@ These appear once the tool has unlocked the perk.
 | ![Impale on](icons/impale_on.png) ![Impale off](icons/impale_off.png) | **<Color color="#B98CFF">Impale</Color>**: a stab can hit several enemies in a row. See [Spear](spear.md). |
 | ![Armor Piercer on](icons/armor_piercer_on.png) ![Armor Piercer off](icons/armor_piercer_off.png) | **<Color color="#B98CFF">Armor Piercer</Color>**: ignores part of the enemy's armor protection. See [Spear](spear.md). |
 | ![Relentless Charge on](icons/relentless_charge_on.png) ![Relentless Charge off](icons/relentless_charge_off.png) | **<Color color="#B98CFF">Relentless Charge</Color>**: kills restart your charge. See [Spear](spear.md). |
-| ![Tidal Thrust on](icons/tidal_thrust_on.png) ![Tidal Thrust off](icons/tidal_thrust_off.png) | **<Color color="#B98CFF">Tidal Thrust</Color>**: you swim faster. See [Trident](trident.md). |
-| ![Storm Channel on](icons/storm_channel_on.png) ![Storm Channel off](icons/storm_channel_off.png) | **<Color color="#B98CFF">Storm Channel</Color>**: extra damage in the rain. See [Trident](trident.md). |
-| ![Swift Return on](icons/swift_return_on.png) ![Swift Return off](icons/swift_return_off.png) | **<Color color="#B98CFF">Swift Return</Color>**: a thrown trident comes back sooner. Needs Loyalty. See [Trident](trident.md). |
-| ![Aqua Affinity on](icons/aqua_affinity_on.png) ![Aqua Affinity off](icons/aqua_affinity_off.png) | **<Color color="#B98CFF">Aqua Affinity</Color>**: extra attack speed and damage underwater. See [Trident](trident.md). |
-| ![Riptide Mastery on](icons/riptide_mastery_on.png) ![Riptide Mastery off](icons/riptide_mastery_off.png) | **<Color color="#B98CFF">Riptide Mastery</Color>**: more launch power. Needs Riptide. See [Trident](trident.md). |
-| ![Steady Aim on](icons/steady_aim_on.png) ![Steady Aim off](icons/steady_aim_off.png) | **<Color color="#B98CFF">Steady Aim</Color>**: arrows spread less. See [Bow](bow.md). |
-| ![Mobile Archer on](icons/mobile_archer_on.png) ![Mobile Archer off](icons/mobile_archer_off.png) | **<Color color="#B98CFF">Mobile Archer</Color>**: you slow down less while drawing. See [Bow](bow.md). |
-| ![Longshot on](icons/longshot_on.png) ![Longshot off](icons/longshot_off.png) | **<Color color="#B98CFF">Longshot</Color>**: extra damage at a distance. See [Bow](bow.md). |
+| ![Tidal Thrust](icons/tidal_thrust_on.png) | **<Color color="#B98CFF">Tidal Thrust</Color>**: you swim faster. See [Trident](trident.md). |
+| ![Storm Channel](icons/storm_channel_on.png) | **<Color color="#B98CFF">Storm Channel</Color>**: extra damage in the rain. See [Trident](trident.md). |
+| ![Swift Return on](icons/swift_return_on.png) ![Swift Return off](icons/swift_return_off.png) | **<Color color="#B98CFF">Swift Return</Color>**: a thrown trident comes back sooner. Always active with Loyalty, gray without it. See [Trident](trident.md). |
+| ![Aqua Affinity](icons/aqua_affinity_on.png) | **<Color color="#B98CFF">Aqua Affinity</Color>**: extra attack speed and damage underwater. See [Trident](trident.md). |
+| ![Riptide Mastery on](icons/riptide_mastery_on.png) ![Riptide Mastery off](icons/riptide_mastery_off.png) | **<Color color="#B98CFF">Riptide Mastery</Color>**: more launch power. Always active with Riptide, gray without it. See [Trident](trident.md). |
+| ![Steady Aim](icons/steady_aim_on.png) | **<Color color="#B98CFF">Steady Aim</Color>**: arrows spread less. See [Bow](bow.md). |
+| ![Mobile Archer](icons/mobile_archer_on.png) | **<Color color="#B98CFF">Mobile Archer</Color>**: you slow down less while drawing. See [Bow](bow.md). |
+| ![Longshot](icons/longshot_on.png) | **<Color color="#B98CFF">Longshot</Color>**: extra damage at a distance. See [Bow](bow.md). |
 | ![Hunter's Mark on](icons/hunters_mark_on.png) ![Hunter's Mark off](icons/hunters_mark_off.png) | **<Color color="#B98CFF">Hunter's Mark</Color>**: outlines the mobs you hit. See [Bow](bow.md). |
-| ![Quick Nock on](icons/quick_nock_on.png) ![Quick Nock off](icons/quick_nock_off.png) | **<Color color="#B98CFF">Quick Nock</Color>**: a faster next draw after a kill. See [Bow](bow.md). |
+| ![Quick Nock](icons/quick_nock_on.png) | **<Color color="#B98CFF">Quick Nock</Color>**: a faster next draw after a kill. See [Bow](bow.md). |
 | ![Ricochet on](icons/ricochet_on.png) ![Ricochet off](icons/ricochet_off.png) | **<Color color="#B98CFF">Ricochet</Color>**: arrows can bounce to another mob. See [Bow](bow.md). |
 
 ## Upgrade cards

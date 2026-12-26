@@ -43,7 +43,7 @@ Tridents need as much XP per level as [swords](sword.md). A thrown trident earns
 | 45 | <Color color="#B98CFF">Tidal Thrust</Color>: +50%, <Color color="#B98CFF">Storm Channel</Color>: +50%, <Color color="#B98CFF">Swift Return</Color>: -50% |
 | 50 | <Color color="#B98CFF">Riptide Mastery</Color> |
 
-You can switch each one on or off with <KeyBind id="key.toolleveling.tool_settings" />.
+These perks are always active once unlocked.
 
 ### <Color color="#B98CFF">Tidal Thrust</Color>
 

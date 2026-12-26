@@ -5,6 +5,9 @@
   "mixins": [
     "ItemStackMixin"
   ],
+  "client": [
+    "ContainerScreenAccessor"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

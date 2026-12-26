@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltScreen;
 import com.dhtdesign.toolleveling.client.toolkit.UtilityToolkitClient;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.ToolSettingPayload;
@@ -168,7 +169,7 @@ public class ClientEvents {
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof RepairKitItem) {
-            RepairKitItem.addTooltip(stack, event.getToolTip()::add);
+            RepairKitItem.addTooltip(stack, event.getToolTip()::add, Minecraft.getInstance().hasControlDown(), ToolBeltScreen.isHoveredKit(stack));
         }
         if (stack.getItem() instanceof PotionFlaskItem) {
             PotionFlaskItem.addTooltip(stack, event.getToolTip()::add);

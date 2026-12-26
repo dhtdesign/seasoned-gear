@@ -12,21 +12,28 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The four special perks of shears. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The four special perks of shears. Each one has its own unlock level and its own icon.
+ * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do is in ShearsEvents (sheep and beehives) and HedgeTrimmer (leaves, vines, cobwebs and small plants).
  */
 public enum ShearsPerk {
     MASS_SHEARING("Mass Shearing", "mass_shearing", ModComponents.MASS_SHEARING),
     HEDGE_TRIMMER("Hedge Trimmer", "hedge_trimmer", ModComponents.HEDGE_TRIMMER),
     GENTLE_HARVEST("Gentle Harvest", "gentle_harvest", ModComponents.GENTLE_HARVEST),
-    MASTER_SHEARER("Master Shearer", "master_shearer", ModComponents.MASTER_SHEARER);
+    MASTER_SHEARER("Master Shearer", "master_shearer");
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the shears: false = switched off. Missing or true = on. */
+    /** Saved on the shears: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Tool Settings. */
+    ShearsPerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Tool Settings. */
     ShearsPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -58,15 +65,20 @@ public enum ShearsPerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Tool Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held shears. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -132,7 +144,7 @@ public enum ShearsPerk {
             case MASTER_SHEARER -> "+" + extraWoolText() + " wool per sheep";
         };
         boolean on = isOn(stack);
-        return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
+        return Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + what)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 

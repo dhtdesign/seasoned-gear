@@ -28,11 +28,9 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public class LunchBoxMenu extends AbstractContainerMenu {
 
     public static final int SLOT = 18;
-    public static final int FOOD_Y = 18;
+    public static final int FOOD_Y = 19;
     private static final int LEFT = 8;
-    /** The Advanced Lunch Box has an extra row of controls for automatic eating. */
-    private static final int INVENTORY_Y = 112;
-    private static final int INVENTORY_Y_ADVANCED = 132;
+    public static final int INVENTORY_Y = 69;
 
     private final Inventory inventory;
     /**
@@ -114,11 +112,11 @@ public class LunchBoxMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new InventorySlot(9 + row * 9 + column, LEFT + column * SLOT, inventoryY() + row * SLOT));
+                addSlot(new InventorySlot(9 + row * 9 + column, LEFT + column * SLOT, INVENTORY_Y + row * SLOT));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new InventorySlot(column, LEFT + column * SLOT, inventoryY() + 3 * SLOT + 4));
+            addSlot(new InventorySlot(column, LEFT + column * SLOT, INVENTORY_Y + 3 * SLOT + 4));
         }
         // Not shown. They only make the game send us the changes to a box in a belt or in the offhand.
         if (boxInBelt != null) addSlot(new HiddenSlot(boxInBelt, 0));
@@ -145,10 +143,6 @@ public class LunchBoxMenu extends AbstractContainerMenu {
 
     public int foodSlots() {
         return foodSlots;
-    }
-
-    public int inventoryY() {
-        return advanced ? INVENTORY_Y_ADVANCED : INVENTORY_Y;
     }
 
     @Override

@@ -1,24 +1,33 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.FoodRules;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
+import com.dhtdesign.toolleveling.mixin.ContainerScreenAccessor;
 import com.dhtdesign.toolleveling.network.lunchbox.LunchBoxPayload;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.Slot;
@@ -26,55 +35,85 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * The window of both Lunch Boxes, opened with sneak + right-click. From top to bottom: the food slots with a padlock
- * under each one, the food that is eaten next, the mode, automatic eating (Advanced Lunch Box only) and the inventory.
- * The food eaten next has a yellow border. Same look as Tool Settings and the Void Filter window.
+ * The window of both Lunch Boxes, opened with sneak + right-click.
+ * - Main window: the food slots, the food that is eaten next, and the inventory. The food eaten next has a yellow border.
+ *   Middle-click a food slot to lock it. Locked and protected food has a small padlock.
+ * - Side panel: the mode, and automatic eating (Advanced Lunch Box only). The button in the top right corner opens and
+ *   closes it, and shows the mode: in the Selected mode that is the selected food itself.
  * The controls only ask the server to change something. They follow when the server sends the box back.
  */
 public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
-    private static final int PANEL_WIDTH = 176;
+    // The main window
+    private static final int WINDOW_WIDTH = 176;
+    private static final int WINDOW_HEIGHT = LunchBoxMenu.INVENTORY_Y + 82;
     private static final int LEFT = 8;
-    private static final int ROW_WIDTH = PANEL_WIDTH - 2 * LEFT;
-    private static final int LOCK_Y = 37;
-    private static final int LOCK_HEIGHT = 11;
-    private static final int INFO_Y = 50;
-    private static final int INFO_HEIGHT = 27;
+    private static final int RIGHT = WINDOW_WIDTH - LEFT;
+    private static final int NEXT_Y = 39;
+    private static final int NEXT_HEIGHT = 19;
     private static final int ARROW_WIDTH = 12;
-    private static final int MODE_Y = 80;
-    private static final int AUTO_Y = 100;
-    private static final int CONTROL_HEIGHT = 16;
+    private static final int PANEL_BUTTON_X = 155;
+    private static final int PANEL_BUTTON_Y = 3;
+    private static final int PANEL_BUTTON_SIZE = 14;
+    /** The light left of that button: green = automatic eating is on. */
+    private static final int LIGHT_X = 145;
+    private static final int LIGHT_Y = 7;
+    private static final int LIGHT_SIZE = 6;
+
+    // The side panel. Its positions are counted from its own top left corner.
+    private static final int PANEL_X = WINDOW_WIDTH + 2;
+    private static final int PANEL_WIDTH = 113;
+    private static final int PANEL_LEFT = 7;
+    private static final int PANEL_INNER = PANEL_WIDTH - 2 * PANEL_LEFT;
+    private static final int MODES_Y = 17;
+    private static final int MODE_HEIGHT = 17;
+    /** Without automatic eating the panel ends under the modes. */
+    private static final int PANEL_HEIGHT_SMALL = MODES_Y + LunchBoxData.Mode.values().length * MODE_HEIGHT + 7;
+    private static final int AUTO_Y = 111;
+    private static final int SHANKS_Y = 126;
+    private static final int SHANKS_HEIGHT = 18;
+    private static final int SHANK_WIDTH = PANEL_INNER / 9;
     private static final int SWITCH_WIDTH = 20;
     private static final int SWITCH_HEIGHT = 10;
-    /** From the top of the inventory slots to the Done button, and to the bottom of the window. */
-    private static final int DONE_BELOW = 81;
-    private static final int HEIGHT_BELOW = DONE_BELOW + CONTROL_HEIGHT + 7;
 
     /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
     private static final int CHEST_TEXTURE_SIZE = 256;
     private static final int EDGE_TOP = 4;
+    private static final int EDGE_RIGHT = 4;
     private static final int MIDDLE_HEIGHT = 12;
     private static final int EDGE_BOTTOM_Y = 215;
     private static final int EDGE_BOTTOM = 7;
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+    private static final Identifier SHANK_EMPTY = Identifier.withDefaultNamespace("hud/food_empty");
+    private static final Identifier SHANK_HALF = Identifier.withDefaultNamespace("hud/food_half");
+    private static final Identifier SHANK_FULL = Identifier.withDefaultNamespace("hud/food_full");
+    /** Drawn over the shanks when automatic eating is off. */
+    private static final int SHANKS_OFF_COLOR = 0xB08B8B8B;
 
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;
     private static final int GREEN = 0xFF1E9E3A;
     private static final int OFF_COLOR = 0xFF4A4A4A;
-    private static final int BAR_COLOR = 0xFFA5A5A5;
+    private static final int LIGHT_EDGE = 0xFF373737;
+    private static final int LIGHT_ON = 0xFF3CD65A;
+    private static final int LIGHT_ON_SHINE = 0xFFC4FFCF;
+    private static final int LIGHT_OFF = 0xFF7A7A7A;
+    private static final int LIGHT_OFF_SHINE = 0xFFA0A0A0;
+    private static final int INSET_COLOR = 0xFF8B8B8B;
+    private static final int MODE_COLOR = 0xFFA5A5A5;
+    private static final int MODE_HOVERED_COLOR = 0xFFBEBEBE;
+    private static final int MODE_CHOSEN_COLOR = 0xFFDCDCDC;
     private static final int NEXT_COLOR = 0xFFFFD83D;
-    private static final int LOCKED_COLOR = 0xFFC27A00;
-    private static final int PROTECTED_COLOR = 0xFF9A3FD0;
+    private static final int LOCKED_COLOR = 0xFFFFB52E;
+    private static final int PROTECTED_COLOR = 0xFFD08BFF;
+    private static final int BADGE_COLOR = 0xFF1C1C1C;
 
     private Button previous;
     private Button next;
-    private Button mode;
 
     public LunchBoxScreen(LunchBoxMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, PANEL_WIDTH, menu.inventoryY() + HEIGHT_BELOW);
-        inventoryLabelY = menu.inventoryY() - 11;
+        super(menu, inventory, title, WINDOW_WIDTH, WINDOW_HEIGHT);
     }
 
     private ItemStack box() {
@@ -85,6 +124,14 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         return LunchBoxItem.data(box());
     }
 
+    private static boolean panelOpen() {
+        return ClientConfig.LUNCH_BOX_PANEL_OPEN.get();
+    }
+
+    private int panelHeight() {
+        return menu.advanced() ? WINDOW_HEIGHT : PANEL_HEIGHT_SMALL;
+    }
+
     private static void send(int setting, int value) {
         ClientPacketDistributor.sendToServer(new LunchBoxPayload(LunchBoxPayload.OPEN_BOX, 0, setting, value));
     }
@@ -93,35 +140,44 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
     @Override
     protected void init() {
+        // The side panel counts as a part of the window, so clicks on it are not "outside" and item lists stay next to it.
+        ((ContainerScreenAccessor) this).toolleveling$setImageWidth(panelOpen() ? PANEL_X + PANEL_WIDTH : WINDOW_WIDTH);
         super.init();
-        for (int slot = 0; slot < menu.foodSlots(); slot++) addRenderableWidget(new LockButton(slot));
+        // The main window stays centered. Only on a very narrow screen it moves left, or the panel would not fit.
+        leftPos = Math.min((width - WINDOW_WIDTH) / 2, width - imageWidth);
+        addRenderableWidget(new PanelButton());
 
-        int arrowY = topPos + INFO_Y + (INFO_HEIGHT - CONTROL_HEIGHT) / 2;
         previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> selectNeighbour(1))
-                .bounds(leftPos + LEFT, arrowY, ARROW_WIDTH, CONTROL_HEIGHT).build());
+                .bounds(leftPos + LEFT - 1, topPos + NEXT_Y, ARROW_WIDTH, NEXT_HEIGHT).build());
         next = addRenderableWidget(Button.builder(Component.literal(">"), button -> selectNeighbour(-1))
-                .bounds(leftPos + LEFT + ROW_WIDTH - ARROW_WIDTH, arrowY, ARROW_WIDTH, CONTROL_HEIGHT).build());
+                .bounds(leftPos + RIGHT + 1 - ARROW_WIDTH, topPos + NEXT_Y, ARROW_WIDTH, NEXT_HEIGHT).build());
         previous.setTooltip(Tooltip.create(LunchBoxClient.text("select_other")));
         next.setTooltip(Tooltip.create(LunchBoxClient.text("select_other")));
 
-        mode = addRenderableWidget(Button.builder(Component.empty(), button -> nextMode())
-                .bounds(leftPos + LEFT, topPos + MODE_Y, ROW_WIDTH, CONTROL_HEIGHT).build());
+        if (panelOpen()) addPanelControls();
+        updateArrows();
+    }
 
-        if (menu.advanced()) {
-            boolean allowed = ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get();
-            ThresholdSlider slider = addRenderableWidget(new ThresholdSlider(leftPos + LEFT, topPos + AUTO_Y));
-            AutoEatSwitch toggle = addRenderableWidget(new AutoEatSwitch(
-                    leftPos + LEFT + ROW_WIDTH - SWITCH_WIDTH, topPos + AUTO_Y));
-            slider.active = allowed;
-            toggle.active = allowed;
-            Tooltip hint = Tooltip.create(LunchBoxClient.text(allowed ? "auto_hint" : "auto_disabled"));
-            slider.setTooltip(hint);
-            toggle.setTooltip(hint);
+    private void addPanelControls() {
+        int x = leftPos + PANEL_X + PANEL_LEFT;
+        for (LunchBoxData.Mode mode : LunchBoxData.Mode.values()) {
+            addRenderableWidget(new ModeButton(mode, x, topPos + MODES_Y + mode.ordinal() * MODE_HEIGHT));
         }
+        if (!menu.advanced()) return;
+        AutoEatSwitch toggle = addRenderableWidget(new AutoEatSwitch(x + PANEL_INNER - SWITCH_WIDTH, topPos + AUTO_Y - 1));
+        ShankBar shanks = addRenderableWidget(new ShankBar(x, topPos + SHANKS_Y));
+        boolean allowed = ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get();
+        Tooltip hint = Tooltip.create(LunchBoxClient.text(allowed ? "auto_hint" : "auto_disabled"));
+        toggle.active = allowed;
+        shanks.active = allowed;
+        toggle.setTooltip(hint);
+        shanks.setTooltip(hint);
+    }
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
-                .bounds(leftPos + LEFT, topPos + menu.inventoryY() + DONE_BELOW, ROW_WIDTH, CONTROL_HEIGHT).build());
-        updateControls();
+    private void switchPanel() {
+        ClientConfig.LUNCH_BOX_PANEL_OPEN.set(!panelOpen());
+        ClientConfig.SPEC.save();
+        rebuildWidgets();
     }
 
     private void selectNeighbour(int direction) {
@@ -129,54 +185,116 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         if (slot >= 0) send(LunchBoxItem.SELECT_SLOT, slot);
     }
 
-    private void nextMode() {
-        send(LunchBoxItem.SET_MODE, (data().mode().ordinal() + 1) % LunchBoxData.Mode.values().length);
-    }
-
-    /** What the mode button says when it was last updated. */
-    private LunchBoxData.Mode shownMode;
-
-    private void updateControls() {
-        LunchBoxData data = data();
-        previous.active = !data.isEmpty();
-        next.active = !data.isEmpty();
-        if (shownMode != data.mode() || mode.getMessage().getString().isEmpty()) {
-            shownMode = data.mode();
-            mode.setMessage(LunchBoxClient.text("mode", shownMode.label()));
-            mode.setTooltip(Tooltip.create(shownMode.description()));
-        }
+    private void updateArrows() {
+        boolean hasFood = !data().isEmpty();
+        previous.active = hasFood;
+        next.active = hasFood;
     }
 
     @Override
     protected void containerTick() {
-        updateControls();
+        updateArrows();
+    }
+
+    // ---------------- Locking with the middle mouse button ----------------
+
+    private boolean isMiddleClickOnFood(MouseButtonEvent event) {
+        return event.button() == InputConstants.MOUSE_BUTTON_MIDDLE && hoveredSlot != null && isFoodSlot(hoveredSlot);
+    }
+
+    private boolean isFoodSlot(Slot slot) {
+        return slot.index < menu.foodSlots();
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!isMiddleClickOnFood(event)) return super.mouseClicked(event, doubleClick);
+        send(LunchBoxItem.SWITCH_LOCK, hoveredSlot.index);
+        AbstractWidget.playButtonClickSound(minecraft.getSoundManager());
+        return true;
+    }
+
+    /** Otherwise Creative would also copy the item. */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return isMiddleClickOnFood(event) || super.mouseReleased(event);
+    }
+
+    private static boolean isProtected(LunchBoxData data, int slot) {
+        return !data.isLocked(slot) && FoodRules.isProtected(data.get(slot));
+    }
+
+    /** Food in the box says whether it is locked, and how to change that. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = super.getTooltipFromContainerItem(stack);
+        if (hoveredSlot == null || !isFoodSlot(hoveredSlot)) return lines;
+        lines = new ArrayList<>(lines);
+        lines.addAll(lockLines(hoveredSlot.index));
+        return lines;
+    }
+
+    private List<Component> lockLines(int slot) {
+        LunchBoxData data = data();
+        List<Component> lines = new ArrayList<>();
+        if (data.isLocked(slot)) lines.add(LunchBoxClient.text("locked").withStyle(ChatFormatting.GOLD));
+        else if (isProtected(data, slot)) lines.add(LunchBoxClient.text("protected").withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(LunchBoxClient.text(data.isLocked(slot) ? "click_unlock" : "click_lock").withStyle(ChatFormatting.DARK_GRAY));
+        return lines;
+    }
+
+    /** The light's own tooltip. And an empty slot has no item with a tooltip, so show the lines about locking by themselves. */
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (menu.advanced() && isHovering(LIGHT_X, LIGHT_Y, LIGHT_SIZE, LIGHT_SIZE, mouseX, mouseY)) {
+            graphics.setComponentTooltipForNextFrame(font, List.of(LunchBoxClient.autoEatLine(box())), mouseX, mouseY);
+            return;
+        }
+        if (hoveredSlot != null && isFoodSlot(hoveredSlot) && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
+            graphics.setComponentTooltipForNextFrame(font, lockLines(hoveredSlot.index), mouseX, mouseY);
+            return;
+        }
+        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     // ---------------- Drawing ----------------
 
-    /** The normal Minecraft window with the item slots on it. */
+    /** The normal Minecraft window with the item slots on it, and the side panel. */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        int bottomEdge = topPos + imageHeight - EDGE_BOTTOM;
-        drawPanelPart(graphics, topPos, 0, EDGE_TOP);
-        for (int y = topPos + EDGE_TOP; y < bottomEdge; y += MIDDLE_HEIGHT) {
-            drawPanelPart(graphics, y, EDGE_TOP, Math.min(MIDDLE_HEIGHT, bottomEdge - y));
-        }
-        drawPanelPart(graphics, bottomEdge, EDGE_BOTTOM_Y, EDGE_BOTTOM);
-
+        drawWindow(graphics, leftPos, WINDOW_WIDTH, WINDOW_HEIGHT);
+        if (panelOpen()) drawWindow(graphics, leftPos + PANEL_X, PANEL_WIDTH, panelHeight());
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1,
                     LunchBoxMenu.SLOT, LunchBoxMenu.SLOT);
         }
-        int infoX = leftPos + LEFT + ARROW_WIDTH + 2;
-        graphics.fill(infoX, topPos + INFO_Y, infoX + ROW_WIDTH - 2 * ARROW_WIDTH - 4, topPos + INFO_Y + INFO_HEIGHT, BAR_COLOR);
     }
 
-    private void drawPanelPart(GuiGraphicsExtractor graphics, int y, int textureY, int partHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, leftPos, y, 0, textureY,
-                PANEL_WIDTH, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
+    private void drawWindow(GuiGraphicsExtractor graphics, int x, int width, int height) {
+        int bottomEdge = topPos + height - EDGE_BOTTOM;
+        drawWindowPart(graphics, x, topPos, width, 0, EDGE_TOP);
+        for (int y = topPos + EDGE_TOP; y < bottomEdge; y += MIDDLE_HEIGHT) {
+            drawWindowPart(graphics, x, y, width, EDGE_TOP, Math.min(MIDDLE_HEIGHT, bottomEdge - y));
+        }
+        drawWindowPart(graphics, x, bottomEdge, width, EDGE_BOTTOM_Y, EDGE_BOTTOM);
+    }
+
+    /** A strip of the chest screen: its left side, as wide as we need, and then its right edge. */
+    private void drawWindowPart(GuiGraphicsExtractor graphics, int x, int y, int width, int textureY, int partHeight) {
+        int main = width - EDGE_RIGHT;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x, y, 0, textureY,
+                main, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x + main, y, WINDOW_WIDTH - EDGE_RIGHT, textureY,
+                EDGE_RIGHT, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
+    }
+
+    /** A sunken field with the same edges as an item slot. */
+    private static void drawInset(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + height, 0xFF373737);
+        graphics.fill(x + 1, y + 1, x + width, y + height, 0xFFFFFFFF);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, color);
     }
 
     /** Text and the food's numbers. Drawn from the window's top left corner. */
@@ -184,79 +302,135 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         LunchBoxData data = data();
         String count = data.totalCount() + " / " + menu.foodSlots() * 64;
-        int countWidth = font.width(count);
-        graphics.text(font, font.plainSubstrByWidth(title.getString(), ROW_WIDTH - countWidth - 6), LEFT, 6, TEXT_COLOR, false);
-        graphics.text(font, count, LEFT + ROW_WIDTH - countWidth, 6, GRAY, false);
-        graphics.text(font, playerInventoryTitle, LEFT, inventoryLabelY, TEXT_COLOR, false);
+        int countX = (menu.advanced() ? LIGHT_X - 4 : PANEL_BUTTON_X - 3) - font.width(count);
+        graphics.text(font, font.plainSubstrByWidth(title.getString(), countX - LEFT - 6), LEFT, 6, TEXT_COLOR, false);
+        graphics.text(font, count, countX, 6, GRAY, false);
+        if (menu.advanced()) drawLight(graphics);
         drawNextFood(graphics, data);
+        if (!panelOpen()) return;
+
+        int x = PANEL_X + PANEL_LEFT;
+        graphics.text(font, LunchBoxClient.text("panel"), x, 6, TEXT_COLOR, false);
+        if (!menu.advanced()) return;
+        Component auto = autoEatOn()
+                ? LunchBoxClient.text("auto_label_on", LunchBoxClient.shanks(LunchBoxItem.threshold(box())))
+                : LunchBoxClient.text("auto_label_off");
+        graphics.text(font, auto, x, AUTO_Y, TEXT_COLOR, false);
     }
 
-    /** "Next: Steak", its shanks and its saturation. */
+    private boolean autoEatOn() {
+        return data().autoEat() && ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get();
+    }
+
+    /** Only shows whether automatic eating is on. The switch is in the side panel. */
+    private void drawLight(GuiGraphicsExtractor graphics) {
+        boolean on = autoEatOn();
+        int right = LIGHT_X + LIGHT_SIZE;
+        int bottom = LIGHT_Y + LIGHT_SIZE;
+        graphics.fill(LIGHT_X + 1, LIGHT_Y, right - 1, bottom, LIGHT_EDGE);
+        graphics.fill(LIGHT_X, LIGHT_Y + 1, right, bottom - 1, LIGHT_EDGE);
+        graphics.fill(LIGHT_X + 1, LIGHT_Y + 1, right - 1, bottom - 1, on ? LIGHT_ON : LIGHT_OFF);
+        graphics.fill(LIGHT_X + 1, LIGHT_Y + 1, LIGHT_X + 2, LIGHT_Y + 2, on ? LIGHT_ON_SHINE : LIGHT_OFF_SHINE);
+    }
+
+    /** "Next: Steak", and under it its shanks and its saturation. */
     private void drawNextFood(GuiGraphicsExtractor graphics, LunchBoxData data) {
-        int x = LEFT + ARROW_WIDTH + 5;
-        int width = ROW_WIDTH - 2 * ARROW_WIDTH - 10;
+        int x = LEFT + ARROW_WIDTH + 4;
+        int right = RIGHT - ARROW_WIDTH - 4;
         int slot = LunchBoxClient.nextSlot(box());
         if (slot < 0) {
-            graphics.text(font, LunchBoxClient.text("nothing"), x, INFO_Y + 10, TEXT_COLOR, false);
+            graphics.text(font, LunchBoxClient.text("nothing"), x, NEXT_Y + 6, TEXT_COLOR, false);
             return;
         }
         ItemStack food = data.get(slot);
         String name = LunchBoxClient.text("next", food.getHoverName()).getString();
-        graphics.text(font, font.plainSubstrByWidth(name, width), x, INFO_Y + 4, TEXT_COLOR, false);
+        graphics.text(font, font.plainSubstrByWidth(name, right - x), x, NEXT_Y, TEXT_COLOR, false);
         FoodProperties numbers = food.get(DataComponents.FOOD);
         if (numbers == null) return;
         int points = Math.min(20, numbers.nutrition());
-        for (int shank = 0; shank * 2 < points; shank++) {
-            Identifier sprite = Identifier.withDefaultNamespace(shank * 2 + 1 == points ? "hud/food_half" : "hud/food_full");
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("hud/food_empty"),
-                    x + shank * 8, INFO_Y + 15, 9, 9);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x + shank * 8, INFO_Y + 15, 9, 9);
-        }
+        for (int shank = 0; shank * 2 < points; shank++) drawShank(graphics, x + shank * 8, NEXT_Y + 10, points - shank * 2);
         String saturation = LunchBoxClient.text("saturation", String.format(Locale.ROOT, "%.1f", numbers.saturation())).getString();
-        graphics.text(font, saturation, x + width - font.width(saturation), INFO_Y + 16, TEXT_COLOR, false);
+        graphics.text(font, saturation, right - font.width(saturation), NEXT_Y + 11, GRAY, false);
     }
 
-    /** A yellow border around the food that is eaten next. */
+    /** One shank with this many hunger points left for it: 2 or more = full, 1 = half, 0 or less = empty. */
+    private static void drawShank(GuiGraphicsExtractor graphics, int x, int y, int points) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SHANK_EMPTY, x, y, 9, 9);
+        if (points > 0) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, points == 1 ? SHANK_HALF : SHANK_FULL, x, y, 9, 9);
+    }
+
+    /** A yellow border around the food that is eaten next, and padlocks on locked and protected food. */
     @Override
     protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractSlots(graphics, mouseX, mouseY);
-        int slot = LunchBoxClient.nextSlot(box());
-        if (slot < 0 || slot >= menu.foodSlots()) return;
-        Slot shown = menu.getSlot(slot);
-        graphics.outline(shown.x - 1, shown.y - 1, LunchBoxMenu.SLOT, LunchBoxMenu.SLOT, NEXT_COLOR);
+        LunchBoxData data = data();
+        int nextSlot = LunchBoxClient.nextSlot(box());
+        if (nextSlot >= 0 && nextSlot < menu.foodSlots()) {
+            Slot shown = menu.getSlot(nextSlot);
+            graphics.outline(shown.x - 1, shown.y - 1, LunchBoxMenu.SLOT, LunchBoxMenu.SLOT, NEXT_COLOR);
+        }
+        graphics.nextStratum(); // on top of the items
+        for (int i = 0; i < menu.foodSlots(); i++) {
+            Slot slot = menu.getSlot(i);
+            if (data.isLocked(i)) drawBadge(graphics, slot.x - 1, slot.y - 1, LOCKED_COLOR);
+            else if (isProtected(data, i)) drawBadge(graphics, slot.x - 1, slot.y - 1, PROTECTED_COLOR);
+        }
+    }
+
+    /** A 7x8 dark field with a tiny padlock. */
+    private static void drawBadge(GuiGraphicsExtractor graphics, int x, int y, int color) {
+        graphics.fill(x, y, x + 7, y + 8, BADGE_COLOR);
+        graphics.fill(x + 2, y + 1, x + 5, y + 2, color);
+        graphics.fill(x + 2, y + 2, x + 3, y + 3, color);
+        graphics.fill(x + 4, y + 2, x + 5, y + 3, color);
+        graphics.fill(x + 1, y + 3, x + 6, y + 7, color);
+        graphics.fill(x + 3, y + 4, x + 4, y + 6, BADGE_COLOR);
+    }
+
+    /** The 12x12 picture of a mode. For the Selected mode that is the selected food, or a hand if that slot is empty. */
+    private void drawModeIcon(GuiGraphicsExtractor graphics, LunchBoxData.Mode mode, int x, int y) {
+        ItemStack selected = data().get(data().selected());
+        if (mode == LunchBoxData.Mode.SELECTED && !selected.isEmpty()) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
+            graphics.pose().scale(0.75f, 0.75f); // 16 -> 12
+            graphics.item(selected, 0, 0);
+            graphics.pose().popMatrix();
+        } else if (mode == LunchBoxData.Mode.HUNGER) {
+            drawShank(graphics, x + 2, y + 1, 2);
+        } else {
+            Identifier icon = Identifier.fromNamespaceAndPath("toolleveling", "lunch_box/mode_" + mode.getSerializedName());
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 1, y, 11, 11);
+        }
     }
 
     // ---------------- Our own controls ----------------
 
-    /** The padlock under a food slot. */
-    private class LockButton extends AbstractButton {
+    /** Opens and closes the side panel, and shows the mode. */
+    private class PanelButton extends AbstractButton {
 
-        private final int slot;
-        private String shownHint = "";
+        /** The mode in the tooltip. */
+        private LunchBoxData.Mode shownMode;
 
-        LockButton(int slot) {
-            super(leftPos + menu.getSlot(slot).x, topPos + LOCK_Y, 16, LOCK_HEIGHT, LunchBoxClient.text("lock", slot + 1));
-            this.slot = slot;
+        PanelButton() {
+            super(leftPos + PANEL_BUTTON_X, topPos + PANEL_BUTTON_Y, PANEL_BUTTON_SIZE, PANEL_BUTTON_SIZE,
+                    LunchBoxClient.text(panelOpen() ? "panel_hide" : "panel_show"));
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            send(LunchBoxItem.SWITCH_LOCK, slot);
+            switchPanel();
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            LunchBoxData data = data();
-            boolean locked = data.isLocked(slot);
-            boolean isProtected = !locked && FoodRules.isProtected(data.get(slot));
-            String hint = locked ? "locked" : isProtected ? "protected" : "unlocked";
-            if (!hint.equals(shownHint)) {
-                shownHint = hint;
-                setTooltip(Tooltip.create(LunchBoxClient.text(hint)));
+            LunchBoxData.Mode mode = data().mode();
+            if (mode != shownMode) {
+                shownMode = mode;
+                setTooltip(Tooltip.create(Component.empty().append(getMessage()).append("\n")
+                        .append(LunchBoxClient.text("mode", mode.label()).withStyle(ChatFormatting.GRAY))));
             }
-            int color = locked ? LOCKED_COLOR : isProtected ? PROTECTED_COLOR : GRAY;
-            if (isHoveredOrFocused()) graphics.fill(getX(), getY(), getRight(), getBottom(), 0x60FFFFFF);
-            LunchBoxClient.drawPadlock(graphics, getX() + 5, getY() + 1, locked || isProtected, color);
+            drawModeIcon(graphics, mode, getX() + 1, getY() + 1);
         }
 
         @Override
@@ -265,11 +439,42 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         }
     }
 
-    /** Automatic eating on or off. Looks like the switches in Tool Settings. */
+    /** One of the five modes in the side panel. */
+    private class ModeButton extends AbstractButton {
+
+        private final LunchBoxData.Mode mode;
+
+        ModeButton(LunchBoxData.Mode mode, int x, int y) {
+            super(x, y, PANEL_INNER, MODE_HEIGHT, mode.label());
+            this.mode = mode;
+            setTooltip(Tooltip.create(mode.description()));
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            send(LunchBoxItem.SET_MODE, mode.ordinal());
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            boolean chosen = data().mode() == mode;
+            drawInset(graphics, getX(), getY(), getWidth(), getHeight(),
+                    chosen ? MODE_CHOSEN_COLOR : isHoveredOrFocused() ? MODE_HOVERED_COLOR : MODE_COLOR);
+            drawModeIcon(graphics, mode, getX() + 3, getY() + 3);
+            graphics.text(font, mode.label(), getX() + 19, getY() + 5, chosen ? GREEN : TEXT_COLOR, false);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    /** Automatic eating on or off. */
     private class AutoEatSwitch extends AbstractButton {
 
         AutoEatSwitch(int x, int y) {
-            super(x, y, SWITCH_WIDTH, CONTROL_HEIGHT, LunchBoxClient.text("auto"));
+            super(x, y, SWITCH_WIDTH, SWITCH_HEIGHT, LunchBoxClient.text("auto"));
         }
 
         @Override
@@ -280,19 +485,15 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int x = getX();
-            int y = getY() + (CONTROL_HEIGHT - SWITCH_HEIGHT) / 2;
-            int right = x + SWITCH_WIDTH;
-            int bottom = y + SWITCH_HEIGHT;
+            int y = getY();
             if (!active) {
-                LunchBoxClient.drawPadlock(graphics, x + (SWITCH_WIDTH - 7) / 2, y, true, GRAY);
+                LunchBoxClient.drawPadlock(graphics, x + SWITCH_WIDTH - 9, y, true, GRAY);
                 return;
             }
             boolean on = data().autoEat();
-            graphics.fill(x, y, right, bottom, 0xFF373737);
-            graphics.fill(x + 1, y + 1, right, bottom, 0xFFFFFFFF);
-            graphics.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF8B8B8B);
+            drawInset(graphics, x, y, SWITCH_WIDTH, SWITCH_HEIGHT, INSET_COLOR);
             if (isHoveredOrFocused()) graphics.outline(x, y, SWITCH_WIDTH, SWITCH_HEIGHT, 0xFFFFFFFF);
-            int knobX = on ? right - 9 : x + 1;
+            int knobX = on ? getRight() - 9 : x + 1;
             int color = on ? GREEN : OFF_COLOR;
             graphics.fill(knobX + 1, y + 1, knobX + 7, y + 9, color);
             graphics.fill(knobX, y + 2, knobX + 8, y + 8, color);
@@ -304,28 +505,65 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         }
     }
 
-    /** At how many shanks (1 to 9) automatic eating starts. */
-    private class ThresholdSlider extends AbstractSliderButton {
+    /** Nine shanks. Click one, or drag over them, to choose at how many shanks automatic eating starts. */
+    private class ShankBar extends AbstractWidget {
 
-        private int points = LunchBoxItem.threshold(box());
+        /** What we last asked the server for, so dragging doesn't send the same number again and again. */
+        private int asked;
 
-        ThresholdSlider(int x, int y) {
-            super(x, y, ROW_WIDTH - SWITCH_WIDTH - 4, CONTROL_HEIGHT, Component.empty(), 0);
-            value = Math.clamp((points / 2.0 - 1) / 8, 0, 1);
-            updateMessage();
+        ShankBar(int x, int y) {
+            super(x, y, PANEL_INNER, SHANKS_HEIGHT, LunchBoxClient.text("auto"));
+        }
+
+        private int shankAt(double mouseX) {
+            return Mth.clamp((int) ((mouseX - getX()) / SHANK_WIDTH) + 1, 1, 9);
+        }
+
+        private void choose(int shanks) {
+            if (shanks == asked) return;
+            asked = shanks;
+            send(LunchBoxItem.SET_THRESHOLD, shanks * 2);
         }
 
         @Override
-        protected void updateMessage() {
-            setMessage(LunchBoxClient.text("auto_at", LunchBoxClient.shanks(points)));
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            asked = 0;
+            choose(shankAt(event.x()));
         }
 
         @Override
-        protected void applyValue() {
-            int shanks = 1 + (int) Math.round(value * 8);
-            if (shanks * 2 == points) return;
-            points = shanks * 2;
-            send(LunchBoxItem.SET_THRESHOLD, points);
+        protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
+            choose(shankAt(event.x()));
+        }
+
+        /** With the keyboard: left and right. */
+        @Override
+        public boolean keyPressed(KeyEvent event) {
+            if (!active || !event.isLeft() && !event.isRight()) return false;
+            asked = 0;
+            choose(Mth.clamp(LunchBoxItem.threshold(box()) / 2 + (event.isRight() ? 1 : -1), 1, 9));
+            return true;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            int points = LunchBoxItem.threshold(box());
+            drawInset(graphics, getX(), getY(), getWidth(), getHeight(), INSET_COLOR);
+            if (active && isHovered()) {
+                int x = getX() + (shankAt(mouseX) - 1) * SHANK_WIDTH;
+                graphics.fill(Math.max(x, getX() + 1), getY() + 1, Math.min(x + SHANK_WIDTH, getRight() - 1), getBottom() - 1, 0x60FFFFFF);
+            }
+            for (int shank = 0; shank < 9; shank++) {
+                drawShank(graphics, getX() + 1 + shank * SHANK_WIDTH, getY() + 5, points - shank * 2);
+            }
+            if (!active || !data().autoEat()) {
+                graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, SHANKS_OFF_COLOR);
+            }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
         }
     }
 }

@@ -1,17 +1,14 @@
 package com.dhtdesign.toolleveling.tools.trident;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
-import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import java.util.List;
-import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
@@ -19,27 +16,25 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
- * The five special perks of tridents. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
+ * The five special perks of tridents. Each one has its own unlock level and its own icon.
+ * They are always active once unlocked: there are no switches for them in Tool Settings.
  * What they do is in TridentEvents.
  */
 public enum TridentPerk {
-    TIDAL_THRUST("Tidal Thrust", "tidal_thrust", ModComponents.TIDAL_THRUST),
-    STORM_CHANNEL("Storm Channel", "storm_channel", ModComponents.STORM_CHANNEL),
-    SWIFT_RETURN("Swift Return", "swift_return", ModComponents.SWIFT_RETURN),
+    TIDAL_THRUST("Tidal Thrust", "tidal_thrust"),
+    STORM_CHANNEL("Storm Channel", "storm_channel"),
+    SWIFT_RETURN("Swift Return", "swift_return"),
     /** Not Minecraft's enchantment with the same name: that one is for helmets and mining. */
-    AQUA_AFFINITY("Aqua Affinity", "aqua_affinity", ModComponents.TRIDENT_AQUA_AFFINITY),
-    RIPTIDE_MASTERY("Riptide Mastery", "riptide_mastery", ModComponents.RIPTIDE_MASTERY);
+    AQUA_AFFINITY("Aqua Affinity", "aqua_affinity"),
+    RIPTIDE_MASTERY("Riptide Mastery", "riptide_mastery");
 
     public final String displayName;
     /** The icon is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the trident: false = switched off. Missing or true = on. */
-    private final Supplier<DataComponentType<Boolean>> component;
 
-    TridentPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
+    TridentPerk(String displayName, String icon) {
         this.displayName = displayName;
         this.icon = icon;
-        this.component = component;
     }
 
     /** False when it's turned off in the config. */
@@ -69,21 +64,6 @@ public enum TridentPerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
-    public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
-    }
-
-    /** Called from the Tool Settings screen: switches this perk on/off on the held trident. */
-    public void toggle(ServerPlayer player) {
-        ItemStack stack = player.getMainHandItem();
-        if (!isUnlocked(stack)) return;
-        boolean nowOn = !isOn(stack);
-        stack.set(component.get(), nowOn);
-        player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
-                .withStyle(nowOn ? ChatFormatting.GREEN : ChatFormatting.RED), true);
-    }
-
     /**
      * Swift Return needs Loyalty and Riptide Mastery needs Riptide. Those two never work at the same time, so at most one of
      * these perks does. This says what to do about it ("needs Loyalty", "switch to Loyalty"), or is empty when nothing is missing.
@@ -102,9 +82,9 @@ public enum TridentPerk {
         return (EnchantSwitch.isSpare(stack, enchantment) ? "switch to " : "needs ") + name;
     }
 
-    /** Switched on, and the trident has the active enchantment for it. The icon is colored then. */
+    /** Unlocked, and the trident has the active enchantment for it. The icon is colored then. */
     public boolean isReady(ItemStack stack) {
-        return isOn(stack) && missing(stack).isEmpty();
+        return isUnlocked(stack) && missing(stack).isEmpty();
     }
 
     // ---------------- Numbers ----------------
@@ -128,9 +108,9 @@ public enum TridentPerk {
         return SpearPerk.valueAt(level, levels, values, 0);
     }
 
-    /** The perk's number for this trident: 0 when it's locked or switched off. */
+    /** The perk's number for this trident: 0 when it's locked. */
     public double valueFor(ItemStack trident) {
-        return isOn(trident) ? value(ToolProgression.getLevel(trident)) : 0;
+        return isUnlocked(trident) ? value(ToolProgression.getLevel(trident)) : 0;
     }
 
     // ---------------- Texts ----------------
@@ -155,9 +135,8 @@ public enum TridentPerk {
         };
         String missing = missing(stack);
         if (!missing.isEmpty()) what += " (" + missing + ")";
-        boolean on = isOn(stack);
-        return Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + what)
-                .withStyle(on && missing.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
+        return Component.literal(displayName + ": " + what)
+                .withStyle(missing.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 
     /** What a level-up message adds for this perk, or nothing. */

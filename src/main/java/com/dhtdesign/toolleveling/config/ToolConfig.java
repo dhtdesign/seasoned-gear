@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.config;
 
+import com.dhtdesign.toolleveling.repair.RepairKitSettings;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -290,7 +291,7 @@ public class ToolConfig {
 
     // ---------------- Axe: forestry perks ----------------
 
-    static { BUILDER.comment("Axe forestry perks: Timber Saver, Seed Collector, Reforestation and Timber Master. Each one has its own switch in Tool Settings (V).").push("forestry"); }
+    static { BUILDER.comment("Axe forestry perks: Timber Saver, Seed Collector, Reforestation and Timber Master. Players can switch Reforestation off in Tool Settings (V), the others are always active.").push("forestry"); }
 
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> TIMBER_SAVER_LEVELS = BUILDER
             .comment("Timber Saver: axe levels at which natural logs more often cost no durability. The first one unlocks it.")
@@ -356,7 +357,7 @@ public class ToolConfig {
 
     // ---------------- Pickaxe: perks ----------------
 
-    static { BUILDER.comment("Pickaxe perks: Stone Saver, Prospector, Mineral Recovery, Deep Miner and Motherlode. Each one has its own switch in Tool Settings (V). (Vein Miner: see veinMiner.)",
+    static { BUILDER.comment("Pickaxe perks: Stone Saver, Prospector, Mineral Recovery, Deep Miner and Motherlode. Stone Saver and Deep Miner are always active, players can switch the others off in Tool Settings (V). (Vein Miner: see veinMiner.)",
             "What Mineral Recovery and Motherlode find is in two loot tables, for data packs: toolleveling:gameplay/mineral_recovery and toolleveling:gameplay/motherlode.").push("pickaxePerks"); }
 
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> STONE_SAVER_LEVELS = BUILDER
@@ -626,7 +627,7 @@ public class ToolConfig {
 
     static { BUILDER.comment("Tridents: they level from 0 to tridentMaxLevel by killing mobs, in melee, thrown or with Riptide (no tiers, no upgrade).",
             "XP, XP cost and the damage bonus at levels ending in 0 use the values of the sword section, and the durability bonus is durabilityBonus.",
-            "Each of the five perks can be switched off per trident with V.").push("trident"); }
+            "The five perks are always active once unlocked.").push("trident"); }
 
     public static final ModConfigSpec.IntValue TRIDENT_MAX_LEVEL = BUILDER
             .comment("Highest level a trident can reach.")
@@ -926,7 +927,7 @@ public class ToolConfig {
 
     static { BUILDER.comment("Bows and crossbows level up too. No tiers and no upgrade, just their own level cap.",
             "Levels ending in 5 give durability, levels ending in 0 give faster drawing.",
-            "Bows also have six special perks. Each can be switched off per bow with V.").push("bow"); }
+            "Bows also have six special perks. Players can switch Hunter's Mark and Ricochet off with V, the others are always active.").push("bow"); }
 
     public static final ModConfigSpec.IntValue BOW_MAX_LEVEL = BUILDER
             .comment("Highest level a bow or crossbow can reach.")
@@ -1309,27 +1310,26 @@ public class ToolConfig {
     static { BUILDER.comment("Repair kit: charge it in a crafting grid with ingots and gems. While it is anywhere in your inventory",
             "it repairs worn armor when it gets low. Tools: right-click the kit onto them in your inventory.").push("repairKit"); }
 
-    public static final ModConfigSpec.IntValue REPAIR_KIT_MAX_POINTS = BUILDER
-            .comment("Most repair points one kit can hold.")
-            .defineInRange("repairKitMaxPoints", 1000, 1, 1000000);
+    // New names on purpose: worlds save their config, so with the old names they would keep the old repair point numbers.
+    public static final int MAX_REPAIR_KIT_CAPACITY = 1000000;
 
-    public static final ModConfigSpec.IntValue CRUDE_REPAIR_KIT_MAX_POINTS = BUILDER
-            .comment("Most repair points one Crude Repair Kit can hold. The crude kit never auto-repairs and doesn't fit in a Tool Belt.")
-            .defineInRange("crudeRepairKitMaxPoints", 100, 1, 1000000);
+    public static final ModConfigSpec.IntValue REPAIR_KIT_CAPACITY = BUILDER
+            .comment("Most durability one Repair Kit can store. 1 stored durability repairs 1 durability.")
+            .defineInRange("repairKitCapacity", 10000, 1, MAX_REPAIR_KIT_CAPACITY);
 
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> REPAIR_KIT_POINTS = BUILDER
-            .comment("Items that charge the kit, as item ID=points. Rarer items give more. Items from other mods work too.",
+    public static final ModConfigSpec.IntValue CRUDE_REPAIR_KIT_CAPACITY = BUILDER
+            .comment("Most durability one Crude Repair Kit can store. The crude kit never auto-repairs and doesn't fit in a Tool Belt.")
+            .defineInRange("crudeRepairKitCapacity", 1000, 1, MAX_REPAIR_KIT_CAPACITY);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> REPAIR_KIT_MATERIALS = BUILDER
+            .comment("Items that charge the kits, as item ID=durability. Items from other mods work too.",
                     "The vanilla storage blocks (copper, iron, gold, emerald, diamond, netherite) work without being listed:",
-                    "they give 9 times their item's points. List a block yourself to give it other points (0 = not usable).")
-            .defineListAllowEmpty("repairKitPoints",
-                    List.of("minecraft:copper_ingot=1", "minecraft:iron_ingot=2", "minecraft:gold_ingot=3",
-                            "minecraft:emerald=4", "minecraft:diamond=8", "minecraft:netherite_ingot=32"),
-                    () -> "minecraft:iron_ingot=2",
+                    "they give 9 times their item's durability. List a block yourself to give it another value (0 = not usable).")
+            .defineListAllowEmpty("repairKitMaterials",
+                    List.of("minecraft:copper_ingot=5", "minecraft:iron_ingot=15", "minecraft:gold_ingot=30",
+                            "minecraft:emerald=50", "minecraft:diamond=200", "minecraft:netherite_ingot=1000"),
+                    () -> "minecraft:iron_ingot=15",
                     o -> o instanceof String text && text.contains("="));
-
-    public static final ModConfigSpec.IntValue REPAIR_KIT_DURABILITY_PER_POINT = BUILDER
-            .comment("Durability one repair point restores. 25 = an iron ingot (2 points) repairs 50 durability.")
-            .defineInRange("repairKitDurabilityPerPoint", 25, 1, 100000);
 
     public static final ModConfigSpec.DoubleValue REPAIR_KIT_THRESHOLD = BUILDER
             .comment("The kit auto-repairs worn armor once its durability left is at or below this share. 0.10 = 10%.",
@@ -1338,12 +1338,60 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue REPAIR_KIT_CHECK_SECONDS = BUILDER
             .comment("How often (in seconds) a kit in your inventory checks your armor for auto-repair.")
-            .defineInRange("repairKitCheckSeconds", 20, 1, 3600);
+            .defineInRange("repairKitInventoryCheckSeconds", 30, 1, 3600);
 
     public static final ModConfigSpec.IntValue REPAIR_KIT_CURIOS_CHECK_SECONDS = BUILDER
             .comment("How often (in seconds) a kit in the Tool Belt checks held items, armor and items in Curios slots.",
                     "It repairs them at the same durability share as above.")
             .defineInRange("repairKitCuriosCheckSeconds", 30, 1, 3600);
+
+    public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_CAPACITY = BUILDER
+            .comment("Most durability one Advanced Repair Kit can store.")
+            .defineInRange("advancedRepairKitCapacity", 25000, 1, MAX_REPAIR_KIT_CAPACITY);
+
+    public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_INTERVAL_TICKS = BUILDER
+            .comment("How often an Advanced Repair Kit in the Tool Belt repairs, in ticks. 20 ticks = 1 second.",
+                    "Loose in the inventory it uses repairKitInventoryCheckSeconds, like the normal kit.")
+            .defineInRange("advancedRepairKitIntervalTicks", 200, 1, 72000);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_REPAIR_KIT_THRESHOLD = BUILDER
+            .comment("The threshold of every category on a new Advanced Repair Kit. 0.10 = 10%. Players change it in the kit's window.")
+            .defineInRange("advancedRepairKitDefaultThreshold", 0.10, 0.01, 1.0);
+
+    public static final ModConfigSpec.ConfigValue<String> ADVANCED_REPAIR_KIT_MODE = BUILDER
+            .comment("The repair mode of a new Advanced Repair Kit: full, maintenance or emergency.")
+            .define("advancedRepairKitDefaultMode", "full", o -> o instanceof String name && RepairKitSettings.Mode.byName(name) != null);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_REPAIR_KIT_MAINTENANCE_INCREASE = BUILDER
+            .comment("Maintenance mode repairs to this much above the threshold. 0.25 = 25 percentage points, so 10% becomes 35%.")
+            .defineInRange("advancedRepairKitMaintenanceIncrease", 0.25, 0.01, 1.0);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_REPAIR_KIT_EMERGENCY_TARGET = BUILDER
+            .comment("Emergency Repair mode repairs broken equipment to this share of its durability. 0.25 = 25%.")
+            .defineInRange("advancedRepairKitEmergencyTarget", 0.25, 0.01, 1.0);
+
+    public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_RESERVE = BUILDER
+            .comment("The emergency reserve of a new Advanced Repair Kit: durability kept for broken equipment. 0 = disabled.",
+                    "Repairs by hand can always use everything.")
+            .defineInRange("advancedRepairKitDefaultReserve", 0, 0, MAX_REPAIR_KIT_CAPACITY);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_REPAIR_KIT_LOW_WARNING = BUILDER
+            .comment("Automatic repairs warn you once when the Advanced Repair Kit drops below this share of its capacity. 0.10 = 10%, 0 = never.")
+            .defineInRange("advancedRepairKitLowWarning", 0.10, 0.0, 1.0);
+
+    public static final ModConfigSpec.ConfigValue<String> ADVANCED_REPAIR_KIT_MESSAGES = BUILDER
+            .comment("The chat messages of a new Advanced Repair Kit: warnings (low, reserve reached and empty),",
+                    "all (also every repaired item) or off. Players change it in the kit's window.")
+            .define("advancedRepairKitDefaultMessages", "warnings", o -> o instanceof String name && RepairKitSettings.Messages.byName(name) != null);
+
+    public static final ModConfigSpec.BooleanValue ADVANCED_REPAIR_KIT_CHARGING_GUI = BUILDER
+            .comment("true = the Advanced Repair Kit can be charged in its own window. The crafting grid always works.")
+            .define("advancedRepairKitChargingGui", true);
+
+    public static final ModConfigSpec.BooleanValue ADVANCED_REPAIR_KIT_SHOW_HUD = BUILDER
+            .comment("Shows what is left in the Advanced Repair Kit in your Tool Belt, next to the hotbar.",
+                    "Players can also switch it off for their own kit, in its window.")
+            .define("advancedRepairKitShowHud", true);
 
     static { BUILDER.pop(); }
 
@@ -1426,7 +1474,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.BooleanValue TOOL_BELT_REPAIR_STORED = BUILDER
             .comment("true = a Repair Kit also repairs tools inside the Tool Belt, after held items, worn armor and Curios items:",
-                    "first broken tools, then tools at or below repairKitThreshold. Costs normal repair points.")
+                    "first broken tools, then tools at or below repairKitThreshold. Uses stored durability as normal.")
             .define("toolBeltRepairStored", true);
 
     public static final ModConfigSpec.BooleanValue TOOL_BELT_CURIOS_SUPPORT = BUILDER
@@ -1973,6 +2021,11 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue AUTO_SMELT_GIVES_XP = BUILDER
             .comment("true = Auto Smelt also gives the experience a furnace would have given for those items.")
             .define("autoSmeltGivesXp", true);
+
+    public static final ModConfigSpec.IntValue AUTO_SMELT_BLOCKS_PER_DURABILITY = BUILDER
+            .comment("Auto Smelt takes 1 extra durability for every this many blocks of stone or deepslate that dropped as themselves, or sand that became glass. 0 = free.",
+                    "Unbreaking and Stone Saver don't reduce it.")
+            .defineInRange("autoSmeltBlocksPerDurability", 5, 0, 1000);
 
     public static final ModConfigSpec.DoubleValue AUTO_SMELT_CHEST_CHANCE = BUILDER
             .comment("Chance to find an Auto Smelt card in each bastion chest (all four kinds). 0.10 = 10%. 0 = never.",

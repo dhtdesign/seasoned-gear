@@ -113,8 +113,11 @@ Everything a furnace can smelt works, also items from other mods.
 * **Fortune** counts first, then all the drops are smelted: 3 raw iron becomes 3 iron ingots.
 * Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color> and <Color color="#B98CFF">Column Clearer</Color> are smelted too, and the <Color color="#FFAA00">Magnet Card</Color> pulls the smelted items.
 * You also get the experience a furnace would have given for natural ores, sand, clay and other shovel blocks. Stone and blocks a player placed give none. The tool earns the same XP as without the card.
+* **Stone and deepslate cost 1 extra durability for every 5 blocks**, because they drop as themselves, like with Silk Touch. **Sand that becomes glass** costs the same. Unbreaking and <Color color="#B98CFF">Stone Saver</Color> don't reduce that. Ores, clay and everything else cost nothing extra.
 * **Silk Touch** wins: while it is active, nothing is smelted.
 * Only blocks the tool is made for: a log broken with a pickaxe stays a log.
+
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">if you need stone, use Silk Touch or pay the extra durability. Glass costs extra too. Use</Color> <Color color="#FFAA00">Auto Smelt</Color> <Color color="#55FF55">sparingly, and switch it off when you only want to dig.</Color>
 
 Switch it on or off in Tool Settings.
 
@@ -255,7 +258,7 @@ You can also find the finished card in the chests of an **Ancient City**: each c
 
 <RecipeFor id="toolleveling:soulbound_card" />
 
-The item stays with you when you die, in the slot it was in. It fits every tool, weapon, shield and armor piece, the Utility Toolkit, and
+The item stays with you when you die, in the slot it was in. It fits every tool, weapon, shield and armor piece, the [Quiver](quiver.md), the Utility Toolkit, and
 anything that goes in a Curios slot, such as a backpack. The card is not used up when you die. Curse of Vanishing still destroys the item.
 
 The recipe needs a **nether star** and 4 **echo shards**. The Warden always drops 1 to 5 echo shards, so you can farm them.

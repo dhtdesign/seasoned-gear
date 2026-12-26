@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
 import com.dhtdesign.toolleveling.client.ClientEvents;
+import com.dhtdesign.toolleveling.client.HotbarCounter;
 import com.dhtdesign.toolleveling.client.quiver.QuiverHud;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.CarriedBox;
@@ -27,7 +28,6 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class LunchBoxHud {
 
-    private static final int ROW_HEIGHT = 18;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFFF5555;
     private static final int GREEN = 0xFF3CD65A;
@@ -54,13 +54,9 @@ public class LunchBoxHud {
         update(player);
         if (icon.isEmpty()) return;
 
-        String text = String.valueOf(left);
-        int x = QuiverHud.counterX(mc, player, graphics, text);
-        int y = graphics.guiHeight() - 19; // same height as the hotbar items
-        if (QuiverHud.isShown(player)) y -= ROW_HEIGHT;
-
-        graphics.item(icon, x, y);
-        graphics.text(mc.font, text, x + QuiverHud.ICON + 2, y + 5, left > 0 ? WHITE : RED);
+        int y = HotbarCounter.bottomRow(graphics);
+        if (QuiverHud.isShown(player)) y -= HotbarCounter.ROW_HEIGHT;
+        int x = HotbarCounter.drawLeft(mc, player, graphics, icon, String.valueOf(left), y, left > 0 ? WHITE : RED);
         if (automatic) {
             graphics.nextStratum(); // on top of the food
             graphics.fill(x - 1, y - 1, x + 4, y + 4, 0xFF000000);

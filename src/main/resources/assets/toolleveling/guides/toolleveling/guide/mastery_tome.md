@@ -48,3 +48,5 @@ A tome can't take an item past the level cap of its material (see [Tiers and lev
 * At the cap, the smithing table refuses the item. Upgrade it to the next material first.
 * Just below the cap, the item stops at the cap and the other levels are **lost**. An iron pickaxe at level 18 only gets 2.
   Hover over the result before you take it: a red line warns you.
+
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">use a tome at level 35 or lower, and at least 5 levels below the item's cap. Then you get all 5 levels.</Color>

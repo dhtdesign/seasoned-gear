@@ -39,7 +39,7 @@ Leaves, vines and cobwebs that players placed give none. Grass, flowers and othe
 | 30 | <Color color="#B98CFF">Gentle Harvest</Color> |
 | 50 | <Color color="#B98CFF">Master Shearer</Color> |
 
-Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears to switch each of these perks on or off.
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the shears to switch <Color color="#B98CFF">Mass Shearing</Color>, <Color color="#B98CFF">Hedge Trimmer</Color> and <Color color="#B98CFF">Gentle Harvest</Color> on or off. <Color color="#B98CFF">Master Shearer</Color> is always active.
 
 ## <Color color="#B98CFF">Mass Shearing</Color>
 
@@ -100,9 +100,7 @@ At **level 30** you can take honeycomb from beehives and bee nests without a cam
 
 ## <Color color="#B98CFF">Master Shearer</Color>
 
-![Master Shearer on](icons/master_shearer_on.png) ![Master Shearer off](icons/master_shearer_off.png) Its icon in the tooltip: colored when on, gray when off.
-
-At **level 50** every sheep gives 1 or 2 extra wool: 2 to 5 instead of 1 to 3.
+![Master Shearer](icons/master_shearer_on.png) At **level 50** every sheep gives 1 or 2 extra wool: 2 to 5 instead of 1 to 3.
 
 ## With enchantments
 

@@ -47,7 +47,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Trident behaviour (levels, switches and texts of the perks are in TridentPerk):
+ * Trident behaviour (levels and texts of the perks are in TridentPerk):
  * - XP for kills in melee, with a thrown trident and with a Riptide attack. Same amounts as swords and spears.
  * - At every level ending in 0: more damage, for all three kinds of attack. The extra damage of Impaling isn't raised.
  * - Tidal Thrust: faster swimming with the trident in the main hand.
@@ -197,7 +197,7 @@ public class TridentEvents {
         double attacking = 0;
         if (ToolProgression.isTrident(held) && player.isInWater() && !ToolProgression.isBroken(held)) {
             if (player.isSwimming() && !player.isAutoSpinAttack()) swimming = TridentPerk.TIDAL_THRUST.valueFor(held);
-            if (player.isEyeInFluid(FluidTags.WATER) && TridentPerk.AQUA_AFFINITY.isOn(held)) attacking = ToolConfig.AQUA_AFFINITY_ATTACK_SPEED.get();
+            if (player.isEyeInFluid(FluidTags.WATER) && TridentPerk.AQUA_AFFINITY.isUnlocked(held)) attacking = ToolConfig.AQUA_AFFINITY_ATTACK_SPEED.get();
         }
         setBonus(player, NeoForgeMod.SWIM_SPEED, SWIM_SPEED_ID, swimming);
         setBonus(player, Attributes.ATTACK_SPEED, ATTACK_SPEED_ID, attacking);
@@ -278,7 +278,7 @@ public class TridentEvents {
         float riptide = EnchantmentHelper.getTridentSpinAttackStrength(trident, player);
         if (riptide > 0 && (!player.isInWaterOrRain() || player.isPassenger())) return;
 
-        boolean mastery = riptide > 0 && TridentPerk.RIPTIDE_MASTERY.isOn(trident);
+        boolean mastery = riptide > 0 && TridentPerk.RIPTIDE_MASTERY.isUnlocked(trident);
         if (mastery) {
             // On top of Minecraft's own push, in the same direction. Your own game moves you, so this runs on both sides.
             Vec3 push = player.getLookAngle().scale(riptide * TridentPerk.RIPTIDE_MASTERY.valueFor(trident));

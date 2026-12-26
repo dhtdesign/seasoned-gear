@@ -37,7 +37,7 @@ placed blocks don't work.
 | 40 | <Color color="#B98CFF">Reforestation</Color> | Replants the tree |
 | 50 | <Color color="#B98CFF">Timber Master</Color> | Natural logs sometimes drop one more log |
 
-Each one has a switch in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the axe.
+You can switch <Color color="#B98CFF">Bark Stripper</Color>, <Color color="#B98CFF">Lumberjack</Color> and <Color color="#B98CFF">Reforestation</Color> on or off in Tool Settings: press <KeyBind id="key.toolleveling.tool_settings" /> while holding the axe. The other perks are always active.
 
 ## With enchantments
 
@@ -123,6 +123,8 @@ From **level 10** the axe can strip several connected logs at once:
 * A 2x2 trunk needs 4 saplings. With too few, nothing is planted and the saplings drop as normal.
 * It needs soil the sapling can grow on, and a place where you are allowed to build. Mangroves usually stand on roots instead of soil, so those are not replanted.
 * It costs no durability.
+
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">keep a few saplings of the tree in your inventory, 4 for a 2x2 trunk. Not every tree drops enough to replant itself.</Color>
 
 ## <Color color="#B98CFF">Timber Master</Color>
 

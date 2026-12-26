@@ -48,8 +48,10 @@ public class CardTooltip {
                     "right-click to place a torch" + (cost > 0 ? " (costs " + cost + " durability)" : "")));
         }
         if (AutoSmelt.hasUpgrade(stack)) {
+            int blocks = ToolConfig.AUTO_SMELT_BLOCKS_PER_DURABILITY.get();
+            String what = stack.is(ItemTags.PICKAXES) ? "stone" : "sand"; // the card only fits pickaxes and shovels
             lines.add(toggleLine("Auto Smelt", ToolConfig.AUTO_SMELT_ENABLED.get(), AutoSmelt.isOn(stack),
-                    "smelts what you mine (not with Silk Touch)"));
+                    "smelts what you mine (not with Silk Touch)" + (blocks > 0 ? ", 1 extra durability per " + (blocks > 1 ? blocks + " " : "") + what : "")));
         }
         if (VoidFilter.hasUpgrade(stack)) {
             if (ToolConfig.VOID_FILTER_ENABLED.get()) lines.addAll(VoidFilter.tooltip(stack)); // more than one line: also lists the items

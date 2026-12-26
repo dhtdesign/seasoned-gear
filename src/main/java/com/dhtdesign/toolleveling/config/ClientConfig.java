@@ -15,5 +15,10 @@ public class ClientConfig {
                     "It never goes over sniperZoom in the world's own config.")
             .defineInRange("sniperLastZoom", 10.0, 1.5, 10.0);
 
+    public static final ModConfigSpec.BooleanValue LUNCH_BOX_PANEL_OPEN = BUILDER
+            .comment("Whether the side panel of the Lunch Bag and Picnic Basket window is open.",
+                    "The button in the top right corner of that window changes it.")
+            .define("lunchBoxPanelOpen", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }
