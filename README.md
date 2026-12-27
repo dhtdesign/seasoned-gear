@@ -4,7 +4,7 @@ A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up
 
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
 - **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Many have their own on/off switch, the rest are always active.
-- **11 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
+- **13 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
 - **New items:** a Card Station to take cards off again, repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
 - **Almost every number can be changed** in one config file, or in the game with a command.
 
@@ -26,8 +26,9 @@ All numbers below are the defaults. A server or modpack can change them.
 - [All gear at a glance](#all-gear-at-a-glance)
 - [Tools](#tools): [pickaxe](#pickaxe), [axe](#axe), [shovel](#shovel), [hoe](#hoe), [fishing rod](#fishing-rod), [shears](#shears), [brush](#brush)
 - [Combat](#combat): [sword](#sword), [spear](#spear), [trident](#trident), [bow and crossbow](#bow-and-crossbow), [shield](#shield), [armor](#armor), [other gear](#other-gear)
-- [Upgrade cards](#upgrade-cards)
+- [Upgrade cards](#upgrade-cards): [Card Station](#card-station)
 - [Items](#items): [repair kits](#repair-kits), [Tool Belt](#tool-belt), [Utility Toolkit](#utility-toolkit), [Quiver](#quiver), [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket), [Potion Vial and Elixir](#potion-vial-and-elixir), [Mastery Tome](#mastery-tome), [Ancient Tome](#ancient-tome)
+- [Gearsmith villager](#gearsmith-villager)
 - [Changes to the world and vanilla items](#changes-to-the-world-and-vanilla-items)
 - [Recipes](#recipes)
 - [Keys](#keys)
@@ -45,7 +46,7 @@ All numbers below are the defaults. A server or modpack can change them.
 2. Hold **Ctrl** over the item to read what its perks do.
 3. When it reaches the top level of its material, put the next material in your offhand and **sneak + right-click** in the air to upgrade it.
 4. Press **V** with the item in your hand to switch perks on or off.
-5. Craft an **Upgrade Smithing Template** and a card to add more abilities in a smithing table.
+5. Find an **Upgrade Smithing Template** in the chest of a village blacksmith, copy it with copper, and craft a card to add more abilities in a smithing table.
 
 ## How leveling works
 
@@ -441,7 +442,7 @@ Example: `/toolleveling config set otherGearBlacklist somemod,othermod:big_hamme
 
 In a smithing table, put the **Upgrade Smithing Template** in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments. An item can hold several different cards, but only one of each.
 
-**Taking a card off:** put the gear in a **Card Station** (a block, see [Recipes](#recipes)) and click the card's button. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot: you get it back for 5 experience levels (`cardRemovalCost`), and the gear keeps its level, perks, enchantments and other cards. The card's settings are lost, such as the items in a Void Filter. The 5x5 card comes back as the 5x5 card, and Creative Flight comes off before Elytra Flight. Workstations in a Utility Toolkit can't be taken out.
+**The first template** can't be crafted. It is always in the chest of a village weaponsmith, and with a 50% chance in that of a toolsmith or armorer (only chests nobody has opened yet). After that, copy it with 40 copper ingots (4 of them as ingots, the rest as 4 blocks), or buy more from a [Gearsmith](#gearsmith-villager) for 16 copper ingots each.
 
 | Card | Fits on | What it does | How to get it |
 |---|---|---|---|
@@ -473,6 +474,10 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **Creative Flight** costs no durability, and there is no fall damage while it is on. Gear Settings switches between elytra and creative mode.
 - **Sniper:** with a loaded crossbow in your main hand, hold **right-click** to zoom and **left-click** to shoot. **Scroll** while zoomed in to change the zoom (1.5x to 10x); the last one is remembered. You stay zoomed in until you let go of right-click, and only then can you load again. Arrows start to fall after about 200 blocks or in water. It doesn't work together with Multishot: on a crossbow with both, choose one in Tool Settings.
 - **Soulbound** isn't used up when you die. Curse of Vanishing still destroys the item.
+
+### Card Station
+
+**Taking a card off:** put the gear in a **Card Station** (a block, see [Recipes](#recipes)) and click the card's button. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot: you get it back for 5 experience levels (`cardRemovalCost`), and the gear keeps its level, perks, enchantments and other cards. The card's settings are lost, such as the items in a Void Filter. The 5x5 card comes back as the 5x5 card, and Creative Flight comes off before Elytra Flight. Workstations in a Utility Toolkit can't be taken out.
 
 ## Items
 
@@ -555,7 +560,7 @@ A Potion Vial holds 8 drinks of one potion, an Elixir 16. Timed effects last 50%
 
 Turns 30 of your own experience levels into 5 item levels, with their perks. From level 40 on it gives 2, because high levels take far more XP.
 
-1. Craft a **Blank Mastery Tome**.
+1. Buy a **Blank Mastery Tome** from a Master [Gearsmith](#gearsmith-villager) for 1 echo shard. It can't be crafted.
 2. Enchant it in an enchanting table with 15 bookshelves and 3 lapis. It takes all 30 levels.
 3. In a smithing table, put the item in the middle and the **Mastery Tome** in the last slot, with no template.
 
@@ -569,10 +574,32 @@ Holds one enchantment at **one level above its normal maximum**, such as Fortune
 - **Use it** in an anvil for 10 levels. The item doesn't need the enchantment yet, but it has to fit and not conflict with another one.
 - The enchantment is random. Curses, enchantments without levels such as Mending, and Depth Strider (III is already Minecraft's maximum) are never in it.
 
+## Gearsmith villager
+
+A villager without a job becomes a **Gearsmith** at a Card Station. They are not found in villages: only a player can make one.
+
+| Level | You give | You get |
+|---|---|---|
+| Novice | 16 to 30 copper ingots | Crude Repair Kit, Tool Belt, Utility Toolkit, Quiver or Lunch Bag |
+| Novice | 4 emeralds, or 3 to 7 emeralds | 8 to 16 raw copper, or 6 to 12 raw iron |
+| Apprentice | 16 copper ingots | Upgrade Smithing Template |
+| Apprentice | 4 amethyst shards, 8 to 28 emeralds, or 35 to 64 emeralds | 1 emerald, a rabbit's foot, or a phantom membrane |
+| Journeyman | 20 emeralds + 10 slime balls | Torch or Step Assist Card |
+| Expert | 20 emeralds + 1 diamond | Magnet or 3x3 Mining Card |
+| Master | 24 emeralds | Level 15 to 20 diamond gear, or gear without tiers such as a bow |
+| Master | 25 emeralds + a compass | A map to a Bastion Remnant or Ancient City |
+| Master | 1 echo shard | Blank Mastery Tome |
+
+- **"Or" in the table:** each Gearsmith has one of these trades, picked at random with its price.
+- **The bastion map** marks a place in the Nether.
+- **Prices** of the Novice's item, templates, cards, gear and maps are in the config section `gearsmith`. The game saves a villager's trades, so changes only count for trades it gets later.
+
 ## Changes to the world and vanilla items
 
-- **Wandering traders** sell 2 random pieces of level 30 gear for 64 emeralds each, on top of their normal trades: diamond tools, weapons and armor, or a bow, crossbow, shield, trident, fishing rod, shears or brush.
-- **Gear in chests** and gear you catch while fishing already has a random level from 5 to 20, with its perks and enchantments. It never goes above the material's top level: copper gets 5 to 10, stone and leather always 5. Chests from other mods count too if their loot table is in a `chests` folder. Mob drops and piglin trades have no levels.
+- **Village blacksmith chests** can hold an Upgrade Smithing Template, see [Upgrade cards](#upgrade-cards).
+
+- **Wandering traders** sell 1 Mastery Tome for 5 bottles o' enchanting and 1 echo shard, on top of their normal trades.
+- **Gear in chests** and gear you catch while fishing already has a random level from 5 to 20, with its perks and enchantments. It never goes above the material's top level: copper gets 5 to 10. Stone and leather only go up to level 5, so they get 0 to 3. Chests from other mods count too if their loot table is in a `chests` folder. Mob drops and piglin trades have no levels.
 - **Cards on found gear:** gear in chests has a 5% chance to have one upgrade card on it, if there is one that fits (`lootCardChance`). 3x3 Mining, Torch, Magnet and Step Assist can be in any chest, Auto Smelt in bastions, Void Filter in strongholds and End Cities, Elytra Flight in End Cities, Soulbound in Ancient Cities (Sniper too, but Minecraft puts no crossbows there). Gear from fishing never has one.
 - **Dig sites are more common** in chunks that are not generated yet: trail ruins and desert wells 4 times, desert pyramids and ocean ruins 2 times.
 - **The Warden** always drops 1 to 5 echo shards on top of its normal drops.
@@ -585,7 +612,7 @@ Each group in brackets is one row of the crafting grid.
 
 | Item | Recipe |
 |---|---|
-| Upgrade Smithing Template | [iron, copper, iron] [copper, paper, copper] [iron, copper, iron] (ingots) |
+| 2 Upgrade Smithing Templates | [block of copper, copper ingot, block of copper] [copper ingot, Upgrade Smithing Template, copper ingot] [block of copper, copper ingot, block of copper] |
 | Card Station | [copper ingot, Upgrade Smithing Template, copper ingot] [planks, smithing table, planks] [planks, planks, planks] |
 | 3x3 Mining Card | [redstone, paper, redstone] [paper, diamond, paper] [redstone, paper, redstone] |
 | 5x5 Mining Card | [block of redstone, paper, block of redstone] [diamond, 3x3 Mining Card, diamond] [block of redstone, paper, block of redstone] |
@@ -598,7 +625,6 @@ Each group in brackets is one row of the crafting grid.
 | Step Assist Card | [feather, paper, feather] [paper, rabbit's foot, paper] [feather, paper, feather] |
 | Sniper Card | [echo shard, spyglass, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
 | Soulbound Card | [echo shard, paper, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
-| Blank Mastery Tome | [lapis, gold, lapis] [gold, book, gold] [lapis, gold, lapis] (ingots) |
 | Potion Vial | [empty, diamond, empty] [glass, glass bottle, glass] [empty, glass, empty] |
 | Elixir | [empty, nether star, empty] [gold, Potion Vial, gold] [empty, gold, empty] (ingots); keeps the vial's potion and charges |
 | Crude Repair Kit | [empty, leather, empty] [iron, copper, iron] [iron, iron, iron] (ingots) |
@@ -613,7 +639,7 @@ Each group in brackets is one row of the crafting grid.
 
 Everything except the guide book is also in the **Seasoned Gear** creative tab.
 
-**Not craftable:** the Auto Smelt Card and Void Filter Card (chests, or a rare find with a level 40 fishing rod), the Mastery Tome (enchant a blank one) and the Ancient Tome (brushing).
+**Not craftable:** the Auto Smelt Card and Void Filter Card (chests, or a rare find with a level 40 fishing rod), the Advanced Crash Guard Card (End City chests), the Blank Mastery Tome (sold by a Master [Gearsmith](#gearsmith-villager)), the Mastery Tome (enchant a blank one, or buy one from a wandering trader) and the Ancient Tome (brushing).
 
 **Made in place, without a recipe of their own:** charging a repair kit or a potion vial in a crafting grid, and putting a card, a workstation or a Mastery Tome on an item in a smithing table.
 
@@ -716,9 +742,11 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `swordPerks`, `spear`, `trident` | Their special perks |
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
-| `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's gear |
-| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level. Also the chance of an upgrade card on gear in chests |
+| `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's price for one |
+| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level, highest level of stone and leather. Also the chance of an upgrade card on gear in chests |
 | `cardStation` | What it costs to take a card off |
+| `upgradeTemplate` | The chance of a template in village blacksmith chests |
+| `gearsmith` | The Gearsmith's prices, and the level of its gear |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
 **Too strong for a modpack?** Set a switch in `specialPerks` to `false`. Items keep what they unlocked, so turning it back on restores it.
@@ -755,7 +783,8 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | File | What it decides |
 |---|---|
 | `recipe/*.json` | The crafting recipes |
-| `loot_modifiers/*.json` | Which chests can hold a card. The chances are in the config |
+| `loot_modifiers/*.json` | Which chests can hold a card or template. The chances are in the config |
+| `trade_set/gearsmith/level_1.json` to `level_5.json` | Don't exist by default. Add them for extra Gearsmith trades, in the same format as Minecraft's own |
 | `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |
 | `loot_table/archaeology/ancient_discovery.json` | The Ancient Discovery treasure |
 | `loot_table/gameplay/fishing_rare_finds.json` | The rare finds of Treasure Sense |
@@ -880,6 +909,7 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 |---|---|
 | `ItemStackMixin.java` | Other gear stops wearing at its broken point |
 | `LivingEntityMixin.java` | Lets a Totem of Undying in the Tool Belt save the player |
+| `VillagerMixin.java` | Gives a Gearsmith its trades when it reaches a level |
 | `ContainerScreenAccessor.java` | Lets the Lunch Bag and Tool Belt windows get wider when their side panel opens |
 
 These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
@@ -894,6 +924,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `ModItems.java` | Registers all the mod's items and recipe types |
 | `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, the pull of the Magnet card on items, and the lapis stored in enchanting tables |
 | `ModMenus.java` | Registers the windows with item slots |
+| `ModVillagers.java` | Registers the Gearsmith: its job block and profession |
 
 **`tools/`**
 
@@ -1164,13 +1195,15 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 
 | File | What it does |
 |---|---|
-| `TraderGear.java` | Level 30 gear at wandering traders: which items, adding the offers |
+| `TraderTome.java` | The Mastery Tome at wandering traders |
+| `GearsmithTrades.java` | Everything a Gearsmith sells, and the treasure map |
 
 **`loot/`**
 
 | File | What it does |
 |---|---|
 | `LeveledLoot.java` | Random levels on gear from chests and fishing: which loot tables, rolling the level |
+| `TemplateLoot.java` | The Upgrade Smithing Template in village blacksmith chests |
 | `LootCards.java` | Upgrade cards on gear from chests: the chance, and which card can be where |
 
 **`command/`**
@@ -1206,4 +1239,6 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 | `data/toolleveling/recipe/card_upgrade.json`, `mastery_tome_smithing.json`, `repair_kit_charge.json`, `potion_charge.json` | Turn on the mod's own recipe types |
 | `data/curios/`, `data/toolleveling/curios/` | The Curios slots, ignored without Curios |
 | `data/minecraft/worldgen/` | More dig sites |
+| `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json` | Lets villagers look for a Card Station |
+| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager |
 | `toolleveling.png` | The mod's logo |

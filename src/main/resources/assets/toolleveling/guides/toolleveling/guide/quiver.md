@@ -116,7 +116,7 @@ Hold the key to keep going: the next rocket is only used when the last one has b
 * It doesn't matter which rocket you chose for the crossbow, and flying never changes that choice.
 * If only rockets with stars are left, you see "No safe rockets in the quiver".
 
-It works with an elytra and with the [Elytra Flight card](upgrades.md).
+It works with an elytra and with the [Elytra Flight Card](card_elytra_flight.md).
 
 ## Curios quiver slot
 

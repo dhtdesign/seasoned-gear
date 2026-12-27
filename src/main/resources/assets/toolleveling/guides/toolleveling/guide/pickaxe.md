@@ -155,7 +155,7 @@ This panel shows while you hold Sneak and look at a block. The shape with the ye
 | 1x2 Tunnel | The block you hit (at eye level) and the one below it | 32 |
 | Mining Tunnel | One block forward and one down each time, straight into the side you hit | 64 |
 | Escape Tunnel | One block forward and one up each time, straight into the side you hit | 64 |
-| 3x3 Tunnel | All around the block you hit. Needs the [3x3 or 5x5 Mining Card](upgrades.md) | 7 |
+| 3x3 Tunnel | All around the block you hit. Needs the [3x3](card_3x3_mining.md) or [5x5 Mining Card](card_5x5_mining.md) | 7 |
 
 * **Ores go first:** hit an ore and you mine its vein, whatever shape is chosen.
 * Tunnels mine different kinds of blocks, also ores on the way, but nothing more than twice as hard as the block you hit.

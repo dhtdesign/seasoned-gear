@@ -17,8 +17,9 @@ The numbers are the defaults. A server or modpack can change most of them.
 | [Enchanting table](minecraft_changes.md#enchanting-table) | Lapis stays inside |
 | [Anvils and repairs](minecraft_changes.md#anvils-and-repairs) | Silk Touch and Fortune together, safer repairs |
 | [Potions](minecraft_changes.md#potions) | Stack to 3 |
-| [Wandering trader](minecraft_changes.md#wandering-trader) | Sells level 30 gear |
-| [Loot](minecraft_changes.md#loot) | Leveled gear and cards in chests, echo shards from the Warden |
+| [Wandering trader](minecraft_changes.md#wandering-trader) | Sells a Mastery Tome |
+| [Villagers](minecraft_changes.md#villagers) | A new job, the Gearsmith |
+| [Loot](minecraft_changes.md#loot) | Leveled gear, cards and templates in chests, echo shards from the Warden |
 | [Dig sites](minecraft_changes.md#dig-sites) | More common, and can hold Ancient Tomes |
 | [Mobs and XP orbs](minecraft_changes.md#mobs-and-xp-orbs) | Your gear takes a small share |
 | [Screen and tooltips](minecraft_changes.md#screen-and-tooltips) | Icons, durability, a lower shield |
@@ -65,25 +66,21 @@ A brewing stand still takes one potion per slot. To carry more, see [Potion Vial
 ## Wandering trader
 
 <Row>
-  <ItemImage id="minecraft:emerald" scale="2" />
-  <ItemImage id="minecraft:diamond_pickaxe" scale="2" />
-  <ItemImage id="minecraft:diamond_chestplate" scale="2" />
+  <ItemImage id="minecraft:experience_bottle" scale="2" />
+  <ItemImage id="minecraft:echo_shard" scale="2" />
+  <ItemImage id="toolleveling:mastery_tome" scale="2" />
 </Row>
 
-Every wandering trader sells **2 random pieces of level 30 gear** on top of its normal trades, for **64 emeralds** each.
-They are at the top of its list, and you can buy each one once.
+Every wandering trader sells **1 [Mastery Tome](mastery_tome.md)** on top of its normal trades, for **5 bottles o' enchanting and 1 echo shard**.
+It is at the top of its list, and you don't have to enchant it any more.
 
-It can be any of these:
+## Villagers
 
-* Diamond pickaxe, axe, shovel, hoe, sword or spear
-* Diamond helmet, chestplate, leggings or boots
-* Bow, crossbow, shield, trident, fishing rod, shears or brush
-
-The gear has every perk it would have earned by level 30, and keeps leveling from there. It has no enchantments or upgrade cards.
+A villager without a job can become a [Gearsmith](gearsmith.md) at a Card Station. The other jobs and their trades stay the same.
 
 ## Loot
 
-**Gear you find in chests or catch while fishing** is already level 5 to 20, or up to its material's top level if that is lower. This also works for trial vaults and chests from other mods.
+**Gear you find in chests or catch while fishing** is already level 5 to 20. Copper only goes up to level 10, so it gets 5 to 10. Stone and leather only go up to level 5, so they get 0 to 3. This also works for trial vaults and chests from other mods.
 
 Some chests can also hold an [upgrade card](upgrades.md):
 
@@ -96,6 +93,8 @@ Some chests can also hold an [upgrade card](upgrades.md):
 | Ancient City | **<Color color="#FFAA00">Soulbound</Color>** | 5% |
 
 **Gear in chests** also has a **5% chance** to have a card on it already. See [Upgrade Cards](upgrades.md#cards-on-found-gear).
+
+**Village blacksmiths:** the weaponsmith's chest always holds an [Upgrade Smithing Template](upgrades.md#finding-the-first-template), and a toolsmith's or armorer's chest has a 50% chance.
 
 **The Warden** always drops 1 to 5 echo shards, on top of its normal drop.
 

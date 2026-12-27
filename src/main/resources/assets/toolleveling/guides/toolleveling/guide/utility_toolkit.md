@@ -100,10 +100,10 @@ Gear that is already in the Trash Can when you switch it on goes back to your in
 With the button off it takes everything, also enchanted, renamed and filled items. Only the Toolkit you opened it with is stuck in its slot until you close the window.
 You get no experience or anything else for deleted items.
 
-The <Color color="#FFAA00">Void Filter Card</Color> that unlocks it can't be crafted: see [Upgrade Cards](upgrades.md).
+The <Color color="#FFAA00">Void Filter Card</Color> that unlocks it can't be crafted: see [Void Filter](card_void_filter.md).
 
 ## Good to know
 
 * The window closes when you drop the Toolkit. Items in it go back to your inventory, or fall on the ground if it is full. Only the Trash Can deletes them.
 * The Toolkit fits in a tool slot of the [Tool Belt](tool_belt.md), so you can pick it from the radial menu.
-* The Toolkit takes the ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>** card: see [Upgrade Cards](upgrades.md).
+* The Toolkit takes the ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>** card: see [Soulbound](card_soulbound.md).

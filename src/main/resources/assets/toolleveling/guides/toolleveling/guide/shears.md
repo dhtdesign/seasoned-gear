@@ -86,7 +86,7 @@ The **Shear** button in the top right corner of Tool Settings chooses what the b
 |---|---|
 | **Shear** | What shears get: the grass, leaves or vines themselves |
 | **Break** | What you get without shears: seeds from grass, saplings and sticks from leaves. Vines give nothing |
-| **Void** | Nothing, everything is destroyed. Only with the [Void Filter Card](upgrades.md) |
+| **Void** | Nothing, everything is destroyed. Only with the [Void Filter Card](card_void_filter.md) |
 
 It only counts for blocks you cut with <Color color="#B98CFF">Hedge Trimmer</Color>. Without holding **Sneak**, shears always shear.
 

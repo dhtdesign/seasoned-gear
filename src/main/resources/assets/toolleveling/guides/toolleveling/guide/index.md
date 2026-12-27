@@ -111,8 +111,8 @@ Tools:
 
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 
-Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell level 30 gear for emeralds.
-Gear you find in chests or catch while fishing is already level 5 to 20, or up to its material's top level if that is lower.
+Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell a finished tome, and a [Gearsmith](gearsmith.md) sells upgrade cards.
+Gear you find in chests or catch while fishing is already level 5 to 20. Copper gets 5 to 10, stone and leather 0 to 3.
 See everything the mod changes in the normal game on [Minecraft Changes](minecraft_changes.md).
 Want Fortune IV? Brush for an [Ancient Tome](ancient_tome.md).
 

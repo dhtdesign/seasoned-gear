@@ -1781,24 +1781,75 @@ public class ToolConfig {
 
     // ---------------- Wandering trader ----------------
 
-    static { BUILDER.comment("Leveled gear sold by wandering traders, on top of their normal trades.",
-            "A trader picks its gear when a player first opens its trades. Changes don't affect gear it already offers.").push("wanderingTrader"); }
+    static { BUILDER.comment("The Mastery Tome sold by wandering traders, on top of their normal trades.",
+            "A trader gets the trade when a player first opens its trades. Changes don't affect traders that already have it.").push("wanderingTrader"); }
 
-    public static final ModConfigSpec.IntValue TRADER_GEAR_OFFERS = BUILDER
-            .comment("How many different pieces of leveled gear each wandering trader sells, picked at random. 0 = none.")
-            .defineInRange("traderGearOffers", 2, 0, 20);
+    public static final ModConfigSpec.IntValue TRADER_TOME_STOCK = BUILDER
+            .comment("How many Mastery Tomes each wandering trader sells. 0 = none.")
+            .defineInRange("traderTomeStock", 1, 0, 64);
 
-    public static final ModConfigSpec.IntValue TRADER_GEAR_PRICE = BUILDER
-            .comment("Price of each piece, in emeralds.")
-            .defineInRange("traderGearPrice", 64, 1, 64);
+    public static final ModConfigSpec.IntValue TRADER_TOME_BOTTLES = BUILDER
+            .comment("Price of a tome in bottles o' enchanting.")
+            .defineInRange("traderTomeBottles", 5, 1, 64);
 
-    public static final ModConfigSpec.IntValue TRADER_GEAR_LEVEL = BUILDER
-            .comment("Level of the gear. It can't go above the item's own top level (diamondMaxLevel for diamond gear).")
-            .defineInRange("traderGearLevel", 30, 0, 1000);
+    public static final ModConfigSpec.IntValue TRADER_TOME_ECHO_SHARDS = BUILDER
+            .comment("Echo shards a tome costs on top of that. 0 = none.")
+            .defineInRange("traderTomeEchoShards", 1, 0, 64);
 
-    public static final ModConfigSpec.IntValue TRADER_GEAR_STOCK = BUILDER
-            .comment("How many times each piece can be bought from one trader.")
-            .defineInRange("traderGearStock", 1, 1, 64);
+    static { BUILDER.pop(); }
+
+    // ---------------- Upgrade Smithing Template ----------------
+
+    static { BUILDER.comment("Where players find their first Upgrade Smithing Template. After that they copy it with copper.",
+            "Changes only affect chests that nobody has opened yet.").push("upgradeTemplate"); }
+
+    public static final ModConfigSpec.DoubleValue TEMPLATE_WEAPONSMITH_CHANCE = BUILDER
+            .comment("Chance of a template in the chest of a village weaponsmith. 1.0 = always.")
+            .defineInRange("templateWeaponsmithChance", 1.0, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue TEMPLATE_OTHER_SMITH_CHANCE = BUILDER
+            .comment("Chance of a template in the chest of a village toolsmith or armorer. 0.5 = 50%.")
+            .defineInRange("templateOtherSmithChance", 0.5, 0.0, 1.0);
+
+    static { BUILDER.pop(); }
+
+    // ---------------- Gearsmith ----------------
+
+    static { BUILDER.comment("The Gearsmith: the villager that works at a Card Station. Prices are in emeralds unless it says otherwise, 0 = no such trade.",
+            "A villager gets its trades when it reaches a level. Changes don't affect trades it already has.").push("gearsmith"); }
+
+    public static final ModConfigSpec.IntValue GEARSMITH_STARTER_COPPER_MIN = BUILDER
+            .comment("Lowest price, in copper ingots, of the item a Novice sells: a Crude Repair Kit, Tool Belt, Utility Toolkit, Quiver or Lunch Bag.",
+                    "The price is picked at random for each Gearsmith.")
+            .defineInRange("gearsmithStarterCopperMin", 16, 1, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_STARTER_COPPER_MAX = BUILDER
+            .comment("Highest price of that item, in copper ingots.")
+            .defineInRange("gearsmithStarterCopperMax", 30, 1, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_TEMPLATE_COPPER = BUILDER
+            .comment("Copper ingots for one Upgrade Smithing Template (Apprentice).")
+            .defineInRange("gearsmithTemplateCopper", 16, 0, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_CARD_PRICE = BUILDER
+            .comment("Price of the common cards it sells, on top of the material (Journeyman: Torch or Step Assist for 10 slime balls, Expert: Magnet or 3x3 Mining for 1 diamond).")
+            .defineInRange("gearsmithCardPrice", 20, 0, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_GEAR_PRICE = BUILDER
+            .comment("Price of the leveled diamond tool, weapon or armor piece (Master).")
+            .defineInRange("gearsmithGearPrice", 24, 0, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_GEAR_MIN_LEVEL = BUILDER
+            .comment("Lowest level of that gear.")
+            .defineInRange("gearsmithGearMinLevel", 15, 0, 1000);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_GEAR_MAX_LEVEL = BUILDER
+            .comment("Highest level of that gear. It can't go above the item's own top level (ironMaxLevel for iron gear).")
+            .defineInRange("gearsmithGearMaxLevel", 20, 0, 1000);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_MAP_PRICE = BUILDER
+            .comment("Price of the map to a Bastion Remnant or an Ancient City, on top of a compass (Master).")
+            .defineInRange("gearsmithMapPrice", 25, 0, 64);
 
     static { BUILDER.pop(); }
 
@@ -1812,13 +1863,17 @@ public class ToolConfig {
             .define("leveledLootEnabled", true);
 
     public static final ModConfigSpec.IntValue LEVELED_LOOT_MIN_LEVEL = BUILDER
-            .comment("Lowest level the gear can have. An item never goes above its own top level: stone and leather stop at 5.")
+            .comment("Lowest level the gear can have. Stone and leather have their own setting: leveledLootStoneMaxLevel.")
             .defineInRange("leveledLootMinLevel", 5, 0, 1000);
 
     public static final ModConfigSpec.IntValue LEVELED_LOOT_MAX_LEVEL = BUILDER
             .comment("Highest level the gear can have. An item never goes above its own top level: copper gets 5 to 10.",
                     "If this is lower than leveledLootMinLevel, all gear gets this level.")
             .defineInRange("leveledLootMaxLevel", 20, 0, 1000);
+
+    public static final ModConfigSpec.IntValue LEVELED_LOOT_STONE_MAX_LEVEL = BUILDER
+            .comment("Highest level of stone tools and leather armor. They get a random level from 0 to this one. 0 = always level 0.")
+            .defineInRange("leveledLootStoneMaxLevel", 3, 0, 1000);
 
     public static final ModConfigSpec.DoubleValue LOOT_CARD_CHANCE = BUILDER
             .comment("Chance that a piece of gear in a chest has an upgrade card on it, if there is one that fits. 0.05 = 5%. 0 = never.",

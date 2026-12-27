@@ -15,9 +15,13 @@ item_ids:
 Turn your own experience into item levels: one tome gives a leveling item **5 levels**, with all the perks on the way.
 High levels take far more XP, so from **level 40** on a tome gives **2 levels**. Just below that it brings the item to level 40, or gives 2 levels if that is more.
 
-## 1. Craft a blank tome
+A [wandering trader](minecraft_changes.md#wandering-trader) sells one that is already finished. You can also make your own:
 
-<RecipeFor id="toolleveling:blank_mastery_tome" />
+## 1. Buy a blank tome
+
+<ItemImage id="toolleveling:blank_mastery_tome" scale="2" />
+
+A blank tome can't be crafted. Only a Master [Gearsmith](gearsmith.md) sells it, for **1 echo shard**.
 
 ## 2. Enchant it
 

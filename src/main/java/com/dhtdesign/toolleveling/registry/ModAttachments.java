@@ -23,7 +23,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * PLACED_STONE for natural stone kinds, GENERATED_STONE for stone made by lava and water. STONE_MINED is saved on each player: the stone mined since the last pickaxe XP from stone.
  * PROSPECTOR_READY_AT is saved on each player: when the pickaxe perk Prospector can scan again.
  * STORED_LAPIS is the lapis lying in each enchanting table.
- * TRADER_GEAR_ADDED is saved on each wandering trader that already got its leveled gear, so it never gets more.
+ * TRADER_OFFERS_ADDED is saved on each wandering trader that already got our trade, so it never gets it twice.
  * SUSPICIOUS_LOOT_TABLE is saved on suspicious sand and gravel that somebody started to brush.
  * THROWN_TRIDENT is saved on each trident a player throws.
  * MAGNET_PULL is on each item and experience orb that the Magnet card pulls to a player.
@@ -97,8 +97,8 @@ public class ModAttachments {
                     .serialize(LootTable.KEY_CODEC.fieldOf("id"))
                     .build());
 
-    /** True once a wandering trader has its leveled gear for sale (see trading/TraderGear). Only the server needs it. */
-    public static final Supplier<AttachmentType<Boolean>> TRADER_GEAR_ADDED = ATTACHMENTS.register("trader_gear_added",
+    /** True once a wandering trader has our trade (see trading/TraderTome). It keeps its old name, from when traders sold gear. Only the server needs it. */
+    public static final Supplier<AttachmentType<Boolean>> TRADER_OFFERS_ADDED = ATTACHMENTS.register("trader_gear_added",
             () -> AttachmentType.builder(() -> false)
                     .serialize(Codec.BOOL.fieldOf("added"), added -> added)
                     .build());

@@ -210,4 +210,4 @@ You can't put this card on a Crude Repair Kit.
 
 If you carry the kit in a [Tool Belt](tool_belt.md), put the card on the belt instead. You then keep the belt and everything in it.
 
-How to get and use the card: [Upgrade Cards](upgrades.md).
+How to get and use the card: [Soulbound](card_soulbound.md).
