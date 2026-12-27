@@ -51,6 +51,7 @@ The table can also enchant a [Mastery Tome](mastery_tome.md). Everything else ab
 
 * **Anvil:** a pickaxe or shovel can hold both Silk Touch and Fortune, and a trident both Riptide and Loyalty. Only one of the two works at a time. See [Pickaxe](pickaxe.md), [Shovel](shovel.md) and [Trident](trident.md).
 * **Anvil:** enchantments one level above the normal maximum, with an [Ancient Tome](ancient_tome.md). Combining the item later doesn't lower them again.
+* **Anvil:** when you combine two of the same item, you keep the one with the higher level, on either side. It also gets the upgrade cards that only the other one has. If both have the same card, one is used up.
 * **Crafting grid:** two damaged items can't be combined if one of them has XP, a level or an upgrade card, because all of that would be lost.
 * **Grindstone:** when you combine two leveling items, you keep the one with the higher level.
 

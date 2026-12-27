@@ -99,6 +99,8 @@ Right-click a block with the pickaxe to place a torch. It uses no torches: each 
 (Unbreaking does not help here). A broken pickaxe can't place any. Chests, doors and other blocks you can use open first:
 sneak to put a torch on them. If you hold a block in your offhand, that block is placed instead.
 
+A shield, food you can eat, a bucket or a bow in your offhand also goes first, so you can still block with your shield. Sneak to place a torch anyway.
+
 ## <Color color="#FFAA00">Auto Smelt Card</Color> (pickaxes and shovels)
 
 ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) Its icon in the tooltip: colored when on, gray when off.

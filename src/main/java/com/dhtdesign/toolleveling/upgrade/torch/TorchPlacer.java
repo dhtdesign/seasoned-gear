@@ -1,18 +1,24 @@
 package com.dhtdesign.toolleveling.upgrade.torch;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
+import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,6 +35,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
  * These go before the torch:
  * - blocks you can use (chests, doors, crafting tables): they open. Sneak to put a torch on them;
  * - a block in your offhand: that one is placed;
+ * - something else in your offhand with its own right-click, such as a shield, food or a bucket. Sneak to place a torch anyway;
  * - upgrading the pickaxe (sneak + right-click with the upgrade material in your offhand).
  */
 @EventBusSubscriber(modid = "toolleveling")
@@ -58,6 +65,7 @@ public class TorchPlacer {
         ItemStack offhand = player.getOffhandItem();
         if (offhand.getItem() instanceof BlockItem) return;
         if (isUpgrading(player, pickaxe, offhand)) return;
+        if (!player.isSecondaryUseActive() && offhandGoesFirst(player, offhand)) return;
 
         boolean free = player.hasInfiniteMaterials() || !pickaxe.isDamageableItem();
         if (!free && !hasEnoughDurability(pickaxe)) {
@@ -83,6 +91,18 @@ public class TorchPlacer {
         }
         // Not "result" itself: that one would put the torch in your hand.
         event.cancelWithResult(InteractionResult.SUCCESS);
+    }
+
+    /** Can the item in the offhand do something of its own with this click? Food only while you can eat it, so with a full stomach you get the torch. */
+    private static boolean offhandGoesFirst(Player player, ItemStack offhand) {
+        if (offhand.getItem() instanceof BucketItem) return true;
+        if (offhand.getItem() instanceof PotionFlaskItem) return PotionFlaskItem.getCharges(offhand) > 0;
+        if (offhand.getItem() instanceof LunchBoxItem) return LunchBoxItem.canEatFrom(offhand, player);
+        Consumable food = offhand.get(DataComponents.CONSUMABLE);
+        if (food != null) return food.canConsume(player, offhand);
+        // Shields, bows, crossbows, tridents, spyglasses ... Not a bundle or quiver: that would throw out what is inside.
+        ItemUseAnimation use = offhand.getUseAnimation();
+        return use != ItemUseAnimation.NONE && use != ItemUseAnimation.BUNDLE;
     }
 
     /** (Also used by HoeEvents.) Sneaking with a maxed tool and its upgrade material in the offhand: that click is for upgrading (see ToolEvents). */

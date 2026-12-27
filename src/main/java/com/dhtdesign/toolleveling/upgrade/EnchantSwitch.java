@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.tome.AncientTome;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -206,6 +207,23 @@ public class EnchantSwitch {
             cost += Math.max(1, enchant.value().getAnvilCost() / 2) * level; // books cost half
         }
         return cost;
+    }
+
+    /** Anvil with two of the same item (see AnvilCombine): what is switched out on the other one is not lost. Its active side comes along with it. */
+    static void takeSpare(ItemStack result, ItemStack other) {
+        if (!fits(result) || !hasSpare(other)) return;
+        ItemEnchantments spare = spare(other);
+        if (active(result).isEmpty() && !hasSpare(result)) { // a switched off Silk Touch, and nothing on this one
+            result.set(ModComponents.SPARE_ENCHANT.get(), spare);
+            return;
+        }
+        for (ItemEnchantments side : List.of(spare, active(other))) {
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : side.entrySet()) {
+                if (!isSecondEnchantment(result, entry.getKey())) continue;
+                ItemStack next = withSpare(result, entry.getKey(), entry.getIntValue());
+                if (!next.isEmpty()) result.copyFrom(ModComponents.SPARE_ENCHANT.get(), next);
+            }
+        }
     }
 
     // ---------------- Enchanting table ----------------

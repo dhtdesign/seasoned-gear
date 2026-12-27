@@ -179,6 +179,13 @@ public class LunchBoxItem extends Item {
 
     // ---------------- Eating ----------------
 
+    /** Would a right-click start eating something from this box? */
+    public static boolean canEatFrom(ItemStack box, Player player) {
+        LunchBoxData data = data(box);
+        int slot = FoodRules.nextSlot(data, player, false);
+        return slot >= 0 && FoodRules.canEatNow(player, data.get(slot));
+    }
+
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack box = player.getItemInHand(hand);

@@ -83,6 +83,7 @@ At the top level, hold the item in your main hand and the material in your offha
 ### Broken items
 
 - At 10% durability or less, every use shows a warning above the hotbar.
+- In an anvil, combining two of the same item keeps the one with the higher level, on either side, and adds the upgrade cards that only the other one has.
 - Leveling items never disappear. With 2 uses left they become **broken** and stop working until you repair them with a repair kit, an anvil or Mending. A crafting grid can't repair items that have XP, a level or a card, because it would make a new item without them.
 - A broken item can't mine, hit, shoot, block, fish, cut or brush. Broken armor gives no protection, and its enchantments stop too (except Mending and curses). Special perks stop too.
 
@@ -444,7 +445,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 - **3x3 Mining** only breaks blocks the tool can mine that are at most twice as hard as the first one. Each extra block costs 1 durability, and Unbreaking doesn't reduce that (Stone Saver does). Each extra block also adds 15% mining time, so a full 3x3 takes 2.2 times as long as one block (`areaMiningExtraTimePerBlock`). Vein Miner and Hedge Trimmer take over while they work. It leaves suspicious sand and gravel, budding amethyst, spawners, rails, and blocks with an inventory alone.
 - **5x5 Mining** follows the same rules as 3x3 Mining, so a full 5x5 costs 24 extra durability and takes 4.6 times as long as one block. On walls it reaches 3 blocks above and 1 below the block you hit, on floors and ceilings it is centered. An outline shows what will break. Choose 1x1, 3x3 or 5x5 in Tool Settings.
 - **Cracks:** on a pickaxe, every block that 3x3 or 5x5 Mining will break shows the breaking cracks while you mine. Other players only see them on the block you hit.
-- **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them.
+- **Torch** uses no torches from your inventory. Chests and doors open first: sneak to put a torch on them. A block, shield, bucket, bow or food you can eat in your offhand also goes before the torch. Sneak to place a torch anyway, except with a block.
 - **Auto Smelt** also works on the extra blocks from Vein Miner, 3x3 Mining and Column Clearer, and gives the furnace's experience for natural ores and shovel blocks. Stone and deepslate drop as themselves, like with Silk Touch, so every 5 blocks cost 1 extra durability that Unbreaking and Stone Saver don't reduce (`autoSmeltBlocksPerDurability`). Sand that becomes glass costs the same. It does nothing while Silk Touch is active.
 - **Void Filter** starts switched off. Press **V**, click **Filter**, then click an item in your inventory and a filter slot. Right-click a slot to clear it. With Auto Smelt on, select the smelted item. Enchanted, renamed and filled items are never destroyed.
 - **Magnet** on tools and melee weapons pulls the drops and experience orbs of blocks you break, mobs you kill and animals you shear, through walls. Each item is pulled for up to 5 seconds from up to 16 blocks away. Drops of blocks farther away, such as the end of a Vein Miner tunnel, still come to you. With a full inventory they stay at your feet. The pull stops when you put the tool away, switch Magnet off or the tool breaks.
@@ -824,7 +825,7 @@ The Java code is in `src/main/java/com/dhtdesign/toolleveling/`, one folder per 
 |---|---|
 | A config value | `config/ToolConfig.java`, and its name in `lang/en_us.json` (`toolleveling.configuration.<name>`) |
 | An item | `registry/ModItems.java`, `registry/ModCreativeTabs.java`, its name in `lang/en_us.json`, and the three files under [Resource files](#resource-files) |
-| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java` and one in `upgrade/CardTooltip.java` |
+| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java`, `upgrade/CardTooltip.java` and `upgrade/AnvilCombine.java` |
 | A switch in Tool Settings | `client/ToolSettingsScreen.java` and `network/ToolSettingPayload.java` |
 | A guide page | A `.md` file in the `guide/` folder. Update the pages when you change a default number |
 
@@ -944,6 +945,7 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `UpgradeSmithingRecipe.java` | The universal smithing recipe for upgrade cards |
 | `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
 | `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
+| `AnvilCombine.java` | Two of the same item in an anvil: keeps the higher level and the cards of both |
 | `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and shovels, and Riptide / Loyalty on tridents: anvil step and the switch |
 | `areamining/AreaMiner.java` | The 3x3 and 5x5 mining: which blocks break, durability, slowdown, choosing the pattern |
 | `areamining/AreaMiningMode.java` | The patterns 1x1, 3x3 and 5x5: size, height, durability, and which one a tool uses |
