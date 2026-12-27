@@ -52,6 +52,12 @@ public class RepairKitHud {
         HotbarCounter.drawRight(mc, player, graphics, icon, text, HotbarCounter.bottomRow(graphics), color);
     }
 
+    /** True if the counter is there now. The totem icon goes above it. */
+    public static boolean isShown(Player player) {
+        update(player);
+        return !icon.isEmpty();
+    }
+
     /** Looks at the kit in the belt, at most once per tick. */
     private static void update(Player player) {
         if (updatedAt == ClientEvents.ticks()) return;

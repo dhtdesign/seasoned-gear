@@ -118,7 +118,7 @@ public class ToolBeltClient {
         lines.add(text("hint_open").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    /** The tools in the belt, 4 per row, followed by the Repair Kit and the Picnic Basket. */
+    /** The tools in the belt, 4 per row, followed by the Repair Kit, the Picnic Basket and the totem. */
     private record Picture(ItemStack belt) implements ClientTooltipComponent {
         private static final int COLUMNS = 4;
         private static final int SLOT = 24;

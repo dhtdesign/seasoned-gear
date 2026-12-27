@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
+import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
@@ -63,6 +64,9 @@ public class CardTooltip {
                 lines.add(toggleLine("Elytra Flight", ToolConfig.FLIGHT_ENABLED.get(), FlightEvents.isOn(stack), "glide like an elytra"
                         + (FlightEvents.canSwitchMode(stack) ? " (creative flight: see Gear Settings)" : "")));
             }
+        }
+        if (CrashGuard.hasUpgrade(stack)) {
+            lines.add(line(CrashGuard.name(stack), ToolConfig.CRASH_GUARD_ENABLED.get(), CrashGuard.text(stack)));
         }
         if (StepAssist.hasUpgrade(stack)) {
             lines.add(toggleLine("Step Assist", ToolConfig.STEP_ASSIST_ENABLED.get(), StepAssist.isOn(stack),

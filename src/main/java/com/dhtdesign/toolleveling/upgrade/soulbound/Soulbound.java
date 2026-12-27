@@ -58,7 +58,7 @@ public class Soulbound {
     /** Which items the card fits on: tools, weapons, armor, anything with durability, the Utility Toolkit, the accessories of the Tool Belt, and Curios items of any mod. */
     public static boolean fits(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        if (isCurio(stack) || UtilityToolkitItem.isToolkit(stack) || ToolBeltItem.accessorySlot(stack) >= 0) return true;
+        if (isCurio(stack) || UtilityToolkitItem.isToolkit(stack) || ToolBeltItem.isKitOrBasket(stack)) return true;
         if (stack.getMaxStackSize() > 1) return false;
         if (stack.has(DataComponents.MAX_DAMAGE) || stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)) return true;
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.fishingrod;
 
+import com.dhtdesign.toolleveling.loot.LootCards;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
@@ -70,7 +71,8 @@ public class SpecialFishingLoot extends SimpleJsonResourceReloadListener<Special
                 .withParameter(LootContextParams.THIS_ENTITY, player)
                 .withLuck(player.getLuck())
                 .create(LootContextParamSets.CHEST);
-        List<ItemStack> loot = level.getServer().reloadableRegistries().getLootTable(lootTable).getRandomItems(params);
+        // No upgrade cards on the gear: only real chests have those.
+        List<ItemStack> loot = LootCards.without(() -> level.getServer().reloadableRegistries().getLootTable(lootTable).getRandomItems(params));
         return loot.isEmpty() ? ItemStack.EMPTY : loot.get(player.getRandom().nextInt(loot.size()));
     }
 }

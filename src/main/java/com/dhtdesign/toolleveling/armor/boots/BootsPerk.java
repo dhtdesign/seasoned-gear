@@ -15,23 +15,30 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The five special perks of boots. Each one has its own unlock level and its own switch in Tool Settings.
+ * The five special perks of boots. Lightfoot, Air Step and Windrunner have a switch in Gear Settings,
+ * Soft Landing and Steady Footing are always active.
  * The first three grow at more than one level (see steps). They are attributes, see Boots.
  * Air Step and Windrunner are moves: client/boots/BootsMovement does the moving, BootsMoves is the server's part.
  */
 public enum BootsPerk {
-    SOFT_LANDING("Soft Landing", "soft_landing", ModComponents.SOFT_LANDING),
+    SOFT_LANDING("Soft Landing", "soft_landing"),
     LIGHTFOOT("Lightfoot", "lightfoot", ModComponents.LIGHTFOOT),
-    STEADY_FOOTING("Steady Footing", "steady_footing", ModComponents.STEADY_FOOTING),
+    STEADY_FOOTING("Steady Footing", "steady_footing"),
     AIR_STEP("Air Step", "air_step", ModComponents.AIR_STEP),
     WINDRUNNER("Windrunner", "windrunner", ModComponents.WINDRUNNER);
 
     public final String displayName;
     /** The icon in the tooltip and in Tool Settings is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the boots: false = switched off. Missing or true = on. */
+    /** Saved on the boots: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Gear Settings. */
+    BootsPerk(String displayName, String icon) {
+        this(displayName, icon, null);
+    }
+
+    /** A perk with a switch in Gear Settings. */
     BootsPerk(String displayName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.icon = icon;
@@ -81,9 +88,14 @@ public enum BootsPerk {
         return isBoots(stack) && ToolConfig.isLoaded() && allowed() && steps(ToolProgression.getLevel(stack)) > 0;
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Gear Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Is the player wearing boots with this perk, switched on and not broken? */
@@ -118,7 +130,7 @@ public enum BootsPerk {
     public void toggle(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         ItemStack stack = held.isEmpty() ? player.getItemBySlot(EquipmentSlot.FEET) : held;
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -157,7 +169,7 @@ public enum BootsPerk {
     public void addTooltip(ItemStack stack, List<Component> lines) {
         if (!isUnlocked(stack)) return;
         boolean on = isOn(stack);
-        lines.add(Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + description(ToolProgression.getLevel(stack)))
+        lines.add(Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + description(ToolProgression.getLevel(stack)))
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
     }
 

@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.client.lunchbox;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.HotbarCounter;
 import com.dhtdesign.toolleveling.client.quiver.QuiverHud;
+import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.CarriedBox;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
@@ -24,6 +25,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * The food counter left of the hotbar: the food your Lunch Box eats next and how much of it is left.
  * A green dot means automatic eating is on. It sits above the quiver's arrow counter if you carry both.
+ * The side panel of the Tool Belt window switches it on and off for the basket in the belt.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class LunchBoxHud {
@@ -69,6 +71,7 @@ public class LunchBoxHud {
         if (updatedAt == ClientEvents.ticks()) return;
         updatedAt = ClientEvents.ticks();
         List<CarriedBox> boxes = LunchBoxEvents.findBoxes(player);
+        if (!ClientConfig.TOOL_BELT_SHOW_FOOD.get()) boxes.removeIf(CarriedBox::isInBelt);
         if (boxes.isEmpty()) {
             icon = ItemStack.EMPTY;
             return;

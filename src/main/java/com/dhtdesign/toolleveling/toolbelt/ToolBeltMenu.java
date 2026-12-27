@@ -2,7 +2,9 @@ package com.dhtdesign.toolleveling.toolbelt;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import com.dhtdesign.toolleveling.registry.ModMenus;
+import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.repair.RepairKitMenu;
+import com.dhtdesign.toolleveling.repair.RepairKitSettings;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
@@ -22,7 +24,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * The slots of an open Tool Belt, on the server and in the player's game. The window itself is client/toolbelt/ToolBeltScreen.
- * In this order: the tools, the accessories (Repair Kit, Picnic Basket), the player's inventory.
+ * In this order: the tools, the accessories (Repair Kit, Picnic Basket, Totem of Undying), the player's inventory.
  * While it is open the belt can't be moved.
  */
 public class ToolBeltMenu extends AbstractContainerMenu {
@@ -31,10 +33,9 @@ public class ToolBeltMenu extends AbstractContainerMenu {
     public static final int TOOLS_Y = 18;
     public static final int INVENTORY_Y = 64;
     private static final int LEFT = 8;
-    /** The accessory slots: in line with the last two columns, and halfway between the tools and the inventory. */
+    /** The accessory slots: in line with the last three columns, and halfway between the tools and the inventory. */
     private static final int ACCESSORIES_Y = (TOOLS_Y + INVENTORY_Y) / 2;
-    private static final int BASKET_X = LEFT + 8 * SLOT;
-    private static final int KIT_X = BASKET_X - SLOT;
+    private static final int ACCESSORIES_X = LEFT + (9 - ToolBeltData.ACCESSORY_SLOTS) * SLOT;
 
     /** Where the belt is in the player's inventory, or -1 if it is worn in its Curios slot. */
     private final int beltSlot;
@@ -76,8 +77,9 @@ public class ToolBeltMenu extends AbstractContainerMenu {
 
         int toolsX = LEFT + (9 - toolSlots) * SLOT / 2; // centered
         for (int i = 0; i < toolSlots; i++) addSlot(new ToolSlot(contents, i, toolsX + i * SLOT, TOOLS_Y));
-        addSlot(new AccessorySlot(contents, ToolBeltData.REPAIR_KIT, KIT_X, ACCESSORIES_Y));
-        addSlot(new AccessorySlot(contents, ToolBeltData.PICNIC_BASKET, BASKET_X, ACCESSORIES_Y));
+        for (int i = 0; i < ToolBeltData.ACCESSORY_SLOTS; i++) {
+            addSlot(new AccessorySlot(contents, i, ACCESSORIES_X + i * SLOT, ACCESSORIES_Y));
+        }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new InventorySlot(inventory, 9 + row * 9 + column, LEFT + column * SLOT, INVENTORY_Y + row * SLOT));
@@ -118,6 +120,20 @@ public class ToolBeltMenu extends AbstractContainerMenu {
         if (contents instanceof BeltContainer container && stillValid(player) && getCarried().isEmpty()) {
             RepairKitMenu.openInBelt(player, container.belt, beltSlot);
         }
+    }
+
+    /** The Repair Kit in the belt, or EMPTY. */
+    public ItemStack kit() {
+        return contents.getItem(ToolBeltData.MAX_SLOTS + ToolBeltData.REPAIR_KIT);
+    }
+
+    /** From the side panel: the same setting as the counter switch in the window of the Advanced Repair Kit. */
+    public void switchKitCounter(ServerPlayer player) {
+        if (!stillValid(player) || !RepairKitItem.isAdvanced(kit())) return;
+        ItemStack kit = kit().copy();
+        RepairKitSettings settings = RepairKitItem.settings(kit);
+        RepairKitItem.setSettings(kit, settings.withCounter(!settings.counter()));
+        contents.setItem(ToolBeltData.MAX_SLOTS + ToolBeltData.REPAIR_KIT, kit);
     }
 
     /** Number keys and the offhand key swap items without asking the slot of the belt, so stop them here. */
@@ -168,13 +184,16 @@ public class ToolBeltMenu extends AbstractContainerMenu {
         }
     }
 
-    /** The slot of the Repair Kit or the Picnic Basket. It takes nothing else. */
+    /** The slot of the Repair Kit, the Picnic Basket or the Totem of Undying. It takes nothing else. */
     public static class AccessorySlot extends Slot {
 
-        private static final Identifier NO_KIT = Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_repair_kit_slot");
-        private static final Identifier NO_BASKET = Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_picnic_basket_slot");
+        /** The faded pictures of the empty slots, in the order of the accessory slots. */
+        private static final List<Identifier> EMPTY_ICONS = List.of(
+                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_repair_kit_slot"),
+                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_picnic_basket_slot"),
+                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_totem_slot"));
 
-        /** ToolBeltData.REPAIR_KIT or PICNIC_BASKET. */
+        /** ToolBeltData.REPAIR_KIT, PICNIC_BASKET or TOTEM. */
         public final int accessory;
 
         AccessorySlot(Container container, int accessory, int x, int y) {
@@ -195,7 +214,7 @@ public class ToolBeltMenu extends AbstractContainerMenu {
         /** The faded picture in the empty slot, like the armor slots have. */
         @Override
         public Identifier getNoItemIcon() {
-            return accessory == ToolBeltData.REPAIR_KIT ? NO_KIT : NO_BASKET;
+            return EMPTY_ICONS.get(accessory);
         }
     }
 
@@ -220,7 +239,7 @@ public class ToolBeltMenu extends AbstractContainerMenu {
 
     /**
      * The tools and accessories of the open belt. Every change is saved on the belt right away, so nothing is lost if the
-     * game stops. The belt can also change from outside while it is open (repairs, automatic eating): then the slots are
+     * game stops. The belt can also change from outside while it is open (repairs, automatic eating, a used totem): then the slots are
      * read again.
      */
     private static class BeltContainer implements Container {

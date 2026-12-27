@@ -49,10 +49,15 @@ public class HunterMarkOutline {
         return (Class) EntityRenderer.class;
     }
 
+    /** Does this mob have a mark right now? */
+    public static boolean isMarked(Entity entity) {
+        if (MARKS.isEmpty() || entity.level() != markedIn) return false;
+        Long end = MARKS.get(entity.getId());
+        return end != null && entity.level().getGameTime() < end;
+    }
+
     /** Runs for every entity in every frame. */
     private static void addOutline(Entity entity, EntityRenderState state) {
-        if (MARKS.isEmpty() || entity.level() != markedIn || state.appearsGlowing()) return; // a real glow keeps its own color
-        Long end = MARKS.get(entity.getId());
-        if (end != null && entity.level().getGameTime() < end) state.outlineColor = COLOR;
+        if (!state.appearsGlowing() && isMarked(entity)) state.outlineColor = COLOR; // a real glow keeps its own color
     }
 }

@@ -20,7 +20,9 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 /**
  * Leveling chestplate. Gets the shared armor rules from ArmorPiece / ArmorEvents, plus its own perks:
  * - Levels 5 and 15: Environmental Protection, first weaker and only for cactus, berry bushes and freezing.
+ * - Level 20: Purity, Poison and Wither end sooner.
  * - Level 30: Guardian, a barrier of extra hearts that comes back when you take no damage for a while.
+ * - Level 40: Shockwave, when an attack breaks that barrier it knocks the mobs around you back.
  * - Level 50: Last Stand, less damage for a while when your health gets low.
  * Levels, switches and texts are in ChestplatePerk, what the perks do is in ChestplateEvents.
  */

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.FoodRules;
@@ -73,8 +74,6 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int SHANKS_Y = 126;
     private static final int SHANKS_HEIGHT = 18;
     private static final int SHANK_WIDTH = PANEL_INNER / 9;
-    private static final int SWITCH_WIDTH = 20;
-    private static final int SWITCH_HEIGHT = 10;
 
     /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -94,7 +93,6 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;
     private static final int GREEN = 0xFF1E9E3A;
-    private static final int OFF_COLOR = 0xFF4A4A4A;
     private static final int LIGHT_EDGE = 0xFF373737;
     private static final int LIGHT_ON = 0xFF3CD65A;
     private static final int LIGHT_ON_SHINE = 0xFFC4FFCF;
@@ -164,7 +162,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
             addRenderableWidget(new ModeButton(mode, x, topPos + MODES_Y + mode.ordinal() * MODE_HEIGHT));
         }
         if (!menu.advanced()) return;
-        AutoEatSwitch toggle = addRenderableWidget(new AutoEatSwitch(x + PANEL_INNER - SWITCH_WIDTH, topPos + AUTO_Y - 1));
+        AutoEatSwitch toggle = addRenderableWidget(new AutoEatSwitch(x + PANEL_INNER - IronSwitch.WIDTH, topPos + AUTO_Y - 3));
         ShankBar shanks = addRenderableWidget(new ShankBar(x, topPos + SHANKS_Y));
         boolean allowed = ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get();
         Tooltip hint = Tooltip.create(LunchBoxClient.text(allowed ? "auto_hint" : "auto_disabled"));
@@ -474,7 +472,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private class AutoEatSwitch extends AbstractButton {
 
         AutoEatSwitch(int x, int y) {
-            super(x, y, SWITCH_WIDTH, SWITCH_HEIGHT, LunchBoxClient.text("auto"));
+            super(x, y, IronSwitch.WIDTH, IronSwitch.HEIGHT, LunchBoxClient.text("auto"));
         }
 
         @Override
@@ -484,19 +482,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            int x = getX();
-            int y = getY();
-            if (!active) {
-                LunchBoxClient.drawPadlock(graphics, x + SWITCH_WIDTH - 9, y, true, GRAY);
-                return;
-            }
-            boolean on = data().autoEat();
-            drawInset(graphics, x, y, SWITCH_WIDTH, SWITCH_HEIGHT, INSET_COLOR);
-            if (isHoveredOrFocused()) graphics.outline(x, y, SWITCH_WIDTH, SWITCH_HEIGHT, 0xFFFFFFFF);
-            int knobX = on ? getRight() - 9 : x + 1;
-            int color = on ? GREEN : OFF_COLOR;
-            graphics.fill(knobX + 1, y + 1, knobX + 7, y + 9, color);
-            graphics.fill(knobX, y + 2, knobX + 8, y + 8, color);
+            IronSwitch.draw(graphics, getX(), getY(), data().autoEat(), active, isHoveredOrFocused());
         }
 
         @Override

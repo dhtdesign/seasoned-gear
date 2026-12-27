@@ -12,23 +12,37 @@ item_ids:
 
 <ItemImage id="toolleveling:quiver" scale="2" />
 
-A bundle just for arrows. It holds **5 stacks (320 arrows)**, and you can mix normal, tipped and spectral arrows.
+A bundle just for arrows and firework rockets. It holds **5 stacks (320 arrows)**, and you can mix normal, tipped and spectral arrows.
+Next to them it has room for **5 stacks of firework rockets**, for your crossbow and for [flying](quiver.md#rocket-boost).
 [Bows and crossbows](bow.md) shoot straight from it.
 
 <RecipeFor id="toolleveling:quiver" />
 
 ## Filling it
 
+<Row gap="0">
+
+![The quiver's tooltip with arrows and firework rockets](images/quiver_tooltip.png)
+
+<Column gap="0">
+
 It works like a bundle:
 
-* **Left-click** arrows onto the quiver, or the quiver onto arrows, to put them in.
+* **Left-click** arrows or rockets onto the quiver, or the quiver onto them, to put them in.
 * **Right-click** the quiver to take a stack out. In your inventory you can scroll to choose which one.
-* Hold it and **right-click** to throw the arrows out.
+* Hold it and **right-click** to throw everything out.
+
+Arrows and rockets never take each other's room. Hover over the quiver to see both, each with its own bar that shows how full it is.
+
+</Column>
+
+</Row>
 
 ## Picking up arrows
 
 Arrows you walk over go into the quiver first: dropped arrows and arrows stuck in blocks.
 When it is full they go to your inventory as normal.
+Rockets you pick up always go to your inventory, so put them in yourself.
 
 ## Arrow counter
 
@@ -39,7 +53,10 @@ When it is full they go to your inventory as normal.
 <Column gap="0">
 
 While you carry a quiver, a quiver icon left of the hotbar shows how many arrows are in it. The number turns red at 0.
-Loose arrows in your inventory are not counted.
+Loose arrows in your inventory and firework rockets are not counted.
+
+To hide the arrow count, open your [Tool Belt](tool_belt.md#hotbar-info), click the sliders button and turn off **Arrows**. Without a Tool Belt, the arrow count always shows.
+
 The food above it is the counter of a [Lunch Bag or Picnic Basket](lunch_box.md).
 
 </Column>
@@ -50,7 +67,7 @@ The food above it is the counter of a [Lunch Bag or Picnic Basket](lunch_box.md)
 
 <Row gap="0">
 
-![The arrow radial menu](images/quiver_menu.png)
+![The radial menu with arrows and firework rockets](images/quiver_menu.png)
 
 <Column gap="0">
 
@@ -58,7 +75,7 @@ With a bow or crossbow in your main hand, **hold Shift**, point at an arrow and 
 
 * Arrows of the same kind share one segment, with their total number. The yellow edge marks the arrow that is shot next.
 * Letting go in the middle changes nothing. You can keep walking while the menu is open.
-* The menu opens when there are at least two kinds of arrows to choose from, and not while you are drawing the bow.
+* The menu opens when there are at least two kinds to choose from, or one kind of rocket with a crossbow, and not while you are drawing the bow.
 * Shift also makes you sneak. To keep sneaking without the menu, click in its middle and hold Shift.
 * Your choice is remembered, also when that kind runs out and you pick up more.
 
@@ -74,9 +91,32 @@ You can change the key in Options > Controls > Key Binds, under "Seasoned Gear".
 Arrows you pick up never change the order.
 Infinity works with arrows in the quiver.
 
+## Firework rockets
+
+With a **crossbow** in your main hand, the rockets in the quiver are in the menu too. A bow can't choose or shoot them.
+
+* The crossbow only shoots rockets after you chose them. It never uses them up by itself when the arrows run out.
+* To go back, choose an arrow. If there are only rockets in the quiver, choose the same rocket again.
+* When the chosen rockets run out, the crossbow shoots arrows again.
+* The numbers under a rocket help you tell them apart: the white arrow is how far it flies, and the yellow star is how many stars it has. Without a yellow star it does no damage.
+* Your bow keeps its own chosen arrow.
+
 </Column>
 
 </Row>
+
+## Rocket Boost
+
+Press <KeyBind id="key.toolleveling.rocket_boost" /> while you glide to use a rocket from the quiver. It gives the same boost as a rocket in your hand, and your hands can hold anything.
+Hold the key to keep going: the next rocket is only used when the last one has burned out.
+
+* It only uses rockets **without stars**. Rockets with stars hurt you when they go off, so it never uses them.
+* The rockets with the longest flight go first.
+* While you glide, a rocket above the hotbar shows their flight (white arrow, left) and how many of them are left (right). That number turns red at 5 or fewer. The rocket turns dark when one is used and fills up again until the next one is ready.
+* It doesn't matter which rocket you chose for the crossbow, and flying never changes that choice.
+* If only rockets with stars are left, you see "No safe rockets in the quiver".
+
+It works with an elytra and with the [Elytra Flight card](upgrades.md).
 
 ## Curios quiver slot
 

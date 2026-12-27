@@ -777,6 +777,14 @@ public class ToolConfig {
                     "2, 2, 1 = 1 heart at 30, 1 more at 40, half a heart at 50 = 2.5 hearts per piece, 10 hearts for a full set.")
             .defineList("armorHealthSteps", List.of(2.0, 2.0, 1.0), () -> 2.0, o -> o instanceof Number);
 
+    public static final ModConfigSpec.IntValue QUICK_LEARNER_LEVEL = BUILDER
+            .comment("Helmet level that unlocks Quick Learner: more experience from orbs.")
+            .defineInRange("quickLearnerLevel", 5, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue QUICK_LEARNER_BONUS = BUILDER
+            .comment("How much more experience orbs give you. 0.10 = +10%. Mending does not use the bonus. 0 = off.")
+            .defineInRange("quickLearnerBonus", 0.10, 0.0, 10.0);
+
     public static final ModConfigSpec.IntValue HELMET_BREATH_LEVEL = BUILDER
             .comment("Helmet level that unlocks longer breath underwater.")
             .defineInRange("helmetBreathLevel", 15, 0, 1000);
@@ -790,14 +798,31 @@ public class ToolConfig {
             .comment("Helmet level that unlocks Night Vision (switch it with the Night Vision key, B).")
             .defineInRange("helmetNightVisionLevel", 30, 0, 1000);
 
-    public static final ModConfigSpec.DoubleValue HELMET_NIGHT_VISION_STRENGTH = BUILDER
-            .comment("How bright the helmet's Night Vision is in full darkness, compared to a Night Vision potion. 0.85 = 85% as bright, 1.0 = the same.",
+    public static final ModConfigSpec.IntValue HELMET_NIGHT_VISION_LIGHT = BUILDER
+            .comment("How bright the helmet's Night Vision makes dark places, as a block light level (a torch is 14, one less per block away from it).",
+                    "7 = like standing 7 blocks from a torch. Never brighter than a Night Vision potion, which you reach at about 11.",
                     "A real Night Vision potion always keeps its full brightness.")
-            .defineInRange("helmetNightVisionStrength", 0.85, 0.1, 1.0);
+            .defineInRange("helmetNightVisionLight", 7, 1, 15);
+
+    public static final ModConfigSpec.IntValue DANGER_SENSE_LEVEL = BUILDER
+            .comment("Helmet level that unlocks Danger Sense: while you sneak, hostile mobs near you get an outline that only you see.")
+            .defineInRange("dangerSenseLevel", 40, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue DANGER_SENSE_RADIUS = BUILDER
+            .comment("How far away Danger Sense shows mobs, in blocks.")
+            .defineInRange("dangerSenseRadius", 12.0, 1.0, 64.0);
 
     public static final ModConfigSpec.IntValue HELMET_IMMUNITY_LEVEL = BUILDER
             .comment("Helmet level that makes you immune to the Blindness and Darkness effects.")
             .defineInRange("helmetImmunityLevel", 50, 0, 1000);
+
+    public static final ModConfigSpec.IntValue QUICK_CLIMB_LEVEL = BUILDER
+            .comment("Leggings level that unlocks Quick Climb: you climb ladders, vines and similar blocks faster.")
+            .defineInRange("quickClimbLevel", 5, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue QUICK_CLIMB_BONUS = BUILDER
+            .comment("How much faster you climb up. 0.50 = +50%. Going down stays the same. 0 = off.")
+            .defineInRange("quickClimbBonus", 0.50, 0.0, 5.0);
 
     public static final ModConfigSpec.IntValue LEGGINGS_SPRINT_LEVEL = BUILDER
             .comment("Leggings level that makes sprinting cost less hunger.")
@@ -814,6 +839,14 @@ public class ToolConfig {
     public static final ModConfigSpec.DoubleValue LEGGINGS_SPEED_BONUS = BUILDER
             .comment("How much faster you move with that perk. 0.10 = +10% (a Speed I potion is +20%). 0 = off.")
             .defineInRange("leggingsSpeedBonus", 0.10, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue QUICK_RECOVERY_LEVEL = BUILDER
+            .comment("Leggings level that unlocks Quick Recovery: Slowness and Weakness end sooner.")
+            .defineInRange("quickRecoveryLevel", 40, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue QUICK_RECOVERY_REDUCTION = BUILDER
+            .comment("How much shorter those effects are. 0.50 = half as long. Effects of 2 seconds or less stay as they are. 0 = off.")
+            .defineInRange("quickRecoveryReduction", 0.50, 0.0, 0.95);
 
     public static final ModConfigSpec.IntValue LEGGINGS_SLOWDOWN_LEVEL = BUILDER
             .comment("Leggings level that makes cobwebs, soul sand, honey, sweet berry bushes and powder snow slow you less.")
@@ -848,6 +881,14 @@ public class ToolConfig {
             .comment("How much shorter you burn. 0.50 = half as long. Works on what is left after Fire Protection.")
             .defineInRange("environmentalBurnTimeReduction", 0.50, 0.0, 1.0);
 
+    public static final ModConfigSpec.IntValue PURITY_LEVEL = BUILDER
+            .comment("Chestplate level that unlocks Purity: Poison and Wither end sooner.")
+            .defineInRange("purityLevel", 20, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue PURITY_REDUCTION = BUILDER
+            .comment("How much shorter those effects are. 0.50 = half as long. Effects of 2 seconds or less stay as they are. 0 = off.")
+            .defineInRange("purityReduction", 0.50, 0.0, 0.95);
+
     public static final ModConfigSpec.IntValue GUARDIAN_LEVEL = BUILDER
             .comment("Chestplate level that unlocks Guardian: a barrier that takes damage before your hearts do. The shield above the XP level shows how much is left.")
             .defineInRange("guardianLevel", 30, 0, 1000);
@@ -859,6 +900,19 @@ public class ToolConfig {
     public static final ModConfigSpec.IntValue GUARDIAN_RECHARGE_TIME = BUILDER
             .comment("Seconds without taking damage until the Guardian barrier is full again.")
             .defineInRange("guardianRechargeTime", 15, 1, 3600);
+
+    public static final ModConfigSpec.IntValue SHOCKWAVE_LEVEL = BUILDER
+            .comment("Chestplate level that unlocks Shockwave: when an attack breaks the Guardian barrier, it knocks the mobs around you back.",
+                    "Damage without an attacker, such as falling, never starts it.")
+            .defineInRange("shockwaveLevel", 40, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue SHOCKWAVE_RADIUS = BUILDER
+            .comment("How far the Shockwave reaches, in blocks.")
+            .defineInRange("shockwaveRadius", 4.0, 1.0, 32.0);
+
+    public static final ModConfigSpec.DoubleValue SHOCKWAVE_STRENGTH = BUILDER
+            .comment("How hard it pushes. 0.4 = like a normal hit, 1.0 = about 5 blocks.")
+            .defineInRange("shockwaveStrength", 1.0, 0.0, 10.0);
 
     public static final ModConfigSpec.IntValue LAST_STAND_LEVEL = BUILDER
             .comment("Chestplate level that unlocks Last Stand: when your health gets low, you take less damage for a while.")
@@ -942,7 +996,8 @@ public class ToolConfig {
     // ---------------- Shield ----------------
 
     static { BUILDER.comment("Shields level up too. They have no tiers and no upgrade, just their own level cap.",
-            "Levels ending in 5 give durability (durabilityBonus above).").push("shield"); }
+            "Levels ending in 5 give durability (durabilityBonus above).",
+            "Shields also have five special perks. Players can switch Shield Bash and Deflection off with V, the others are always active.").push("shield"); }
 
     public static final ModConfigSpec.IntValue SHIELD_MAX_LEVEL = BUILDER
             .comment("Highest level a shield can reach.")
@@ -956,6 +1011,18 @@ public class ToolConfig {
             .comment("Share of a killed mob's XP orbs your shield absorbs while you hold it (you get the rest). 0.03 = 3%.")
             .defineInRange("shieldOrbXpShare", 0.03, 0.0, 1.0);
 
+    public static final ModConfigSpec.IntValue QUICK_GUARD_LEVEL = BUILDER
+            .comment("Shield level that unlocks Quick Guard: the shield blocks the moment you raise it, without the 0.25 second delay.")
+            .defineInRange("quickGuardLevel", 10, 0, 1000);
+
+    public static final ModConfigSpec.IntValue UNSHAKEN_LEVEL = BUILDER
+            .comment("Shield level that unlocks Unshaken: axes disable the shield for a shorter time.")
+            .defineInRange("unshakenLevel", 20, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue UNSHAKEN_REDUCTION = BUILDER
+            .comment("How much shorter. 0.50 = half as long: 2.5 seconds instead of 5.")
+            .defineInRange("unshakenReduction", 0.50, 0.0, 1.0);
+
     public static final ModConfigSpec.IntValue SHIELD_THORNS_LEVEL = BUILDER
             .comment("Shield level that unlocks Thorns: blocked attacks hurt the attacker.")
             .defineInRange("shieldThornsLevel", 30, 0, 1000);
@@ -963,6 +1030,26 @@ public class ToolConfig {
     public static final ModConfigSpec.DoubleValue SHIELD_THORNS_SHARE = BUILDER
             .comment("Thorns: share of the blocked damage sent back to the attacker. 0.25 = 25%.")
             .defineInRange("shieldThornsShare", 0.25, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue SHIELD_BASH_LEVEL = BUILDER
+            .comment("Shield level that unlocks Shield Bash: attack while you block to knock the mobs in front of you back.")
+            .defineInRange("shieldBashLevel", 40, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue SHIELD_BASH_RANGE = BUILDER
+            .comment("How far Shield Bash reaches, in blocks.")
+            .defineInRange("shieldBashRange", 3.5, 1.0, 16.0);
+
+    public static final ModConfigSpec.DoubleValue SHIELD_BASH_STRENGTH = BUILDER
+            .comment("How hard it pushes. 0.4 = like a normal hit, 1.0 = about 5 blocks.")
+            .defineInRange("shieldBashStrength", 1.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SHIELD_BASH_COOLDOWN = BUILDER
+            .comment("Seconds until the next Shield Bash.")
+            .defineInRange("shieldBashCooldown", 5.0, 0.0, 3600.0);
+
+    public static final ModConfigSpec.IntValue DEFLECTION_LEVEL = BUILDER
+            .comment("Shield level that unlocks Deflection: blocked arrows, fireballs, wither skulls, shulker bullets and wind charges fly back at the shooter.")
+            .defineInRange("deflectionLevel", 50, 0, 1000);
 
     public static final ModConfigSpec.DoubleValue OFFHAND_SHIELD_LOWERING = BUILDER
             .comment("First person: how much lower the offhand shield is held while you don't block.",
@@ -1452,6 +1539,11 @@ public class ToolConfig {
                     "If you lower it, fuller quivers keep their arrows but take no new ones until there is room.")
             .defineInRange("quiverStacks", 5, 1, 64);
 
+    public static final ModConfigSpec.IntValue QUIVER_FIREWORK_STACKS = BUILDER
+            .comment("How many stacks of firework rockets a quiver holds, next to its arrows. For crossbows and the Rocket Boost key. 0 = no rockets.",
+                    "If you lower it, fuller quivers keep their rockets but take no new ones until there is room.")
+            .defineInRange("quiverFireworkStacks", 5, 0, 64);
+
     static { BUILDER.pop(); }
 
     // ---------------- Lunch Box ----------------
@@ -1618,6 +1710,16 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Card Station ----------------
+
+    static { BUILDER.comment("The Card Station: a block that takes upgrade cards off gear and gives them back.").push("cardStation"); }
+
+    public static final ModConfigSpec.IntValue CARD_REMOVAL_COST = BUILDER
+            .comment("Experience levels it costs to take one card off. 0 = free.")
+            .defineInRange("cardRemovalCost", 5, 0, 1000);
+
+    static { BUILDER.pop(); }
+
     // ---------------- Enchanting table ----------------
 
     static { BUILDER.comment("Changes to Minecraft's enchanting table.").push("enchantingTable"); }
@@ -1717,6 +1819,11 @@ public class ToolConfig {
             .comment("Highest level the gear can have. An item never goes above its own top level: copper gets 5 to 10.",
                     "If this is lower than leveledLootMinLevel, all gear gets this level.")
             .defineInRange("leveledLootMaxLevel", 20, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue LOOT_CARD_CHANCE = BUILDER
+            .comment("Chance that a piece of gear in a chest has an upgrade card on it, if there is one that fits. 0.05 = 5%. 0 = never.",
+                    "3x3 Mining, Torch, Magnet and Step Assist can be in any chest, the rare cards only where you can find the card itself. Not for fishing.")
+            .defineInRange("lootCardChance", 0.05, 0.0, 1.0);
 
     static { BUILDER.pop(); }
 
@@ -1957,6 +2064,38 @@ public class ToolConfig {
             .comment("Helmet immunity to Blindness and Darkness (level 50). false = those effects work as normal.")
             .define("helmetImmunityEnabled", true);
 
+    public static final ModConfigSpec.BooleanValue QUICK_LEARNER_ENABLED = BUILDER
+            .comment("Helmet Quick Learner (level 5+). false = orbs give the normal experience.")
+            .define("quickLearnerEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue DANGER_SENSE_ENABLED = BUILDER
+            .comment("Helmet Danger Sense (level 40+). false = sneaking shows no mobs.")
+            .define("dangerSenseEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue QUICK_CLIMB_ENABLED = BUILDER
+            .comment("Leggings Quick Climb (level 5+). false = normal climbing speed.")
+            .define("quickClimbEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue QUICK_RECOVERY_ENABLED = BUILDER
+            .comment("Leggings Quick Recovery (level 40+). false = Slowness and Weakness last as long as normal.")
+            .define("quickRecoveryEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue QUICK_GUARD_ENABLED = BUILDER
+            .comment("Shield Quick Guard (level 10+). false = shields have the normal delay.")
+            .define("quickGuardEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue UNSHAKEN_ENABLED = BUILDER
+            .comment("Shield Unshaken (level 20+). false = axes disable shields for the normal time.")
+            .define("unshakenEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue SHIELD_BASH_ENABLED = BUILDER
+            .comment("Shield Bash (level 40+). false = attacking while you block does nothing.")
+            .define("shieldBashEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue DEFLECTION_ENABLED = BUILDER
+            .comment("Shield Deflection (level 50). false = blocked shots don't fly back.")
+            .define("deflectionEnabled", true);
+
     public static final ModConfigSpec.BooleanValue SHIELD_THORNS_ENABLED = BUILDER
             .comment("Shield Thorns. false = blocking never hurts the attacker.")
             .define("shieldThornsEnabled", true);
@@ -1995,9 +2134,17 @@ public class ToolConfig {
             .comment("Chestplate Environmental Protection (level 5+, better at 15+). false = hazards hurt as normal.")
             .define("environmentalProtectionEnabled", true);
 
+    public static final ModConfigSpec.BooleanValue PURITY_ENABLED = BUILDER
+            .comment("Chestplate Purity (level 20+). false = Poison and Wither last as long as normal.")
+            .define("purityEnabled", true);
+
     public static final ModConfigSpec.BooleanValue GUARDIAN_ENABLED = BUILDER
             .comment("Chestplate Guardian (level 30+). false = no barrier.")
             .define("guardianEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue SHOCKWAVE_ENABLED = BUILDER
+            .comment("Chestplate Shockwave (level 40+). false = nothing happens when the Guardian barrier breaks.")
+            .define("shockwaveEnabled", true);
 
     public static final ModConfigSpec.BooleanValue LAST_STAND_ENABLED = BUILDER
             .comment("Chestplate Last Stand (level 50). false = low health gives no protection.")
@@ -2030,6 +2177,23 @@ public class ToolConfig {
     public static final ModConfigSpec.BooleanValue CREATIVE_FLIGHT_ENABLED = BUILDER
             .comment("Chestplate Creative Flight card (smithing table). false = upgraded chestplates can only fly like an elytra.")
             .define("creativeFlightEnabled", true);
+
+    public static final ModConfigSpec.BooleanValue CRASH_GUARD_ENABLED = BUILDER
+            .comment("Crash Guard cards (both) on helmets (smithing table). false = normal damage from crashing while gliding.")
+            .define("crashGuardEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue CRASH_GUARD_REDUCTION = BUILDER
+            .comment("How much less damage you take with the Crash Guard card when you crash while gliding. 0.30 = 30% less.")
+            .defineInRange("crashGuardCardReduction", 0.30, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_CRASH_GUARD_REDUCTION = BUILDER
+            .comment("The same for the Advanced Crash Guard card. 0.60 = 60% less.")
+            .defineInRange("advancedCrashGuardReduction", 0.60, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue ADVANCED_CRASH_GUARD_CHEST_CHANCE = BUILDER
+            .comment("Chance to find an Advanced Crash Guard card in each End City chest. 0.10 = 10%. 0 = never.",
+                    "Only counts for chests nobody has opened yet.")
+            .defineInRange("advancedCrashGuardChestChance", 0.10, 0.0, 1.0);
 
     public static final ModConfigSpec.BooleanValue MAGNET_ENABLED = BUILDER
             .comment("Magnet card (smithing table). false = drops fall on the ground as normal.")

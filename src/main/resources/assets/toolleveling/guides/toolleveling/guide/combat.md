@@ -23,8 +23,8 @@ Everything you fight with, on one tab. Weapons, armor and shields level up from 
 | [Sword](sword.md) | Killing mobs in melee | <Color color="#B98CFF">Wide Sweep</Color>, <Color color="#B98CFF">Executioner</Color>, <Color color="#B98CFF">Battle Frenzy</Color>, <Color color="#B98CFF">Finishing Blow</Color>, <Color color="#B98CFF">Lifesteal</Color> (netherite) |
 | [Spear](spear.md) | Killing mobs with stabs or charges | <Color color="#B98CFF">Extended Reach</Color>, <Color color="#B98CFF">Impale</Color>, <Color color="#B98CFF">Armor Piercer</Color>, <Color color="#B98CFF">Relentless Charge</Color> |
 | [Trident](trident.md) | Killing mobs in melee, with throws or with Riptide | <Color color="#B98CFF">Tidal Thrust</Color>, <Color color="#B98CFF">Storm Channel</Color>, <Color color="#B98CFF">Swift Return</Color>, <Color color="#B98CFF">Aqua Affinity</Color>, <Color color="#B98CFF">Riptide Mastery</Color> |
-| [Armor](armor.md) | Taking damage, killing mobs | Helmet, chestplate and leggings perks |
-| [Shield](shield.md) | Blocking, killing mobs while you hold it | <Color color="#B98CFF">Thorns</Color> at level 30 |
+| [Armor](armor.md) | Taking damage, killing mobs | Five perks for each piece |
+| [Shield](shield.md) | Blocking, killing mobs while you hold it | <Color color="#B98CFF">Quick Guard</Color>, <Color color="#B98CFF">Unshaken</Color>, <Color color="#B98CFF">Thorns</Color>, <Color color="#B98CFF">Shield Bash</Color>, <Color color="#B98CFF">Deflection</Color> |
 | [Bow and Crossbow](bow.md) | Killing mobs with arrows | Faster draw, stronger arrows. Bows: <Color color="#B98CFF">Steady Aim</Color>, <Color color="#B98CFF">Mobile Archer</Color>, <Color color="#B98CFF">Longshot</Color>, <Color color="#B98CFF">Hunter's Mark</Color>, <Color color="#B98CFF">Quick Nock</Color>, <Color color="#B98CFF">Ricochet</Color> |
 
 Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
@@ -48,7 +48,7 @@ Some of the XP orbs a mob drops go into the gear you killed it with, and you get
 
 ## Quiver
 
-The [Quiver](quiver.md) holds your arrows, and bows and crossbows shoot straight from it. It doesn't level up.
+The [Quiver](quiver.md) holds your arrows and firework rockets, and bows and crossbows shoot straight from it. It doesn't level up.
 
 ## Upgrade cards for combat gear
 
@@ -56,6 +56,7 @@ The [Quiver](quiver.md) holds your arrows, and bows and crossbows shoot straight
 * ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**: swords, bows, crossbows and tridents
 * ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows
 * ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
+* ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: helmets
 * ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: boots
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: all combat gear
 

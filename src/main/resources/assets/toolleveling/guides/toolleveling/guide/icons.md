@@ -72,20 +72,38 @@ These appear once the piece has unlocked the perk. See [Armor](armor.md).
 
 | Icon | What it means |
 |---|---|
+| ![Quick Learner](icons/quick_learner.png) | **<Color color="#B98CFF">Quick Learner</Color>** (helmet): more experience from orbs. |
 | ![Longer Breath](icons/helmet_breath.png) | **<Color color="#B98CFF">Longer Breath</Color>** (helmet): you can stay underwater longer. |
 | ![Night Vision on](icons/night_vision_on.png) ![Night Vision off](icons/night_vision_off.png) | **<Color color="#B98CFF">Night Vision</Color>** (helmet): see in the dark. |
+| ![Danger Sense on](icons/danger_sense_on.png) ![Danger Sense off](icons/danger_sense_off.png) | **<Color color="#B98CFF">Danger Sense</Color>** (helmet): outlines hostile mobs while you sneak. |
 | ![Clear Sight](icons/clear_sight.png) | **<Color color="#B98CFF">Clear Sight</Color>** (helmet): immune to Blindness and Darkness. |
-| ![Environmental Protection on](icons/environmental_protection_on.png) ![Environmental Protection off](icons/environmental_protection_off.png) | **<Color color="#B98CFF">Environmental Protection</Color>** (chestplate): less damage from cactus, freezing, fire, lava and more. |
-| ![Guardian on](icons/guardian_on.png) ![Guardian off](icons/guardian_off.png) | **<Color color="#B98CFF">Guardian</Color>** (chestplate): a barrier that absorbs damage. |
-| ![Last Stand on](icons/last_stand_on.png) ![Last Stand off](icons/last_stand_off.png) | **<Color color="#B98CFF">Last Stand</Color>** (chestplate): less damage while your health is low. |
+| ![Environmental Protection](icons/environmental_protection_on.png) | **<Color color="#B98CFF">Environmental Protection</Color>** (chestplate): less damage from cactus, freezing, fire, lava and more. |
+| ![Purity](icons/purity_on.png) | **<Color color="#B98CFF">Purity</Color>** (chestplate): Poison and Wither end sooner. |
+| ![Guardian](icons/guardian_on.png) | **<Color color="#B98CFF">Guardian</Color>** (chestplate): a barrier that absorbs damage. |
+| ![Shockwave on](icons/shockwave_on.png) ![Shockwave off](icons/shockwave_off.png) | **<Color color="#B98CFF">Shockwave</Color>** (chestplate): knocks mobs back when an attack breaks the barrier. |
+| ![Last Stand](icons/last_stand_on.png) | **<Color color="#B98CFF">Last Stand</Color>** (chestplate): less damage while your health is low. |
+| ![Quick Climb](icons/quick_climb.png) | **<Color color="#B98CFF">Quick Climb</Color>** (leggings): you climb ladders and vines faster. |
 | ![Light Sprint](icons/sprint_hunger.png) | **<Color color="#B98CFF">Light Sprint</Color>** (leggings): sprinting costs less hunger. |
-| ![Swift Stride](icons/leggings_speed.png) | **<Color color="#B98CFF">Swift Stride</Color>** (leggings): you move faster. |
+| ![Swift Stride on](icons/leggings_speed.png) ![Swift Stride off](icons/leggings_speed_off.png) | **<Color color="#B98CFF">Swift Stride</Color>** (leggings): you move faster. |
+| ![Quick Recovery](icons/quick_recovery.png) | **<Color color="#B98CFF">Quick Recovery</Color>** (leggings): Slowness and Weakness end sooner. |
 | ![Unhindered](icons/slowdown.png) | **<Color color="#B98CFF">Unhindered</Color>** (leggings): cobwebs, soul sand and similar blocks slow you less. |
-| ![Soft Landing on](icons/soft_landing_on.png) ![Soft Landing off](icons/soft_landing_off.png) | **<Color color="#B98CFF">Soft Landing</Color>** (boots): less fall damage. |
+| ![Soft Landing](icons/soft_landing_on.png) | **<Color color="#B98CFF">Soft Landing</Color>** (boots): less fall damage. |
 | ![Lightfoot on](icons/lightfoot_on.png) ![Lightfoot off](icons/lightfoot_off.png) | **<Color color="#B98CFF">Lightfoot</Color>** (boots): you jump higher. |
-| ![Steady Footing on](icons/steady_footing_on.png) ![Steady Footing off](icons/steady_footing_off.png) | **<Color color="#B98CFF">Steady Footing</Color>** (boots): less knockback. |
+| ![Steady Footing](icons/steady_footing_on.png) | **<Color color="#B98CFF">Steady Footing</Color>** (boots): less knockback. |
 | ![Air Step on](icons/air_step_on.png) ![Air Step off](icons/air_step_off.png) | **<Color color="#B98CFF">Air Step</Color>** (boots): a second jump in the air. |
 | ![Windrunner on](icons/windrunner_on.png) ![Windrunner off](icons/windrunner_off.png) | **<Color color="#B98CFF">Windrunner</Color>** (boots): a dash in the air, and a boost for the elytra. |
+
+### Shield perks
+
+See [Shield](shield.md).
+
+| Icon | What it means |
+|---|---|
+| ![Quick Guard](icons/quick_guard_on.png) | **<Color color="#B98CFF">Quick Guard</Color>**: blocks the moment you raise it. |
+| ![Unshaken](icons/unshaken_on.png) | **<Color color="#B98CFF">Unshaken</Color>**: axes disable it for a shorter time. |
+| ![Thorns](icons/thorns_on.png) | **<Color color="#B98CFF">Thorns</Color>**: blocked attacks hurt the attacker. |
+| ![Shield Bash on](icons/shield_bash_on.png) ![Shield Bash off](icons/shield_bash_off.png) | **<Color color="#B98CFF">Shield Bash</Color>**: attack while blocking to knock mobs back. |
+| ![Deflection on](icons/deflection_on.png) ![Deflection off](icons/deflection_off.png) | **<Color color="#B98CFF">Deflection</Color>**: blocked shots fly back at the shooter. |
 
 ## Perks
 
@@ -150,6 +168,8 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 | ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **<Color color="#FFAA00">Auto Smelt</Color>** |
 | ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **<Color color="#FFAA00">Void Filter</Color>** |
 | ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **<Color color="#FFAA00">Elytra Flight</Color>**, also with the **<Color color="#FFAA00">Creative Flight</Color>** upgrade |
+| ![Crash Guard](icons/crash_guard.png) | **<Color color="#FFAA00">Crash Guard</Color>** |
+| ![Advanced Crash Guard](icons/advanced_crash_guard.png) | **<Color color="#FFAA00">Advanced Crash Guard</Color>** |
 | ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **<Color color="#FFAA00">Step Assist</Color>** |
 | ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **<Color color="#FFAA00">Magnet</Color>** |
 | ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **<Color color="#FFAA00">Sniper</Color>** (gray while Multishot is in use) |

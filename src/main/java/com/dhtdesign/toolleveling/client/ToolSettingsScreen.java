@@ -18,6 +18,7 @@ import com.dhtdesign.toolleveling.tools.hoe.HoePerk;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
+import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
@@ -26,6 +27,7 @@ import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
+import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
@@ -362,19 +364,21 @@ public class ToolSettingsScreen extends Screen {
                         perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.brushPerk(perk), null);
             }
         } else if (ToolProgression.isShield(stack)) {
-            addPassivePerk(stack, new ArmorPiece.PassivePerk("Thorns", "thorns", ToolConfig.SHIELD_THORNS_LEVEL.get(), ToolConfig.SHIELD_THORNS_ENABLED.get(),
-                    "blocked attacks deal " + ToolProgression.percent(ToolConfig.SHIELD_THORNS_SHARE.get()) + " back to the attacker"));
+            for (ShieldPerk perk : ShieldPerk.values()) {
+                addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
+                        perk.description(), ToolSettingPayload.shieldPerk(perk), null);
+            }
         } else if (ChestplatePerk.isChestplate(stack)) {
             for (ChestplatePerk perk : ChestplatePerk.values()) {
                 int shown = shownLevel(level, perk.unlockLevel());
                 String extra = perk.extraDescription(shown);
-                perks.add(perkBox(perk.shortName, perk.displayName, perk.icon, perk.unlockLevel(), null, perk.isUnlocked(stack), perk.allowed(), true, perk.isOn(stack),
+                perks.add(perkBox(perk.shortName, perk.displayName, perk.icon, perk.unlockLevel(), null, perk.isUnlocked(stack), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
                         perk.description(shown) + (extra.isEmpty() ? "" : ". " + extra), "Unlocks at level " + perk.unlockLevel() + ".",
                         ToolSettingPayload.chestplatePerk(perk), null));
             }
         } else if (BootsPerk.isBoots(stack)) {
             for (BootsPerk perk : BootsPerk.values()) {
-                addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), true, perk.isOn(stack),
+                addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
                         perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.bootsPerk(perk), null);
             }
         }
@@ -382,6 +386,10 @@ public class ToolSettingsScreen extends Screen {
         ArmorPiece piece = ArmorPiece.of(stack);
         if (piece != null) {
             for (ArmorPiece.PassivePerk perk : piece.passivePerks()) addPassivePerk(stack, perk);
+            for (ArmorPiece.SwitchPerk perk : piece.switchPerks()) {
+                addPerk(perk.name(), perk.icon(), perk.level().get(), perk.allowed().get(), true, piece.isOn(stack, perk), perk.description().get(),
+                        perk == Helmet.DANGER_SENSE ? ToolSettingPayload.DANGER_SENSE : ToolSettingPayload.SWIFT_STRIDE, null);
+            }
         }
         if (piece == Helmet.INSTANCE) {
             addPerk("Night Vision", "night_vision", ToolConfig.HELMET_NIGHT_VISION_LEVEL.get(), ToolConfig.NIGHT_VISION_ENABLED.get(), true,
@@ -474,6 +482,12 @@ public class ToolSettingsScreen extends Screen {
                     "Needs the Elytra Flight Card (smithing table, diamond or netherite chestplate).", ToolSettingPayload.FLIGHT, null);
             addFlightMode(stack);
         }
+        if (stack.is(ItemTags.HEAD_ARMOR)) {
+            addPassiveCard(CrashGuard.isAdvanced(stack) ? "Adv. Crash Guard" : "Crash Guard", // the full name doesn't fit
+                    CrashGuard.isAdvanced(stack) ? ModItems.ADVANCED_CRASH_GUARD_CARD.get() : ModItems.CRASH_GUARD_CARD.get(),
+                    CrashGuard.icon(stack), CrashGuard.hasUpgrade(stack), ToolConfig.CRASH_GUARD_ENABLED.get(), CrashGuard.text(stack),
+                    "Needs the Crash Guard Card (smithing table).");
+        }
         if (StepAssist.hasUpgrade(stack) || BootsPerk.isBoots(stack)) {
             addCard("Step Assist", ModItems.STEP_ASSIST_CARD.get(), "step_assist", StepAssist.hasUpgrade(stack), ToolConfig.STEP_ASSIST_ENABLED.get(),
                     StepAssist.isOn(stack), "walk up full blocks without jumping", "Needs the Step Assist Card (smithing table).",
@@ -485,7 +499,7 @@ public class ToolSettingsScreen extends Screen {
         // Has no switch, and is only shown when it is installed.
         if (TorchPlacer.hasUpgrade(stack)) {
             addPassiveCard("Torch", ModItems.TORCH_CARD.get(), "torch", true, ToolConfig.TORCH_ENABLED.get(),
-                    "right-click places a torch for " + ToolConfig.TORCH_DURABILITY_COST.get() + " durability", "");
+                    "right-click places a torch for " + ToolConfig.TORCH_DURABILITY_COST.get() + " durability. Sneak if your offhand holds a shield, food or a bucket", "");
         }
         // Soulbound fits everything, so every item shows it.
         addPassiveCard("Soulbound", ModItems.SOULBOUND_CARD.get(), "soulbound", Soulbound.hasUpgrade(stack), ToolConfig.SOULBOUND_ENABLED.get(),
@@ -997,7 +1011,8 @@ public class ToolSettingsScreen extends Screen {
 
     /** Perks whose colored icon has no "_on" in its name, because the tooltip only shows it once it is unlocked. */
     private static final List<String> ONE_ICON =
-            List.of("helmet_breath", "clear_sight", "sprint_hunger", "leggings_speed", "slowdown", "green_thumb");
+            List.of("helmet_breath", "clear_sight", "sprint_hunger", "leggings_speed", "slowdown", "green_thumb",
+                    "quick_learner", "quick_climb", "quick_recovery");
 
     /** An upgrade card or enchantment. In color it is the item itself, in gray icon_off in textures/gui/sprites/card. */
     private class CardBox extends SettingBox {

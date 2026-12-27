@@ -24,14 +24,15 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.Tags;
 
 /**
  * The Tool Belt: carries 9 tools and swaps them with the tool you are holding (see ToolBelts).
- * It also has a slot for a Repair Kit and one for a Picnic Basket. They keep working from there: RepairKitEvents and
- * LunchBoxEvents look for them in the belt.
+ * It also has a slot for a Repair Kit, one for a Picnic Basket and one for a Totem of Undying. They keep working from there:
+ * RepairKitEvents, LunchBoxEvents and BeltTotem look for them in the belt.
  * - Hold the Tool Belt key (R) for the radial menu: client/toolbelt/ToolBeltRadialScreen.
  * - Sneak + right-click opens it: ToolBeltMenu.
  * - In the inventory, right-click a tool or accessory onto the belt (or the belt onto it) to put it in.
@@ -79,17 +80,24 @@ public class ToolBeltItem extends Item {
                 || stack.is(Tags.Items.TOOLS) || stack.is(EXTRA_ITEMS);
     }
 
-    /** The accessory slot this item belongs in (ToolBeltData.REPAIR_KIT or PICNIC_BASKET), or -1. */
+    /** The accessory slot this item belongs in (ToolBeltData.REPAIR_KIT, PICNIC_BASKET or TOTEM), or -1. */
     public static int accessorySlot(ItemStack stack) {
         if (RepairKitItem.isAutomatic(stack)) return ToolBeltData.REPAIR_KIT;
         if (LunchBoxItem.isAdvanced(stack)) return ToolBeltData.PICNIC_BASKET;
+        if (stack.is(Items.TOTEM_OF_UNDYING)) return ToolBeltData.TOTEM;
         return -1;
+    }
+
+    /** The accessories from this mod: they take a Soulbound card and once had Curios slots of their own. A totem doesn't. */
+    public static boolean isKitOrBasket(ItemStack stack) {
+        int slot = accessorySlot(stack);
+        return slot == ToolBeltData.REPAIR_KIT || slot == ToolBeltData.PICNIC_BASKET;
     }
 
     // ---------------- Putting tools and accessories in ----------------
 
-    /** The first empty slot, or -1. */
-    static int freeSlot(ItemStack belt) {
+    /** The first empty tool slot, or -1 if the belt is full. */
+    public static int freeSlot(ItemStack belt) {
         ToolBeltData data = data(belt);
         for (int slot = 0; slot < openSlots(); slot++) {
             if (data.get(slot).isEmpty()) return slot;

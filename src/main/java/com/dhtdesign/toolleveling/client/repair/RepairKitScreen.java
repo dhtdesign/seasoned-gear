@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.repair;
 
+import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.repair.RepairKitPayload;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -59,7 +60,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
     private static final int ROWS_Y = 65;
     private static final int ROW_HEIGHT = 19;
     private static final int ARROWS_X = RIGHT - 12;
-    private static final int SWITCH_X = ARROWS_X - 23;
+    private static final int SWITCH_X = ARROWS_X - IronSwitch.WIDTH - 3;
     private static final int THRESHOLD_X = SWITCH_X - 33;
     private static final int MODE_Y = 126;
     private static final int RESERVE_Y = 143;
@@ -68,8 +69,6 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
     private static final int CHOICE_X = 60;
     private static final int CHOICE_HEIGHT = 15;
     private static final int INFO_Y = 192;
-    private static final int SWITCH_WIDTH = 20;
-    private static final int SWITCH_HEIGHT = 10;
 
     // Charging
     private static final int MATERIALS_LABEL_Y = 67;
@@ -91,8 +90,6 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;
     private static final int GREEN = 0xFF1E9E3A;
-    private static final int OFF_COLOR = 0xFF4A4A4A;
-    private static final int INSET_COLOR = 0xFF8B8B8B;
     private static final int BUTTON_COLOR = 0xFFA5A5A5;
     private static final int HOVERED_COLOR = 0xFFBEBEBE;
     private static final int CHOSEN_COLOR = 0xFFDCDCDC;
@@ -346,7 +343,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
     private abstract class Switch extends FlatButton {
 
         Switch(int x, int y) {
-            super(x, y, SWITCH_WIDTH, SWITCH_HEIGHT);
+            super(x, y, IronSwitch.WIDTH, IronSwitch.HEIGHT);
         }
 
         abstract boolean isOn();
@@ -360,14 +357,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             setMessage(label());
             updateTooltip();
-            int x = getX();
-            int y = getY();
-            drawInset(graphics, x, y, SWITCH_WIDTH, SWITCH_HEIGHT, INSET_COLOR);
-            if (active && isHoveredOrFocused()) graphics.outline(x, y, SWITCH_WIDTH, SWITCH_HEIGHT, 0xFFFFFFFF);
-            int knobX = isOn() ? getRight() - 9 : x + 1;
-            int color = isOn() && active ? GREEN : OFF_COLOR;
-            graphics.fill(knobX + 1, y + 1, knobX + 7, y + 9, color);
-            graphics.fill(knobX, y + 2, knobX + 8, y + 8, color);
+            IronSwitch.draw(graphics, getX(), getY(), isOn(), active, isHoveredOrFocused());
         }
     }
 
@@ -474,7 +464,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         private final int place;
 
         CategorySwitch(int place) {
-            super(SWITCH_X, ROWS_Y + place * ROW_HEIGHT + 4);
+            super(SWITCH_X, ROWS_Y + place * ROW_HEIGHT + 3);
             this.place = place;
         }
 
@@ -612,7 +602,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
     private class CounterSwitch extends Switch {
         CounterSwitch() {
-            super(RIGHT - SWITCH_WIDTH, COUNTER_Y);
+            super(RIGHT - IronSwitch.WIDTH, COUNTER_Y - 2);
             active = ToolConfig.ADVANCED_REPAIR_KIT_SHOW_HUD.get();
         }
 

@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.toolkit.Workstation;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
+import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
@@ -33,11 +34,13 @@ import net.minecraft.world.item.Items;
  * fits        = which items the card goes on: anyOf(a list of items), or a rule like Soulbound::fits
  * alreadyHas  = true if the item already has this upgrade (then the smithing table refuses it)
  * apply       = what the upgrade does to the item
+ * takeOff     = undoes that, when the Card Station takes the card off again. The card's settings are lost
  */
 public class UpgradeCards {
 
     public record Card(Supplier<? extends Item> card, Predicate<ItemStack> fits,
-                       Predicate<ItemStack> alreadyHas, Consumer<ItemStack> apply) {
+                       Predicate<ItemStack> alreadyHas, Consumer<ItemStack> apply,
+                       Consumer<ItemStack> takeOff) {
     }
 
     private static Predicate<ItemStack> anyOf(List<Item> items) {
@@ -88,60 +91,83 @@ public class UpgradeCards {
             // 3x3 Mining: any pickaxe, shovel, hoe or shears (a hoe also tills 3x3). Starts switched on.
             new Card(ModItems.AREA_MINING_CARD, anyOf(AREA_MINING_TOOLS),
                     stack -> stack.has(ModComponents.AREA_MINING.get()),
-                    stack -> stack.set(ModComponents.AREA_MINING.get(), true)),
+                    stack -> stack.set(ModComponents.AREA_MINING.get(), true),
+                    stack -> stack.remove(ModComponents.AREA_MINING.get())),
 
             // 5x5 Mining: diamond and netherite pickaxes, shovels and hoes, and shears from level 20. Replaces the 3x3 card, but keeps its pattern.
             new Card(ModItems.AREA_MINING_5X5_CARD, AreaMiner::fits5x5,
                     AreaMiner::has5x5Upgrade,
-                    AreaMiner::install5x5),
+                    AreaMiner::install5x5,
+                    AreaMiner::takeOff5x5),
 
             // Torch: any pickaxe. Right-click places a torch for some durability (see TorchPlacer).
             new Card(ModItems.TORCH_CARD, anyOf(ALL_PICKAXES),
                     TorchPlacer::hasUpgrade,
-                    stack -> stack.set(ModComponents.TORCH_PLACING.get(), Unit.INSTANCE)),
+                    stack -> stack.set(ModComponents.TORCH_PLACING.get(), Unit.INSTANCE),
+                    stack -> stack.remove(ModComponents.TORCH_PLACING.get())),
 
             // Auto Smelt: any pickaxe or shovel (also from other mods). Starts switched on.
             new Card(ModItems.AUTO_SMELT_CARD, AutoSmelt::fits,
                     AutoSmelt::hasUpgrade,
-                    stack -> stack.set(ModComponents.AUTO_SMELT.get(), true)),
+                    stack -> stack.set(ModComponents.AUTO_SMELT.get(), true),
+                    stack -> stack.remove(ModComponents.AUTO_SMELT.get())),
 
             // Void Filter: any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod (also from other mods).
             // Starts switched off, with nothing selected.
             new Card(ModItems.VOID_FILTER_CARD, VoidFilter::fits,
                     VoidFilter::hasUpgrade,
-                    stack -> stack.set(ModComponents.VOID_FILTER.get(), VoidFilterData.EMPTY)),
+                    stack -> stack.set(ModComponents.VOID_FILTER.get(), VoidFilterData.EMPTY),
+                    stack -> stack.remove(ModComponents.VOID_FILTER.get())),
 
             // Magnet: any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident. Starts switched on.
             new Card(ModItems.MAGNET_CARD, anyOf(MAGNET_ITEMS),
                     stack -> stack.has(ModComponents.MAGNET.get()),
-                    stack -> stack.set(ModComponents.MAGNET.get(), true)),
+                    stack -> stack.set(ModComponents.MAGNET.get(), true),
+                    stack -> stack.remove(ModComponents.MAGNET.get())),
 
             // Elytra Flight: diamond and netherite chestplates. Uses Minecraft's own "glider" component,
             // the same thing that lets an elytra fly, so flying works exactly like an elytra (fireworks too).
             new Card(ModItems.FLIGHT_CARD,
                     anyOf(FLIGHT_CHESTPLATES),
                     FlightEvents::hasFlight,
-                    stack -> stack.set(DataComponents.GLIDER, Unit.INSTANCE)),
+                    stack -> stack.set(DataComponents.GLIDER, Unit.INSTANCE),
+                    FlightEvents::takeOffFlight),
 
             // Creative Flight: only on a chestplate that already has the Elytra Flight card. Adds the choice between the two in Tool Settings.
             new Card(ModItems.CREATIVE_FLIGHT_CARD, anyOf(FLIGHT_CHESTPLATES).and(FlightEvents::hasFlight),
                     FlightEvents::hasCreativeFlight,
-                    FlightEvents::installCreativeFlight),
+                    FlightEvents::installCreativeFlight,
+                    FlightEvents::takeOffCreativeFlight),
+
+            // Crash Guard: any helmet. Always active.
+            new Card(ModItems.CRASH_GUARD_CARD, CrashGuard::fits,
+                    CrashGuard::hasUpgrade,
+                    stack -> stack.set(ModComponents.CRASH_GUARD.get(), Unit.INSTANCE),
+                    CrashGuard::takeOff),
+
+            // Advanced Crash Guard: the same items. Replaces the normal card.
+            new Card(ModItems.ADVANCED_CRASH_GUARD_CARD, CrashGuard::fits,
+                    CrashGuard::isAdvanced,
+                    CrashGuard::installAdvanced,
+                    CrashGuard::takeOff),
 
             // Step Assist: any boots (also from other mods). Starts switched on.
             new Card(ModItems.STEP_ASSIST_CARD, StepAssist::fits,
                     StepAssist::hasUpgrade,
-                    stack -> stack.set(ModComponents.STEP_ASSIST.get(), true)),
+                    stack -> stack.set(ModComponents.STEP_ASSIST.get(), true),
+                    stack -> stack.remove(ModComponents.STEP_ASSIST.get())),
 
             // Sniper: any crossbow (also from other mods). Straight arrows, right-click zooms, left-click shoots. Not together with Multishot.
             new Card(ModItems.SNIPER_CARD, Sniper::fits,
                     Sniper::hasUpgrade,
-                    Sniper::install),
+                    Sniper::install,
+                    Sniper::takeOff),
 
             // Soulbound: any gear, and every item that fits a Curios slot (backpacks, rings ... from any mod).
             new Card(ModItems.SOULBOUND_CARD, Soulbound::fits,
                     Soulbound::hasUpgrade,
-                    stack -> stack.set(ModComponents.SOULBOUND.get(), Unit.INSTANCE))
+                    stack -> stack.set(ModComponents.SOULBOUND.get(), Unit.INSTANCE),
+                    stack -> stack.remove(ModComponents.SOULBOUND.get()))
     );
 
     /**
@@ -153,7 +179,22 @@ public class UpgradeCards {
                     .map(station -> new Card(station::item,
                             stack -> UtilityToolkitItem.isToolkit(stack) && station.isEnabled(),
                             stack -> UtilityToolkitItem.data(stack).has(station),
-                            stack -> UtilityToolkitItem.install(stack, station)))).toList();
+                            stack -> UtilityToolkitItem.install(stack, station),
+                            stack -> { }))).toList(); // workstations stay in the Toolkit
+
+    /**
+     * The cards the Card Station can take off this item now. Some cards cover another one: 5x5 Mining replaced the 3x3 card,
+     * Advanced Crash Guard replaced the normal one, and
+     * Creative Flight sits on top of Elytra Flight, which can come off after it.
+     */
+    public static List<Card> removable(ItemStack stack) {
+        if (stack.isEmpty()) return List.of();
+        return CARDS.stream().filter(card -> card.fits().test(stack) && card.alreadyHas().test(stack))
+                .filter(card -> !(card.card().get() == ModItems.AREA_MINING_CARD.get() && AreaMiner.has5x5Upgrade(stack)))
+                .filter(card -> !(card.card().get() == ModItems.CRASH_GUARD_CARD.get() && CrashGuard.isAdvanced(stack)))
+                .filter(card -> !(card.card().get() == ModItems.FLIGHT_CARD.get() && FlightEvents.hasCreativeFlight(stack)))
+                .toList();
+    }
 
     /** What this card does on this item, or null if it doesn't fit on it. */
     public static Card forCard(ItemStack cardStack, ItemStack base) {

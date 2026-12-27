@@ -21,14 +21,18 @@ public record CarriedBox(ItemStack loose, ItemStack belt) {
         return new CarriedBox(ItemStack.EMPTY, belt);
     }
 
+    public boolean isInBelt() {
+        return !belt.isEmpty();
+    }
+
     /** The box as it is now, or EMPTY if it was taken out of the belt. */
     public ItemStack get() {
-        return belt.isEmpty() ? loose : ToolBeltItem.data(belt).accessory(ToolBeltData.PICNIC_BASKET);
+        return isInBelt() ? ToolBeltItem.data(belt).accessory(ToolBeltData.PICNIC_BASKET) : loose;
     }
 
     /** Puts a changed box back in its belt. A loose box was changed directly, so there is nothing to do. */
     public void save(ItemStack box) {
-        if (!belt.isEmpty()) ToolBeltItem.setData(belt, ToolBeltItem.data(belt).withAccessory(ToolBeltData.PICNIC_BASKET, box));
+        if (isInBelt()) ToolBeltItem.setData(belt, ToolBeltItem.data(belt).withAccessory(ToolBeltData.PICNIC_BASKET, box));
     }
 
     /** True if both are the same box in the same place. */

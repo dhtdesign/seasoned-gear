@@ -91,8 +91,11 @@ Some chests can also hold an [upgrade card](upgrades.md):
 |---|---|---|
 | Bastion Remnant | **<Color color="#FFAA00">Auto Smelt</Color>** | 10% |
 | Stronghold, End City | **<Color color="#FFAA00">Void Filter</Color>** | 10% |
+| End City | **<Color color="#FFAA00">Advanced Crash Guard</Color>** | 10% |
 | Ancient City | **<Color color="#FFAA00">Sniper</Color>** | 5% |
 | Ancient City | **<Color color="#FFAA00">Soulbound</Color>** | 5% |
+
+**Gear in chests** also has a **5% chance** to have a card on it already. See [Upgrade Cards](upgrades.md#cards-on-found-gear).
 
 **The Warden** always drops 1 to 5 echo shards, on top of its normal drop.
 

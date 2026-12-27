@@ -14,7 +14,7 @@ item_ids:
 Carries **9 tools** and swaps them with the one in your hand. It takes tools, weapons and other equipment you hold,
 also from other mods, and several of the same kind. The [Utility Toolkit](utility_toolkit.md) fits too. It doesn't take armor or another Tool Belt.
 
-It also has a slot for a [Repair Kit](repair_kit.md) and one for a [Picnic Basket](lunch_box.md).
+It also has a slot for a [Repair Kit](repair_kit.md), one for a [Picnic Basket](lunch_box.md) and one for a Totem of Undying.
 
 <RecipeFor id="toolleveling:tool_belt" />
 
@@ -26,9 +26,10 @@ It also has a slot for a [Repair Kit](repair_kit.md) and one for a [Picnic Baske
 | Hold <KeyBind id="key.toolleveling.tool_belt" /> and let go in the middle | Change nothing |
 | Hold <KeyBind id="key.toolleveling.tool_belt" /> and click the middle | Open the belt |
 | Sneak + right-click with the belt in your hand | Open the belt |
-| Right-click a tool, Repair Kit or Picnic Basket onto the belt in your inventory (or the belt onto it) | Put it in |
+| Right-click a tool, Repair Kit, Picnic Basket or Totem of Undying onto the belt in your inventory (or the belt onto it) | Put it in |
 | Right-click the Picnic Basket in the open belt | Open the basket |
 | Right-click the Advanced Repair Kit in the open belt | Open its repair settings |
+| Click the sliders button in the open belt | Choose what is shown next to the hotbar |
 
 <Row gap="0">
 
@@ -36,19 +37,32 @@ It also has a slot for a [Repair Kit](repair_kit.md) and one for a [Picnic Baske
 
 <Column gap="0">
 
-## Repair Kit and Picnic Basket
+## Repair Kit, Picnic Basket and Totem
 
-The two slots under the tools only take these items. They work by themselves, so they are not in the radial menu and don't count as tools.
+The three slots under the tools only take these items. They work by themselves, so you can't select them in the radial menu and they don't count as tools.
 
 * **Repair Kit:** every **30 seconds** it repairs the items in your hands, your armor, items in Curios slots and the tools in the belt. See [Repairs](tool_belt.md#repairs).
   The [Advanced Repair Kit](repair_kit.md) fits here too: it repairs every **10 seconds**, with your own settings.
 * **Picnic Basket:** feeds you when you are hungry, with the mode, locks and food you chose.
+* **Totem of Undying:** saves you from death, just like in your hand. A totem in your hand is used first. Like any totem, it can't save you from the void.
+  A totem icon right of the hotbar shows that a totem in your belt is ready.
 
 Take them out whenever you want: they keep their stored durability, food and settings.
 
 </Column>
 
 </Row>
+
+## Hotbar info
+
+The **sliders button** in the top right corner of the open belt opens a side panel with four switches. Each one shows or hides what you see next to the hotbar:
+
+* **Repair Kit:** what is left in the [Advanced Repair Kit](repair_kit.md) in the belt. This is the same switch as in the kit's own window. The normal Repair Kit has no counter.
+* **Basket:** the next food of the [Picnic Basket](lunch_box.md) in the belt.
+* **Totem:** the totem icon.
+* **Arrows:** the arrow count of your [Quiver](quiver.md). This switch only works while you carry a Tool Belt. Without one, the arrow count always shows.
+
+They only change what you see: the kit, the basket, the totem and the quiver keep working.
 
 ## The radial menu
 
@@ -69,7 +83,7 @@ and swap one of them for a tool you need less often.
 * A tool that came out of the belt goes back to its own place. If that place is taken, the two tools trade places.
 * A tool that was never in the belt trades places with the one you select.
 * With an empty hotbar slot in your hand, the tool just goes there.
-* **Empty Hand** puts the tool you hold into the belt. If the belt is full, a message tells you.
+* **Empty Hand** puts the tool you hold into the belt. It isn't in the menu when the belt is full.
 * Items that don't fit in the belt, like blocks, are never touched: nothing is swapped and you get a message.
 
 </Column>
@@ -97,5 +111,7 @@ With an Advanced Repair Kit you choose the percentages and the order yourself.
 
 If the Curios mod is installed, the belt has its own **tool belt** slot and only works from there.
 Without Curios it works from anywhere in your inventory. With more than one belt, the first one is used.
+
+The **Totem of Undying** is the exception: it saves you from any belt you carry, worn or in your inventory. The belt you wear goes first.
 
 The Repair Kit and the Picnic Basket have no Curios slot of their own any more. If you wore them there in an older version, they are back in your inventory.

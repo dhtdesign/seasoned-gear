@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.network;
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.armor.helmet.Helmet;
+import com.dhtdesign.toolleveling.armor.leggings.Leggings;
 import com.dhtdesign.toolleveling.tools.axe.AxePerk;
 import com.dhtdesign.toolleveling.tools.axe.BarkStripper;
 import com.dhtdesign.toolleveling.tools.bow.BowPerk;
@@ -13,6 +14,7 @@ import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
+import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -67,8 +69,6 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
         return FIRST_SWORD_PERK + perk.ordinal();
     }
 
-    /** The three chestplate perks: 30 to 32, in the order of ChestplatePerk. */
-    private static final int FIRST_CHESTPLATE_PERK = 30;
     public static final int FLIGHT = 33;
     /** Elytra or creative flight (with the Creative Flight card). */
     public static final int FLIGHT_MODE = 34;
@@ -111,6 +111,19 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     /** These two also have their own key. */
     public static final int NIGHT_VISION = 88;
     public static final int STEP_ASSIST = 89;
+
+    /** The five chestplate perks: 90 to 94, in the order of ChestplatePerk. */
+    private static final int FIRST_CHESTPLATE_PERK = 90;
+
+    /** The five shield perks: 95 to 99, in the order of ShieldPerk. */
+    private static final int FIRST_SHIELD_PERK = 95;
+
+    public static final int DANGER_SENSE = 100;
+    public static final int SWIFT_STRIDE = 101;
+
+    public static int shieldPerk(ShieldPerk perk) {
+        return FIRST_SHIELD_PERK + perk.ordinal();
+    }
 
     public static int hoePerk(HoePerk perk) {
         return FIRST_HOE_PERK + perk.ordinal();
@@ -189,6 +202,8 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case FLIGHT -> FlightEvents.toggle(player);
                 case FLIGHT_MODE -> FlightEvents.toggleMode(player);
                 case NIGHT_VISION -> Helmet.toggleNightVisionSetting(player);
+                case DANGER_SENSE -> Helmet.INSTANCE.toggle(player, Helmet.DANGER_SENSE);
+                case SWIFT_STRIDE -> Leggings.INSTANCE.toggle(player, Leggings.SWIFT_STRIDE);
                 case STEP_ASSIST -> StepAssist.toggleSetting(player);
                 case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
                 default -> {
@@ -200,6 +215,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                     }
                     for (ChestplatePerk perk : ChestplatePerk.values()) {
                         if (payload.setting() == chestplatePerk(perk)) perk.toggle(player);
+                    }
+                    for (ShieldPerk perk : ShieldPerk.values()) {
+                        if (payload.setting() == shieldPerk(perk)) perk.toggle(player);
                     }
                     for (BootsPerk perk : BootsPerk.values()) {
                         if (payload.setting() == bootsPerk(perk)) perk.toggle(player);

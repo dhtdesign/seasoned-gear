@@ -12,7 +12,7 @@ import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
-import com.dhtdesign.toolleveling.tools.shield.ShieldEvents;
+import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
 import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
@@ -677,8 +677,9 @@ public class ToolProgression {
         if (isBrush(stack)) {
             for (BrushPerk perk : BrushPerk.values()) message += perk.levelUpMessage(oldLevel, level);
         }
-        if (isShield(stack) && ToolConfig.SHIELD_THORNS_ENABLED.get() && oldLevel < ToolConfig.SHIELD_THORNS_LEVEL.get()
-                && level >= ToolConfig.SHIELD_THORNS_LEVEL.get()) message += " Thorns unlocked!";
+        if (isShield(stack)) {
+            for (ShieldPerk perk : ShieldPerk.values()) message += perk.levelUpMessage(oldLevel, level);
+        }
         if (isArmor(stack)) {
             double gained = armorHealth(level) - armorHealth(oldLevel);
             if (gained > 0) message += " +" + formatHearts(gained / 2) + " max health!";
@@ -885,9 +886,8 @@ public class ToolProgression {
             lines.add(Component.literal("XP: " + progress.xp() + " / " + xpForNextLevel(stack, level) + how)
                     .withStyle(ChatFormatting.GRAY));
         }
-        // Perk lines are hidden unless Ctrl is held (showPerks). Only perks without an icon (Thorns) always show.
+        // Perk lines are hidden unless Ctrl is held (showPerks).
         List<Component> perks = new ArrayList<>();
-        List<Component> special = new ArrayList<>(); // perks without an icon: always shown
         if (progress.durabilityPerks() > 0) {
             perks.add(Component.literal("+" + Math.round(durabilityBonus(stack) * 100 * progress.durabilityPerks()) + "% durability")
                     .withStyle(ChatFormatting.GREEN));
@@ -996,19 +996,16 @@ public class ToolProgression {
             perks.add(Component.literal("+" + formatHearts(armorHealth(level) / 2) + " max health")
                     .withStyle(ChatFormatting.RED));
         }
-        if (ShieldEvents.hasThorns(stack)) {
-            special.add(Component.literal("Thorns: blocked attacks deal " + Math.round(ToolConfig.SHIELD_THORNS_SHARE.get() * 100)
-                    + "% back to the attacker").withStyle(ChatFormatting.DARK_GREEN));
+        for (ShieldPerk perk : ShieldPerk.values()) {
+            if (perk.isUnlocked(stack)) perks.add(perk.tooltipLine(stack));
         }
         if (isArmor(stack)) ArmorPiece.of(stack).addSpecialTooltip(stack, progress, perks); // helmet and leggings perks
         List<Component> cards = CardTooltip.lines(stack); // installed upgrade cards, with their own heading
         if (showPerks) {
-            if (!special.isEmpty() || !perks.isEmpty()) lines.add(Component.literal("Perks:").withColor(PERK_HEADING_COLOR));
-            lines.addAll(special);
+            if (!perks.isEmpty()) lines.add(Component.literal("Perks:").withColor(PERK_HEADING_COLOR));
             lines.addAll(perks);
             lines.addAll(cards);
         } else {
-            lines.addAll(special);
             if (!perks.isEmpty() || !cards.isEmpty()) lines.add(ctrlHint());
         }
         Item next = nextTier(stack.getItem());

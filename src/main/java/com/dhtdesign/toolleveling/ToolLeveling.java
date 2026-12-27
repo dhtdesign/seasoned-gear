@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
+import com.dhtdesign.toolleveling.registry.ModBlocks;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModCreativeTabs;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -64,6 +65,7 @@ public class ToolLeveling {
         modContainer.registerConfig(ModConfig.Type.SYNCED, ToolConfig.SPEC);
 
 
+        ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModItems.RECIPE_SERIALIZERS.register(modEventBus);
 
@@ -73,7 +75,7 @@ public class ToolLeveling {
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
 
-       }
+    }
 
 
 

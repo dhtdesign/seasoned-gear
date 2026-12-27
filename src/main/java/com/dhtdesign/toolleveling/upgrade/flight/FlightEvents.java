@@ -70,6 +70,19 @@ public class FlightEvents {
         setOn(stack, true);
     }
 
+    /** The Card Station takes the Elytra Flight card off. */
+    public static void takeOffFlight(ItemStack stack) {
+        stack.remove(DataComponents.GLIDER);
+        stack.remove(ModComponents.FLIGHT_OFF.get());
+    }
+
+    /** The Card Station takes the Creative Flight card off. Elytra Flight stays, switched on or off like before. */
+    public static void takeOffCreativeFlight(ItemStack stack) {
+        boolean on = isOn(stack);
+        stack.remove(ModComponents.CREATIVE_FLIGHT.get());
+        setOn(stack, on);
+    }
+
     /** Switches flight on or off. The glider component is only there while the elytra way is on. */
     private static void setOn(ItemStack stack, boolean on) {
         if (on) stack.remove(ModComponents.FLIGHT_OFF.get());

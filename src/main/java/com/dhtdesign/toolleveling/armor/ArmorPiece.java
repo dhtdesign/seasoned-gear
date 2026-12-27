@@ -10,10 +10,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -64,6 +68,19 @@ public abstract class ArmorPiece {
         return List.of();
     }
 
+    /**
+     * A perk with a switch in Gear Settings. icon: its picture is icon_on / icon_off in textures/gui/sprites/tooltip.
+     * component is saved on the item: false = switched off, missing or true = on.
+     */
+    public record SwitchPerk(String name, String icon, Supplier<DataComponentType<Boolean>> component,
+                             Supplier<Integer> level, Supplier<Boolean> allowed, Supplier<String> description) {
+    }
+
+    /** This piece's own perks with a switch, locked ones too. (Chestplate, boots and Night Vision have their own way.) */
+    public List<SwitchPerk> switchPerks() {
+        return List.of();
+    }
+
     /** Extra text for the level-up message, e.g. " Night vision unlocked!". Empty = nothing. */
     public String specialLevelUpMessage(ItemStack stack, int oldLevel, int newLevel) {
         return "";
@@ -80,6 +97,46 @@ public abstract class ArmorPiece {
     protected boolean perkWorks(Player player, int perkLevel) {
         ItemStack worn = player.getItemBySlot(slot());
         return unlocked(worn, perkLevel) && !ToolProgression.isBroken(worn);
+    }
+
+    /** Unlocked on this item and allowed by the config. */
+    public boolean isUnlocked(ItemStack stack, SwitchPerk perk) {
+        return unlocked(stack, perk.level().get()) && perk.allowed().get();
+    }
+
+    /** Unlocked, and not switched off. */
+    public boolean isOn(ItemStack stack, SwitchPerk perk) {
+        return isUnlocked(stack, perk) && stack.getOrDefault(perk.component().get(), true);
+    }
+
+    /** Is the player wearing this piece with the perk on, and is it not broken? */
+    protected boolean worksFor(Player player, SwitchPerk perk) {
+        ItemStack worn = player.getItemBySlot(slot());
+        return isOn(worn, perk) && !ToolProgression.isBroken(worn);
+    }
+
+    /** Called from the Gear Settings screen: the item in your hand, or the worn piece when that hand is empty. */
+    public void toggle(ServerPlayer player, SwitchPerk perk) {
+        ItemStack held = player.getMainHandItem();
+        ItemStack stack = held.isEmpty() ? player.getItemBySlot(slot()) : held;
+        if (!isUnlocked(stack, perk)) return;
+        boolean nowOn = !isOn(stack, perk);
+        stack.set(perk.component().get(), nowOn);
+        player.sendSystemMessage(Component.literal(perk.name() + ": " + (nowOn ? "ON" : "OFF"))
+                .withStyle(nowOn ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+    }
+
+    /** Its icon for addPerkIcons, colored or gray. */
+    protected void addIcon(ItemStack stack, SwitchPerk perk, BiConsumer<String, String> icons) {
+        if (isUnlocked(stack, perk)) icons.accept(perk.icon() + (isOn(stack, perk) ? "_on" : "_off"), "");
+    }
+
+    /** Its line for addSpecialTooltip. */
+    protected void addLine(ItemStack stack, SwitchPerk perk, List<Component> lines) {
+        if (!isUnlocked(stack, perk)) return;
+        boolean on = isOn(stack, perk);
+        lines.add(Component.literal(perk.name() + (on ? " (ON): " : " (OFF): ") + perk.description().get())
+                .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
     }
 
     /** Did this level-up just reach perkLevel? */

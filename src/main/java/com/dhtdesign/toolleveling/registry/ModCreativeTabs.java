@@ -46,6 +46,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BLANK_MASTERY_TOME.get());
                         output.accept(ModItems.MASTERY_TOME.get());
                         output.accept(ModItems.UPGRADE_TEMPLATE.get());
+                        output.accept(ModItems.CARD_STATION.get());
                         output.accept(ModItems.AREA_MINING_CARD.get());
                         output.accept(ModItems.AREA_MINING_5X5_CARD.get());
                         output.accept(ModItems.TORCH_CARD.get());
@@ -55,6 +56,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FLIGHT_CARD.get());
                         output.accept(ModItems.SKYBOUND_CORE.get());
                         output.accept(ModItems.CREATIVE_FLIGHT_CARD.get());
+                        output.accept(ModItems.CRASH_GUARD_CARD.get());
+                        output.accept(ModItems.ADVANCED_CRASH_GUARD_CARD.get());
                         output.accept(ModItems.STEP_ASSIST_CARD.get());
                         output.accept(ModItems.SNIPER_CARD.get());
                         output.accept(ModItems.SOULBOUND_CARD.get());

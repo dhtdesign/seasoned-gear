@@ -85,6 +85,12 @@ public class ModComponents {
                     .persistent(ItemStackTemplate.CODEC)
                     .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
 
+    /** Quivers: the kind of firework rocket chosen with a crossbow. It goes before the chosen arrow. Missing = no rockets are shot. */
+    public static final Supplier<DataComponentType<ItemStackTemplate>> CHOSEN_ROCKET =
+            COMPONENTS.registerComponentType("chosen_rocket", builder -> builder
+                    .persistent(ItemStackTemplate.CODEC)
+                    .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
     /** Lunch Boxes: the food inside, the locks and the settings. */
     public static final Supplier<DataComponentType<LunchBoxData>> LUNCH_BOX =
             COMPONENTS.registerComponentType("lunch_box", builder -> builder
@@ -417,7 +423,10 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Chestplates: false = that perk is switched off in Tool Settings. Missing or true = on (once the chestplate has unlocked it). See ChestplatePerk. */
+    /**
+     * The old switches of three chestplate perks that are always active now. Nothing reads them any more, but they must stay
+     * registered: a chestplate that saved one couldn't be loaded without it.
+     */
     public static final Supplier<DataComponentType<Boolean>> ENVIRONMENTAL_PROTECTION =
             COMPONENTS.registerComponentType("environmental_protection", builder -> builder
                     .persistent(Codec.BOOL)
@@ -433,7 +442,42 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
-    /** Boots: false = that perk is switched off in Tool Settings. Missing or true = on (once the boots have unlocked it). See BootsPerk. */
+    /** The switch of a leggings perk that was only in test versions. Same reason: test items may have saved it. */
+    public static final Supplier<DataComponentType<Boolean>> QUIET_STEPS =
+            COMPONENTS.registerComponentType("quiet_steps", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /** Armor and shields: false = that perk is switched off in Gear Settings. Missing or true = on (once it is unlocked). */
+    public static final Supplier<DataComponentType<Boolean>> SHOCKWAVE =
+            COMPONENTS.registerComponentType("shockwave", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> DANGER_SENSE =
+            COMPONENTS.registerComponentType("danger_sense", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> SWIFT_STRIDE =
+            COMPONENTS.registerComponentType("swift_stride", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> SHIELD_BASH =
+            COMPONENTS.registerComponentType("shield_bash", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final Supplier<DataComponentType<Boolean>> DEFLECTION =
+            COMPONENTS.registerComponentType("deflection", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    /**
+     * Boots: false = that perk is switched off in Tool Settings. Missing or true = on (once the boots have unlocked it). See BootsPerk.
+     * Soft Landing and Steady Footing are always active now, but their entries must stay: boots that saved one couldn't be loaded without it.
+     */
     public static final Supplier<DataComponentType<Boolean>> SOFT_LANDING =
             COMPONENTS.registerComponentType("soft_landing", builder -> builder
                     .persistent(Codec.BOOL)
@@ -504,6 +548,18 @@ public class ModComponents {
     /** Items with the Soulbound card: they stay with you when you die. Missing = no card. */
     public static final Supplier<DataComponentType<Unit>> SOULBOUND =
             COMPONENTS.registerComponentType("soulbound", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Helmets with the Crash Guard card. Missing = no card. */
+    public static final Supplier<DataComponentType<Unit>> CRASH_GUARD =
+            COMPONENTS.registerComponentType("crash_guard", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** The same with the Advanced Crash Guard card, which replaces the normal one. */
+    public static final Supplier<DataComponentType<Unit>> ADVANCED_CRASH_GUARD =
+            COMPONENTS.registerComponentType("advanced_crash_guard", builder -> builder
                     .persistent(Unit.CODEC)
                     .networkSynchronized(Unit.STREAM_CODEC));
 

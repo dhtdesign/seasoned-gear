@@ -5,11 +5,14 @@ navigation:
   position: 80
 item_ids:
   - toolleveling:upgrade_template
+  - toolleveling:card_station
   - toolleveling:area_mining_card
   - toolleveling:area_mining_5x5_card
   - toolleveling:flight_card
   - toolleveling:skybound_core
   - toolleveling:creative_flight_card
+  - toolleveling:crash_guard_card
+  - toolleveling:advanced_crash_guard_card
   - toolleveling:torch_card
   - toolleveling:auto_smelt_card
   - toolleveling:void_filter_card
@@ -40,6 +43,32 @@ The template also installs workstations in a [Utility Toolkit](utility_toolkit.m
 </Row>
 
 <RecipeFor id="toolleveling:upgrade_template" />
+
+## Taking a card off
+
+<ItemImage id="toolleveling:card_station" scale="2" />
+
+The **Card Station** is a block that takes cards off again. Put the gear in the left slot and click one of its cards.
+The panel on the right tells what the card does and what it costs. Then take the card out of the right slot. You get the card back, and the gear keeps its level, perks, enchantments and other cards. It costs **5 experience levels** per card.
+
+* The card's settings are lost, like the items chosen in a <Color color="#FFAA00">Void Filter</Color>.
+* The <Color color="#FFAA00">5x5 Mining Card</Color> comes back as the 5x5 card. A 3x3 card it replaced does not come back. The same goes for <Color color="#FFAA00">Advanced Crash Guard</Color> and the normal one.
+* <Color color="#FFAA00">Creative Flight</Color> has to come off before <Color color="#FFAA00">Elytra Flight</Color>. You get both cards back.
+* Workstations in a [Utility Toolkit](utility_toolkit.md) can't be taken out.
+
+<RecipeFor id="toolleveling:card_station" />
+
+## Cards on found gear
+
+Gear in chests has a **5% chance** to have a card on it, if there is one that fits. You can use it as it is, or take the card off for your own gear.
+
+| Card | Where |
+|---|---|
+| <Color color="#FFAA00">3x3 Mining</Color>, <Color color="#FFAA00">Torch</Color>, <Color color="#FFAA00">Magnet</Color>, <Color color="#FFAA00">Step Assist</Color> | Any chest |
+| <Color color="#FFAA00">Auto Smelt</Color> | Bastion Remnant |
+| <Color color="#FFAA00">Void Filter</Color> | Stronghold, End City |
+| <Color color="#FFAA00">Elytra Flight</Color> | End City |
+| <Color color="#FFAA00">Soulbound</Color> | Ancient City |
 
 ## <Color color="#FFAA00">3x3 Mining Card</Color> (pickaxes, shovels, hoes and shears)
 
@@ -193,7 +222,7 @@ The <Color color="#FFAA00">Void Filter</Color> goes first, and Mending works as 
 
 <RecipeFor id="toolleveling:flight_card" />
 
-The chestplate flies like an elytra: jump while falling to glide, and fireworks boost you. You keep the chestplate's armor.
+The chestplate flies like an elytra: jump while falling to glide, and fireworks boost you, also [straight from the quiver](quiver.md#rocket-boost). You keep the chestplate's armor.
 Gliding uses the chestplate's durability like an elytra (1 per second). A leveling chestplate stops gliding just before it would break.
 Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand to switch it on or off.
 
@@ -216,6 +245,27 @@ The recipe needs 8 **echo shards** and a **Skybound Core**:
 <RecipeFor id="toolleveling:skybound_core" />
 
 The core takes a **heavy core** (from ominous vaults in Trial Chambers), 2 **nether stars**, 2 **dragon's breath** and 4 **resin bricks**.
+
+## <Color color="#FFAA00">Crash Guard Card</Color> (helmets)
+
+![Crash Guard](icons/crash_guard.png) Its icon in the tooltip.
+
+<RecipeFor id="toolleveling:crash_guard_card" />
+
+You take **30% less damage when you crash while gliding**, into a wall or into the ground. It is always active and has no switch.
+It works with an elytra and with a flying chestplate.
+
+Other falls do their normal damage. For those there is <Color color="#B98CFF">Soft Landing</Color> on [boots](armor.md).
+
+## <Color color="#FFAA00">Advanced Crash Guard Card</Color> (helmets)
+
+![Advanced Crash Guard](icons/advanced_crash_guard.png) Its icon in the tooltip.
+
+<ItemImage id="toolleveling:advanced_crash_guard_card" scale="2" />
+
+The stronger version: **60% less damage when you crash while gliding**. It replaces a normal <Color color="#FFAA00">Crash Guard Card</Color> on the item, but doesn't need one.
+
+This card can't be crafted. Look for it in the chests of an **End City**: each chest has a 10% chance.
 
 ## <Color color="#FFAA00">Step Assist Card</Color> (any boots)
 

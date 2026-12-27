@@ -52,7 +52,7 @@ public class ToolBelts {
         return belts;
     }
 
-    /** The belt the radial menu and the Repair Kit use, or EMPTY. Only the first belt in the right place is active. */
+    /** The belt the radial menu, the Repair Kit and the Picnic Basket use, or EMPTY. Only the first belt in the right place is active. */
     public static ItemStack active(Player player) {
         List<ItemStack> belts = needsCurios() ? CuriosCompat.findToolBelts(player) : inInventory(player);
         return belts.isEmpty() ? ItemStack.EMPTY : belts.getFirst();

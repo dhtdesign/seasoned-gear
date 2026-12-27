@@ -1,0 +1,7 @@
+{
+  "type": "toolleveling:advanced_crash_guard_card",
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:chests/end_city_treasure"
+  }
+}

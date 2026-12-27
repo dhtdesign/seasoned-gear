@@ -12,7 +12,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * What a Tool Belt remembers, saved on the item as toolleveling:tool_belt: the tool in each slot, and the accessories
- * (REPAIR_KIT and PICNIC_BASKET each have their own slot). Belts from before the accessory slots simply have them empty.
+ * (REPAIR_KIT, PICNIC_BASKET and TOTEM each have their own slot). Belts from before a slot was added simply have it empty.
  * It never changes by itself: every with... method returns a changed copy that must be put back on the item.
  */
 public record ToolBeltData(ItemContainerContents tools, ItemContainerContents accessories) {
@@ -23,7 +23,8 @@ public record ToolBeltData(ItemContainerContents tools, ItemContainerContents ac
     /** The accessory slots. These numbers are saved with the belt, so don't change them. */
     public static final int REPAIR_KIT = 0;
     public static final int PICNIC_BASKET = 1;
-    public static final int ACCESSORY_SLOTS = 2;
+    public static final int TOTEM = 2;
+    public static final int ACCESSORY_SLOTS = 3;
 
     public static final ToolBeltData EMPTY = new ToolBeltData(ItemContainerContents.EMPTY, ItemContainerContents.EMPTY);
 
@@ -47,7 +48,7 @@ public record ToolBeltData(ItemContainerContents tools, ItemContainerContents ac
         return copyOf(tools, slot);
     }
 
-    /** A copy of the accessory in this slot (REPAIR_KIT or PICNIC_BASKET). Changing it does not change the belt. */
+    /** A copy of the accessory in this slot (REPAIR_KIT, PICNIC_BASKET or TOTEM). Changing it does not change the belt. */
     public ItemStack accessory(int slot) {
         return copyOf(accessories, slot);
     }

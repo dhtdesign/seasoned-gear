@@ -85,7 +85,7 @@ public class CuriosCompat {
         for (IDynamicStackHandler stacks : List.of(slots.getStacks(), slots.getCosmeticStacks())) {
             for (int slot = 0; slot < stacks.getSlots(); slot++) {
                 ItemStack stack = stacks.getStackInSlot(slot);
-                if (stack.isEmpty() || (slot < remaining && ToolBeltItem.accessorySlot(stack) < 0)) continue;
+                if (stack.isEmpty() || (slot < remaining && !ToolBeltItem.isKitOrBasket(stack))) continue;
                 stacks.setStackInSlot(slot, ItemStack.EMPTY);
                 taken.add(stack);
             }

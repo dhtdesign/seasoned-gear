@@ -102,6 +102,12 @@ public class AreaMiner {
         AreaMiningMode.FIVE.choose(stack);
     }
 
+    /** The Card Station takes the 5x5 card off: no pattern is left, because it replaced the 3x3 card. */
+    public static void takeOff5x5(ItemStack stack) {
+        stack.remove(ModComponents.AREA_MINING.get());
+        stack.remove(ModComponents.AREA_MINING_5X5.get());
+    }
+
     // Lowest priority, so we only run if no other mod (or our broken-tool check) cancelled the break.
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreakBlock(BreakBlockEvent event) {

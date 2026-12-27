@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SmithingTemplateItem;
@@ -124,6 +125,9 @@ public class ModItems {
                     List.of(Identifier.withDefaultNamespace("container/slot/redstone_dust")),
                     properties));
 
+    /** toolleveling:card_station, places the block that takes upgrade cards off gear (ModBlocks, cardstation/CardStationMenu). */
+    public static final DeferredItem<BlockItem> CARD_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CARD_STATION);
+
     /** toolleveling:area_mining_card, adds 3x3 mining to a pickaxe in the smithing table. */
     public static final DeferredItem<Item> AREA_MINING_CARD =
             ITEMS.registerSimpleItem("area_mining_card", properties -> properties.stacksTo(16));
@@ -143,6 +147,14 @@ public class ModItems {
     /** toolleveling:creative_flight_card, adds creative flight to a chestplate that already has the Elytra Flight card. */
     public static final DeferredItem<Item> CREATIVE_FLIGHT_CARD =
             ITEMS.registerSimpleItem("creative_flight_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
+
+    /** toolleveling:crash_guard_card, less damage from crashing while gliding (any helmet). */
+    public static final DeferredItem<Item> CRASH_GUARD_CARD =
+            ITEMS.registerSimpleItem("crash_guard_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:advanced_crash_guard_card, the stronger one. Not craftable, only found in End City chests. */
+    public static final DeferredItem<Item> ADVANCED_CRASH_GUARD_CARD =
+            ITEMS.registerSimpleItem("advanced_crash_guard_card", properties -> properties.stacksTo(16).rarity(Rarity.RARE));
 
     /** toolleveling:magnet_card, makes drops of blocks and mobs fly to you, and collects the loot of ranged kills at once (any tool, bow, crossbow or trident). */
     public static final DeferredItem<Item> MAGNET_CARD =

@@ -28,6 +28,8 @@ public record ToolBeltPayload(int choice) implements CustomPacketPayload {
     public static final int OPEN_BASKET = -3;
     /** Open the Advanced Repair Kit that is in the belt. Only while the belt's window is open. */
     public static final int OPEN_KIT = -4;
+    /** Switch the hotbar counter of the Advanced Repair Kit in the belt on or off. Only while the belt's window is open. */
+    public static final int SWITCH_KIT_COUNTER = -5;
 
     public static final Type<ToolBeltPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"));
@@ -50,6 +52,8 @@ public record ToolBeltPayload(int choice) implements CustomPacketPayload {
                 if (player.isAlive() && player.containerMenu instanceof ToolBeltMenu menu) menu.openBasket(player);
             } else if (payload.choice == OPEN_KIT) {
                 if (player.isAlive() && player.containerMenu instanceof ToolBeltMenu menu) menu.openKit(player);
+            } else if (payload.choice == SWITCH_KIT_COUNTER) {
+                if (player.isAlive() && player.containerMenu instanceof ToolBeltMenu menu) menu.switchKitCounter(player);
             } else if (payload.choice == OPEN_BELT && player.isAlive() && player.containerMenu == player.inventoryMenu) {
                 ToolBeltMenu.open(player, ToolBelts.active(player));
             }

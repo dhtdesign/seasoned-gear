@@ -181,7 +181,7 @@ public class RepairKitItem extends Item {
         return saved != null ? saved : RepairKitSettings.defaults();
     }
 
-    static void setSettings(ItemStack kit, RepairKitSettings settings) {
+    public static void setSettings(ItemStack kit, RepairKitSettings settings) {
         kit.set(ModComponents.REPAIR_KIT_SETTINGS.get(), settings);
     }
 

@@ -63,6 +63,12 @@ public class Sniper {
         keepOneArrow(stack);
     }
 
+    /** The Card Station takes the card off. */
+    public static void takeOff(ItemStack stack) {
+        stack.remove(ModComponents.SNIPER.get());
+        stack.remove(ModComponents.MULTISHOT_CHOSEN.get());
+    }
+
     /** True if Sniper works right now: the card is there, not turned off in the config, and Multishot isn't chosen instead. */
     public static boolean isActive(ItemStack stack) {
         return hasUpgrade(stack) && ToolConfig.isLoaded() && ToolConfig.SNIPER_ENABLED.get() && !usesMultishot(stack);

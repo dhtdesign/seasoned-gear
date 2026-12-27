@@ -5,7 +5,7 @@ A NeoForge mod for Minecraft 26.3. Your normal tools, weapons and armor level up
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
 - **Over 50 perks**, from Vein Miner and Lumberjack to a double jump. Many have their own on/off switch, the rest are always active.
 - **11 upgrade cards** that add abilities such as 3x3 mining, automatic smelting and flight.
-- **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
+- **New items:** a Card Station to take cards off again, repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
 - **Almost every number can be changed** in one config file, or in the game with a command.
 
 | | |
@@ -102,7 +102,7 @@ At the top level, hold the item in your main hand and the material in your offha
 | [Spear](#spear) | Killing mobs | +25% durability | +20% damage and swing speed | Extended Reach (15), Impale (25), Armor Piercer (35), Relentless Charge (50) |
 | [Trident](#trident) | Killing mobs | +25% durability | +20% damage | Tidal Thrust (5), Storm Channel (15), Swift Return (25), Aqua Affinity (35), Riptide Mastery (50) |
 | [Bow, crossbow](#bow-and-crossbow) | Killing mobs with arrows | +25% durability | +20% draw speed, +15% arrow damage | Bow only: Steady Aim (5), Mobile Archer (15), Longshot (25), Hunter's Mark (35), Quick Nock (45), Ricochet (50) |
-| [Shield](#shield) | Blocking, killing mobs | +25% durability | None | Thorns (30) |
+| [Shield](#shield) | Blocking, killing mobs | +25% durability | None | Quick Guard (10), Unshaken (20), Thorns (30), Shield Bash (40), Deflection (50) |
 | [Armor](#armor) | Damage taken, killing mobs | +25% durability | +5% armor, +2% toughness | Each piece has its own |
 | [Other gear](#other-gear) | Mining, digging, chopping, killing mobs, damage taken | +25% durability | Armor only: +5% armor, +2% toughness | None |
 
@@ -374,7 +374,16 @@ Bows also have six special perks. Crossbows don't.
 
 **XP:** 1 per point of damage blocked, at least 1 per block. While you hold it, it also absorbs 3% of the XP orbs of mobs you kill.
 
-- **Thorns** (level 30): blocked attacks deal 25% of the blocked damage back to the attacker.
+| Level | Perk | What it does |
+|---|---|---|
+| 10 | Quick Guard | Blocks the moment you raise it, without the 0.25 second delay |
+| 20 | Unshaken | An axe disables it for 2.5 seconds instead of 5 |
+| 30 | Thorns | Blocked attacks deal 25% of the blocked damage back to the attacker |
+| 40 | Shield Bash | Attack while you block: knocks mobs in front of you back about 5 blocks, every 5 seconds |
+| 50 | Deflection | Blocked shots fly back at the shooter |
+
+- **Shield Bash** reaches 3.5 blocks and does no damage. It never pushes players or tamed animals.
+- **Deflection** works on arrows, blaze and ghast fireballs, wither skulls, shulker bullets, wind charges and the tridents of Drowned. Not on tridents thrown by players, potions and fireworks. Blazes are immune to their own fireballs.
 - In first person, a shield in your offhand is held lower while you don't block, so you see more.
 
 ### Armor
@@ -388,15 +397,21 @@ Bows also have six special perks. Crossbows don't.
 
 | Piece | Level | Perk | What it does |
 |---|---|---|---|
-| Helmet | 15 | Longer Breath | Your breath lasts twice as long underwater |
-| | 30 | Night Vision | Switch with **B**. 85% as bright as the potion, and it never flickers |
+| Helmet | 5 | Quick Learner | +10% experience from orbs. The extra part does not go to Mending |
+| | 15 | Longer Breath | Your breath lasts twice as long underwater |
+| | 30 | Night Vision | Switch with **B**. Dark places look as if a torch is burning 7 blocks away (dimmer than the potion), and it never flickers |
+| | 40 | Danger Sense | While you sneak, hostile mobs within 12 blocks get a red outline, even through walls |
 | | 50 | Clear Sight | Immune to Blindness and Darkness |
 | Chestplate | 5 | Environmental Protection | Cactus, berry bushes and freezing do 50% less damage |
 | | 15 | Environmental Protection | Those and magma blocks do nothing, fire and lava 50% less, and you burn half as long |
+| | 20 | Purity | Poison and Wither last half as long |
 | | 30 | Guardian | A barrier absorbs 3 hearts. It is full again after 15 seconds without damage |
+| | 40 | Shockwave | When an attack breaks the Guardian barrier, hostile mobs within 4 blocks are knocked back. Falling or fire does not start it |
 | | 50 | Last Stand | Under 25% health you take 40% less damage for 10 seconds, every 120 seconds |
-| Leggings | 15 | Light Sprint | Sprinting and sprint-jumping cost 50% less hunger |
+| Leggings | 5 | Quick Climb | Climb ladders and vines 50% faster |
+| | 15 | Light Sprint | Sprinting and sprint-jumping cost 50% less hunger |
 | | 30 | Swift Stride | +10% movement speed |
+| | 40 | Quick Recovery | Slowness and Weakness last half as long |
 | | 50 | Unhindered | Cobwebs, soul sand, honey, berry bushes and powder snow slow you 50% less |
 | Boots | 5, 15, 25, 35, 45 | Soft Landing | 5% less fall damage each time |
 | | 15, 30, 45 | Lightfoot | +15% jump height each time |
@@ -426,6 +441,8 @@ Example: `/toolleveling config set otherGearBlacklist somemod,othermod:big_hamme
 
 In a smithing table, put the **Upgrade Smithing Template** in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments. An item can hold several different cards, but only one of each.
 
+**Taking a card off:** put the gear in a **Card Station** (a block, see [Recipes](#recipes)) and click the card's button. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot: you get it back for 5 experience levels (`cardRemovalCost`), and the gear keeps its level, perks, enchantments and other cards. The card's settings are lost, such as the items in a Void Filter. The 5x5 card comes back as the 5x5 card, and Creative Flight comes off before Elytra Flight. Workstations in a Utility Toolkit can't be taken out.
+
 | Card | Fits on | What it does | How to get it |
 |---|---|---|---|
 | **3x3 Mining** | Any pickaxe, shovel, hoe or shears | Mines a flat 3x3 facing you. Hoes also till 3x3 | Craft |
@@ -436,6 +453,8 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 | **Magnet** | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident | Drops and XP fly to you. Loot of ranged kills goes straight into your inventory | Craft |
 | **Elytra Flight** | Diamond and netherite chestplates | Glide like an elytra, fireworks included | Craft |
 | **Creative Flight** | Chestplates that already have Elytra Flight | Fly like in creative mode | Craft |
+| **Crash Guard** | Any helmet* | 30% less damage when you crash while gliding, into a wall or the ground | Craft |
+| **Advanced Crash Guard** | Any helmet*. Replaces the normal card | 60% less damage when you crash while gliding | End City chests, 10% each |
 | **Step Assist** | Any boots* | Walk up full blocks without jumping | Craft |
 | **Sniper** | Any crossbow* | Arrows fly straight to the crosshair, and you can zoom in | Craft, or Ancient City chests, 5% each |
 | **Soulbound** | Any tool, weapon, shield, armor piece, Tool Belt, Utility Toolkit or Curios item | Stays in its slot when you die | Craft, or Ancient City chests, 5% each |
@@ -481,7 +500,7 @@ In a smithing table, put the **Upgrade Smithing Template** in the first slot, th
 
 ### Tool Belt
 
-Holds 9 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Two extra slots take a Repair Kit (normal or advanced) and a Picnic Basket, which keep working from there.
+Holds 9 tools, weapons or other held equipment, also from other mods, and the Utility Toolkit. No armor and no other Tool Belt. Three extra slots take a Repair Kit (normal or advanced), a Picnic Basket and a Totem of Undying, which keep working from there. The totem saves you from any belt you carry, worn in its Curios slot or in your inventory; a totem in your hand is used first. A totem icon right of the hotbar shows that one is ready. The sliders button in the belt's window opens a side panel with switches for what is shown next to the hotbar: the Advanced Repair Kit's counter, the basket's next food, the totem icon and the quiver's arrow count. Without a belt the arrow count always shows.
 
 - **Hold R**, point at a tool and let go. It swaps with the item in the hotbar slot you are holding. Broken tools are red.
 - **Open it** by clicking the middle of that menu, or with sneak + right-click.
@@ -500,12 +519,14 @@ Opens 9 workstations without placing them: Crafting Table (always there), Stonec
 
 ### Quiver
 
-A bundle for arrows. It holds 5 stacks (320 arrows) of any kind, also mixed.
+A bundle for arrows and firework rockets. It holds 5 stacks (320 arrows) of any kind, also mixed, and next to them 5 stacks of firework rockets.
 
 - Bows and crossbows shoot from it, anywhere in your inventory. With Curios it also has its own slot.
 - **Hold Shift** with a bow or crossbow in your main hand to choose which arrow is shot. The menu opens when there are at least two kinds.
-- **Order:** arrows in your other hand, the arrow you chose, the first arrows in the quiver, then loose arrows.
-- Arrows you walk over go into the quiver first. A counter left of the hotbar shows how many are in it.
+- **Firework rockets** are only in the menu with a crossbow, and only a crossbow shoots them. It never shoots them until you choose them. Choose an arrow to go back, or the same rocket again if there are no arrows. The numbers under each rocket are its flight (white arrow) and its stars (yellow star).
+- **Order:** arrows in your other hand, the rocket you chose (crossbow), the arrow you chose, the first arrows in the quiver, then loose arrows.
+- Arrows you walk over go into the quiver first. A counter left of the hotbar shows how many arrows are in it. Rockets you pick up go to your inventory.
+- **Rocket Boost:** press **X** while gliding to use a rocket from the quiver, whatever you hold. Hold it to keep going: the next rocket is only used when the last one has burned out. It only uses rockets without stars, because the others hurt you, and the longest flight goes first. While you glide, a rocket above the hotbar shows their flight (left) and how many are left (right). It turns dark and fills up again while a rocket burns.
 
 ### Lunch Bag and Picnic Basket
 
@@ -552,6 +573,7 @@ Holds one enchantment at **one level above its normal maximum**, such as Fortune
 
 - **Wandering traders** sell 2 random pieces of level 30 gear for 64 emeralds each, on top of their normal trades: diamond tools, weapons and armor, or a bow, crossbow, shield, trident, fishing rod, shears or brush.
 - **Gear in chests** and gear you catch while fishing already has a random level from 5 to 20, with its perks and enchantments. It never goes above the material's top level: copper gets 5 to 10, stone and leather always 5. Chests from other mods count too if their loot table is in a `chests` folder. Mob drops and piglin trades have no levels.
+- **Cards on found gear:** gear in chests has a 5% chance to have one upgrade card on it, if there is one that fits (`lootCardChance`). 3x3 Mining, Torch, Magnet and Step Assist can be in any chest, Auto Smelt in bastions, Void Filter in strongholds and End Cities, Elytra Flight in End Cities, Soulbound in Ancient Cities (Sniper too, but Minecraft puts no crossbows there). Gear from fishing never has one.
 - **Dig sites are more common** in chunks that are not generated yet: trail ruins and desert wells 4 times, desert pyramids and ocean ruins 2 times.
 - **The Warden** always drops 1 to 5 echo shards on top of its normal drops.
 - **Potions** stack to 3, also splash and lingering ones.
@@ -564,6 +586,7 @@ Each group in brackets is one row of the crafting grid.
 | Item | Recipe |
 |---|---|
 | Upgrade Smithing Template | [iron, copper, iron] [copper, paper, copper] [iron, copper, iron] (ingots) |
+| Card Station | [copper ingot, Upgrade Smithing Template, copper ingot] [planks, smithing table, planks] [planks, planks, planks] |
 | 3x3 Mining Card | [redstone, paper, redstone] [paper, diamond, paper] [redstone, paper, redstone] |
 | 5x5 Mining Card | [block of redstone, paper, block of redstone] [diamond, 3x3 Mining Card, diamond] [block of redstone, paper, block of redstone] |
 | Torch Card | [torch, paper, torch] [paper, block of coal, paper] [torch, paper, torch] |
@@ -571,6 +594,7 @@ Each group in brackets is one row of the crafting grid.
 | Elytra Flight Card | [phantom membrane, paper, phantom membrane] [paper, elytra, paper] [phantom membrane, paper, phantom membrane] |
 | Skybound Core | [resin brick, nether star, resin brick] [dragon's breath, heavy core, dragon's breath] [resin brick, nether star, resin brick] |
 | Creative Flight Card | Skybound Core with 8 echo shards around it |
+| Crash Guard Card | [slime ball, paper, slime ball] [paper, iron helmet, paper] [slime ball, paper, slime ball] |
 | Step Assist Card | [feather, paper, feather] [paper, rabbit's foot, paper] [feather, paper, feather] |
 | Sniper Card | [echo shard, spyglass, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
 | Soulbound Card | [echo shard, paper, echo shard] [paper, nether star, paper] [echo shard, paper, echo shard] |
@@ -602,17 +626,19 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | **V** | Opens Tool Settings for the item in your hand. With an empty hand, Gear Settings: for the armor you wear and the shield in your offhand |
 | **R** (hold) | Opens the Tool Belt menu |
 | **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
+| **X** (while gliding) | Rocket Boost: uses a rocket without stars from the quiver |
 | **B** | Switches Night Vision on or off on the helmet you wear |
 | **Z** (with the 3x3 or 5x5 Mining card) | Next mining size: 1x1, 3x3, 5x5. On QWERTZ keyboards this is the key marked Y |
 | **H** (with a pickaxe) | Prospector: tells which ores are nearby |
 | **N** | Switches Step Assist on or off on the boots you wear |
 | **Left Alt** (in the air) | Windrunner |
+| **Attack** (while blocking with a level 40 shield) | Shield Bash |
 | **Right-click / left-click** (loaded Sniper crossbow) | Zooms in / shoots |
 | **Right-click + scroll** (loaded Sniper crossbow) | Changes the zoom |
 | **Ctrl** (hold, over an item) | Shows its perks and cards in the tooltip |
 | **G** (over an item, needs GuideME) | Opens its guide page |
 
-You can change V, R, Z, B, H, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
+You can change V, R, X, Z, B, H, N, Left Alt and the quiver key in Options > Controls > Key Binds, under "Seasoned Gear". The **Vein Miner** key there starts empty. If you set it, it replaces Sneak for Vein Miner and Hedge Trimmer.
 
 ## Tool Settings
 
@@ -636,10 +662,11 @@ Press **V** to open it. It works for every item that has perks, and for other le
 | Trident | Riptide / Loyalty, Magnet |
 | Bow | Hunter's Mark, Ricochet, Void Filter, Magnet |
 | Crossbow | Void Filter, Magnet. With both on it: Sniper / Multishot |
-| Chestplate | All three perks, Elytra Flight, Creative Flight |
-| Boots | All five perks, Step Assist |
-| Helmet | Night Vision |
-| Leggings, shield | Nothing, the window only shows their perks |
+| Chestplate | Shockwave, Elytra Flight, Creative Flight |
+| Boots | Lightfoot, Air Step, Windrunner, Step Assist |
+| Helmet | Night Vision, Danger Sense |
+| Leggings | Swift Stride |
+| Shield | Shield Bash, Deflection |
 
 For armor and shields the window is called Gear Settings. With an empty hand, the tabs on the left of it go through the armor you wear and the shield in your offhand. All five tabs are always there; the ones for empty slots and for gear without perks are faded and say so when you point at them.
 
@@ -690,7 +717,8 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
 | `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's gear |
-| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level |
+| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level. Also the chance of an upgrade card on gear in chests |
+| `cardStation` | What it costs to take a card off |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
 **Too strong for a modpack?** Set a switch in `specialPerks` to `false`. Items keep what they unlocked, so turning it back on restores it.
@@ -708,12 +736,13 @@ Open it in any text editor. Every value has a description, and NeoForge reloads 
 | Spear | `extendedReachEnabled`, `impaleEnabled`, `armorPiercerEnabled`, `relentlessChargeEnabled` |
 | Trident | `tidalThrustEnabled`, `stormChannelEnabled`, `swiftReturnEnabled`, `aquaAffinityEnabled`, `riptideMasteryEnabled` |
 | Bow | `steadyAimEnabled`, `mobileArcherEnabled`, `longshotEnabled`, `huntersMarkEnabled`, `quickNockEnabled`, `ricochetEnabled` |
-| Shield | `shieldThornsEnabled` |
-| Helmet | `nightVisionEnabled`, `helmetImmunityEnabled` |
-| Chestplate | `environmentalProtectionEnabled`, `guardianEnabled`, `lastStandEnabled` |
+| Shield | `quickGuardEnabled`, `unshakenEnabled`, `shieldThornsEnabled`, `shieldBashEnabled`, `deflectionEnabled` |
+| Helmet | `quickLearnerEnabled`, `nightVisionEnabled`, `dangerSenseEnabled`, `helmetImmunityEnabled` |
+| Chestplate | `environmentalProtectionEnabled`, `purityEnabled`, `guardianEnabled`, `shockwaveEnabled`, `lastStandEnabled` |
+| Leggings | `quickClimbEnabled`, `quickRecoveryEnabled` |
 | Boots | `softLandingEnabled`, `lightfootEnabled`, `steadyFootingEnabled`, `airStepEnabled`, `windrunnerEnabled` |
 | Armor | `armorHealthEnabled` (extra hearts, off by default) |
-| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
+| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `crashGuardEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
 
 - **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled` or `toolkitTrashCanEnabled`, and `lunchBoxAutoEatEnabled`.
 - **Shipwreck Treasure** has no switch: set `fishingShipwreckChance` to 0.
@@ -754,7 +783,7 @@ How common the dig sites are is set by files in `data/minecraft/worldgen/`: a sm
 
 With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) installed:
 
-- the Quiver and the Tool Belt each get their own slot. The Repair Kit and the Picnic Basket go inside the Tool Belt,
+- the Quiver and the Tool Belt each get their own slot. The Repair Kit and the Picnic Basket go inside the Tool Belt. A Totem of Undying in a belt also works when the belt is in the inventory,
 - a Repair Kit in the Tool Belt also repairs items in Curios slots,
 - the Soulbound Card also fits on items for Curios slots from other mods, such as rings and backpacks.
 
@@ -825,7 +854,7 @@ The Java code is in `src/main/java/com/dhtdesign/toolleveling/`, one folder per 
 |---|---|
 | A config value | `config/ToolConfig.java`, and its name in `lang/en_us.json` (`toolleveling.configuration.<name>`) |
 | An item | `registry/ModItems.java`, `registry/ModCreativeTabs.java`, its name in `lang/en_us.json`, and the three files under [Resource files](#resource-files) |
-| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java`, `upgrade/CardTooltip.java` and `upgrade/AnvilCombine.java` |
+| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java`, `upgrade/CardTooltip.java` and `upgrade/AnvilCombine.java`, and in `loot/LootCards.java` if found gear can have it |
 | A switch in Tool Settings | `client/ToolSettingsScreen.java` and `network/ToolSettingPayload.java` |
 | A guide page | A `.md` file in the `guide/` folder. Update the pages when you change a default number |
 
@@ -843,32 +872,35 @@ If you remove or rename a recipe type, delete its old `.json` recipe too. A left
 | File | What it does |
 |---|---|
 | `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
-| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, and whether the Lunch Bag window's side panel is open (`config/toolleveling-client.toml`) |
+| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, whether the side panels of the Lunch Bag and Tool Belt windows are open, and whether the belt's food, its totem and the quiver's arrows are shown next to the hotbar (`config/toolleveling-client.toml`) |
 
 **`mixin/`**
 
 | File | What it does |
 |---|---|
 | `ItemStackMixin.java` | Other gear stops wearing at its broken point |
-| `ContainerScreenAccessor.java` | Lets the Lunch Bag window get wider when its side panel opens |
+| `LivingEntityMixin.java` | Lets a Totem of Undying in the Tool Belt save the player |
+| `ContainerScreenAccessor.java` | Lets the Lunch Bag and Tool Belt windows get wider when their side panel opens |
 
-These are the only changes inside Minecraft's own code. Both are listed in `toolleveling.mixins.json`.
+These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
 
 **`registry/`**
 
 | File | What it does |
 |---|---|
-| `ModComponents.java` | Registers the item data stored on each item. Keep the old `step_progress` entry: boots from before the Step Assist card need it to load |
+| `ModComponents.java` | Registers the item data stored on each item. Keep the old entries nothing uses any more, such as `step_progress` and `guardian`: older items need them to load |
 | `ModCreativeTabs.java` | The "Seasoned Gear" creative tab |
+| `ModBlocks.java` | Registers the Card Station block |
 | `ModItems.java` | Registers all the mod's items and recipe types |
 | `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, the pull of the Magnet card on items, and the lapis stored in enchanting tables |
-| `ModMenus.java` | Registers the bag and basket window |
+| `ModMenus.java` | Registers the windows with item slots |
 
 **`tools/`**
 
 | File | What it does |
 |---|---|
 | `ToolProgress.java` | The XP, level and perk data on each tool |
+| `MobPush.java` | Knocks mobs back without damage, for Shield Bash and Shockwave |
 | `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
 | `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
 | `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
@@ -910,7 +942,10 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |
 | `shears/HedgeTrimmer.java` | Shears Hedge Trimmer: which blocks, cutting |
 | `shears/PlacedVines.java` | Remembers which vines and cobwebs players placed |
-| `shield/ShieldEvents.java` | Shield XP, broken state and warnings |
+| `shield/ShieldEvents.java` | Shield XP, broken state and warnings, and Quick Guard, Unshaken and Thorns |
+| `shield/ShieldPerk.java` | The five shield perks: unlock levels, switches, texts |
+| `shield/ShieldBash.java` | Shield Bash: which mobs, the push and the cooldown |
+| `shield/Deflection.java` | Deflection: sends blocked shots back |
 | `shovel/ColumnClearer.java` | Shovel Column Clearer |
 | `shovel/PlacedSoil.java` | Remembers which dirt, sand, gravel ... players placed |
 | `spear/SpearPerk.java` | The four spear perks: unlock levels, switches, texts |
@@ -928,11 +963,12 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 |---|---|
 | `ArmorPiece.java` | What all armor pieces share, and the hooks for piece-only perks |
 | `ArmorEvents.java` | Armor XP, armor bonus, broken state and warnings |
+| `ShorterEffects.java` | Purity and Quick Recovery: bad effects that end sooner |
 | `boots/Boots.java` | The boots: connects their perks to the shared armor code |
 | `boots/BootsPerk.java` | The five boots perks: levels, switches and texts |
 | `boots/BootsMoves.java` | The server's part of Air Step and Windrunner: durability, sound, wind, and checking the one jump and the cooldown again |
 | `chestplate/Chestplate.java` | The chestplate: connects its perks to the shared armor code |
-| `chestplate/ChestplatePerk.java` | The three chestplate perks: levels, switches and texts |
+| `chestplate/ChestplatePerk.java` | The five chestplate perks: levels, switches and texts |
 | `chestplate/ChestplateEvents.java` | What the chestplate perks do |
 | `chestplate/ChestplateTimers.java` | The Guardian and Last Stand clocks saved on the player |
 | `helmet/Helmet.java` | The helmet and its perks, Night Vision too |
@@ -952,6 +988,8 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `areamining/AreaTiller.java` | The 3x3 and 5x5 cards on a hoe: tills the same square |
 | `autosmelt/AutoSmelt.java` | Auto Smelt card: smelts the drops, furnace XP, toggle |
 | `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
+| `crashguard/CrashGuard.java` | Both Crash Guard cards: less damage from crashing while gliding |
+| `crashguard/CrashGuardLoot.java` | Puts the Advanced Crash Guard card in End City chests |
 | `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
 | `magnet/Magnet.java` | Magnet card: which drops are pulled, instant collection for ranged kills, toggle |
 | `magnet/MagnetPull.java` | The pull on one item or experience orb: how it flies, and when it stops |
@@ -969,11 +1007,12 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 
 | File | What it does |
 |---|---|
+| `IronSwitch.java` | The on/off switch in the Tool Belt, Picnic Basket and Advanced Repair Kit windows |
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
 | `RepairKitBar.java` | The green bar in the tooltip of the repair kits |
 | `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner, Prospector and the mining size |
-| `HotbarCounter.java` | Draws the counters next to the hotbar: arrows and food on the left, the Advanced Repair Kit on the right |
+| `HotbarCounter.java` | Draws the counters next to the hotbar: arrows and food on the left, the Advanced Repair Kit and the totem on the right |
 | `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
 | `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
 | `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
@@ -984,25 +1023,31 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `bow/HunterMarkOutline.java` | Draws the outline of Hunter's Mark |
 | `bow/MobileArcher.java` | Mobile Archer: faster walking while drawing |
 | `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
+| `helmet/DangerSense.java` | Draws the outline of Danger Sense |
 | `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
+| `leggings/QuickClimb.java` | Quick Climb: the faster climbing |
 | `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket, with its side panel |
 | `lunchbox/LunchBoxClient.java` | Scrolling over the bag or basket, and its tooltip |
 | `lunchbox/LunchBoxHud.java` | The food counter left of the hotbar |
 | `pick/VeinOutline.java` | Draws the outline around the blocks Vein Miner will mine |
 | `pick/VeinShapeHud.java` | Changing the Vein Miner shape with the mouse wheel, and the panel that shows it |
 | `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
+| `quiver/RocketHud.java` | The rockets left, above the hotbar while you glide |
 | `repair/RepairKitScreen.java` | The window of the Advanced Repair Kit |
 | `repair/RepairKitHud.java` | The durability counter right of the hotbar |
-| `quiver/QuiverClient.java` | The Shift key, scrolling through the quiver's arrows, and its tooltip lines |
+| `quiver/QuiverClient.java` | The Shift key, the Rocket Boost key, scrolling through the quiver's arrows, and its tooltip lines |
 | `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
 | `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
+| `shield/ShieldBashClient.java` | Notices the attack button while you block |
 | `shield/ShieldPosition.java` | Holds the offhand shield lower while you don't block |
+| `cardstation/CardStationScreen.java` | The window of the Card Station: the card buttons, and the panel about the selected card |
 | `sniper/SniperZoom.java` | Sniper card: the mouse buttons, zoom, round view, slower mouse and sounds |
 | `tome/AncientTomeClient.java` | The Ancient Tome's tooltip |
 | `tome/MasteryTomeClient.java` | The tomes' tooltips, in the enchanting and smithing table too |
 | `toolbelt/ToolBeltClient.java` | The R key and the belt's tooltip |
 | `toolbelt/ToolBeltRadialScreen.java` | The radial menu |
-| `toolbelt/ToolBeltScreen.java` | The window of an open belt |
+| `toolbelt/BeltTotemHud.java` | The totem icon right of the hotbar |
+| `toolbelt/ToolBeltScreen.java` | The window of an open belt, with the Hotbar Info side panel |
 | `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
 | `toolkit/UtilityToolkitScreen.java` | The selection window |
 | `toolkit/TrashCanScreen.java` | The window of the Trash Can |
@@ -1018,14 +1063,16 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `lunchbox/LunchBoxPayload.java` | Tells the server which setting you changed |
 | `pick/ProspectPayload.java` | Tells the server you pressed the Prospecting key |
 | `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
-| `quiver/QuiverPayload.java` | Tells the server which arrow you picked in the quiver's radial menu |
+| `quiver/QuiverPayload.java` | Tells the server which arrow or rocket you picked in the quiver's radial menu |
+| `quiver/RocketBoostPayload.java` | Tells the server you pressed the Rocket Boost key |
 | `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |
 | `bow/HunterMarkPayload.java` | Tells the archer which mob to outline (Hunter's Mark) |
+| `shield/ShieldBashPayload.java` | Tells the server you used Shield Bash |
 | `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
 | `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
 | `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
 | `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the Advanced Repair Kit |
-| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, or that you open the basket or the Advanced Repair Kit in the belt |
+| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or the Advanced Repair Kit in the belt, or that you switch the kit's counter |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
 
@@ -1047,7 +1094,8 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | File | What it does |
 |---|---|
 | `ToolBeltItem.java` | The Tool Belt: what fits, putting tools and accessories in |
-| `ToolBeltData.java` | What a belt saves: its tools, the Repair Kit and the Picnic Basket |
+| `ToolBeltData.java` | What a belt saves: its tools, the Repair Kit, the Picnic Basket and the totem |
+| `BeltTotem.java` | Lets a Totem of Undying in the belt save the player |
 | `ToolBelts.java` | Finding the active belt and switching tools |
 | `ToolBeltEvents.java` | A dropped belt with something in it never disappears |
 | `ToolBeltMenu.java` | The slots of an open belt |
@@ -1066,8 +1114,9 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 
 | File | What it does |
 |---|---|
-| `QuiverItem.java` | The quiver: a bundle that only takes arrows |
-| `QuiverEvents.java` | Bows shoot from the quiver, picked-up arrows go into it |
+| `QuiverItem.java` | The quiver: a bundle that only takes arrows and firework rockets |
+| `QuiverEvents.java` | Bows shoot from the quiver, crossbows also its chosen rockets, picked-up arrows go into it |
+| `RocketBoost.java` | The Rocket Boost key: flies with a rocket without stars from the quiver |
 
 **`lunchbox/`**
 
@@ -1104,6 +1153,13 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | `LapisEnchantmentMenu.java` | The enchanting window that leaves the lapis in the table |
 | `TomeEnchantmentMenu.java` | The enchanting window that can enchant a Blank Mastery Tome for 30 levels |
 
+**`cardstation/`**
+
+| File | What it does |
+|---|---|
+| `CardStationBlock.java` | The Card Station block: opens the window |
+| `CardStationMenu.java` | Its slots and buttons: select a card on the gear, take it off, and the cost |
+
 **`trading/`**
 
 | File | What it does |
@@ -1115,6 +1171,7 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 | File | What it does |
 |---|---|
 | `LeveledLoot.java` | Random levels on gear from chests and fishing: which loot tables, rolling the level |
+| `LootCards.java` | Upgrade cards on gear from chests: the chance, and which card can be where |
 
 **`command/`**
 
@@ -1133,7 +1190,7 @@ These are the only changes inside Minecraft's own code. Both are listed in `tool
 
 ### Resource files
 
-All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Quiver, Potion Vial and Elixir have a second model for when they are filled.
+All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Potion Vial and Elixir have a second model for when they are filled.
 
 Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `advanced_lunch_box` is the Picnic Basket.
 
@@ -1141,6 +1198,8 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 |---|---|
 | `assets/toolleveling/lang/en_us.json` | Names of items, keys and config values |
 | `assets/toolleveling/textures/gui/sprites/tooltip/` | The 9x9 tooltip icons |
+| `assets/toolleveling/textures/gui/sprites/quiver/` | The 7x7 flight and star icons of the quiver's menu, and the dark rocket for the Rocket Boost cooldown |
+| `assets/toolleveling/textures/gui/sprites/card_station/` | The card buttons of the Card Station window, and its small experience orb |
 | `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots and the empty accessory slots of the Tool Belt |
 | `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |
 | `data/toolleveling/` | Recipes, loot and tags, see [Data packs](#data-packs) |

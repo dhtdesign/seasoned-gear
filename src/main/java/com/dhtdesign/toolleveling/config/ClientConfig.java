@@ -20,5 +20,24 @@ public class ClientConfig {
                     "The button in the top right corner of that window changes it.")
             .define("lunchBoxPanelOpen", true);
 
+    public static final ModConfigSpec.BooleanValue TOOL_BELT_PANEL_OPEN = BUILDER
+            .comment("Whether the side panel of the Tool Belt window is open.",
+                    "The button in the top right corner of that window changes it.")
+            .define("toolBeltPanelOpen", false);
+
+    public static final ModConfigSpec.BooleanValue TOOL_BELT_SHOW_FOOD = BUILDER
+            .comment("Show the next food of the Picnic Basket in your Tool Belt, left of the hotbar.",
+                    "Lunch Bags and baskets outside the belt are not affected.")
+            .define("toolBeltShowFood", true);
+
+    public static final ModConfigSpec.BooleanValue TOOL_BELT_SHOW_TOTEM = BUILDER
+            .comment("Show the totem icon right of the hotbar while there is a Totem of Undying in your Tool Belt.")
+            .define("toolBeltShowTotem", true);
+
+    public static final ModConfigSpec.BooleanValue TOOL_BELT_SHOW_ARROWS = BUILDER
+            .comment("Show the quiver's arrow count left of the hotbar.",
+                    "Only works while you carry a Tool Belt. Without one the count always shows.")
+            .define("toolBeltShowArrows", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

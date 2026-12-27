@@ -9,7 +9,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Draws the counters next to the hotbar: an icon with a number. The icon is always on the hotbar's side.
- * On the left are the arrows (QuiverHud) and the food (LunchBoxHud), on the right the Advanced Repair Kit (RepairKitHud).
+ * On the left are the arrows (QuiverHud) and the food (LunchBoxHud), on the right the Advanced Repair Kit (RepairKitHud)
+ * and the totem in the Tool Belt (BeltTotemHud, only an icon).
  */
 public class HotbarCounter {
 

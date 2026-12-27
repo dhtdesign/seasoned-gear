@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CTC",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "T": "toolleveling:upgrade_template",
+    "P": "#minecraft:planks",
+    "S": "minecraft:smithing_table"
+  },
+  "result": {
+    "id": "toolleveling:card_station",
+    "count": 1
+  }
+}

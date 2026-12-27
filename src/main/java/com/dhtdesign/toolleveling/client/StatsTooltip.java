@@ -14,6 +14,7 @@ import com.dhtdesign.toolleveling.tools.fishingrod.FishingPerk;
 import com.dhtdesign.toolleveling.tools.hoe.HoePerk;
 import com.dhtdesign.toolleveling.tools.pick.PickaxePerk;
 import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
+import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.trident.TridentPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
@@ -21,6 +22,7 @@ import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
+import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
@@ -322,6 +324,9 @@ public class StatsTooltip {
         for (BrushPerk perk : BrushPerk.values()) {
             if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
         }
+        for (ShieldPerk perk : ShieldPerk.values()) {
+            if (perk.isUnlocked(stack)) stats.add(new Stat(icon(perk.icon + (perk.isOn(stack) ? "_on" : "_off")), ""));
+        }
         ArmorPiece piece = ArmorPiece.of(stack);
         if (piece != null) piece.addPerkIcons(stack, (name, text) -> stats.add(new Stat(icon(name), "")));
         // Hoe perks, in the order they unlock.
@@ -367,6 +372,9 @@ public class StatsTooltip {
         }
         if (FlightEvents.hasFlight(stack)) {
             stats.add(new Stat(icon(FlightEvents.isOn(stack) ? "flight_on" : "flight_off"), ""));
+        }
+        if (CrashGuard.hasUpgrade(stack)) {
+            stats.add(new Stat(icon(CrashGuard.icon(stack)), ""));
         }
         if (StepAssist.hasUpgrade(stack)) {
             stats.add(new Stat(icon(StepAssist.isOn(stack) ? "step_assist_on" : "step_assist_off"), ""));

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
  * Lets a window change its width while it is open. Minecraft sets it only once.
- * Used by the Lunch Box window: with its side panel open it is wider, and item lists like EMI and JEI must stay next to it.
+ * Used by the Lunch Box and Tool Belt windows: with the side panel open they are wider, and item lists like EMI and JEI must stay next to it.
  */
 @Mixin(AbstractContainerScreen.class)
 public interface ContainerScreenAccessor {

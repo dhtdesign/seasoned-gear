@@ -35,7 +35,7 @@ import org.joml.Matrix3x2fc;
 /**
  * The radial menu of the Tool Belt. Hold the key (R), point the mouse at a tool and let go.
  * The tool swaps places with the one you are holding. A held tool from the belt keeps its segment, with a yellow edge.
- * One segment per tool, clockwise from the top in the order of the belt, and Empty Hand as the last one.
+ * One segment per tool, clockwise from the top in the order of the belt, and Empty Hand as the last one if the belt has room.
  * The middle shows the tool you point at. Clicking works too: a tool selects it, the middle opens the belt.
  * You can keep walking while it is open. The quiver's menu (QuiverRadialScreen) uses its colors, round shapes and walking.
  */
@@ -109,7 +109,8 @@ public class ToolBeltRadialScreen extends Screen {
             ItemStack tool = inHand ? held : data.get(slot);
             if (!tool.isEmpty()) found.add(new Choice(slot, tool, inHand));
         }
-        found.add(new Choice(ToolBelts.EMPTY_HAND, ItemStack.EMPTY, held.isEmpty()));
+        // In a full belt there is no place to put the held tool, so Empty Hand could do nothing.
+        if (ToolBeltItem.freeSlot(belt) >= 0) found.add(new Choice(ToolBelts.EMPTY_HAND, ItemStack.EMPTY, held.isEmpty()));
         return found;
     }
 

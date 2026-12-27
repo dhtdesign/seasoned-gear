@@ -2,8 +2,11 @@ package com.dhtdesign.toolleveling.armor.chestplate;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
+import com.dhtdesign.toolleveling.tools.MobPush;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -13,6 +16,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -23,6 +27,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * What the chestplate perks do (see ChestplatePerk). Everything here runs on the server.
  * - Environmental Protection: less or no damage from hazards. (The shorter burning is an attribute, see Chestplate.)
  * - Guardian: a barrier that takes damage before your hearts do, and before vanilla's yellow absorption hearts.
+ * - Shockwave: when an attack breaks that barrier, it knocks the mobs around you back.
  * - Last Stand: less damage for a while when your health gets low.
  * The void and /kill go through Guardian and Last Stand, as they go through everything else.
  */
@@ -76,11 +81,27 @@ public class ChestplateEvents {
                 float absorbed = Math.min(barrier, damage);
                 damage -= absorbed;
                 player.setData(ModAttachments.GUARDIAN_BARRIER, barrier - absorbed);
-                if (absorbed >= barrier) playSound(player, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0f);
+                if (absorbed >= barrier) {
+                    playSound(player, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0f);
+                    if (isAttack(player, event.getSource()) && ChestplatePerk.SHOCKWAVE.worksFor(player)) shockwave(player);
+                }
             }
         }
         if (timers.quiet() > 0) player.setData(ModAttachments.CHESTPLATE_TIMERS, timers.withQuiet(0));
         event.setNewDamage(damage);
+    }
+
+    /** Did a mob or another player do this damage, also with an arrow or an explosion? Not falling, fire, drowning or your own TNT. */
+    private static boolean isAttack(ServerPlayer player, DamageSource source) {
+        return source.getEntity() instanceof LivingEntity attacker && attacker != player;
+    }
+
+    /** Hostile mobs, and others that are after you (an angry wolf or iron golem). Never animals that just stand there. */
+    private static void shockwave(ServerPlayer player) {
+        MobPush.push(player, ToolConfig.SHOCKWAVE_RADIUS.get(), ToolConfig.SHOCKWAVE_STRENGTH.get(),
+                mob -> SwordPerkEvents.isHostile(mob) || mob.getTarget() == player);
+        player.level().sendParticles(ParticleTypes.GUST, player.getX(), player.getY(0.5), player.getZ(), 1, 0, 0, 0, 0);
+        playSound(player, SoundEvents.WIND_CHARGE_BURST.value(), 1.0f);
     }
 
     /** Last Stand starts when a hit leaves you under the threshold. It helps against the hits after that one. */
@@ -116,7 +137,7 @@ public class ChestplateEvents {
             if (quiet < needed) quiet++;
             if (quiet >= needed || barrier > full) newBarrier = full; // (barrier > full: the config was lowered)
         } else {
-            // Taken off, switched off or broken: the barrier is gone, and the wait starts again after putting it back on.
+            // Taken off or broken: the barrier is gone, and the wait starts again after putting it back on.
             newBarrier = 0;
             quiet = 0;
         }

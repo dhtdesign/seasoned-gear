@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,8 +31,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * What the quiver does while you carry it (in its Curios slot if Curios is installed, or anywhere in the inventory):
  * - Bows and crossbows shoot its arrows. Order: arrows in your other hand, then the quiver, then loose arrows.
  *   In the quiver, the kind chosen in the radial menu goes first (client/quiver/QuiverRadialScreen).
+ * - Crossbows also shoot its firework rockets, but only after you chose them in that menu. Otherwise the rockets
+ *   for your elytra would be shot when the arrows run out.
  * - Arrows you walk over go into the quiver first: dropped arrow items, and arrows stuck in blocks that
- *   Minecraft lets you pick up. What doesn't fit goes to the inventory as normal.
+ *   Minecraft lets you pick up. What doesn't fit goes to the inventory as normal. Rockets always go to the inventory.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class QuiverEvents {
@@ -74,7 +77,7 @@ public class QuiverEvents {
         ItemStack found = event.getProjectileItemStack();
         if (!found.isEmpty() && (found == player.getOffhandItem() || found == player.getMainHandItem())) return;
 
-        Next next = nextArrow(player, bow.getAllSupportedProjectiles(weapon));
+        Next next = nextArrow(player, usable(bow, weapon));
         if (next == null) return;
         ItemStack arrows = next.arrows();
         event.setProjectileItemStack(arrows);
@@ -85,15 +88,34 @@ public class QuiverEvents {
     private record Next(ItemStack quiver, ItemStack arrows) {
     }
 
-    /** The kind chosen in the radial menu, or the first arrows if nothing was chosen or the chosen kind is used up. */
+    /** Does this weapon shoot firework rockets? Minecraft only lets crossbows do that, with rockets held in a hand. */
+    private static boolean shootsRockets(ItemStack weapon) {
+        return weapon.getItem() instanceof ProjectileWeaponItem bow
+                && bow.getSupportedHeldProjectiles(weapon).test(new ItemStack(Items.FIREWORK_ROCKET));
+    }
+
+    /** What this weapon can shoot from a quiver. */
+    private static Predicate<ItemStack> usable(ProjectileWeaponItem bow, ItemStack weapon) {
+        Predicate<ItemStack> arrows = bow.getAllSupportedProjectiles(weapon);
+        boolean rockets = shootsRockets(weapon);
+        return stack -> QuiverItem.isRocket(stack) ? rockets : arrows.test(stack);
+    }
+
+    /**
+     * The rocket chosen in the radial menu, else the arrow chosen there, else the first arrows.
+     * A chosen kind that is used up is skipped. Rockets that were not chosen are never shot.
+     */
     private static Next nextArrow(Player player, Predicate<ItemStack> usable) {
         List<ItemStack> quivers = findQuivers(player);
-        for (ItemStack quiver : quivers) {
-            ItemStack arrows = QuiverItem.firstArrow(quiver, arrow -> usable.test(arrow) && QuiverItem.isChosen(quiver, arrow));
-            if (!arrows.isEmpty()) return new Next(quiver, arrows);
+        for (boolean rockets : new boolean[]{true, false}) {
+            for (ItemStack quiver : quivers) {
+                ItemStack chosen = QuiverItem.firstArrow(quiver, arrow -> QuiverItem.isRocket(arrow) == rockets
+                        && usable.test(arrow) && QuiverItem.isChosen(quiver, arrow));
+                if (!chosen.isEmpty()) return new Next(quiver, chosen);
+            }
         }
         for (ItemStack quiver : quivers) {
-            ItemStack arrows = QuiverItem.firstArrow(quiver, usable);
+            ItemStack arrows = QuiverItem.firstArrow(quiver, arrow -> !QuiverItem.isRocket(arrow) && usable.test(arrow));
             if (!arrows.isEmpty()) return new Next(quiver, arrows);
         }
         return null;
@@ -102,14 +124,14 @@ public class QuiverEvents {
     // ---------------- Choosing in the radial menu ----------------
 
     /**
-     * The arrows to choose from: one stack per kind, with the total number of that kind in all quivers as its count.
+     * The arrows to choose from, and for a crossbow the rockets: one stack per kind, with the total number of that kind in all quivers as its count.
      * Empty if there is no bow or crossbow in the main hand.
      */
     public static List<ItemStack> choices(Player player) {
         List<ItemStack> kinds = new ArrayList<>();
         ItemStack weapon = player.getMainHandItem();
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return kinds;
-        Predicate<ItemStack> usable = bow.getAllSupportedProjectiles(weapon);
+        Predicate<ItemStack> usable = usable(bow, weapon);
         for (ItemStack quiver : findQuivers(player)) {
             for (ItemStack arrow : QuiverItem.allArrows(quiver)) {
                 if (!usable.test(arrow)) continue;
@@ -124,19 +146,37 @@ public class QuiverEvents {
         return kinds;
     }
 
+    /** Is there something to choose? With one kind of arrow there isn't, but one kind of rocket can be turned on and off. */
+    public static boolean canChoose(List<ItemStack> choices) {
+        return choices.size() > 1 || isOnlyRocket(choices);
+    }
+
+    /** Only one kind of rocket and no arrows: choosing that rocket again goes back to loose arrows. */
+    public static boolean isOnlyRocket(List<ItemStack> choices) {
+        return choices.size() == 1 && QuiverItem.isRocket(choices.getFirst());
+    }
+
     /** The arrow the bow in the main hand takes from the quiver next, or EMPTY. */
     public static ItemStack nextArrow(Player player) {
         ItemStack weapon = player.getMainHandItem();
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return ItemStack.EMPTY;
-        Next next = nextArrow(player, bow.getAllSupportedProjectiles(weapon));
+        Next next = nextArrow(player, usable(bow, weapon));
         return next == null ? ItemStack.EMPTY : next.arrows();
     }
 
     /** Server: the player picked this kind in the radial menu. No arrows move. With several quivers it counts for all. */
     public static void choose(Player player, ItemStack kind) {
-        for (ItemStack choice : choices(player)) {
+        List<ItemStack> choices = choices(player);
+        for (ItemStack choice : choices) {
             if (!ItemStack.isSameItemSameComponents(choice, kind)) continue;
-            for (ItemStack quiver : findQuivers(player)) QuiverItem.choose(quiver, choice);
+            boolean rocket = QuiverItem.isRocket(choice);
+            boolean stop = isOnlyRocket(choices) && ItemStack.isSameItemSameComponents(nextArrow(player), choice);
+            // A bow can't choose rockets, so choosing an arrow for it doesn't change what the crossbow shoots.
+            boolean backToArrows = !rocket && shootsRockets(player.getMainHandItem());
+            for (ItemStack quiver : findQuivers(player)) {
+                if (stop || backToArrows) QuiverItem.stopRockets(quiver);
+                if (!stop) QuiverItem.choose(quiver, choice);
+            }
             return;
         }
     }

@@ -107,7 +107,7 @@ The numbers in the tooltip include Power, Quick Charge and the perks.
 
 ## Arrows
 
-Keep your arrows in a [Quiver](quiver.md): bows and crossbows shoot from it, and it picks up arrows you walk over.
+Keep your arrows in a [Quiver](quiver.md): bows and crossbows shoot from it, and it picks up arrows you walk over. It also holds firework rockets for your crossbow.
 
 ## Broken
 

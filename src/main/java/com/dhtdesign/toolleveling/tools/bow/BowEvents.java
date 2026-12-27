@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.bow;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.shield.Deflection;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
@@ -175,6 +176,7 @@ public class BowEvents {
     /** The bow/crossbow that shot this arrow, if the player still has it. EMPTY = not shot from a leveling bow (a trident), or put away. */
     static ItemStack bowOf(Player player, Entity direct) {
         if (!(direct instanceof AbstractArrow arrow)) return ItemStack.EMPTY;
+        if (Deflection.isReturned(arrow)) return ItemStack.EMPTY; // a shield sent it back, it never came from the player's bow
         ItemStack weapon = arrow instanceof RicochetArrow bounce ? bounce.shotWith() : arrow.getWeaponItem();
         if (weapon == null || !ToolProgression.isBow(weapon)) return ItemStack.EMPTY;
 

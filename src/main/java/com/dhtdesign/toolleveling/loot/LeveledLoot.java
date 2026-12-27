@@ -24,6 +24,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * Gear found in chests or caught while fishing already has a random level (5 to 20), with the perks and durability of that level.
  * The numbers are in config/ToolConfig (section leveledLoot). Enchantments and everything else on the item stay as they are.
  *
+ * Gear in chests can also have an upgrade card on it, see LootCards.
+ *
  * Mob drops and piglin trades are left out on purpose: farms would give endless leveled gear.
  * Used by data/toolleveling/loot_modifiers/leveled_loot.json. Its low priority makes it run last, so gear that other
  * loot modifiers add to a chest gets a level too.
@@ -57,8 +59,11 @@ public class LeveledLoot extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        if (!ToolConfig.LEVELED_LOOT_ENABLED.get() || !givesLevels(context.getQueriedLootTableId())) return loot;
+        Identifier lootTable = context.getQueriedLootTableId();
+        if (!givesLevels(lootTable)) return loot;
         for (ItemStack stack : loot) {
+            if (!lootTable.equals(BuiltInLootTables.FISHING.identifier())) LootCards.maybeInstall(stack, lootTable, context.getRandom());
+            if (!ToolConfig.LEVELED_LOOT_ENABLED.get()) continue;
             // Gear that already has a level or XP keeps it, for example when another mod or data pack set it.
             if (!ToolProgression.isLevelingTool(stack) || ToolProgression.hasProgress(stack)) continue;
             int level = randomLevel(ToolProgression.tierMaxLevel(stack.getItem()), context.getRandom());

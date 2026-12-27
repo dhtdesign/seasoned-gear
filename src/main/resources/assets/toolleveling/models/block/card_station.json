@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "toolleveling:block/card_station_bottom",
+    "front": "toolleveling:block/card_station_front",
+    "side": "toolleveling:block/card_station_side",
+    "top": "toolleveling:block/card_station_top"
+  }
+}

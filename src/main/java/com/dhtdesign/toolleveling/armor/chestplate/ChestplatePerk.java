@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import java.util.List;
 import java.util.function.Supplier;
@@ -16,22 +17,30 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The three special perks of chestplates. Each one has its own unlock level and its own switch in Tool Settings.
- * What they do is in ChestplateEvents.
+ * The five special perks of chestplates, in the order they unlock. Only Shockwave has a switch in Gear Settings.
+ * What they do is in ChestplateEvents, except Purity: that is in ShorterEffects.
  */
 public enum ChestplatePerk {
     /** Has two stages, see environmentalStage. The short name is for the Tool Settings row, where the full name doesn't fit. */
-    ENVIRONMENTAL_PROTECTION("Environmental Protection", "Env. Protection", "environmental_protection", ModComponents.ENVIRONMENTAL_PROTECTION),
-    GUARDIAN("Guardian", "Guardian", "guardian", ModComponents.GUARDIAN),
-    LAST_STAND("Last Stand", "Last Stand", "last_stand", ModComponents.LAST_STAND);
+    ENVIRONMENTAL_PROTECTION("Environmental Protection", "Env. Protection", "environmental_protection"),
+    PURITY("Purity", "Purity", "purity"),
+    GUARDIAN("Guardian", "Guardian", "guardian"),
+    SHOCKWAVE("Shockwave", "Shockwave", "shockwave", ModComponents.SHOCKWAVE),
+    LAST_STAND("Last Stand", "Last Stand", "last_stand");
 
     public final String displayName;
     public final String shortName;
     /** The icon in the tooltip and in Tool Settings is icon_on / icon_off in textures/gui/sprites/tooltip. */
     public final String icon;
-    /** Saved on the chestplate: false = switched off. Missing or true = on. */
+    /** Saved on the chestplate: false = switched off. Missing or true = on. Null for a perk without a switch: that one is always active. */
     private final Supplier<DataComponentType<Boolean>> component;
 
+    /** A perk that is always active once it is unlocked: it has no switch in Gear Settings. */
+    ChestplatePerk(String displayName, String shortName, String icon) {
+        this(displayName, shortName, icon, null);
+    }
+
+    /** A perk with a switch in Gear Settings. */
     ChestplatePerk(String displayName, String shortName, String icon, Supplier<DataComponentType<Boolean>> component) {
         this.displayName = displayName;
         this.shortName = shortName;
@@ -43,7 +52,9 @@ public enum ChestplatePerk {
     public boolean allowed() {
         return switch (this) {
             case ENVIRONMENTAL_PROTECTION -> ToolConfig.ENVIRONMENTAL_PROTECTION_ENABLED.get();
+            case PURITY -> ToolConfig.PURITY_ENABLED.get();
             case GUARDIAN -> ToolConfig.GUARDIAN_ENABLED.get();
+            case SHOCKWAVE -> ToolConfig.SHOCKWAVE_ENABLED.get();
             case LAST_STAND -> ToolConfig.LAST_STAND_ENABLED.get();
         };
     }
@@ -52,7 +63,9 @@ public enum ChestplatePerk {
     public int unlockLevel() {
         return switch (this) {
             case ENVIRONMENTAL_PROTECTION -> Math.min(ToolConfig.ENVIRONMENTAL_FIRST_LEVEL.get(), ToolConfig.ENVIRONMENTAL_PROTECTION_LEVEL.get());
+            case PURITY -> ToolConfig.PURITY_LEVEL.get();
             case GUARDIAN -> ToolConfig.GUARDIAN_LEVEL.get();
+            case SHOCKWAVE -> ToolConfig.SHOCKWAVE_LEVEL.get();
             case LAST_STAND -> ToolConfig.LAST_STAND_LEVEL.get();
         };
     }
@@ -62,9 +75,14 @@ public enum ChestplatePerk {
                 && ToolProgression.getLevel(stack) >= unlockLevel();
     }
 
-    /** Unlocked and switched on. */
+    /** Does it have a switch in Gear Settings? If not, it is always active once unlocked. */
+    public boolean canSwitch() {
+        return component != null;
+    }
+
+    /** Unlocked, and not switched off. */
     public boolean isOn(ItemStack stack) {
-        return isUnlocked(stack) && stack.getOrDefault(component.get(), true);
+        return isUnlocked(stack) && (!canSwitch() || stack.getOrDefault(component.get(), true));
     }
 
     /** Is the player wearing a chestplate with this perk, switched on and not broken? */
@@ -102,7 +120,7 @@ public enum ChestplatePerk {
     /** Called from the Tool Settings screen: switches this perk on/off. */
     public void toggle(ServerPlayer player) {
         ItemStack stack = settingsItem(player);
-        if (!isUnlocked(stack)) return;
+        if (!canSwitch() || !isUnlocked(stack)) return;
         boolean nowOn = !isOn(stack);
         stack.set(component.get(), nowOn);
         player.sendSystemMessage(Component.literal(displayName + ": " + (nowOn ? "ON" : "OFF"))
@@ -124,7 +142,7 @@ public enum ChestplatePerk {
     /** The number next to the icon in the tooltip, or nothing. */
     String iconText() {
         return switch (this) {
-            case ENVIRONMENTAL_PROTECTION -> "";
+            case ENVIRONMENTAL_PROTECTION, PURITY, SHOCKWAVE -> "";
             case GUARDIAN -> number(ToolConfig.GUARDIAN_ABSORPTION.get() / 2.0); // hearts
             case LAST_STAND -> "-" + ToolProgression.percent(ToolConfig.LAST_STAND_DAMAGE_REDUCTION.get());
         };
@@ -136,7 +154,9 @@ public enum ChestplatePerk {
             case ENVIRONMENTAL_PROTECTION -> environmentalStage(level) == 1
                     ? ToolProgression.percent(ToolConfig.ENVIRONMENTAL_FIRST_REDUCTION.get()) + " less damage from cactus, berry bushes and freezing"
                     : "no damage from magma, cactus, berry bushes and freezing";
+            case PURITY -> "Poison and Wither end " + ToolProgression.percent(ToolConfig.PURITY_REDUCTION.get()) + " sooner";
             case GUARDIAN -> "a barrier absorbs " + hearts() + ", back after " + ToolConfig.GUARDIAN_RECHARGE_TIME.get() + "s without damage";
+            case SHOCKWAVE -> "when an attack breaks the Guardian barrier, mobs within " + SpearPerk.blocks(ToolConfig.SHOCKWAVE_RADIUS.get()) + " are knocked back";
             case LAST_STAND -> "under " + ToolProgression.percent(ToolConfig.LAST_STAND_HEALTH_THRESHOLD.get())
                     + " health, take " + ToolProgression.percent(ToolConfig.LAST_STAND_DAMAGE_REDUCTION.get()) + " less damage for "
                     + ToolConfig.LAST_STAND_DURATION.get() + "s (every " + ToolConfig.LAST_STAND_COOLDOWN.get() + "s)";
@@ -157,7 +177,7 @@ public enum ChestplatePerk {
         boolean on = isOn(stack);
         ChatFormatting color = on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY;
         int level = ToolProgression.getLevel(stack);
-        lines.add(Component.literal(displayName + (on ? " (ON): " : " (OFF): ") + description(level)).withStyle(color));
+        lines.add(Component.literal(displayName + (!canSwitch() ? ": " : on ? " (ON): " : " (OFF): ") + description(level)).withStyle(color));
         String extra = extraDescription(level);
         if (!extra.isEmpty()) lines.add(Component.literal("  " + extra).withStyle(color));
     }

@@ -19,15 +19,18 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import org.apache.commons.lang3.math.Fraction;
 
 /**
  * The quiver: a bundle that only takes arrows (anything in the minecraft:arrows item tag, so tipped, spectral and
- * most modded arrows too) and holds quiverStacks (5) stacks of them instead of one.
+ * most modded arrows too) and firework rockets. It holds quiverStacks (5) stacks of arrows, and next to them
+ * quiverFireworkStacks (5) stacks of rockets. Neither takes room from the other.
  *
  * It extends Minecraft's own BundleItem and stores its arrows the same way, in the bundle_contents component.
  * Minecraft's bundle code stops at one stack, so everything that puts arrows IN is done here.
+ * The rockets always come after the arrows.
  *
  * Shooting from it and picking arrows up into it is in QuiverEvents. The tooltip and scrolling are in client/quiver/QuiverClient.
  */
@@ -41,6 +44,14 @@ public class QuiverItem extends BundleItem {
         return stack.is(ItemTags.ARROWS);
     }
 
+    public static boolean isRocket(ItemStack stack) {
+        return stack.is(Items.FIREWORK_ROCKET);
+    }
+
+    private static boolean fitsInside(ItemStack stack) {
+        return isArrow(stack) || isRocket(stack);
+    }
+
     // ---------------- Size ----------------
 
     /** How many stacks of arrows fit (quiverStacks in the config). */
@@ -48,19 +59,38 @@ public class QuiverItem extends BundleItem {
         return ToolConfig.isLoaded() ? ToolConfig.QUIVER_STACKS.get() : 5;
     }
 
-    /** How many stacks are in it, e.g. 1.5 for 96 arrows. */
-    private static Fraction usedStacks(BundleContents contents) {
-        return contents.weight().result().orElse(Fraction.ZERO);
+    /** How many stacks of firework rockets fit next to the arrows (quiverFireworkStacks in the config). */
+    public static int maxRocketStacks() {
+        return ToolConfig.isLoaded() ? ToolConfig.QUIVER_FIREWORK_STACKS.get() : 5;
     }
 
-    /** How full it is: 0 = empty, 1 = full. */
-    public static float fullness(BundleContents contents) {
-        return Math.min(1f, usedStacks(contents).floatValue() / maxStacks());
+    /** How many stacks of arrows, or of rockets, are in it, e.g. 1.5 for 96 arrows. */
+    private static Fraction usedStacks(BundleContents contents, boolean rockets) {
+        Fraction used = Fraction.ZERO;
+        for (ItemStackTemplate item : contents.items()) {
+            ItemStack stack = item.create();
+            if (isRocket(stack) == rockets) used = used.add(Fraction.getFraction(stack.getCount(), stack.getMaxStackSize()));
+        }
+        return used;
     }
 
-    /** How many more arrows of this kind fit. */
+    /** How full the part for arrows, or the part for rockets, is: 0 = empty, 1 = full. */
+    public static float fullness(BundleContents contents, boolean rockets) {
+        int max = rockets ? maxRocketStacks() : maxStacks();
+        float used = usedStacks(contents, rockets).floatValue();
+        return used >= max ? 1f : used / max;
+    }
+
+    /** For the bar under the item: the arrows, or the rockets if there are no arrows. */
+    private static float barFullness(ItemStack quiver) {
+        float arrows = fullness(contents(quiver), false);
+        return arrows > 0 ? arrows : fullness(contents(quiver), true);
+    }
+
+    /** How many more of these arrows or rockets fit. */
     private static int space(BundleContents contents, ItemStack arrow) {
-        Fraction free = Fraction.getFraction(maxStacks(), 1).subtract(usedStacks(contents));
+        boolean rocket = isRocket(arrow);
+        Fraction free = Fraction.getFraction(rocket ? maxRocketStacks() : maxStacks(), 1).subtract(usedStacks(contents, rocket));
         return Math.max(0, free.multiplyBy(Fraction.getFraction(arrow.getMaxStackSize(), 1)).intValue());
     }
 
@@ -72,7 +102,7 @@ public class QuiverItem extends BundleItem {
         if (quiver.getCount() != 1) return false; // never copy arrows into stacked quivers
         ItemStack other = slot.getItem();
         if (action == ClickAction.PRIMARY && !other.isEmpty()) {
-            int fits = isArrow(other) ? space(contents(quiver), other) : 0;
+            int fits = fitsInside(other) ? space(contents(quiver), other) : 0;
             ItemStack taken = fits > 0 ? slot.safeTake(other.getCount(), fits, player) : ItemStack.EMPTY;
             putInFront(quiver, taken);
             finishClick(player, taken.isEmpty() ? SoundEvents.BUNDLE_INSERT_FAIL : SoundEvents.BUNDLE_INSERT);
@@ -100,7 +130,7 @@ public class QuiverItem extends BundleItem {
         if (quiver.getCount() != 1) return false; // never copy arrows into stacked quivers
         boolean handled;
         if (action == ClickAction.PRIMARY && !other.isEmpty()) {
-            int fits = isArrow(other) && slot.allowModification(player) ? space(contents(quiver), other) : 0;
+            int fits = fitsInside(other) && slot.allowModification(player) ? space(contents(quiver), other) : 0;
             ItemStack taken = fits > 0 ? other.split(Math.min(fits, other.getCount())) : ItemStack.EMPTY;
             putInFront(quiver, taken);
             finishClick(player, taken.isEmpty() ? SoundEvents.BUNDLE_INSERT_FAIL : SoundEvents.BUNDLE_INSERT);
@@ -124,12 +154,12 @@ public class QuiverItem extends BundleItem {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.min(MAX_BAR_WIDTH, 1 + Mth.floor(fullness(contents(stack)) * (MAX_BAR_WIDTH - 1)));
+        return Math.min(MAX_BAR_WIDTH, 1 + Mth.floor(barFullness(stack) * (MAX_BAR_WIDTH - 1)));
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return fullness(contents(stack)) >= 1f ? 0xFFFF5454 : 0xFF7087FF; // red when full, blue otherwise, like a bundle
+        return barFullness(stack) >= 1f ? 0xFFFF5454 : 0xFF7087FF; // red when full, blue otherwise, like a bundle
     }
 
     /** What the tooltip draws: see client/quiver/QuiverClient. */
@@ -152,10 +182,14 @@ public class QuiverItem extends BundleItem {
         return new ArrayList<>(contents(quiver).itemCopies().toList());
     }
 
+    /** Saves the arrows, and after them the rockets. */
     private static void setArrows(ItemStack quiver, List<ItemStack> arrows) {
         List<ItemStackTemplate> items = new ArrayList<>();
         for (ItemStack arrow : arrows) {
-            if (!arrow.isEmpty()) items.add(ItemStackTemplate.fromNonEmptyStack(arrow));
+            if (!arrow.isEmpty() && !isRocket(arrow)) items.add(ItemStackTemplate.fromNonEmptyStack(arrow));
+        }
+        for (ItemStack rocket : arrows) {
+            if (!rocket.isEmpty() && isRocket(rocket)) items.add(ItemStackTemplate.fromNonEmptyStack(rocket));
         }
         quiver.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(items));
     }
@@ -186,19 +220,28 @@ public class QuiverItem extends BundleItem {
         return contents(quiver).itemCopies().filter(usable).findFirst().orElse(ItemStack.EMPTY);
     }
 
-    /** All arrow stacks inside, as copies. */
+    /** All stacks of arrows and rockets inside, as copies. */
     public static List<ItemStack> allArrows(ItemStack quiver) {
         return arrows(quiver);
     }
 
-    /** Remembers which kind of arrow to shoot. Only that: the arrows inside stay where they are. */
+    /**
+     * Remembers which kind of arrow or rocket to shoot. Only that: everything inside stays where it is.
+     * They are remembered separately, so a bow keeps its arrow while the crossbow shoots rockets.
+     */
     public static void choose(ItemStack quiver, ItemStack kind) {
-        quiver.set(ModComponents.CHOSEN_ARROW.get(), ItemStackTemplate.fromNonEmptyStack(kind.copyWithCount(1)));
+        quiver.set(isRocket(kind) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get(),
+                ItemStackTemplate.fromNonEmptyStack(kind.copyWithCount(1)));
     }
 
-    /** Is this the kind of arrow chosen in the radial menu? */
+    /** The crossbow goes back to arrows. */
+    public static void stopRockets(ItemStack quiver) {
+        quiver.remove(ModComponents.CHOSEN_ROCKET.get());
+    }
+
+    /** Is this the kind of arrow or rocket chosen in the radial menu? */
     public static boolean isChosen(ItemStack quiver, ItemStack arrow) {
-        ItemStackTemplate chosen = quiver.get(ModComponents.CHOSEN_ARROW.get());
+        ItemStackTemplate chosen = quiver.get(isRocket(arrow) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get());
         return chosen != null && ItemStack.isSameItemSameComponents(chosen.create(), arrow);
     }
 

@@ -2,7 +2,10 @@ package com.dhtdesign.toolleveling.client.quiver;
 
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.HotbarCounter;
+import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
+import com.dhtdesign.toolleveling.quiver.QuiverItem;
+import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,6 +24,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * The arrow counter left of the hotbar: a quiver icon and the number of arrows in your quivers.
  * Only shows while you carry a quiver (in the inventory or its Curios slot). With several quivers it adds them up.
+ * A switch in the Tool Belt's window hides it. Without a belt you can't reach that switch, so then it always shows.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class QuiverHud {
@@ -49,7 +53,7 @@ public class QuiverHud {
         HotbarCounter.drawLeft(mc, player, graphics, icon, String.valueOf(arrows), HotbarCounter.bottomRow(graphics), arrows > 0 ? WHITE : RED);
     }
 
-    /** True if the player carries a quiver, so the counter is on the screen. The Lunch Box counter then goes above it. */
+    /** True if the counter is on the screen: the player carries a quiver and didn't hide the counter. The Lunch Box counter then goes above it. */
     public static boolean isShown(Player player) {
         update(player);
         return !icon.isEmpty();
@@ -61,6 +65,7 @@ public class QuiverHud {
         updatedAt = ClientEvents.ticks();
         icon = ItemStack.EMPTY;
         arrows = 0;
+        if (!ClientConfig.TOOL_BELT_SHOW_ARROWS.get() && !ToolBelts.carried(player).isEmpty()) return;
         for (ItemStack quiver : QuiverEvents.findQuivers(player)) {
             int count = countArrows(quiver);
             // Show the first quiver that has arrows, so the icon looks filled as long as there are any.
@@ -69,8 +74,9 @@ public class QuiverHud {
         }
     }
 
+    /** Without the firework rockets. */
     private static int countArrows(ItemStack quiver) {
         return quiver.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-                .items().stream().mapToInt(ItemStackTemplate::count).sum();
+                .items().stream().filter(item -> !QuiverItem.isRocket(item.create())).mapToInt(ItemStackTemplate::count).sum();
     }
 }

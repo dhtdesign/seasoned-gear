@@ -87,9 +87,17 @@ Settings are saved on the piece itself.
 
 | Level | Perk |
 |---|---|
+| 5 | <Color color="#B98CFF">Quick Learner</Color> |
 | 15 | <Color color="#B98CFF">Longer Breath</Color> |
 | 30 | <Color color="#B98CFF">Night Vision</Color> |
+| 40 | <Color color="#B98CFF">Danger Sense</Color> |
 | 50 | <Color color="#B98CFF">Clear Sight</Color> |
+
+You can switch <Color color="#B98CFF">Night Vision</Color> and <Color color="#B98CFF">Danger Sense</Color> on or off in [Gear Settings](armor.md#gear-settings). The others are always active.
+
+### <Color color="#B98CFF">Quick Learner</Color>
+
+![Quick Learner](icons/quick_learner.png) Experience orbs give you **10% more experience**. The extra part goes to you, not to Mending.
 
 ### <Color color="#B98CFF">Longer Breath</Color>
 
@@ -99,7 +107,11 @@ Settings are saved on the piece itself.
 
 ![Night Vision](icons/night_vision_on.png) Wear the helmet and press <KeyBind id="key.toolleveling.toggle_night_vision" /> to **see in the dark**, and press it again to switch it off. You can also switch it in Gear Settings. The setting is saved on the helmet.
 
-It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't use up or remove a Night Vision potion.
+Dark places look as if a **torch** is burning 7 blocks away, so it is dimmer than a Night Vision potion. It never flickers, and it doesn't use up or remove a Night Vision potion.
+
+### <Color color="#B98CFF">Danger Sense</Color>
+
+![Danger Sense](icons/danger_sense_on.png) While you **sneak**, hostile mobs within 12 blocks get a **red outline**, even through walls. Only you see it.
 
 ### <Color color="#B98CFF">Clear Sight</Color>
 
@@ -111,16 +123,22 @@ It is 85% as bright as a Night Vision potion. It never flickers, and it doesn't 
 |---|---|
 | 5 | <Color color="#B98CFF">Environmental Protection</Color>: cactus, sweet berry bushes, freezing |
 | 15 | <Color color="#B98CFF">Environmental Protection</Color>: also magma blocks, fire and lava |
+| 20 | <Color color="#B98CFF">Purity</Color> |
 | 30 | <Color color="#B98CFF">Guardian</Color> |
+| 40 | <Color color="#B98CFF">Shockwave</Color> |
 | 50 | <Color color="#B98CFF">Last Stand</Color> |
 
-You can switch these perks and flight on or off in [Gear Settings](armor.md#gear-settings).
+You can switch <Color color="#B98CFF">Shockwave</Color> and flight on or off in [Gear Settings](armor.md#gear-settings). The others are always active.
 
 ### <Color color="#B98CFF">Environmental Protection</Color>
 
 ![Environmental Protection](icons/environmental_protection_on.png) From level 5, cactus, sweet berry bushes and freezing do **50% less damage**.
 
 From level 15, those three and magma blocks do **no** damage. Fire and lava do 50% less damage, and you burn half as long.
+
+### <Color color="#B98CFF">Purity</Color>
+
+![Purity](icons/purity_on.png) **Poison and Wither last half as long.** Effects of 2 seconds or less stay as they are.
 
 ### <Color color="#B98CFF">Guardian</Color>
 
@@ -139,6 +157,10 @@ Taking the chestplate off removes the barrier, and the 15 seconds start over whe
 
 </Row>
 
+### <Color color="#B98CFF">Shockwave</Color>
+
+![Shockwave](icons/shockwave_on.png) When an attack breaks the <Color color="#B98CFF">Guardian</Color> barrier, hostile mobs within 4 blocks are **knocked back**, and so are other mobs that are attacking you. It does no damage, and never pushes tamed animals. Damage without an attacker, such as falling or fire, doesn't start it.
+
 ### <Color color="#B98CFF">Last Stand</Color>
 
 ![Last Stand](icons/last_stand_on.png) When a hit leaves you under 25% health, you take **40% less damage for 10 seconds**. It can start again after 120 seconds.
@@ -149,9 +171,17 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 
 | Level | Perk |
 |---|---|
+| 5 | <Color color="#B98CFF">Quick Climb</Color> |
 | 15 | <Color color="#B98CFF">Light Sprint</Color> |
 | 30 | <Color color="#B98CFF">Swift Stride</Color> |
+| 40 | <Color color="#B98CFF">Quick Recovery</Color> |
 | 50 | <Color color="#B98CFF">Unhindered</Color> |
+
+You can switch <Color color="#B98CFF">Swift Stride</Color> on or off in [Gear Settings](armor.md#gear-settings). The others are always active.
+
+### <Color color="#B98CFF">Quick Climb</Color>
+
+![Quick Climb](icons/quick_climb.png) You climb ladders, vines and similar blocks **50% faster**: 3.5 blocks per second instead of 2.4. Going down stays the same.
 
 ### <Color color="#B98CFF">Light Sprint</Color>
 
@@ -160,6 +190,10 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 ### <Color color="#B98CFF">Swift Stride</Color>
 
 ![Swift Stride](icons/leggings_speed.png) You move **10% faster**.
+
+### <Color color="#B98CFF">Quick Recovery</Color>
+
+![Quick Recovery](icons/quick_recovery.png) **Slowness and Weakness last half as long.** Effects of 2 seconds or less stay as they are.
 
 ### <Color color="#B98CFF">Unhindered</Color>
 
@@ -177,7 +211,7 @@ Changing chestplates or leaving the world doesn't shorten the wait. The void ign
 | 45 | <Color color="#B98CFF">Soft Landing</Color>: -25%, <Color color="#B98CFF">Lightfoot</Color>: +45%, <Color color="#B98CFF">Steady Footing</Color>: -30% |
 | 50 | <Color color="#B98CFF">Windrunner</Color> |
 
-You can switch each perk on or off in [Gear Settings](armor.md#gear-settings).
+You can switch <Color color="#B98CFF">Lightfoot</Color>, <Color color="#B98CFF">Air Step</Color> and <Color color="#B98CFF">Windrunner</Color> on or off in [Gear Settings](armor.md#gear-settings). The others are always active.
 
 ### <Color color="#B98CFF">Soft Landing</Color>
 
@@ -293,6 +327,7 @@ At 2 uses left a piece stops losing durability and gives **no protection** until
 You can add these cards to armor:
 
 * ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
+* ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: any helmet
 * ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: any boots
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: any armor piece
 

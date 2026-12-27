@@ -47,7 +47,7 @@ Empty bowls and bottles go to your inventory, or drop on the ground if it is ful
 * **Food slots:** the food you eat next has a yellow border. An orange padlock = locked by you, a purple one = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
 * **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
 * **Side panel:** click a mode to choose it.
-* **Auto-eat (Picnic Basket only):** the switch turns it on (green) or off. Click a shank to choose at how many shanks it starts.
+* **Auto-eat (Picnic Basket only):** the switch turns it on (green line) or off (red circle). Click a shank to choose at how many shanks it starts.
 
 ## Modes
 
@@ -88,6 +88,7 @@ Without the Curios mod it also works from anywhere in your inventory.
 
 Left of the hotbar you see the next food and how much of it is left. The number turns red at 0.
 A green dot means automatic eating is on. With a [Quiver](quiver.md) as well, the food is shown above the arrows.
+For a basket in your [Tool Belt](tool_belt.md) you can hide it: click the sliders button in the open belt.
 
 </Column>
 

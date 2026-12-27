@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PHP",
+    "SPS"
+  ],
+  "key": {
+    "S": "minecraft:slime_ball",
+    "P": "minecraft:paper",
+    "H": "minecraft:iron_helmet"
+  },
+  "result": {
+    "id": "toolleveling:crash_guard_card",
+    "count": 1
+  }
+}

@@ -20,6 +20,7 @@ import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
+import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -174,7 +175,7 @@ public class ClientEvents {
         if (stack.getItem() instanceof PotionFlaskItem) {
             PotionFlaskItem.addTooltip(stack, event.getToolTip()::add);
         }
-        // The Sniper, Soulbound, Auto Smelt and Void Filter cards say where they're found. On items, the upgrade cards are icons: see StatsTooltip.
+        // The Sniper, Soulbound, Auto Smelt, Void Filter and Advanced Crash Guard cards say where they're found. On items, the upgrade cards are icons: see StatsTooltip.
         if (stack.is(ModItems.SNIPER_CARD.get())) {
             event.getToolTip().add(Sniper.cardHint());
         }
@@ -186,6 +187,9 @@ public class ClientEvents {
         }
         if (stack.is(ModItems.VOID_FILTER_CARD.get())) {
             event.getToolTip().add(VoidFilter.cardHint());
+        }
+        if (stack.is(ModItems.ADVANCED_CRASH_GUARD_CARD.get())) {
+            event.getToolTip().add(CrashGuard.cardHint());
         }
         // Silk Touch / Fortune switch: show the one that is switched out.
         if (EnchantSwitch.hasSpare(stack)) {
