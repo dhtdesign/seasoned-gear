@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /toolleveling config reset <name>          back to the default
  *
  * Changes are saved to the world's config file and sent to every connected player.
+ * /seasonedgear does the same as /toolleveling.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ConfigCommands {
@@ -50,18 +51,20 @@ public class ConfigCommands {
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("toolleveling")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("config")
-                        .then(Commands.literal("list").executes(ConfigCommands::list))
-                        .then(Commands.literal("get")
-                                .then(nameArgument().executes(ConfigCommands::get)))
-                        .then(Commands.literal("set")
-                                .then(nameArgument()
-                                        .then(Commands.argument("value", StringArgumentType.greedyString())
-                                                .executes(ConfigCommands::set))))
-                        .then(Commands.literal("reset")
-                                .then(nameArgument().executes(ConfigCommands::reset)))));
+        for (String command : ModCommands.NAMES) {
+            event.getDispatcher().register(Commands.literal(command)
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .then(Commands.literal("config")
+                            .then(Commands.literal("list").executes(ConfigCommands::list))
+                            .then(Commands.literal("get")
+                                    .then(nameArgument().executes(ConfigCommands::get)))
+                            .then(Commands.literal("set")
+                                    .then(nameArgument()
+                                            .then(Commands.argument("value", StringArgumentType.greedyString())
+                                                    .executes(ConfigCommands::set))))
+                            .then(Commands.literal("reset")
+                                    .then(nameArgument().executes(ConfigCommands::reset)))));
+        }
     }
 
     /** The <name> argument, with tab-completion of all value names. */
@@ -74,7 +77,7 @@ public class ConfigCommands {
         String name = StringArgumentType.getString(context, "name");
         ModConfigSpec.ConfigValue<?> value = values().get(name);
         if (value == null) {
-            context.getSource().sendFailure(Component.literal("No config value called '" + name + "'. Try /toolleveling config list"));
+            context.getSource().sendFailure(Component.literal("No config value called '" + name + "'. Try /seasonedgear config list"));
         } else if (!ToolConfig.isLoaded()) {
             context.getSource().sendFailure(Component.literal("The config isn't loaded yet."));
             return null;
@@ -116,7 +119,7 @@ public class ConfigCommands {
         Object parsed = parse(value.getDefault(), text);
         if (parsed == null || !value.getSpec().test(parsed)) {
             context.getSource().sendFailure(Component.literal("'" + text + "' isn't a valid value for " + name
-                    + ". Use /toolleveling config get " + name + " to see what it expects."));
+                    + ". Use /seasonedgear config get " + name + " to see what it expects."));
             return 0;
         }
         apply(value, parsed);

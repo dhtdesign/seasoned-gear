@@ -204,6 +204,7 @@ abstract class BuildDate implements ValueSource<String, org.gradle.api.provider.
     }
 }
 def buildDate = providers.of(BuildDate) {}.get()
+
 tasks.named('jar') {
-    archiveFileName = "${mod_id}-neoforge-${minecraft_version}-${buildDate}-v${mod_version}.jar"
+    archiveFileName = "seasonedgear-neoforge-${minecraft_version}-${mod_version}.jar"
 }

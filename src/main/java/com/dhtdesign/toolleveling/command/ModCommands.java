@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -18,22 +19,29 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *
  *   /toolleveling xp add <amount>    adds XP like mining would (level-up messages, perks, stops at the tier's top level)
  *   /toolleveling level set <level>  jumps straight to a level (kept inside the tool's tier) with the matching perks
+ *
+ * /seasonedgear does the same as /toolleveling.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ModCommands {
 
+    /** Every command works under both names. /toolleveling is the older one. */
+    static final List<String> NAMES = List.of("seasonedgear", "toolleveling");
+
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("toolleveling")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("xp")
-                        .then(Commands.literal("add")
-                                .then(Commands.argument("amount", IntegerArgumentType.integer(1))
-                                        .executes(ModCommands::addXp))))
-                .then(Commands.literal("level")
-                        .then(Commands.literal("set")
-                                .then(Commands.argument("level", IntegerArgumentType.integer(0))
-                                        .executes(ModCommands::setLevel)))));
+        for (String command : NAMES) {
+            event.getDispatcher().register(Commands.literal(command)
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .then(Commands.literal("xp")
+                            .then(Commands.literal("add")
+                                    .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                            .executes(ModCommands::addXp))))
+                    .then(Commands.literal("level")
+                            .then(Commands.literal("set")
+                                    .then(Commands.argument("level", IntegerArgumentType.integer(0))
+                                            .executes(ModCommands::setLevel)))));
+        }
     }
 
     private static int addXp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
