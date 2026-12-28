@@ -14,6 +14,7 @@ navigation:
   <ItemImage id="minecraft:shield" scale="2" />
   <ItemImage id="minecraft:bow" scale="2" />
   <ItemImage id="toolleveling:quiver" scale="2" />
+  <ItemImage id="toolleveling:training_dummy" scale="2" />
 </Row>
 
 Everything you fight with, on one tab. Weapons, armor and shields level up from fighting, not from mining.
@@ -35,6 +36,18 @@ Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
   At the top of a tier you can [upgrade](index.md) them to the next material.
 * **Shields, bows, crossbows and tridents** have no tiers. They level from 0 to 50.
 
+## Random critical hits
+
+Every hit with a leveling sword, axe, spear or trident has a **3% chance to be a critical hit without jumping**, at any level:
+
+* It does 50% more damage, like a normal critical hit. Damage from enchantments isn't raised.
+* Your attack bar must be full, so clicking fast doesn't help.
+* A sword still sweeps with it.
+* Spears roll for every mob they hit, with stabs and charges.
+* Thrown tridents can't do it, and it never works on the Ender Dragon.
+
+Jumping still gives you a critical hit every time, except with a spear.
+
 ## Sharing XP orbs
 
 Some of the XP orbs a mob drops go into the gear you killed it with, and you get the rest:
@@ -49,6 +62,10 @@ Some of the XP orbs a mob drops go into the gear you killed it with, and you get
 ## Quiver
 
 The [Quiver](quiver.md) holds your arrows and firework rockets, and bows and crossbows shoot straight from it. It doesn't level up.
+
+## Training Dummy
+
+Hit a [Training Dummy](training_dummy.md) to see your damage, critical hits and DPS. You choose its armor, health and mob type.
 
 ## Upgrade cards for combat gear
 

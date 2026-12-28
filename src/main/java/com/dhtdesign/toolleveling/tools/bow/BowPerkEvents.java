@@ -5,6 +5,7 @@ import com.dhtdesign.toolleveling.network.bow.HunterMarkPayload;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,7 +105,7 @@ public class BowPerkEvents {
     /** Extra share of the arrow's own damage for this hit, 0.30 = +30%. Used by BowEvents.onArrowHit. */
     static double longshotBonus(Entity direct, LivingEntity target) {
         Vec3 from = SHOT_FROM.get(direct);
-        if (from == null || !(direct instanceof AbstractArrow arrow) || !arrow.isCritArrow()) return 0;
+        if (from == null || !(direct instanceof AbstractArrow arrow) || !arrow.isCritArrow() || TrainingDummy.ignoresPerks(target)) return 0;
         ItemStack weapon = arrow.getWeaponItem();
         double most = weapon == null ? 0 : BowPerk.LONGSHOT.valueFor(weapon);
         if (most <= 0) return 0;
@@ -118,7 +120,9 @@ public class BowPerkEvents {
     /** A bounce does its own fixed damage, before armor. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onBounceHits(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof RicochetArrow bounce) event.setAmount(bounce.damage());
+        if (!(event.getSource().getDirectEntity() instanceof RicochetArrow bounce)) return;
+        event.setAmount(bounce.damage());
+        TrainingDummy.perkHit(event.getEntity());
     }
 
     /** An arrow did damage. */
@@ -131,13 +135,13 @@ public class BowPerkEvents {
         if (arrow instanceof RicochetArrow bounce) {
             ItemStack bow = BowEvents.bowOf(player, bounce);
             if (bow.isEmpty()) return;
-            payForBounce(player, bow);
+            if (!TrainingDummy.keepsDurability(target)) payForBounce(player, bow);
             bounceOn(level, player, bow, bounce, target, bounce.shotWith(), bounce.bounce() + 1, bounce.baseHit(), bounce.alreadyHit());
             return;
         }
 
         ItemStack weapon = arrow.getWeaponItem();
-        if (weapon == null || !arrow.isCritArrow() || !SwordPerkEvents.isHostile(target)) return;
+        if (weapon == null || !arrow.isCritArrow() || !SwordPerkEvents.isHostile(target) || TrainingDummy.ignoresPerks(target)) return;
 
         double seconds = BowPerk.HUNTERS_MARK.valueFor(weapon);
         if (seconds > 0 && target.isAlive()) {
@@ -193,7 +197,7 @@ public class BowPerkEvents {
     }
 
     private static boolean isBounceTarget(ServerPlayer player, AbstractArrow arrow, LivingEntity mob) {
-        return SwordPerkEvents.isHostile(mob) && !(mob instanceof Player) && mob.canBeHitByProjectile() && !mob.isInvulnerable()
+        return SwordPerkEvents.isHostile(mob) && !TrainingDummy.ignoresPerks(mob) && !(mob instanceof Player) && mob.canBeHitByProjectile() && !mob.isInvulnerable()
                 && !player.isAlliedTo(mob) && !(mob instanceof OwnableEntity pet && pet.getOwnerReference() != null)
                 && !(mob instanceof NeutralMob neutral && !neutral.isAngry()) // don't start a fight with calm zombified piglins
                 && mob.getType() != EntityTypes.ENDERMAN // arrows never hit them, they teleport away
@@ -229,17 +233,29 @@ public class BowPerkEvents {
     /** Who has a faster next shot, with which bow and until when. The player's own game only knows that it's active (ModAttachments.QUICK_NOCK_READY). */
     private static final Map<UUID, Nock> NOCKS = new HashMap<>();
 
-    private record Nock(ItemStack bow, long endTime) {
+    private record Nock(ItemStack bow, long endTime, boolean fromDummy) {
     }
 
     /** Also for kills by a bounce. The bow must still be in a hand. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onKill(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !SwordPerkEvents.isHostile(event.getEntity())) return;
-        ItemStack bow = BowEvents.bowOf(player, event.getSource().getDirectEntity());
+        onDefeat(event.getSource(), event.getEntity());
+    }
+
+    /** Something died, or a Training Dummy went down (that one has no death event). */
+    public static void onDefeat(DamageSource source, LivingEntity defeated) {
+        if (!(source.getEntity() instanceof ServerPlayer player) || !SwordPerkEvents.isHostile(defeated)) return;
+        ItemStack bow = BowEvents.bowOf(player, source.getDirectEntity());
         if (!BowPerk.QUICK_NOCK.isOn(bow) || !isInHand(player, bow)) return;
-        NOCKS.put(player.getUUID(), new Nock(bow, player.level().getGameTime() + Math.round(ToolConfig.QUICK_NOCK_SECONDS.get() * 20)));
+        NOCKS.put(player.getUUID(), new Nock(bow, player.level().getGameTime() + Math.round(ToolConfig.QUICK_NOCK_SECONDS.get() * 20),
+                defeated instanceof TrainingDummy));
         player.setData(ModAttachments.QUICK_NOCK_READY, true);
+    }
+
+    /** The player hits something that is not a Training Dummy: a faster draw from a dummy ends. */
+    public static void endDummyBonus(ServerPlayer player) {
+        Nock nock = NOCKS.get(player.getUUID());
+        if (nock != null && nock.fromDummy()) stopQuickNock(player);
     }
 
     private static boolean isInHand(Player player, ItemStack bow) {

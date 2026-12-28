@@ -78,6 +78,8 @@ public class GearsmithTrades {
                 // 5 XP: two of these bring the villager to Apprentice, because nobody needs a stack of Tool Belts.
                 sell(offers, cost(Items.COPPER_INGOT, copper), Optional.empty(), new ItemStack(STARTER_ITEMS.get(random.nextInt(STARTER_ITEMS.size())).get()), 2, 5);
                 sellRawMetal(offers, random);
+                // Every Gearsmith has this one.
+                sell(offers, cost(Items.EMERALD, ToolConfig.GEARSMITH_DUMMY_PRICE.get()), Optional.empty(), new ItemStack(ModItems.TRAINING_DUMMY.get()), 4, 2);
             }
             case 2 -> { // Apprentice
                 sell(offers, cost(Items.COPPER_INGOT, ToolConfig.GEARSMITH_TEMPLATE_COPPER.get()), Optional.empty(), new ItemStack(ModItems.UPGRADE_TEMPLATE.get()), 6, 10);

@@ -26,6 +26,7 @@ Trading raises its level, like with every villager.
 |---|---|---|
 | Novice | 16 to 30 copper ingots | Crude Repair Kit (empty), Tool Belt, Utility Toolkit, Quiver or Lunch Bag |
 | Novice | 4 emeralds, or 3 to 7 emeralds | 8 to 16 raw copper, or 6 to 12 raw iron |
+| Novice | 4 emeralds | [Training Dummy](training_dummy.md) |
 | Apprentice | 16 copper ingots | Upgrade Smithing Template |
 | Apprentice | 4 amethyst shards, 8 to 28 emeralds, or 35 to 64 emeralds | 1 emerald, a rabbit's foot, or a phantom membrane |
 | Journeyman | 20 emeralds and 10 slime balls | <Color color="#FFAA00">Torch Card</Color> or <Color color="#FFAA00">Step Assist Card</Color> |
@@ -34,7 +35,7 @@ Trading raises its level, like with every villager.
 | Master | 25 emeralds and a compass | A treasure map |
 | Master | 1 echo shard | [Blank Mastery Tome](mastery_tome.md) |
 
-Where the table says "or", each Gearsmith has one of these trades, picked at random with its price. Don't like what the Novice sells? Break the Card Station before your first trade and place it again.
+Where the table says "or", each Gearsmith has one of these trades, picked at random with its price. Every Gearsmith sells the other ones. Don't like what the Novice sells? Break the Card Station before your first trade and place it again.
 
 ## The treasure map
 

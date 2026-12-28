@@ -62,12 +62,11 @@ The Repair Kit in the recipe passes on its stored durability, its name and its S
 
 ### Repair settings
 
-**Right-click** the kit in the open [Tool Belt](tool_belt.md), or **sneak + right-click** with it in your hand.
+**Right-click** the kit in the open [Tool Belt](tool_belt.md), or **sneak + right-click** with it in your hand. Then click **Settings** at the top.
 
-* **Auto** switches all automatic repairs on or off.
-* **The list** has three kinds of equipment: armor, held items and Tool Belt. The top one is repaired first. Use the arrows to change the order.
+* **Automatic repairs** at the bottom switches all of them on or off. **Counter** does the same for the number next to the hotbar.
+* **Repairs** has three kinds of equipment: armor, held items and Tool Belt. Click one to switch its repairs on (green) or off (red). The top one is repaired first. Use the arrows to change the order.
 * **The percentage** is the threshold: equipment is repaired at that durability or less. Click for the next value, **Shift** + click to go back, or scroll for steps of 5%.
-* **The switch** turns repairs for that kind on or off.
 
 Broken equipment always goes first, in the same order.
 
@@ -109,14 +108,16 @@ automatic repairs use only 200. Repairs by hand can use everything.
 
 <Row gap="0">
 
-![The Charging tab](images/advanced_repair_kit_charging.png)
+![The Charging page](images/advanced_repair_kit_charging.png)
 
 <Column gap="0">
 
 ### Charging in its window
 
-On the **Charging** tab, put any mix of materials in the 9 slots and press **Charge**. It uses the most valuable items first, and only
+The window opens on the **Charging** page. Put any mix of materials in the 9 slots and press **Charge**. It uses the most valuable items first, and only
 whole items that fit. What is left goes back to you when you close the window.
+
+Point at an item to see how much durability one gives, and the whole stack.
 
 The green number is what **Charge** will add. Here that is 64 iron ingots (960), 64 copper ingots (320), 32 diamonds (6,400) and
 1 netherite ingot (1,000): together 8,680.
@@ -127,7 +128,7 @@ The green number is what **Charge** will add. Here that is 64 iron ingots (960),
 
 <Row gap="0">
 
-![The Charging tab with an almost full kit](images/advanced_repair_kit_charging_full.png)
+![The Charging page with an almost full kit](images/advanced_repair_kit_charging_full.png)
 
 <Column gap="0">
 

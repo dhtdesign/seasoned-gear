@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.tools.bow;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.shield.Deflection;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
@@ -211,9 +212,10 @@ public class BowEvents {
         double longshot = BowPerkEvents.longshotBonus(direct, event.getEntity());
         if (multiplier <= 1.0 && longshot <= 0) return;
         double enchantDamage = enchantDamage(direct, event);
-        double total = ToolProgression.arrowDamageMultiplier(multiplier, enchantDamage)
-                + longshot * multiplier * ToolProgression.ARROW_BASE_DAMAGE / (ToolProgression.ARROW_BASE_DAMAGE + Math.max(0, enchantDamage));
+        double normal = ToolProgression.arrowDamageMultiplier(multiplier, enchantDamage);
+        double total = normal + longshot * multiplier * ToolProgression.ARROW_BASE_DAMAGE / (ToolProgression.ARROW_BASE_DAMAGE + Math.max(0, enchantDamage));
         event.setNewDamage((float) (event.getNewDamage() * total));
+        TrainingDummy.perk(event.getEntity(), total / normal);
     }
 
     /** What Power (and any modded damage enchantment) added to this arrow's own 2 damage, asked the same way the arrow does. */

@@ -39,5 +39,26 @@ public class ClientConfig {
                     "Only works while you carry a Tool Belt. Without one the count always shows.")
             .define("toolBeltShowArrows", true);
 
+    public static final ModConfigSpec.BooleanValue DUMMY_NUMBERS = BUILDER
+            .comment("Show the damage of your hits above a Training Dummy.",
+                    "This and the next four settings are also in the dummy's window, on the Settings tab.")
+            .define("trainingDummyNumbers", true);
+
+    public static final ModConfigSpec.BooleanValue DUMMY_NORMAL_NUMBERS = BUILDER
+            .comment("White numbers: normal hits, and damage from fire and poison.")
+            .define("trainingDummyNormalNumbers", true);
+
+    public static final ModConfigSpec.BooleanValue DUMMY_CRITICAL_NUMBERS = BUILDER
+            .comment("Gold numbers: critical hits.")
+            .define("trainingDummyCriticalNumbers", true);
+
+    public static final ModConfigSpec.BooleanValue DUMMY_PERK_NUMBERS = BUILDER
+            .comment("Purple numbers: the damage that special perks added.")
+            .define("trainingDummyPerkNumbers", true);
+
+    public static final ModConfigSpec.BooleanValue DUMMY_DPS = BUILDER
+            .comment("Show your damage per second above a Training Dummy.")
+            .define("trainingDummyDps", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

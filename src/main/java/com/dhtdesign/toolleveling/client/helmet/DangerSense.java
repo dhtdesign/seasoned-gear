@@ -5,6 +5,7 @@ import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.bow.HunterMarkOutline;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -48,7 +49,7 @@ public class DangerSense {
             checkedTick = ClientEvents.ticks();
             active = ToolConfig.isLoaded() && player.isShiftKeyDown() && Helmet.dangerSenseActive(player);
         }
-        if (!active || state.appearsGlowing() || HunterMarkOutline.isMarked(entity)) return; // those keep their own color
+        if (!active || entity instanceof TrainingDummy || state.appearsGlowing() || HunterMarkOutline.isMarked(entity)) return; // those keep their own color
         double radius = ToolConfig.DANGER_SENSE_RADIUS.get();
         if (entity instanceof LivingEntity mob && mob.isAlive() && SwordPerkEvents.isHostile(mob) && mob.distanceToSqr(player) <= radius * radius) {
             state.outlineColor = COLOR;

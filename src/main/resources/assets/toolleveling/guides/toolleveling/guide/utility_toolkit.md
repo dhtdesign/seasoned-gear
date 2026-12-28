@@ -31,7 +31,7 @@ It has no levels and no durability.
 
 <Column gap="0">
 
-Click a workstation to select it. The green one is what right-click opens. Dark ones with a padlock are still locked: point at one to see how to unlock it.
+Click a workstation to select it and close the menu. The one with the yellow edge is what right-click opens. Dark ones with a padlock are still locked: point at one to see how to unlock it.
 
 The Toolkit remembers your choice, and its name shows it, like *Utility Toolkit (Loom)*.
 

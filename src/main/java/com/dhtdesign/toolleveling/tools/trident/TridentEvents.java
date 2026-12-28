@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.tools.trident;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -129,16 +130,20 @@ public class TridentEvents {
         ItemStack trident = tridentOf(source);
         if (trident.isEmpty() || !(event.getEntity().level() instanceof ServerLevel level)) return;
 
-        double multiplier;
+        double multiplier; // from levels and perks
+        double perkMultiplier; // the perks only
+        boolean noPerks = TrainingDummy.ignoresPerks(event.getEntity());
         float base = TridentItem.BASE_DAMAGE;
         float enchantShare = 1;
         if (source.getDirectEntity() instanceof ThrownTrident thrown) {
             ThrownTridentPerks perks = thrown.getExistingDataOrNull(ModAttachments.THROWN_TRIDENT);
             if (perks == null) return; // not thrown by a player
-            multiplier = levelDamage(trident) * (1.0 + perks.damageBonus());
+            perkMultiplier = noPerks ? 1 : 1.0 + perks.damageBonus();
+            multiplier = levelDamage(trident) * perkMultiplier;
         } else {
             Player player = (Player) source.getDirectEntity();
-            multiplier = 1.0 + weatherAndWaterBonus(player, trident);
+            perkMultiplier = noPerks ? 1 : 1.0 + weatherAndWaterBonus(player, trident);
+            multiplier = perkMultiplier;
             if (player.isAutoSpinAttack()) multiplier *= levelDamage(trident);
             else base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
             // Minecraft gives a hit before the cooldown is over only a part of the enchantment damage.
@@ -148,7 +153,9 @@ public class TridentEvents {
 
         float enchantDamage = enchantShare * (EnchantmentHelper.modifyDamage(level, trident, event.getEntity(), source, base) - base);
         float own = Math.max(0, event.getAmount() - enchantDamage);
+        double withoutPerks = event.getAmount() + own * (multiplier / perkMultiplier - 1.0);
         event.setAmount((float) (event.getAmount() + own * (multiplier - 1.0)));
+        TrainingDummy.perk(event.getEntity(), event.getAmount() / withoutPerks);
     }
 
     /** Storm Channel and Aqua Affinity for this player right now, added up. 0.65 = +65%. */

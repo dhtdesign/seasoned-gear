@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "HAH"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "H": "minecraft:hay_block",
+    "A": "minecraft:armor_stand"
+  },
+  "result": {
+    "id": "toolleveling:training_dummy",
+    "count": 1
+  }
+}

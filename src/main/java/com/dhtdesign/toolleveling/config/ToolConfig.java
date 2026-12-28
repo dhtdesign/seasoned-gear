@@ -579,6 +579,17 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Random critical hits ----------------
+
+    static { BUILDER.comment("Random critical hits: melee hits with leveling swords, axes, spears and tridents can be critical without jumping.").push("randomCriticals"); }
+
+    public static final ModConfigSpec.DoubleValue RANDOM_CRITICAL_CHANCE = BUILDER
+            .comment("Chance per hit. 0.03 = 3%, 0 = off. The attack bar must be full. A critical hit does 50% more damage, without the part from enchantments.",
+                    "Critical hits from jumping always work as normal.")
+            .defineInRange("randomCriticalChance", 0.03, 0.0, 1.0);
+
+    static { BUILDER.pop(); }
+
     // ---------------- Sword perks ----------------
 
     static { BUILDER.comment("The four unlockable perks of swords. Each one can be switched off per sword with V. (XP, damage, swing speed and Lifesteal: see sword.)").push("swordPerks"); }
@@ -1850,6 +1861,31 @@ public class ToolConfig {
     public static final ModConfigSpec.IntValue GEARSMITH_MAP_PRICE = BUILDER
             .comment("Price of the map to a Bastion Remnant or an Ancient City, on top of a compass (Master).")
             .defineInRange("gearsmithMapPrice", 25, 0, 64);
+
+    public static final ModConfigSpec.IntValue GEARSMITH_DUMMY_PRICE = BUILDER
+            .comment("Price of a Training Dummy. Every Novice sells it.")
+            .defineInRange("gearsmithDummyPrice", 4, 0, 64);
+
+    static { BUILDER.pop(); }
+
+    // ---------------- Training Dummy ----------------
+
+    static { BUILDER.comment("The Training Dummy: a target that shows how much damage you do. Its own settings are in its window (right-click it).").push("trainingDummy"); }
+
+    public static final ModConfigSpec.DoubleValue TRAINING_DUMMY_DOWN_SECONDS = BUILDER
+            .comment("How long a defeated dummy (Simulated Health) lies on the ground, in seconds.")
+            .defineInRange("trainingDummyDownSeconds", 3.0, 0.5, 60.0);
+
+    public static final ModConfigSpec.DoubleValue TRAINING_DUMMY_SESSION_SECONDS = BUILDER
+            .comment("Your statistics start over with the first hit after this many seconds without one.")
+            .defineInRange("trainingDummySessionSeconds", 5.0, 1.0, 600.0);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> TRAINING_DUMMY_MOB_BLACKLIST = BUILDER
+            .comment("Mobs you can't choose for a dummy. A mob ID leaves out one mob, a mod ID every mob of that mod.",
+                    "Example: [\"minecraft:giant\", \"somemod\"]. A dummy that already is such a mob becomes a normal dummy with the same armor and health.",
+                    "The Giant is not used by Minecraft itself, and a Creaking can't be hurt. With \"minecraft:player\" nobody can choose a player.")
+            .defineListAllowEmpty("trainingDummyMobBlacklist", List.of("minecraft:giant", "minecraft:creaking"), () -> "minecraft:giant",
+                    o -> o instanceof String text && !text.isBlank());
 
     static { BUILDER.pop(); }
 

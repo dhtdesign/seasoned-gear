@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
+import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
 import com.mojang.serialization.Codec;
 import java.util.UUID;
@@ -568,4 +569,10 @@ public class ModComponents {
             COMPONENTS.registerComponentType("spare_enchant", builder -> builder
                     .persistent(ItemEnchantments.CODEC)
                     .networkSynchronized(ItemEnchantments.STREAM_CODEC));
+
+    /** Training Dummies you picked up: the settings they had. Missing = the normal settings. */
+    public static final Supplier<DataComponentType<DummySettings>> TRAINING_DUMMY =
+            COMPONENTS.registerComponentType("training_dummy", builder -> builder
+                    .persistent(DummySettings.CODEC)
+                    .networkSynchronized(DummySettings.STREAM_CODEC));
 }

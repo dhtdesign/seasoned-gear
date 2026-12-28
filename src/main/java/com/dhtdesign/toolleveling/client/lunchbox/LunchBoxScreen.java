@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
 import com.dhtdesign.toolleveling.client.IronSwitch;
+import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.FoodRules;
@@ -68,8 +69,9 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int PANEL_INNER = PANEL_WIDTH - 2 * PANEL_LEFT;
     private static final int MODES_Y = 17;
     private static final int MODE_HEIGHT = 17;
+    private static final int MODES_HEIGHT = LunchBoxData.Mode.values().length * MODE_HEIGHT;
     /** Without automatic eating the panel ends under the modes. */
-    private static final int PANEL_HEIGHT_SMALL = MODES_Y + LunchBoxData.Mode.values().length * MODE_HEIGHT + 7;
+    private static final int PANEL_HEIGHT_SMALL = MODES_Y + MODES_HEIGHT + 7;
     private static final int AUTO_Y = 111;
     private static final int SHANKS_Y = 126;
     private static final int SHANKS_HEIGHT = 18;
@@ -92,16 +94,12 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;
-    private static final int GREEN = 0xFF1E9E3A;
     private static final int LIGHT_EDGE = 0xFF373737;
     private static final int LIGHT_ON = 0xFF3CD65A;
     private static final int LIGHT_ON_SHINE = 0xFFC4FFCF;
     private static final int LIGHT_OFF = 0xFF7A7A7A;
     private static final int LIGHT_OFF_SHINE = 0xFFA0A0A0;
     private static final int INSET_COLOR = 0xFF8B8B8B;
-    private static final int MODE_COLOR = 0xFFA5A5A5;
-    private static final int MODE_HOVERED_COLOR = 0xFFBEBEBE;
-    private static final int MODE_CHOSEN_COLOR = 0xFFDCDCDC;
     private static final int NEXT_COLOR = 0xFFFFD83D;
     private static final int LOCKED_COLOR = 0xFFFFB52E;
     private static final int PROTECTED_COLOR = 0xFFD08BFF;
@@ -262,7 +260,10 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         drawWindow(graphics, leftPos, WINDOW_WIDTH, WINDOW_HEIGHT);
-        if (panelOpen()) drawWindow(graphics, leftPos + PANEL_X, PANEL_WIDTH, panelHeight());
+        if (panelOpen()) {
+            drawWindow(graphics, leftPos + PANEL_X, PANEL_WIDTH, panelHeight());
+            drawModeGroove(graphics, leftPos + PANEL_X + PANEL_LEFT, topPos + MODES_Y);
+        }
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1,
@@ -286,6 +287,12 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                 main, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
         graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x + main, y, WINDOW_WIDTH - EDGE_RIGHT, textureY,
                 EDGE_RIGHT, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
+    }
+
+    /** The dark groove behind the five modes. The chosen mode is a light steel handle on it (ModeButton). */
+    private static void drawModeGroove(GuiGraphicsExtractor graphics, int x, int y) {
+        Steel.rect(graphics, x, y, PANEL_INNER, MODES_HEIGHT + 1, Steel.OUTLINE);
+        Steel.rect(graphics, x + 1, y + 1, PANEL_INNER - 2, MODES_HEIGHT - 1, Steel.SLOT);
     }
 
     /** A sunken field with the same edges as an item slot. */
@@ -455,11 +462,20 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            boolean chosen = data().mode() == mode;
-            drawInset(graphics, getX(), getY(), getWidth(), getHeight(),
-                    chosen ? MODE_CHOSEN_COLOR : isHoveredOrFocused() ? MODE_HOVERED_COLOR : MODE_COLOR);
+            int chosenMode = data().mode().ordinal();
+            boolean chosen = chosenMode == mode.ordinal();
+            if (chosen) {
+                // The handle sticks out by one pixel on every side.
+                Steel.knob(graphics, getX() - 1, getY() - 1, getWidth() + 2, getHeight() + 2, true, isHoveredOrFocused());
+            } else {
+                if (isHoveredOrFocused()) Steel.rect(graphics, getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 1, Steel.RIDGE);
+                // A line above it, but not at the top of the list or right under the handle.
+                if (mode.ordinal() > 0 && mode.ordinal() != chosenMode + 1) {
+                    Steel.rect(graphics, getX() + 1, getY(), getWidth() - 2, 1, Steel.SLOT_LOW);
+                }
+            }
             drawModeIcon(graphics, mode, getX() + 3, getY() + 3);
-            graphics.text(font, mode.label(), getX() + 19, getY() + 5, chosen ? GREEN : TEXT_COLOR, false);
+            graphics.text(font, mode.label(), getX() + 19, getY() + 5, chosen ? Steel.INK : Steel.PALE, !chosen);
         }
 
         @Override

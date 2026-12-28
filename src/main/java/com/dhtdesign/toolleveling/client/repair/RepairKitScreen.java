@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.client.repair;
 
 import com.dhtdesign.toolleveling.client.IronSwitch;
+import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.repair.RepairKitPayload;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -8,8 +9,10 @@ import com.dhtdesign.toolleveling.registry.ModMenus;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.repair.RepairKitMenu;
 import com.dhtdesign.toolleveling.repair.RepairKitSettings;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
@@ -22,6 +25,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -35,69 +39,59 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * The window of the Advanced Repair Kit, opened with a right-click on it in the Tool Belt, or with sneak + right-click.
- * At the top what is stored in the kit, and under it one of two tabs:
- * - Repair Settings: the three categories in the order they are repaired, the mode, the reserve, the messages and the counter.
- * - Charging: 9 slots for materials, the Charge button and the inventory.
+ * It looks like Tool Settings. At the top the kit, what is stored in it and a slider with two pages:
+ * - Charging: the inventory, 9 slots for materials and the Charge button. Shown when the window opens.
+ *   Pointing at an item tells how much durability it gives.
+ * - Settings: a box for each of the three categories, in the order they are repaired, and blue boxes for the mode, the reserve and the messages.
+ *   Click a category to switch it on or off, its percentage to change the threshold, and its arrows to change the order.
  * The controls only ask the server to change something. They follow when the server sends the kit back.
  */
 public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
-    private static final int WINDOW_WIDTH = 176;
-    private static final int WINDOW_HEIGHT = RepairKitMenu.INVENTORY_Y + 82;
+    private static final int WINDOW_WIDTH = 264;
+    private static final int WINDOW_HEIGHT = 186;
     private static final int LEFT = 8;
-    private static final int INNER = WINDOW_WIDTH - 2 * LEFT;
-    private static final int RIGHT = LEFT + INNER;
+    private static final int RIGHT = WINDOW_WIDTH - LEFT;
 
-    private static final int AUTO_WIDTH = 48;
-    private static final int STORED_Y = 19;
-    private static final int STORED_HEIGHT = 25;
-    private static final int TABS_Y = 47;
-    private static final int TAB_HEIGHT = 15;
-    private static final int SETTINGS_TAB_WIDTH = 92;
-    private static final int CHARGING_TAB_WIDTH = INNER - SETTINGS_TAB_WIDTH - 2;
+    // The top
+    private static final int ITEM_BOX = 60;
+    private static final int HEADER_X = 76;
+    private static final int HEADER_WIDTH = RIGHT - HEADER_X;
+    private static final int STORED_Y = 21;
+    private static final int BAR_Y = 33;
+    private static final int TABS_Y = 45;
+    private static final int TAB_HEIGHT = 16;
+    private static final int HEADINGS_Y = 74;
 
-    // Repair Settings
-    private static final int ROWS_Y = 65;
-    private static final int ROW_HEIGHT = 19;
-    private static final int ARROWS_X = RIGHT - 12;
-    private static final int SWITCH_X = ARROWS_X - IronSwitch.WIDTH - 3;
-    private static final int THRESHOLD_X = SWITCH_X - 33;
-    private static final int MODE_Y = 126;
-    private static final int RESERVE_Y = 143;
-    private static final int MESSAGES_Y = 160;
-    private static final int COUNTER_Y = 178;
-    private static final int CHOICE_X = 60;
-    private static final int CHOICE_HEIGHT = 15;
-    private static final int INFO_Y = 192;
+    // Settings
+    private static final int ROWS_Y = 84;
+    private static final int ROW_SPACING = 26;
+    private static final int ROW_HEIGHT = 25;
+    private static final int CATEGORY_WIDTH = 136;
+    private static final int THRESHOLD_X = LEFT + 92;
+    private static final int THRESHOLD_WIDTH = 27;
+    private static final int ARROWS_X = LEFT + CATEGORY_WIDTH - 15;
+    private static final int OPTIONS_X = 150;
+    private static final int OPTIONS_WIDTH = RIGHT - OPTIONS_X;
+    private static final int SWITCH_Y = 164;
 
     // Charging
-    private static final int MATERIALS_LABEL_Y = 67;
-    private static final int CHARGE_BUTTON_Y = 100;
-    private static final int CHARGE_BUTTON_WIDTH = 60;
+    private static final int CHARGE_BUTTON_Y = 161;
+    private static final int CHARGE_BUTTON_X = 178;
+    private static final int CHARGE_BUTTON_WIDTH = RIGHT - CHARGE_BUTTON_X;
+    private static final int CHARGE_MIDDLE = RepairKitMenu.CHARGE_X - 1 + RepairKitMenu.CHARGE_COLUMNS * RepairKitMenu.SLOT / 2;
+    private static final int ADDS_Y = RepairKitMenu.CHARGE_Y + 3 * RepairKitMenu.SLOT;
 
     /** The thresholds you get by clicking. Scrolling goes in steps of 5. */
     private static final List<Integer> THRESHOLDS = List.of(10, 25, 50, 75, 90);
 
-    /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
-    private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
-    private static final int CHEST_TEXTURE_SIZE = 256;
-    private static final int EDGE_TOP = 4;
-    private static final int MIDDLE_HEIGHT = 12;
-    private static final int EDGE_BOTTOM_Y = 215;
-    private static final int EDGE_BOTTOM = 7;
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
-    private static final int TEXT_COLOR = 0xFF404040;
-    private static final int GRAY = 0xFF707070;
-    private static final int GREEN = 0xFF1E9E3A;
-    private static final int BUTTON_COLOR = 0xFFA5A5A5;
-    private static final int HOVERED_COLOR = 0xFFBEBEBE;
-    private static final int CHOSEN_COLOR = 0xFFDCDCDC;
-    private static final int STORED_COLOR = 0xFFB0B0B0;
-    private static final int BAR_COLOR = 0xFF55A834;
-    private static final int BAR_EMPTY_COLOR = 0xFF555555;
+    private static final int TEXT_COLOR = WindowParts.TEXT_COLOR;
+    private static final int GRAY = WindowParts.HEADING_COLOR;
 
-    private boolean charging;
+    /** The page that is shown. Charging first, unless the server turned it off. */
+    private boolean charging = RepairKitMenu.chargingAllowed();
     private Button chargeButton;
 
     public RepairKitScreen(RepairKitMenu menu, Inventory inventory, Component title) {
@@ -131,25 +125,27 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         super.init();
         menu.slotsShown = charging;
         chargeButton = null;
-        addRenderableWidget(new AutoButton());
-        addRenderableWidget(new Tab(false, LEFT, SETTINGS_TAB_WIDTH));
-        addRenderableWidget(new Tab(true, RIGHT - CHARGING_TAB_WIDTH, CHARGING_TAB_WIDTH));
+        addRenderableWidget(new Tab(true));
+        addRenderableWidget(new Tab(false));
         if (charging) {
             chargeButton = addRenderableWidget(Button.builder(text("charge"), button -> send(RepairKitMenu.CHARGE, 0, 0))
-                    .bounds(leftPos + RIGHT - CHARGE_BUTTON_WIDTH, topPos + CHARGE_BUTTON_Y, CHARGE_BUTTON_WIDTH, 18).build());
+                    .bounds(leftPos + CHARGE_BUTTON_X, topPos + CHARGE_BUTTON_Y, CHARGE_BUTTON_WIDTH, 18).build());
             chargeButton.setTooltip(Tooltip.create(text("only_fits")));
             containerTick();
             return;
         }
-        for (int place = 0; place < RepairKitSettings.Category.values().length; place++) {
+        int categories = RepairKitSettings.Category.values().length;
+        for (int place = 0; place < categories; place++) {
+            // The box first: the percentage and the arrows are drawn on top of it.
+            addRenderableWidget(new CategoryBox(place));
             addRenderableWidget(new ThresholdButton(place));
-            addRenderableWidget(new CategorySwitch(place));
             if (place > 0) addRenderableWidget(new MoveButton(place, true));
-            if (place < RepairKitSettings.Category.values().length - 1) addRenderableWidget(new MoveButton(place, false));
+            if (place < categories - 1) addRenderableWidget(new MoveButton(place, false));
         }
-        addRenderableWidget(new ModeButton());
-        addRenderableWidget(new ReserveButton());
-        addRenderableWidget(new MessagesButton());
+        addRenderableWidget(new ModeBox());
+        addRenderableWidget(new ReserveBox());
+        addRenderableWidget(new MessagesBox());
+        addRenderableWidget(new AutoSwitch());
         addRenderableWidget(new CounterSwitch());
     }
 
@@ -177,92 +173,75 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
     // ---------------- Drawing ----------------
 
-    /** The normal Minecraft window. With the item slots on the Charging tab. */
+    /** The normal Minecraft window with the kit in it. With the item slots on the Charging page. */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        int bottomEdge = topPos + WINDOW_HEIGHT - EDGE_BOTTOM;
-        drawWindowPart(graphics, topPos, 0, EDGE_TOP);
-        for (int y = topPos + EDGE_TOP; y < bottomEdge; y += MIDDLE_HEIGHT) {
-            drawWindowPart(graphics, y, EDGE_TOP, Math.min(MIDDLE_HEIGHT, bottomEdge - y));
-        }
-        drawWindowPart(graphics, bottomEdge, EDGE_BOTTOM_Y, EDGE_BOTTOM);
+        WindowParts.window(graphics, leftPos, topPos, WINDOW_WIDTH, WINDOW_HEIGHT);
+        WindowParts.itemBox(graphics, leftPos + LEFT, topPos + LEFT, ITEM_BOX, menu.kit(), 3);
+        WindowParts.xpBar(graphics, leftPos + HEADER_X, topPos + BAR_Y, HEADER_WIDTH,
+                RepairKitItem.getStored(menu.kit()) / (float) RepairKitItem.capacity(menu.kit()));
+        WindowParts.slider(graphics, leftPos + HEADER_X, topPos + TABS_Y, HEADER_WIDTH, TAB_HEIGHT);
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1,
                     RepairKitMenu.SLOT, RepairKitMenu.SLOT);
         }
-        if (charging) return;
-        for (int place = 0; place < RepairKitSettings.Category.values().length; place++) {
-            drawInset(graphics, leftPos + LEFT, topPos + ROWS_Y + place * ROW_HEIGHT, INNER, ROW_HEIGHT - 1, STORED_COLOR);
-        }
     }
 
-    private void drawWindowPart(GuiGraphicsExtractor graphics, int y, int textureY, int partHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, leftPos, y, 0, textureY,
-                WINDOW_WIDTH, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
-    }
-
-    /** A sunken field with the same edges as an item slot. */
-    private static void drawInset(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x, y, x + width, y + height, 0xFF373737);
-        graphics.fill(x + 1, y + 1, x + width, y + height, 0xFFFFFFFF);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, color);
-    }
-
-    /** Text and the bar. Drawn from the window's top left corner. */
+    /** The texts outside the boxes. Drawn from the window's top left corner. */
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, font.plainSubstrByWidth(title.getString(), INNER - AUTO_WIDTH - 4), LEFT, 6, TEXT_COLOR, false);
+        graphics.text(font, font.plainSubstrByWidth(title.getString(), HEADER_WIDTH), HEADER_X, 9, TEXT_COLOR, false);
         drawStored(graphics);
-        if (charging) {
-            graphics.text(font, text("materials"), LEFT, MATERIALS_LABEL_Y, TEXT_COLOR, false);
-            int adds = menu.durabilityToAdd();
-            boolean empty = menu.slots.subList(0, RepairKitMenu.CHARGE_SLOTS).stream().noneMatch(Slot::hasItem);
-            Component line = adds > 0 || empty ? text("adds", RepairKitItem.number(adds)) : text("nothing_fits");
-            graphics.text(font, line, LEFT, CHARGE_BUTTON_Y + 5, adds > 0 ? GREEN : GRAY, false);
-            graphics.text(font, playerInventoryTitle, LEFT, RepairKitMenu.INVENTORY_Y - 11, TEXT_COLOR, false);
+        if (!charging) {
+            graphics.text(font, text("repairs"), LEFT, HEADINGS_Y, GRAY, false);
+            graphics.text(font, text("options"), OPTIONS_X, HEADINGS_Y, GRAY, false);
+            graphics.text(font, text("auto_label"), LEFT, SWITCH_Y + 3, TEXT_COLOR, false);
+            graphics.text(font, text("counter_label"), OPTIONS_X, SWITCH_Y + 3, TEXT_COLOR, false);
             return;
         }
-        List<RepairKitSettings.Rule> rules = settings().rules();
-        for (int place = 0; place < rules.size(); place++) drawRule(graphics, place, rules.get(place));
-        graphics.text(font, text("mode_label"), LEFT, MODE_Y + 4, TEXT_COLOR, false);
-        graphics.text(font, text("reserve_label"), LEFT, RESERVE_Y + 4, TEXT_COLOR, false);
-        graphics.text(font, text("messages_label"), LEFT, MESSAGES_Y + 4, TEXT_COLOR, false);
-        graphics.text(font, text("counter_label"), LEFT, COUNTER_Y + 1, TEXT_COLOR, false);
-        graphics.text(font, text("interval", RepairKitItem.intervalSeconds(menu.kit(), menu.isInBelt())), LEFT, INFO_Y, GRAY, false);
-        graphics.text(font, text(menu.isInBelt() ? "broken_first" : "loose"), LEFT, INFO_Y + 10, GRAY, false);
+        graphics.text(font, playerInventoryTitle, LEFT, HEADINGS_Y, GRAY, false);
+        WindowParts.centered(graphics, font, text("materials"), CHARGE_MIDDLE, HEADINGS_Y, GRAY);
+        int adds = menu.durabilityToAdd();
+        boolean empty = menu.slots.subList(0, RepairKitMenu.CHARGE_SLOTS).stream().noneMatch(Slot::hasItem);
+        Component line = adds > 0 || empty ? text("adds", RepairKitItem.number(adds)) : text("nothing_fits");
+        // "Nothing here fits" takes two lines.
+        List<FormattedCharSequence> lines = font.split(line, CHARGE_BUTTON_WIDTH);
+        int y = ADDS_Y + (lines.size() > 1 ? 1 : 6);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            graphics.text(font, lines.get(i), CHARGE_MIDDLE - font.width(lines.get(i)) / 2, y + i * 10, adds > 0 ? WindowParts.GREEN_TEXT_COLOR : GRAY, false);
+        }
     }
 
-    /** "24,970 / 25,000", "99.8%" and the green bar. */
+    /** "24,970 / 25,000" and "99.8%". */
     private void drawStored(GuiGraphicsExtractor graphics) {
         int stored = RepairKitItem.getStored(menu.kit());
         int capacity = RepairKitItem.capacity(menu.kit());
-        drawInset(graphics, LEFT, STORED_Y, INNER, STORED_HEIGHT, STORED_COLOR);
-        graphics.text(font, RepairKitItem.number(stored) + " / " + RepairKitItem.number(capacity), LEFT + 4, STORED_Y + 4, TEXT_COLOR, false);
+        graphics.text(font, RepairKitItem.number(stored) + " / " + RepairKitItem.number(capacity), HEADER_X, STORED_Y, WindowParts.GREEN_TEXT_COLOR, false);
         String percent = (long) (stored * 1000.0 / capacity) / 10.0 + "%"; // rounded down, so 100% is really full
-        graphics.text(font, percent, RIGHT - 4 - font.width(percent), STORED_Y + 4, GRAY, false);
-        int barWidth = INNER - 8;
-        int barY = STORED_Y + 15;
-        graphics.fill(LEFT + 4, barY, LEFT + 4 + barWidth, barY + 5, BAR_EMPTY_COLOR);
-        graphics.fill(LEFT + 4, barY, LEFT + 4 + Math.round(barWidth * Math.min(1f, stored / (float) capacity)), barY + 5, BAR_COLOR);
+        graphics.text(font, percent, RIGHT - font.width(percent), STORED_Y, GRAY, false);
+    }
+
+    /** Items on the Charging page say below their name what one of them gives, and what the whole stack gives. */
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = new ArrayList<>(super.getTooltipFromContainerItem(stack));
+        if (charging) lines.addAll(Math.min(1, lines.size()), chargeLines(stack));
+        return lines;
+    }
+
+    private static List<Component> chargeLines(ItemStack stack) {
+        int each = RepairKitItem.durabilityFor(stack);
+        if (each <= 0) return List.of(text("item_unusable").withStyle(ChatFormatting.RED));
+        Component one = text("item_gives", RepairKitItem.number(each)).withStyle(ChatFormatting.GREEN);
+        if (stack.getCount() == 1) return List.of(one);
+        return List.of(one, text("stack_gives", stack.getCount(), RepairKitItem.number(each * stack.getCount())).withStyle(ChatFormatting.GREEN));
     }
 
     /** False for held items with a loose kit: that only repairs armor and the tools in the belt. */
     private boolean works(RepairKitSettings.Category category) {
         return menu.isInBelt() || category != RepairKitSettings.Category.HELD;
-    }
-
-    private void drawRule(GuiGraphicsExtractor graphics, int place, RepairKitSettings.Rule rule) {
-        int y = ROWS_Y + place * ROW_HEIGHT;
-        int color = rule.on() && works(rule.category()) ? TEXT_COLOR : GRAY;
-        graphics.text(font, place + 1 + ".", LEFT + 4, y + 5, color, false);
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(LEFT + 15, y + 3);
-        graphics.pose().scale(0.75f, 0.75f); // 16 -> 12
-        graphics.item(icon(rule.category()), 0, 0);
-        graphics.pose().popMatrix();
-        graphics.text(font, rule.category().label(), LEFT + 30, y + 5, color, false);
     }
 
     private static ItemStack icon(RepairKitSettings.Category category) {
@@ -273,32 +252,15 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         });
     }
 
-    /** The name of a category in a row says what belongs to it. */
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        for (int place = 0; !charging && place < RepairKitSettings.Category.values().length; place++) {
-            if (!isHovering(LEFT, ROWS_Y + place * ROW_HEIGHT, THRESHOLD_X - LEFT - 2, ROW_HEIGHT - 1, mouseX, mouseY)) continue;
-            RepairKitSettings.Category category = settings().rules().get(place).category();
-            Component name = text("category." + category.getSerializedName() + ".description");
-            if (works(category)) {
-                graphics.setComponentTooltipForNextFrame(font, List.of(name), mouseX, mouseY);
-            } else {
-                graphics.setComponentTooltipForNextFrame(font, List.of(name, text("only_in_belt").withStyle(ChatFormatting.YELLOW)), mouseX, mouseY);
-            }
-            return;
-        }
-        super.extractTooltip(graphics, mouseX, mouseY);
-    }
-
     // ---------------- Our own controls ----------------
 
-    /** A flat button with text that can change while it is shown. */
-    private abstract class FlatButton extends AbstractButton {
+    /** A button that draws itself, with text that can change while it is shown. */
+    private abstract class KitButton extends AbstractButton {
 
         private Component shownTooltip;
 
         /** x and y are counted from the window's top left corner. */
-        FlatButton(int x, int y, int width, int height) {
+        KitButton(int x, int y, int width, int height) {
             super(leftPos + x, topPos + y, width, height, Component.empty());
         }
 
@@ -307,30 +269,20 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         /** Null for no tooltip. */
         abstract Component hint();
 
-        boolean chosen() {
-            return false;
-        }
-
-        int textColor() {
-            return TEXT_COLOR;
-        }
+        abstract void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered);
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             Component label = label();
             setMessage(label);
-            updateTooltip();
-            drawInset(graphics, getX(), getY(), getWidth(), getHeight(),
-                    chosen() ? CHOSEN_COLOR : active && isHoveredOrFocused() ? HOVERED_COLOR : BUTTON_COLOR);
-            graphics.text(font, label, getX() + (getWidth() - font.width(label)) / 2, getY() + (getHeight() - 7) / 2,
-                    active ? textColor() : GRAY, false);
-        }
-
-        final void updateTooltip() {
             Component hint = hint();
-            if (hint == null || hint.equals(shownTooltip)) return;
-            shownTooltip = hint;
-            setTooltip(Tooltip.create(hint));
+            if (hint != null && !hint.equals(shownTooltip)) {
+                shownTooltip = hint;
+                setTooltip(Tooltip.create(hint));
+            }
+            // After a click a button keeps the focus. Only show that to players who use the keyboard.
+            boolean focused = isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
+            draw(graphics, label, active && (isHovered() || focused));
         }
 
         @Override
@@ -339,65 +291,12 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
     }
 
-    /** A switch like the one for automatic eating in the Picnic Basket. */
-    private abstract class Switch extends FlatButton {
-
-        Switch(int x, int y) {
-            super(x, y, IronSwitch.WIDTH, IronSwitch.HEIGHT);
-        }
-
-        abstract boolean isOn();
-
-        @Override
-        Component label() {
-            return hint();
-        }
-
-        @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            setMessage(label());
-            updateTooltip();
-            IronSwitch.draw(graphics, getX(), getY(), isOn(), active, isHoveredOrFocused());
-        }
-    }
-
-    /** All automatic repairs on or off. */
-    private class AutoButton extends FlatButton {
-        AutoButton() {
-            super(RIGHT - AUTO_WIDTH, 3, AUTO_WIDTH, 14);
-        }
-
-        @Override
-        Component label() {
-            return text(settings().auto() ? "auto_on" : "auto_off");
-        }
-
-        @Override
-        Component hint() {
-            return text("auto.description");
-        }
-
-        @Override
-        int textColor() {
-            return settings().auto() ? GREEN : TEXT_COLOR;
-        }
-
-        @Override
-        boolean chosen() {
-            return settings().auto();
-        }
-
-        @Override
-        public void onPress(InputWithModifiers input) {
-            send(RepairKitMenu.SET_AUTO, 0, settings().auto() ? 0 : 1);
-        }
-    }
-
-    private class Tab extends FlatButton {
+    /** One half of the slider at the top. */
+    private class Tab extends KitButton {
         private final boolean chargingTab;
 
-        Tab(boolean chargingTab, int x, int width) {
-            super(x, TABS_Y, width, TAB_HEIGHT);
+        Tab(boolean chargingTab) {
+            super(HEADER_X + (chargingTab ? 0 : HEADER_WIDTH / 2), TABS_Y, HEADER_WIDTH / 2, TAB_HEIGHT);
             this.chargingTab = chargingTab;
             active = !chargingTab || RepairKitMenu.chargingAllowed();
         }
@@ -413,8 +312,8 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
 
         @Override
-        boolean chosen() {
-            return charging == chargingTab;
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            WindowParts.sliderPart(graphics, font, label, getX(), getY(), getWidth(), getHeight(), charging == chargingTab, active, hovered);
         }
 
         @Override
@@ -423,11 +322,56 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
     }
 
-    private class ThresholdButton extends FlatButton {
+    /** A category: green = on, red = off, gray = the kit can't do it now. The box is wider than the part that switches it. */
+    private class CategoryBox extends KitButton {
+        private final int place;
+
+        CategoryBox(int place) {
+            super(LEFT, ROWS_Y + place * ROW_SPACING, THRESHOLD_X - LEFT, ROW_HEIGHT);
+            this.place = place;
+        }
+
+        private RepairKitSettings.Rule rule() {
+            return settings().rules().get(place);
+        }
+
+        @Override
+        Component label() {
+            return rule().category().label();
+        }
+
+        @Override
+        Component hint() {
+            RepairKitSettings.Category category = rule().category();
+            MutableComponent hint = text("category." + category.getSerializedName() + ".description");
+            if (!works(category)) hint.append("\n").append(text("only_in_belt").withStyle(ChatFormatting.YELLOW));
+            return hint.append("\n").append(text(rule().on() ? "click_disable" : "click_enable").withStyle(ChatFormatting.GRAY));
+        }
+
+        @Override
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            boolean on = rule().on();
+            boolean works = works(rule().category());
+            WindowParts.box(graphics, getX(), getY(), CATEGORY_WIDTH, getHeight(),
+                    !on ? WindowParts.RED_BOX : works ? WindowParts.GREEN_BOX : WindowParts.GRAY_BOX, hovered);
+            graphics.item(icon(rule().category()), getX() + 4, getY() + 4);
+            graphics.text(font, label, getX() + 24, getY() + 4, TEXT_COLOR, false);
+            graphics.text(font, text(!on ? "disabled" : works ? "enabled" : "not_in_use"), getX() + 24, getY() + 14,
+                    !on ? WindowParts.RED_TEXT_COLOR : works ? WindowParts.GREEN_TEXT_COLOR : WindowParts.GRAY_TEXT_COLOR, false);
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            send(RepairKitMenu.SWITCH_CATEGORY, place, 0);
+        }
+    }
+
+    /** The percentage in a category's box. */
+    private class ThresholdButton extends KitButton {
         private final int place;
 
         ThresholdButton(int place) {
-            super(THRESHOLD_X, ROWS_Y + place * ROW_HEIGHT + 2, 30, 14);
+            super(THRESHOLD_X, ROWS_Y + place * ROW_SPACING + 5, THRESHOLD_WIDTH, 15);
             this.place = place;
         }
 
@@ -445,6 +389,13 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
             return text("threshold", threshold());
         }
 
+        @Override
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            graphics.fill(getX(), getY(), getRight(), getBottom(), 0x20000000);
+            if (hovered) graphics.outline(getX(), getY(), getWidth(), getHeight(), 0xFFFFFFFF);
+            WindowParts.centered(graphics, font, label, getX() + getWidth() / 2 + 1, getY() + 4, TEXT_COLOR);
+        }
+
         /** The next value, or with Shift the previous one. After the last one it starts again. */
         @Override
         public void onPress(InputWithModifiers input) {
@@ -460,37 +411,13 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
     }
 
-    private class CategorySwitch extends Switch {
-        private final int place;
-
-        CategorySwitch(int place) {
-            super(SWITCH_X, ROWS_Y + place * ROW_HEIGHT + 3);
-            this.place = place;
-        }
-
-        @Override
-        boolean isOn() {
-            return settings().rules().get(place).on();
-        }
-
-        @Override
-        Component hint() {
-            return text("switch");
-        }
-
-        @Override
-        public void onPress(InputWithModifiers input) {
-            send(RepairKitMenu.SWITCH_CATEGORY, place, 0);
-        }
-    }
-
     /** The small arrows: trade places with the category above or below. */
-    private class MoveButton extends FlatButton {
+    private class MoveButton extends KitButton {
         private final int place;
         private final boolean up;
 
         MoveButton(int place, boolean up) {
-            super(ARROWS_X, ROWS_Y + place * ROW_HEIGHT + (up ? 1 : 9), 11, 8);
+            super(ARROWS_X, ROWS_Y + place * ROW_SPACING + (up ? 3 : 13), 13, 9);
             this.place = place;
             this.up = up;
         }
@@ -506,13 +433,11 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            setMessage(label());
-            updateTooltip();
-            int color = isHoveredOrFocused() ? 0xFFFFFFFF : TEXT_COLOR;
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            int color = hovered ? 0xFFFFFFFF : TEXT_COLOR;
             for (int row = 0; row < 4; row++) {
                 int half = up ? row : 3 - row;
-                graphics.fill(getX() + 5 - half, getY() + 2 + row, getX() + 6 + half, getY() + 3 + row, color);
+                graphics.fill(getX() + 6 - half, getY() + 3 + row, getX() + 7 + half, getY() + 4 + row, color);
             }
         }
 
@@ -523,9 +448,37 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
     }
 
-    private class ModeButton extends FlatButton {
-        ModeButton() {
-            super(CHOICE_X, MODE_Y, RIGHT - CHOICE_X, CHOICE_HEIGHT);
+    /** A blue box with a name and below it the choice. A click goes to the next one, and Shift + click back. */
+    private abstract class OptionBox extends KitButton {
+        private final String name;
+
+        OptionBox(int place, String name) {
+            super(OPTIONS_X, ROWS_Y + place * ROW_SPACING, OPTIONS_WIDTH, ROW_HEIGHT);
+            this.name = name;
+        }
+
+        abstract void choose(int step);
+
+        static MutableComponent withClickHint(MutableComponent hint) {
+            return hint.append("\n").append(text("click_next").withStyle(ChatFormatting.GRAY));
+        }
+
+        @Override
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            WindowParts.box(graphics, getX(), getY(), getWidth(), getHeight(), WindowParts.BLUE_BOX, hovered);
+            graphics.text(font, text(name), getX() + 5, getY() + 4, TEXT_COLOR, false);
+            graphics.text(font, label, getX() + 5, getY() + 14, WindowParts.BLUE_TEXT_COLOR, false);
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            choose(input.hasShiftDown() ? -1 : 1);
+        }
+    }
+
+    private class ModeBox extends OptionBox {
+        ModeBox() {
+            super(0, "mode_label");
         }
 
         @Override
@@ -541,20 +494,18 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
                 case MAINTENANCE -> ToolConfig.ADVANCED_REPAIR_KIT_MAINTENANCE_INCREASE.get();
                 case EMERGENCY -> ToolConfig.ADVANCED_REPAIR_KIT_EMERGENCY_TARGET.get();
             };
-            return text("mode." + mode.getSerializedName() + ".description", Math.round(number * 100))
-                    .append("\n").append(text("click_next").withStyle(ChatFormatting.GRAY));
+            return withClickHint(text("mode." + mode.getSerializedName() + ".description", Math.round(number * 100)));
         }
 
         @Override
-        public void onPress(InputWithModifiers input) {
-            int modes = RepairKitSettings.Mode.values().length;
-            send(RepairKitMenu.SET_MODE, 0, Math.floorMod(settings().mode().ordinal() + (input.hasShiftDown() ? -1 : 1), modes));
+        void choose(int step) {
+            send(RepairKitMenu.SET_MODE, 0, Math.floorMod(settings().mode().ordinal() + step, RepairKitSettings.Mode.values().length));
         }
     }
 
-    private class ReserveButton extends FlatButton {
-        ReserveButton() {
-            super(CHOICE_X, RESERVE_Y, RIGHT - CHOICE_X, CHOICE_HEIGHT);
+    private class ReserveBox extends OptionBox {
+        ReserveBox() {
+            super(1, "reserve_label");
         }
 
         /** A reserve from the config that isn't in the list just shows its number. */
@@ -566,20 +517,19 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
         @Override
         Component hint() {
-            return text("reserve.description").append("\n").append(text("click_next").withStyle(ChatFormatting.GRAY));
+            return withClickHint(text("reserve.description"));
         }
 
         @Override
-        public void onPress(InputWithModifiers input) {
+        void choose(int step) {
             List<Integer> choices = RepairKitSettings.RESERVES;
-            int next = Math.floorMod(choices.indexOf(settings().reserve()) + (input.hasShiftDown() ? -1 : 1), choices.size());
-            send(RepairKitMenu.SET_RESERVE, 0, choices.get(next));
+            send(RepairKitMenu.SET_RESERVE, 0, choices.get(Math.floorMod(choices.indexOf(settings().reserve()) + step, choices.size())));
         }
     }
 
-    private class MessagesButton extends FlatButton {
-        MessagesButton() {
-            super(CHOICE_X, MESSAGES_Y, RIGHT - CHOICE_X, CHOICE_HEIGHT);
+    private class MessagesBox extends OptionBox {
+        MessagesBox() {
+            super(2, "messages_label");
         }
 
         @Override
@@ -589,20 +539,63 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
         @Override
         Component hint() {
-            return text("messages." + settings().messages().getSerializedName() + ".description")
-                    .append("\n").append(text("click_next").withStyle(ChatFormatting.GRAY));
+            return withClickHint(text("messages." + settings().messages().getSerializedName() + ".description"));
+        }
+
+        @Override
+        void choose(int step) {
+            send(RepairKitMenu.SET_MESSAGES, 0, Math.floorMod(settings().messages().ordinal() + step, RepairKitSettings.Messages.values().length));
+        }
+    }
+
+    /** A small switch at the bottom, at the right end of its column. extractLabels draws the text in front of it. */
+    private abstract class Switch extends KitButton {
+        Switch(int columnRight) {
+            super(columnRight - IronSwitch.WIDTH, SWITCH_Y, IronSwitch.WIDTH, IronSwitch.HEIGHT);
+        }
+
+        abstract boolean isOn();
+
+        @Override
+        void draw(GuiGraphicsExtractor graphics, Component label, boolean hovered) {
+            IronSwitch.draw(graphics, getX(), getY(), isOn(), active, hovered);
+        }
+    }
+
+    /** All automatic repairs on or off. */
+    private class AutoSwitch extends Switch {
+        AutoSwitch() {
+            super(LEFT + CATEGORY_WIDTH);
+        }
+
+        @Override
+        boolean isOn() {
+            return settings().auto();
+        }
+
+        @Override
+        Component label() {
+            return text("auto_label");
+        }
+
+        /** Also says how often the kit repairs, and what. */
+        @Override
+        Component hint() {
+            return text("auto.description")
+                    .append("\n").append(text("interval", RepairKitItem.intervalSeconds(menu.kit(), menu.isInBelt())).withStyle(ChatFormatting.GRAY))
+                    .append("\n").append(text(menu.isInBelt() ? "broken_first" : "loose").withStyle(ChatFormatting.GRAY));
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            int choices = RepairKitSettings.Messages.values().length;
-            send(RepairKitMenu.SET_MESSAGES, 0, Math.floorMod(settings().messages().ordinal() + (input.hasShiftDown() ? -1 : 1), choices));
+            send(RepairKitMenu.SET_AUTO, 0, isOn() ? 0 : 1);
         }
     }
 
+    /** The number next to the hotbar. */
     private class CounterSwitch extends Switch {
         CounterSwitch() {
-            super(RIGHT - IronSwitch.WIDTH, COUNTER_Y - 2);
+            super(RIGHT);
             active = ToolConfig.ADVANCED_REPAIR_KIT_SHOW_HUD.get();
         }
 
@@ -612,13 +605,18 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         }
 
         @Override
+        Component label() {
+            return text("counter_label");
+        }
+
+        @Override
         Component hint() {
             return text(active ? "counter.description" : "counter_disabled");
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            send(RepairKitMenu.SET_COUNTER, 0, settings().counter() ? 0 : 1);
+            send(RepairKitMenu.SET_COUNTER, 0, isOn() ? 0 : 1);
         }
     }
 }

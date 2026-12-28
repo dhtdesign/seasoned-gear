@@ -10,6 +10,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 - **80 special perks**, from felling whole trees to a second jump in mid-air. You can switch many of them on and off.
 - **13 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station takes them off again.
 - **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
+- **A Training Dummy** that shows your damage and DPS, with the armor and health you choose.
 - **A new villager job**, the Gearsmith, who sells cards and gear.
 - **Almost every number can be changed**, in a config file or with a command.
 
@@ -31,7 +32,7 @@ All numbers in this README are the defaults. A server or modpack can change them
 
 - **Start here:** [Installing](#installing) · [Quick start](#quick-start) · [How leveling works](#how-leveling-works) · [All gear at a glance](#all-gear-at-a-glance)
 - **Tools:** [Pickaxe](#pickaxe) · [Axe](#axe) · [Shovel](#shovel) · [Hoe](#hoe) · [Fishing rod](#fishing-rod) · [Shears](#shears) · [Brush](#brush)
-- **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear)
+- **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear) · [Training Dummy](#training-dummy)
 - **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Cards on found gear](#cards-on-found-gear)
 - **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Potion Vial and Elixir](#potion-vial-and-elixir) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
 - **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft)
@@ -50,7 +51,7 @@ All numbers in this README are the defaults. A server or modpack can change them
 
 ## Quick start
 
-1. Craft any stone, copper, iron or diamond tool and use it. The tooltip shows its level and XP.
+1. Craft any stone, copper, iron or diamond tool and use it. From its first XP on, the tooltip shows its level and XP.
 2. Hold **Ctrl** over the item to read what its perks do.
 3. When it reaches the top level of its material, hold the next material in your offhand and **sneak + right-click** in the air to [upgrade it](#upgrading-to-the-next-material).
 4. Press **V** with the item in your hand to switch perks on or off.
@@ -104,7 +105,11 @@ Leveling items never disappear. With 2 uses left they become **broken** and stop
 
 - **Anvil:** you keep the item with the higher level, on either side. It also gets the upgrade cards that only the other one has. If both have the same card, one is used up.
 - **Grindstone:** you keep the item with the higher level.
-- **Crafting grid:** it refuses items that have XP, a level or a card, because it would make a new item without them.
+- **Crafting grid:** works like normal Minecraft, also in autocrafters. You get a new item at level 0, without XP or cards.
+
+### Crafting with leveled gear
+
+If a recipe uses up levels, XP or upgrade cards, the result shows a red line with everything you lose, such as `⚠ You will lose: Level 30, Magnet Card`. It is only a warning: nothing stops you from crafting it. Recipes that keep everything, such as dyeing armor, don't show it.
 
 ## All gear at a glance
 
@@ -418,6 +423,8 @@ Any brush can also find an [Ancient Tome](#ancient-tome), and [dig sites are mor
 | Armor you wear | 10% |
 | A shield you hold | 3% |
 
+**Random critical hits:** every melee hit with a leveling sword, axe, spear or trident has a 3% chance to be critical without jumping, at any level. It does 50% more damage (not the part from enchantments), needs a full attack bar, and a sword still sweeps with it. Not for thrown tridents, and not on the Ender Dragon.
+
 ## Sword
 
 | Perk | Level 10 | 20 | 30 | 40 | 50 |
@@ -681,6 +688,50 @@ Every other tool, weapon and armor piece with durability goes from level 0 to 50
 **Leaving gear out:** set `otherGearBlacklist` in the config to a mod ID (`somemod`) for a whole mod, or an item ID (`somemod:big_hammer`) for one item. That is useful for mods whose tools have their own levels. `minecraft` leaves out wood, gold and the rest. `otherGearEnabled` turns all of it off.
 
 Example: `/seasonedgear config set otherGearBlacklist somemod,othermod:big_hammer`
+
+## Training Dummy
+
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/training_dummy_statistics.png" alt="The Statistics tab of a Training Dummy" width="400"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/training_dummy_target.png" alt="The Target tab with armor, protection, mob type and health" width="400">
+
+A target that shows how much damage you do, with Minecraft's real damage rules. It never dies.
+
+- **Place it** like an armor stand. **Right-click** opens its window, and **sneak + right-click** with an empty hand picks it up with its settings.
+- **Numbers** beside it show the damage after armor. Left: white for normal hits, gold for critical hits. Right: purple for the part a special perk added. The label above it shows your DPS of the last 5 seconds. Everyone sees only their own. Dummies that stand close together show smaller texts, with the damage numbers in front of them.
+- **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Reset Statistics forgets both. Fire, poison and Wither count as damage, but not as hits.
+- **Unlimited Health** never goes down. **Simulated Health** (10 to 1000) does: at zero the dummy falls over, stands up again after 3 seconds, and you see the time and hits it took. Perks that need low health or a kill only work with this one.
+
+| Setting | What you can choose |
+|---|---|
+| Preset | Standard (the normal dummy, no armor), or a real zombie in a full set, undead and with 20 health: Iron (17 armor), Diamond (22 armor, 8 toughness), Netherite (22, 12), Seasoned (27, 13.2: netherite at level 50). The 2 armor of the zombie itself is included |
+| Mob | Any hostile mob or animal, also from other mods, from a list with a search box. Sets its real armor, health and mob type |
+| Player | Type a name below the list of mobs: the dummy gets that player's skin, 20 health and no armor. The presets then dress the player instead of a zombie, without the 2 extra armor (15, 20, 20 and 25) |
+| Armor, Toughness | 0 to 30, 0 to 20 |
+| Protection | 0 to 20, all four pieces together |
+| Resistance | None to IV |
+| Mob Type | Normal, Undead (Smite), Arthropod (Bane of Arthropods), Aquatic (Impaling) |
+| Look like the mob | On by default: the dummy has the shape and size of the mob you chose. With an armor preset it looks like a zombie in the full set. If a block or another dummy is in the way, it keeps its own look and works as always |
+| Decoration | Off by default. When on, the dummy can't be hit, arrows fly through it and it shows no texts. You can still open its window and pick it up |
+| Size | Only for a decoration: 20% to 200%, with the real size in the middle of the slider. A bigger size needs more space. As a target, a dummy always has the real size |
+| Knockback | Off by default. When on, the dummy goes back to its place 5 seconds after the last hit |
+| Combat perks | On by default |
+| Durability | Off by default: your weapons don't wear. Arrows are always used up |
+| Who can change it | Only the player who placed it (default), or everyone. The same goes for picking it up |
+
+**Mobs** with special rules keep them:
+
+- **Wither:** heals 1 health per second, and below half health arrows and thrown tridents do nothing.
+- **Ender Dragon:** full damage only on the head and neck. The body, wings and tail take about a quarter, like on the real one. If the dummy keeps its own look, its head counts as the dragon's head. No critical hits with melee weapons.
+- **Enderman, Breeze:** arrows and thrown tridents don't hurt them. **Witch:** magic does only 15%.
+- **Other mods:** their mobs have the right armor, health and mob type, but not the special rules their mod made for them.
+- **Animals:** perks that only work on hostile mobs (Battle Frenzy, Finishing Blow, Quick Nock, Hunter's Mark, Ricochet) don't work on them. Horses, donkeys, mules and llamas have 30 health (real ones 15 to 30). Villagers and golems are not in the list.
+- The numbers are for a mob without gear. Slimes, magma cubes and sulfur cubes are the biggest that spawn.
+- **Players:** perks that only work on hostile mobs don't work on them either. The skin is looked up on Mojang's servers by the game itself. Without internet, or for a name that doesn't exist, it is one of the default skins.
+- **Leaving mobs out:** set `trainingDummyMobBlacklist` in the config to a mob ID (`somemod:big_boss`) for one mob, or a mod ID (`somemod`) for a whole mod. `minecraft:player` turns players off. The Giant and the Creaking are on it by default. Dummies that already are such a mob become a normal target with the same armor and health.
+- **Shape:** the Ender Dragon has its real size and needs 13 x 13 blocks, 7 high, starting 1 block above the ground. Flying mobs, such as the Phantom, Bat and Ender Dragon, float 1 block above the ground. The Ghast needs about 5 x 5 blocks, 9 high.
+
+Example: `/seasonedgear config set trainingDummyMobBlacklist minecraft:giant,minecraft:creaking,somemod`
+
+**No free rewards:** no XP for you or your gear, no loot, no Lifesteal, no advancements, no Damage Dealt statistic. Bonuses from defeating it, such as Battle Frenzy, end as soon as you hit anything else.
 
 # Upgrade cards
 
@@ -1004,6 +1055,7 @@ A villager without a job becomes a **Gearsmith** at a [Card Station](#card-stati
 | Novice | 16 to 30 copper ingots | Crude Repair Kit, Tool Belt, Utility Toolkit, Quiver **or** Lunch Bag |
 | Novice | 4 emeralds | 8 to 16 raw copper |
 | | **or** 3 to 7 emeralds | 6 to 12 raw iron |
+| Novice | 4 emeralds | Training Dummy |
 | Apprentice | 16 copper ingots | Upgrade Smithing Template |
 | Apprentice | 4 amethyst shards | 1 emerald |
 | | **or** 8 to 28 emeralds | Rabbit's foot |
@@ -1016,7 +1068,7 @@ A villager without a job becomes a **Gearsmith** at a [Card Station](#card-stati
 
 - **"Or":** each Gearsmith has one of these trades, picked at random with its price. Don't like what the Novice sells? Break the Card Station before your first trade and place it again.
 - **The bastion map** marks a place in the Nether.
-- **Prices** of the Novice's item, templates, cards, gear and maps are in the config section `gearsmith`. The game saves a villager's trades, so changes only count for trades it gets later.
+- **Prices** of the Novice's item, the Training Dummy, templates, cards, gear and maps are in the config section `gearsmith`. The game saves a villager's trades, so changes only count for trades it gets later.
 
 ## Changes to Minecraft
 
@@ -1080,6 +1132,7 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Picnic Basket ¹ | iron, iron, iron | iron, Lunch Bag, iron | iron, diamond, iron |
 | Potion Vial | –, diamond, – | glass, glass bottle, glass | –, glass, – |
 | Elixir ¹ | –, nether star, – | gold, Potion Vial, gold | –, gold, – |
+| Training Dummy | –, leather, – | hay bale, armor stand, hay bale | |
 | Guide book (needs GuideME) | book + copper, in any shape | | |
 
 ¹ Keeps what was in the item it is made from: stored durability, food or potion charges.
@@ -1155,7 +1208,7 @@ For armor and shields the window is called **Gear Settings**. With an empty hand
 
 - **A row of icons** under the name shows the item's numbers with all bonuses added in, such as damage, mining speed, armor, draw time or bite time.
 - **Unlocked perks and installed cards** have an icon too. The ones you can switch are colored when on and gray when off.
-- **Below that** come the level, the XP and, when the item is ready, how to upgrade it.
+- **Below that** come the level, the XP and, when the item is ready, how to upgrade it. Gear that hasn't earned any XP yet doesn't show this, so a freshly crafted item looks normal.
 - **Durability** is the last line: white, yellow under 25%, red under 10%.
 
 Hold **Ctrl** to read what every perk and card does:
@@ -1218,6 +1271,7 @@ Each world has its own file, created the first time the world loads:
 | `lumberjack`, `barkStripper`, `forestry` | The axe perks |
 | `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
 | `sword` | XP, damage and swing speed of swords, spears and tridents, and Lifesteal |
+| `randomCriticals` | The chance of a critical hit without jumping |
 | `swordPerks`, `spear`, `trident` | Their special perks |
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
@@ -1226,6 +1280,7 @@ Each world has its own file, created the first time the world loads:
 | `cardStation` | What it costs to take a card off |
 | `upgradeTemplate` | The chance of a template in village blacksmith chests |
 | `gearsmith` | The Gearsmith's prices, and the level of its gear |
+| `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, and the mob blacklist |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
 ### Switching things off
@@ -1288,7 +1343,6 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass, Utility Toolkit) |
 | `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
 
-- `data/minecraft/recipe/repair_item.json` replaces Minecraft's own crafting grid repair, so that it refuses leveled items.
 - **Dig sites** are set by files in `data/minecraft/worldgen/`. A smaller `spacing` in `structure_set/` means more of a structure (keep it larger than `separation`). A smaller `chance` in `placed_feature/desert_well.json` means more wells.
 
 ## Optional mods
@@ -1378,18 +1432,22 @@ Click a folder to see what each file does.
 | File | What it does |
 |---|---|
 | `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
-| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, whether the side panels of the Lunch Bag and Tool Belt windows are open, and whether the belt's food, its totem and the quiver's arrows are shown next to the hotbar (`config/toolleveling-client.toml`) |
+| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, whether the side panels of the Lunch Bag and Tool Belt windows are open, and whether the belt's food, its totem and the quiver's arrows are shown next to the hotbar, and which numbers of a Training Dummy you see (`config/toolleveling-client.toml`) |
 
 </details>
 
 <details>
-<summary><code>mixin/</code> (4 files)</summary>
+<summary><code>mixin/</code> (8 files)</summary>
 
 | File | What it does |
 |---|---|
-| `ItemStackMixin.java` | Other gear stops wearing at its broken point |
+| `ItemStackMixin.java` | Other gear stops wearing at its broken point, and weapons don't wear on a Training Dummy |
+| `EntityTypePredicateMixin.java` | Enchantments such as Smite see the mob that a Training Dummy stands in for |
 | `LivingEntityMixin.java` | Lets a Totem of Undying in the Tool Belt save the player |
 | `VillagerMixin.java` | Gives a Gearsmith its trades when it reaches a level |
+| `PlayerHurtEntityTriggerMixin.java` | Hits on a Training Dummy don't count for advancements |
+| `PlayerMixin.java` | Hits on a Training Dummy don't count in the Damage Dealt statistic |
+| `RepairItemRecipeMixin.java` | Two items combined in a crafting grid get the normal durability, without durability perks |
 | `ContainerScreenAccessor.java` | Lets the Lunch Bag and Tool Belt windows get wider when their side panel opens |
 
 These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
@@ -1397,7 +1455,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>registry/</code> (7 files)</summary>
+<summary><code>registry/</code> (8 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1407,12 +1465,13 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `ModItems.java` | Registers all the mod's items and recipe types |
 | `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, the pull of the Magnet card on items, and the lapis stored in enchanting tables |
 | `ModMenus.java` | Registers the windows with item slots |
+| `ModEntities.java` | Registers the Training Dummy: one entity type for each mob type |
 | `ModVillagers.java` | Registers the Gearsmith: its job block and profession |
 
 </details>
 
 <details>
-<summary><code>tools/</code> (57 files)</summary>
+<summary><code>tools/</code> (58 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1420,6 +1479,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `MobPush.java` | Knocks mobs back without damage, for Shield Bash and Shockwave |
 | `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
 | `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
+| `RandomCriticals.java` | The 3% chance of a critical hit without jumping, for swords, axes, spears and tridents |
 | `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
 | `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres`, `StoneMining` and `PlacedVines` share |
 | `PlacedBlockEvents.java` | Keeps that list right when a piston moves placed blocks or a new tree grows |
@@ -1497,13 +1557,14 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>upgrade/</code> (24 files)</summary>
+<summary><code>upgrade/</code> (25 files)</summary>
 
 | File | What it does |
 |---|---|
 | `UpgradeSmithingRecipe.java` | The universal smithing recipe for upgrade cards |
 | `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
 | `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
+| `CraftingLoss.java` | Works out which levels, XP and cards a recipe would use up |
 | `AnvilCombine.java` | Two of the same item in an anvil: keeps the higher level and the cards of both |
 | `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and shovels, and Riptide / Loyalty on tridents: anvil step and the switch |
 | `areamining/AreaMiner.java` | The 3x3 and 5x5 mining: which blocks break, durability, slowdown, choosing the pattern |
@@ -1529,13 +1590,14 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (45 files)</summary>
+<summary><code>client/</code> (56 files)</summary>
 
 | File | What it does |
 |---|---|
 | `IronSwitch.java` | The on/off switch in the Tool Belt, Picnic Basket and Advanced Repair Kit windows |
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
+| `CraftingWarning.java` | The red "You will lose" line on the result of a recipe |
 | `RepairKitBar.java` | The green bar in the tooltip of the repair kits |
 | `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner, Prospector and the mining size |
 | `HotbarCounter.java` | Draws the counters next to the hotbar: arrows and food on the left, the Advanced Repair Kit and the totem on the right |
@@ -1577,12 +1639,22 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
 | `toolkit/UtilityToolkitScreen.java` | The selection window |
 | `toolkit/TrashCanScreen.java` | The window of the Trash Can |
+| `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
+| `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
+| `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
+| `trainingdummy/DummyPlayer.java` | The player it draws, with the skin that belongs to the name |
+| `trainingdummy/DummyPreview.java` | The picture of the dummy in its window |
+| `trainingdummy/Steel.java` | The light gray window of the dummy, and the steel buttons, boxes and grooves. Also used by the radial menus, the eating modes and the Hotbar Info rows |
+| `trainingdummy/TrainingDummyModel.java` | The model, and how it wobbles and falls over |
+| `trainingdummy/TrainingDummyRenderer.java` | Draws the dummy with its numbers |
+| `trainingdummy/TrainingDummyRenderState.java` | What the renderer needs to know each frame |
+| `trainingdummy/TrainingDummyScreen.java` | The window with the three tabs |
 | `voidfilter/VoidFilterScreen.java` | The screen where you choose the items |
 
 </details>
 
 <details>
-<summary><code>network/</code> (18 files)</summary>
+<summary><code>network/</code> (21 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1603,12 +1675,15 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the Advanced Repair Kit |
 | `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or the Advanced Repair Kit in the belt, or that you switch the kit's counter |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
+| `trainingdummy/DummyHitPayload.java` | Tells you what your hit did, with your statistics |
+| `trainingdummy/DummyStatePayload.java` | Sends the dummy's settings to its window |
+| `trainingdummy/DummyChangePayload.java` | Tells the server what you changed in the window, or that you reset the statistics |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
 
 </details>
 
 <details>
-<summary><code>repair/</code> (8 files)</summary>
+<summary><code>repair/</code> (7 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1618,7 +1693,6 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `RepairKitSettings.java` | What the player set up on an Advanced Repair Kit: categories, mode, reserve, counter |
 | `RepairKitMenu.java` | The slots and buttons of the Advanced Repair Kit's window, on the server |
 | `CarriedKit.java` | A kit the player carries: loose, or inside a Tool Belt |
-| `SafeRepairRecipe.java` | Minecraft's crafting grid repair, but it refuses items with XP, a level or a card |
 | `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items, the advanced kit with its own settings |
 
 </details>
@@ -1729,6 +1803,23 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
+<summary><code>trainingdummy/</code> (9 files)</summary>
+
+| File | What it does |
+|---|---|
+| `TrainingDummy.java` | The dummy itself: taking hits, falling over, standing up, who can change it |
+| `TrainingDummyItem.java` | Placing it, with the settings the item remembers |
+| `DummySettings.java` | All settings of one dummy, the presets and the mob types |
+| `DummyMob.java` | Reads the armor, health and mob type of every hostile mob and animal from the game, also of other mods |
+| `DummyPart.java` | The head, neck, body, wings and tail that you can hit when the dummy looks like the Ender Dragon |
+| `DummySession.java` | Counts one player's hits on one dummy |
+| `DummyStats.java` | The numbers of a session, as they are sent to the player |
+| `DummyDurability.java` | Weapons, bows and thrown tridents don't wear on a dummy |
+| `DummyEvents.java` | Notices critical hits, and ends bonuses earned on a dummy when you hit something else |
+
+</details>
+
+<details>
 <summary><code>loot/</code> (3 files)</summary>
 
 | File | What it does |
@@ -1779,7 +1870,8 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 | `data/curios/`, `data/toolleveling/curios/` | The Curios slots, ignored without Curios |
 | `data/minecraft/worldgen/` | More dig sites |
 | `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json` | Lets villagers look for a Card Station |
-| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager |
+| `data/minecraft/tags/entity_type/` | Which Training Dummy is undead, an arthropod or aquatic |
+| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager. Also the Training Dummy, standing and defeated |
 | `toolleveling.png` | The mod's logo |
 
 # Feedback

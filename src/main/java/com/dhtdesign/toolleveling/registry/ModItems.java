@@ -9,10 +9,10 @@ import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.repair.RepairKitChargeRecipe;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.repair.RepairKitUpgradeRecipe;
-import com.dhtdesign.toolleveling.repair.SafeRepairRecipe;
 import com.dhtdesign.toolleveling.tome.MasteryTomeRecipe;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummyItem;
 import com.dhtdesign.toolleveling.upgrade.UpgradeSmithingRecipe;
 import java.util.List;
 import java.util.function.Supplier;
@@ -63,10 +63,6 @@ public class ModItems {
     /** toolleveling:repair_kit_charge, the "kit + ingots/gems" crafting recipe (data/toolleveling/recipe/repair_kit_charge.json). */
     public static final Supplier<RecipeSerializer<RepairKitChargeRecipe>> REPAIR_KIT_CHARGE =
             RECIPE_SERIALIZERS.register("repair_kit_charge", () -> RepairKitChargeRecipe.SERIALIZER);
-
-    /** toolleveling:repair_item, Minecraft's crafting grid repair, but never for leveled items (data/minecraft/recipe/repair_item.json). */
-    public static final Supplier<RecipeSerializer<SafeRepairRecipe>> SAFE_REPAIR =
-            RECIPE_SERIALIZERS.register("repair_item", () -> SafeRepairRecipe.SERIALIZER);
 
     /** toolleveling:quiver, a bundle for arrows only that bows shoot from. It stores its arrows the way a bundle does. */
     public static final DeferredItem<QuiverItem> QUIVER =
@@ -124,6 +120,10 @@ public class ModItems {
                             Identifier.withDefaultNamespace("container/slot/chestplate")),
                     List.of(Identifier.withDefaultNamespace("container/slot/redstone_dust")),
                     properties));
+
+    /** toolleveling:training_dummy, a target that counts your damage. Crafted, or bought from a Gearsmith (trainingdummy/TrainingDummy). */
+    public static final DeferredItem<TrainingDummyItem> TRAINING_DUMMY =
+            ITEMS.registerItem("training_dummy", TrainingDummyItem::new, properties -> properties.stacksTo(16));
 
     /** toolleveling:card_station, places the block that takes upgrade cards off gear (ModBlocks, cardstation/CardStationMenu). */
     public static final DeferredItem<BlockItem> CARD_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.CARD_STATION);

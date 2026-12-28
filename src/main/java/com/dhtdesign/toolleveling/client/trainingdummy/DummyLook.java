@@ -1,0 +1,188 @@
+package com.dhtdesign.toolleveling.client.trainingdummy;
+
+import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPart;
+import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Quaternionf;
+import org.slf4j.Logger;
+
+/**
+ * Draws a Training Dummy as the mob it stands in for. Like a monster spawner, it keeps a mob that is not in the world and lets the
+ * game draw it, so it works for mobs of other mods too. That mob never moves or does anything by itself.
+ */
+final class DummyLook {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    /** The mob that is drawn for each dummy. */
+    private static final Map<TrainingDummy, LivingEntity> MOBS = new WeakHashMap<>();
+    /** Mobs of other mods that can't be drawn this way. Their dummies keep the normal look. */
+    private static final Set<EntityType<?>> BROKEN = new HashSet<>();
+
+    /** Puts its feet on the ground. */
+    private static final float DRAGON_UP = 0.2F;
+    /** The Ghast stands on the tips of its tentacles. In blocks of a real Ghast. */
+    private static final float GHAST_UP = 3.5F;
+    /** The dragon can't lie on its side because of its wings. It only leans over. */
+    private static final float DRAGON_FALL = 0.35F;
+
+    private DummyLook() {
+    }
+
+    /** What to draw in this frame, or null for the normal dummy. */
+    static EntityRenderState extract(TrainingDummy dummy, EntityRenderDispatcher dispatcher, float partialTick) {
+        DummyMob look = dummy.look();
+        if (look == null || BROKEN.contains(drawn(look))) return null;
+        try {
+            LivingEntity mob = MOBS.get(dummy);
+            if (mob == null || mob.getType() != drawn(look) || mob.level() != dummy.level()) {
+                mob = create(dummy, look);
+                MOBS.put(dummy, mob);
+            }
+            follow(mob, dummy);
+            EntityRenderState state = dispatcher.extractEntity(mob, partialTick);
+            state.nameTag = null;
+            // Out of the water a fish lies on its side.
+            if (state instanceof LivingEntityRenderState living && look.type().getCategory() == MobCategory.WATER_AMBIENT) living.isInWater = true;
+            return state;
+        } catch (RuntimeException | LinkageError problem) {
+            giveUp(drawn(look), problem);
+            return null;
+        }
+    }
+
+    /** Players can't be created by their type. Minecraft has the mannequin for that. */
+    private static EntityType<?> drawn(DummyMob look) {
+        return look.is(EntityTypes.PLAYER) ? EntityTypes.MANNEQUIN : look.type();
+    }
+
+    private static LivingEntity create(TrainingDummy dummy, DummyMob look) {
+        if (look.is(EntityTypes.PLAYER)) return new DummyPlayer(dummy.level());
+        if (!(look.type().create(dummy.level(), EntitySpawnReason.SPAWNER) instanceof LivingEntity mob)) throw new IllegalStateException("Not a living entity");
+        mob.setId(-1); // the same as in a monster spawner
+        if (mob instanceof Mob withAi) withAi.setNoAi(true); // or Piglins shake outside the Nether
+        if (mob instanceof AbstractCubeMob cube && look.cubeSize() > 0) cube.setSize(look.cubeSize(), false);
+        return mob;
+    }
+
+    /** It is where the dummy is, looks where it looks, and turns red when it is hit. */
+    private static void follow(LivingEntity mob, TrainingDummy dummy) {
+        mob.tickCount = 0; // a Shulker slides to its new place when it has been in the world for a while
+        mob.setPos(dummy.position().add(0, dummy.lift(), 0));
+        mob.xo = mob.xOld = mob.getX();
+        mob.yo = mob.yOld = mob.getY();
+        mob.zo = mob.zOld = mob.getZ();
+        mob.tickCount = dummy.tickCount;
+        mob.setOnGround(dummy.lift() == 0);
+        float yaw = dummy.getYRot();
+        mob.setYRot(yaw);
+        mob.yRotO = mob.yBodyRot = mob.yBodyRotO = mob.yHeadRot = mob.yHeadRotO = yaw;
+        for (EquipmentSlot slot : ARMOR_SLOTS) wear(mob, slot, dummy.wornSet());
+        if (mob instanceof DummyPlayer player) player.setName(dummy.playerName());
+        mob.hurtTime = dummy.hurtTime;
+        mob.hurtDuration = dummy.hurtDuration;
+        if (mob instanceof EnderDragon dragon) {
+            dragon.flightHistory.record(0, yaw + 180); // dragons are drawn the other way around
+            for (int i = 0; i < 64 && dragon.flightHistory.get(63).yRot() != yaw + 180; i++) dragon.flightHistory.record(0, yaw + 180);
+            dragon.oFlapTime = flap(dummy.tickCount);
+            dragon.flapTime = flap(dummy.tickCount + 1);
+        }
+    }
+
+    private static void wear(LivingEntity mob, EquipmentSlot slot, Preset set) {
+        Item item = set == null ? Items.AIR : armor(set, slot);
+        // Seasoned is netherite too, so that one shines.
+        boolean shines = set == Preset.SEASONED;
+        ItemStack worn = mob.getItemBySlot(slot);
+        if (worn.is(item) && worn.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) == shines) return;
+        ItemStack stack = new ItemStack(item);
+        if (shines) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        mob.setItemSlot(slot, stack);
+    }
+
+    private static Item armor(Preset set, EquipmentSlot slot) {
+        return switch (set) {
+            case STANDARD -> Items.AIR;
+            case IRON -> pick(slot, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS);
+            case DIAMOND -> pick(slot, Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS);
+            case NETHERITE, SEASONED -> pick(slot, Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS);
+        };
+    }
+
+    private static Item pick(EquipmentSlot slot, Item head, Item chest, Item legs, Item feet) {
+        return switch (slot) {
+            case HEAD -> head;
+            case CHEST -> chest;
+            case LEGS -> legs;
+            default -> feet;
+        };
+    }
+
+    /** Its wings move slowly while they stay up. The rest of a flap would put them in the ground. */
+    private static float flap(int tick) {
+        return (1.2F + 0.5F * Mth.sin(tick * 0.08F)) / Mth.TWO_PI;
+    }
+
+    /** If it can't be drawn, the normal dummy is drawn from the next frame on. */
+    static void submit(TrainingDummyRenderState state, EntityRenderDispatcher dispatcher, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        PoseStack own = new PoseStack(); // if a mob breaks off halfway, the rest of the world still stands straight
+        own.last().set(poseStack.last());
+
+        boolean dragon = state.mob.entityType == EntityTypes.ENDER_DRAGON;
+        own.translate(0, state.lift * (1 - Math.min(1, state.mapFall / Mth.HALF_PI)), 0); // a defeated one drops to the ground
+        if (state.mapFall > 0) {
+            // Like every mob it falls on its side: the side that is away from you. It rests on that side, not half in the ground.
+            float yaw = state.bodyRot * Mth.DEG_TO_RAD;
+            float side = state.mapX * Mth.cos(yaw) + state.mapZ * Mth.sin(yaw) < 0 ? -1 : 1;
+            float angle = dragon ? state.mapFall * DRAGON_FALL : state.mapFall;
+            if (!dragon) own.translate(0, Mth.sin(Math.min(Mth.HALF_PI, angle)) * state.boundingBoxWidth / 2, 0);
+            own.rotate(new Quaternionf().rotationAxis(angle, side * Mth.sin(yaw), 0, -side * Mth.cos(yaw)));
+        }
+        own.rotate(new Quaternionf().rotationAxis(state.mapWobble, state.mapZ, 0, -state.mapX));
+        own.scale(state.mobScale, state.mobScale, state.mobScale);
+        if (dragon) {
+            float yaw = state.bodyRot * Mth.DEG_TO_RAD;
+            own.translate(Mth.sin(yaw) * DummyPart.DRAGON_BACK, DRAGON_UP, -Mth.cos(yaw) * DummyPart.DRAGON_BACK);
+        }
+        if (state.mob.entityType == EntityTypes.GHAST) own.translate(0, GHAST_UP, 0);
+        if (state.mobScale != 1) state.mob.shadowPieces.clear(); // they are only right at the real size
+        if (state.mapFall > 0) state.mob.shadowPieces.clear();
+        try {
+            dispatcher.submit(state.mob, camera, 0, 0, 0, own, collector);
+        } catch (RuntimeException | LinkageError problem) {
+            giveUp(state.mob.entityType, problem);
+        }
+    }
+
+    private static void giveUp(EntityType<?> type, Throwable problem) {
+        if (BROKEN.add(type)) LOGGER.warn("A Training Dummy can't look like {}, so it keeps its normal look", EntityType.getKey(type), problem);
+    }
+}

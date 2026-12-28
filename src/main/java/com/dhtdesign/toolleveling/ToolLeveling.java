@@ -5,6 +5,7 @@ import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.registry.ModBlocks;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModCreativeTabs;
+import com.dhtdesign.toolleveling.registry.ModEntities;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.registry.ModVillagers;
 import org.slf4j.Logger;
@@ -67,6 +68,7 @@ public class ToolLeveling {
 
 
         ModBlocks.BLOCKS.register(modEventBus);
+        ModEntities.ENTITIES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModItems.RECIPE_SERIALIZERS.register(modEventBus);
         ModVillagers.JOB_SITES.register(modEventBus);

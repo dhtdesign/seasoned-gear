@@ -214,6 +214,12 @@ public class ToolProgression {
         return isLevelingTool(stack) && stack.has(ModComponents.TOOL_PROGRESS.get());
     }
 
+    /** True until the first XP or level, such as a freshly crafted item. Its tooltip says nothing about leveling yet. */
+    public static boolean isUnused(ItemStack stack) {
+        ToolProgress progress = getProgress(stack);
+        return progress.level() <= 0 && progress.xp() <= 0;
+    }
+
     /** Leveling armor with perks (helmet, chestplate, leggings, boots). Other armor: OtherGear.isArmor. */
     public static boolean isArmor(ItemStack stack) {
         return isLevelingTool(stack) && ArmorPiece.of(stack) != null;
@@ -525,6 +531,21 @@ public class ToolProgression {
         if (base <= 0) base = stack.getItem().getDefaultInstance().getMaxDamage();
         int bonus = Math.round(base * durabilityBonus(stack) * getProgress(stack).durabilityPerks());
         stack.set(DataComponents.MAX_DAMAGE, base + bonus);
+    }
+
+    /** The max durability this item would have without our durability perks. */
+    public static int durabilityWithoutPerks(ItemStack stack) {
+        int base = stack.getOrDefault(ModComponents.BASE_DURABILITY.get(), 0);
+        if (base > 0) return base;
+        return getProgress(stack).durabilityPerks() > 0 ? stack.getItem().getDefaultInstance().getMaxDamage() : stack.getMaxDamage();
+    }
+
+    /** Lowers the max durability to this. The item keeps the uses it has left, as far as they fit. Does nothing if it is already that low. */
+    public static void lowerMaxDurability(ItemStack stack, int max) {
+        if (stack.getMaxDamage() <= max) return;
+        int uses = Math.min(max, stack.getMaxDamage() - stack.getDamageValue());
+        stack.set(DataComponents.MAX_DAMAGE, max);
+        stack.setDamageValue(max - uses);
     }
 
     /**
@@ -872,6 +893,13 @@ public class ToolProgression {
     public static List<Component> describe(ItemStack stack, boolean showPerks) {
         List<Component> lines = new ArrayList<>();
         if (!ToolConfig.isLoaded()) return lines; // no world loaded yet (e.g. title screen): config not available
+        if (isUnused(stack)) { // looks like a normal item: only its cards and durability
+            List<Component> cards = CardTooltip.lines(stack);
+            if (showPerks) lines.addAll(cards);
+            else if (!cards.isEmpty()) lines.add(ctrlHint());
+            if (stack.isDamageableItem()) lines.add(durabilityLine(stack));
+            return lines;
+        }
         ToolProgress progress = getProgress(stack);
         int level = getLevel(stack);
         int maxLevel = tierMaxLevel(stack.getItem());

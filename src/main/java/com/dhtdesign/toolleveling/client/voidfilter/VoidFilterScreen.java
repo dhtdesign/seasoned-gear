@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.voidfilter;
 
+import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.ToolSettingsScreen;
 import com.dhtdesign.toolleveling.network.ToolSettingPayload;
 import com.dhtdesign.toolleveling.network.voidfilter.VoidFilterPayload;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Picks which items the Void Filter card destroys. Opened with the "Filter" button in Tool Settings.
- * From top to bottom: the on/off switch, the 9 filter slots and the player's inventory (green border = in the filter).
+ * At the top its name and the on/off switch, below that the 9 filter slots and the player's inventory (green border = in the filter).
  * Click an item in the inventory to pick up a copy, then click a filter slot to put it in. Right-click a filter slot to clear it.
  * The filter slots are ghost slots: they only remember the kind of item. The real items are never moved or used up.
  * New items go in the first free slot. Clicking a full slot replaces the item in it.
@@ -33,11 +34,9 @@ public class VoidFilterScreen extends Screen {
     private static final int INVENTORY_ROWS = 3;
     private static final int PADDING = 7;
     private static final int PANEL_WIDTH = COLUMNS * SLOT + 2 * PADDING;
-    private static final int PANEL_HEIGHT = 193;
+    private static final int PANEL_HEIGHT = 169;
     /** Space between the inventory and the hotbar, like in the normal inventory. */
     private static final int HOTBAR_GAP = 4;
-    private static final int SWITCH_WIDTH = 52;
-    private static final int SWITCH_HEIGHT = 14;
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
     private static final Identifier HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_back");
@@ -54,7 +53,6 @@ public class VoidFilterScreen extends Screen {
     private static final int EDGE_BOTTOM_Y = 215;
     private static final int EDGE_BOTTOM = 7;
 
-    private static final int BAR_COLOR = 0xFFA5A5A5;
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int WARNING_COLOR = 0xFF9C1C1C;
     private static final int GREEN = 0xFF1E9E3A;
@@ -65,7 +63,6 @@ public class VoidFilterScreen extends Screen {
 
     private int left;
     private int panelTop;
-    private int barTop;
     private int filterTop;
     private int inventoryTop;
     private int hotbarTop;
@@ -86,19 +83,22 @@ public class VoidFilterScreen extends Screen {
     protected void init() {
         left = (width - COLUMNS * SLOT) / 2;
         panelTop = (height - PANEL_HEIGHT) / 2;
-        barTop = panelTop + 20;
-        filterTop = panelTop + 57;
-        inventoryTop = panelTop + 110;
+        filterTop = panelTop + 33;
+        inventoryTop = panelTop + 86;
         hotbarTop = inventoryTop + INVENTORY_ROWS * SLOT + HOTBAR_GAP;
     }
 
     private int switchX() {
-        return left + COLUMNS * SLOT - SWITCH_WIDTH - 2;
+        return left + COLUMNS * SLOT - IronSwitch.WIDTH;
+    }
+
+    private int switchY() {
+        return panelTop + 5;
     }
 
     private boolean isOnSwitch(double mouseX, double mouseY) {
-        return mouseX >= switchX() && mouseX < switchX() + SWITCH_WIDTH
-                && mouseY >= barTop + 2 && mouseY < barTop + 2 + SWITCH_HEIGHT;
+        return mouseX >= switchX() && mouseX < switchX() + IronSwitch.WIDTH
+                && mouseY >= switchY() && mouseY < switchY() + IronSwitch.HEIGHT;
     }
 
     /** Which square of a grid the mouse is on, counted from the top left, or -1. */
@@ -182,20 +182,9 @@ public class VoidFilterScreen extends Screen {
         List<Identifier> selected = selected();
         int right = left + COLUMNS * SLOT;
 
-        // Panel, with the tool's name in the top right corner
         drawPanel(graphics);
-        graphics.text(font, "Tool Settings", left, panelTop + 7, TEXT_COLOR, false);
-        int roomForName = COLUMNS * SLOT - font.width("Tool Settings") - 6;
-        String toolName = font.plainSubstrByWidth(held().getHoverName().getString(), roomForName);
-        graphics.text(font, toolName, right - font.width(toolName), panelTop + 7, GRAY, false);
-
-        // Void Filter bar with the on/off switch
-        graphics.fill(left, barTop, right, barTop + SWITCH_HEIGHT + 4, BAR_COLOR);
-        graphics.text(font, title, left + 5, barTop + 5, TEXT_COLOR, false);
-        boolean on = VoidFilter.isOn(held());
-        graphics.fill(switchX(), barTop + 2, switchX() + SWITCH_WIDTH, barTop + 2 + SWITCH_HEIGHT, on ? GREEN : GRAY);
-        if (isOnSwitch(mouseX, mouseY)) graphics.outline(switchX(), barTop + 2, SWITCH_WIDTH, SWITCH_HEIGHT, 0xFFFFFFFF);
-        graphics.centeredText(font, on ? "Enabled" : "Disabled", switchX() + SWITCH_WIDTH / 2, barTop + 5, 0xFFFFFFFF);
+        graphics.text(font, title, left, panelTop + 8, TEXT_COLOR, false);
+        IronSwitch.draw(graphics, switchX(), switchY(), VoidFilter.isOn(held()), true, isOnSwitch(mouseX, mouseY));
 
         // The filter
         graphics.text(font, "Filtered items (" + selected.size() + "/" + VoidFilterData.MAX_ITEMS + ")",
@@ -252,6 +241,13 @@ public class VoidFilterScreen extends Screen {
     }
 
     private void drawTooltip(GuiGraphicsExtractor graphics, List<Identifier> selected, int mouseX, int mouseY) {
+        if (isOnSwitch(mouseX, mouseY)) {
+            boolean on = VoidFilter.isOn(held());
+            graphics.setComponentTooltipForNextFrame(font, List.of(
+                    Component.literal(on ? "Enabled" : "Disabled").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED),
+                    Component.literal(on ? "Click to disable." : "Click to enable.").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            return;
+        }
         int filterSquare = slotAt(mouseX, mouseY, filterTop, 1);
         if (filterSquare >= 0 && filterSquare < selected.size()) {
             Identifier item = selected.get(filterSquare);

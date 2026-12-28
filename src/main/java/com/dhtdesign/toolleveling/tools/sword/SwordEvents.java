@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.trident.TridentEvents;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -126,6 +127,7 @@ public class SwordEvents {
     public static void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         if (event.getSource().getDirectEntity() != player || event.getSource().is(DamageTypes.THORNS)) return; // melee only, not arrows, Thorns etc.
+        if (event.getEntity() instanceof TrainingDummy) return; // or it would be free healing
 
         ItemStack held = meleeWeapon(player);
         if (!ToolProgression.isSword(held)) return;

@@ -50,8 +50,11 @@ Hold the tool and press <KeyBind id="key.toolleveling.area_mining" /> to go from
 
 You can also press <KeyBind id="key.toolleveling.tool_settings" /> and click **Mining** to choose one in this window:
 
-* **P** is the block you hit.
-* **X** are the blocks that break with it.
+* The **blue** square is the block you hit.
+* The **dark** squares are the blocks that break with it.
+* **Durability** is what one full swing costs.
+
+Click a picture to choose it. The green one is in use.
 
 The choice is saved on the tool, so two pickaxes can use different patterns.
 

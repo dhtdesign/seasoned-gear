@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.toolbelt;
 
+import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.toolbelt.ToolBeltPayload;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
@@ -49,17 +50,16 @@ public class ToolBeltRadialScreen extends Screen {
     public static final int MIDDLE_TEXT_WIDTH = 74;
 
     public static final int DIM = 0x50000000;
-    public static final int SEGMENT = 0xD8383D36;
-    public static final int SEGMENT_HOVERED = 0xE8607D46;
+    public static final int SEGMENT = 0xD8000000 | Steel.DARK & 0xFFFFFF;
+    public static final int SEGMENT_HOVERED = 0xE8000000 | Steel.SLOT & 0xFFFFFF;
     private static final int SEGMENT_BROKEN = 0xD8682622;
     private static final int SEGMENT_BROKEN_HOVERED = 0xE8963631;
-    public static final int MIDDLE_COLOR = 0xE8181C17;
-    public static final int EDGE = 0xFF6F776B;
+    public static final int MIDDLE_COLOR = 0xE8000000 | Steel.DARKER & 0xFFFFFF;
+    public static final int EDGE = Steel.OUTLINE;
     public static final int EDGE_HOVERED = 0xFFB5D88A;
     public static final int EDGE_IN_HAND = 0xFFFFD83D;
     public static final int WHITE = 0xFFFFFFFF;
     public static final int GRAY = 0xFFA0A0A0;
-    private static final int GREEN = 0xFFA3D27F;
     private static final int RED = 0xFFFF6B60;
 
     /** One segment. slot = the belt slot, or ToolBelts.EMPTY_HAND. inHand = you are holding this right now. */
@@ -237,7 +237,7 @@ public class ToolBeltRadialScreen extends Screen {
         if (ToolConfig.TOOL_BELT_SHOW_DURABILITY.get()) graphics.itemDecorations(font, tool, x - 8, top);
         if (ToolConfig.TOOL_BELT_SHOW_LEVEL.get() && ToolProgression.isLevelingTool(tool)) {
             graphics.centeredText(font, ToolBeltClient.text("level_short", ToolProgression.getLevel(tool)), x, top + 18,
-                    choice.broken() ? RED : GREEN);
+                    choice.broken() ? RED : WHITE);
         }
     }
 
@@ -265,7 +265,7 @@ public class ToolBeltRadialScreen extends Screen {
             graphics.centeredText(font, ToolBeltClient.text("broken"), x, lineY, RED);
             lineY += 11;
         } else if (showLevel) {
-            graphics.centeredText(font, ToolBeltClient.text("level", ToolProgression.getLevel(tool)), x, lineY, GREEN);
+            graphics.centeredText(font, ToolBeltClient.text("level", ToolProgression.getLevel(tool)), x, lineY, WHITE);
             lineY += 11;
         }
         if (!showDurability) return;

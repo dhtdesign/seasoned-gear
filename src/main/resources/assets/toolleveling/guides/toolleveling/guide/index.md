@@ -85,7 +85,7 @@ Smithing a diamond item into netherite also keeps everything.
 ## Broken items
 
 Leveling items never break and disappear. At 2 uses left they become **broken**: tools can't mine or attack,
-and armor gives no protection until you repair it (anvil, Mending or a [Repair Kit](repair_kit.md)). A crafting grid can't repair items that have XP, a level or a card, because it would make a new item without them. Below 10% durability you get a
+and armor gives no protection until you repair it (anvil, Mending or a [Repair Kit](repair_kit.md)). Two damaged items in a crafting grid also make a whole one, but that is a new item: its level, XP and cards are gone. A red line on the result warns you. Below 10% durability you get a
 warning every time you use the item.
 
 ## Special perks
@@ -110,6 +110,8 @@ Tools:
 * [Bow and Crossbow](bow.md): faster draw and stronger arrows. Bows also get <Color color="#B98CFF">Steady Aim</Color> (level 5), <Color color="#B98CFF">Mobile Archer</Color> (15), <Color color="#B98CFF">Longshot</Color> (25), <Color color="#B98CFF">Hunter's Mark</Color> (35), <Color color="#B98CFF">Quick Nock</Color> (45) and <Color color="#B98CFF">Ricochet</Color> (50)
 
 Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
+
+Test your weapons on a [Training Dummy](training_dummy.md): it shows your damage and DPS.
 
 Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell a finished tome, and a [Gearsmith](gearsmith.md) sells upgrade cards.
 Gear you find in chests or catch while fishing is already level 5 to 20. Copper gets 5 to 10, stone and leather 0 to 3.

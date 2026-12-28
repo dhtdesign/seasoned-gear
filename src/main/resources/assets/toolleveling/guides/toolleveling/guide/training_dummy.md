@@ -1,0 +1,228 @@
+---
+navigation:
+  title: Training Dummy
+  icon: toolleveling:training_dummy
+  parent: combat.md
+  position: 70
+item_ids:
+  - toolleveling:training_dummy
+---
+
+# Training Dummy
+
+<ItemImage id="toolleveling:training_dummy" scale="2" />
+
+A target that shows how much damage you do. It uses Minecraft's real damage rules, never dies, and gives no XP or loot.
+
+<RecipeFor id="toolleveling:training_dummy" />
+
+Every [Gearsmith](gearsmith.md) also sells one for 4 emeralds, right from the start.
+
+## Using it
+
+* **Place it** on the ground like an armor stand. It faces you.
+* **Hit it** with anything: swords, spears, tridents, bows, crossbows, or your fist.
+* **Right-click** it to open its window. The picture in the corner shows what the dummy looks like. With a bow, spear, trident, potion or food in your hand, right-click uses that item instead.
+* **Sneak + right-click** with an empty hand to pick it up. It keeps its settings.
+
+It wobbles when you hit it, but stays in its place.
+
+## The numbers
+
+Every hit shows its damage beside the dummy, after its armor. Your hits are on the left, and what perks did is on the right:
+
+| Color | What it is |
+|---|---|
+| White | A normal hit |
+| Gold | A critical hit |
+| Purple | The part of the hit that a special perk added, or a hit that a perk made by itself, such as <Color color="#B98CFF">Ricochet</Color> |
+
+The label above the dummy is your **DPS** (damage per second) of the last 5 seconds. After a session you see the average for a while.
+Only you see your own numbers.
+
+When dummies stand close together, their texts get smaller and the damage numbers appear in front of each dummy, so they don't cover each other.
+
+## Statistics
+
+<Row gap="0">
+
+![The Statistics tab](images/training_dummy_statistics.png)
+
+<Column gap="0">
+
+A session starts with your first hit. After 5 seconds without a hit it is over, and the next hit starts a new one. Until then you can read everything in peace.
+
+* **Now** is this session, **Before** is the one before it. Try two weapons after each other to compare them.
+* The **arrows** show what changed. Green is better, red is worse.
+* **Reset Statistics** forgets both.
+
+* Each player has their own statistics.
+* **Fire, poison and Wither** count as damage, but not as hits.
+* **Perk Damage** is what your special perks added in total.
+* **Time to Kill, Hits to Kill** and **Kills** need Simulated Health.
+
+</Column>
+
+</Row>
+
+## Target
+
+<Row gap="0">
+
+![The Target tab](images/training_dummy_target.png)
+
+<Column gap="0">
+
+Choose what you want to test against. A change counts from the next hit.
+
+* **Iron, Diamond, Netherite and Seasoned** make it a real zombie that wears the whole set: undead, with 20 health. If you chose a [player](training_dummy.md#players), the player wears it.
+* **Standard** is the normal dummy. Move a slider for your own target.
+* **Choose mob...** makes the dummy like any [hostile mob or animal](training_dummy.md#mobs), or like a [player](training_dummy.md#players).
+* **Protection** is all four armor pieces together: 16 is Protection IV on each.
+* **Resistance** is the potion effect, 20% less damage for each level.
+* **Mob Type** is for Smite (undead), Bane of Arthropods (arthropod) and Impaling (aquatic).
+
+</Column>
+
+</Row>
+
+| Button | Armor | Toughness |
+|---|---|---|
+| Standard | 0 | 0 |
+| Iron | 17 | 0 |
+| Diamond | 22 | 8 |
+| Netherite | 22 | 12 |
+| Seasoned (level 50 netherite) | 27 | 13.2 |
+
+A zombie has 2 armor of its own, which is included here. A player doesn't: 15, 20, 20 and 25.
+
+**Unlimited Health** never goes down, which is best for testing DPS.
+**Simulated Health** (10 to 1000) goes down like on a real mob. At zero the dummy falls over and stands up again after 3 seconds.
+
+**<Color color="#55FF55">Tip:</Color>** <Color color="#B98CFF">Executioner</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Battle Frenzy</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Finishing Blow</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Quick Nock</Color><Color color="#55FF55"> and </Color><Color color="#B98CFF">Relentless Charge</Color><Color color="#55FF55"> need low health or a kill, so test them with Simulated Health.</Color>
+
+## Mobs
+
+<Row gap="0">
+
+![The list of mobs](images/training_dummy_mobs.png)
+
+<Column gap="0">
+
+See how much damage you do to a mob without facing it. The list has every hostile mob and every animal in the game, also from other mods. Villagers and golems are not in it.
+
+* **Search** by the name of a mob or of its mod. Enter chooses the first one.
+* **Click a mob** and the dummy gets its armor, health and mob type. It also takes its [shape](training_dummy.md#shape).
+* **Hover** over a mob to see what is special about it.
+
+If you change the armor, protection, resistance or mob type afterwards, it is a Custom target again. You can change the health.
+
+</Column>
+
+</Row>
+
+### Players
+
+<Row gap="0">
+
+![A player as the target](images/training_dummy_player.png)
+
+<Column gap="0">
+
+Type the name of a player below the list and press **Choose player**. The dummy gets the skin of that player.
+
+* It has 20 health and no armor, and it isn't undead.
+* The **armor buttons** dress the player. **Standard** takes the armor off again.
+* The Armor, Toughness, Protection and Resistance sliders and buttons keep the player too.
+* To get rid of the player, choose a mob or another mob type.
+* Perks that only work on monsters don't work on a player, just like on a real one.
+
+The skin comes from Mojang, so it can take a moment. If there is no such player, or without internet, you see one of Minecraft's default skins.
+
+</Column>
+
+</Row>
+
+### Shape
+
+The dummy looks like the mob you chose and is just as big. It doesn't move or attack, but it turns red when you hit it and falls over when you defeat it.
+
+* **Big mobs need space.** With a block or another dummy in the way, the dummy keeps its own look and works as always. It checks this every second, so it changes as soon as there is space.
+* **The Ender Dragon** needs 13 x 13 blocks, 7 high, starting 1 block above the ground. Place it with some room behind it for the tail.
+* **Flying mobs**, such as the Phantom, Bat and Ender Dragon, float 1 block above the ground.
+* **The Ghast** has its real size and needs about 5 x 5 blocks, 9 high. You can hit its tentacles from the ground.
+* You can only change the size of a [decoration](training_dummy.md#decoration), so a test is always against the real size.
+* Switch it off with **Look like the mob** in the settings.
+
+### Special rules
+
+These mobs have special rules, and the dummy follows them:
+
+| Mob | What is special |
+|---|---|
+| Wither | Heals 1 health per second. Below half health, arrows and thrown tridents do nothing |
+| Ender Dragon | Full damage only on the head and neck. The rest takes about a quarter. No critical hits with melee weapons |
+| Enderman | Arrows and thrown tridents do nothing |
+| Breeze | Sends arrows and thrown tridents back |
+| Witch | Magic, such as Harming, does only 15% |
+
+For the Ender Dragon it matters where you hit it: its head, neck, body, wings and tail are where they are on the real one. If the dummy keeps its own look, its **head** counts as the dragon's head.
+If a mob can't burn, be poisoned or be pushed, the dummy can't either.
+
+* A slime, magma cube or sulfur cube is the biggest one that spawns. A shulker has its shell open.
+* **Animals** are not hostile, so <Color color="#B98CFF">Battle Frenzy</Color>, <Color color="#B98CFF">Finishing Blow</Color>, <Color color="#B98CFF">Quick Nock</Color>, <Color color="#B98CFF">Hunter's Mark</Color> and <Color color="#B98CFF">Ricochet</Color> don't work on them, just like on real animals.
+* Horses, donkeys, mules and llamas have 30 health here. Real ones have 15 to 30.
+* The numbers are for a mob without gear. Harder worlds can give a mob armor or more health.
+* **Mobs from other mods** have their own armor, health and mob type here, but not the special rules their mod made for them.
+* The Giant and the Creaking are not in the list. A server or modpack can leave out more mobs, or whole mods.
+
+## Settings
+
+<Row gap="0">
+
+![The Settings tab](images/training_dummy_settings.png)
+
+<Column gap="0">
+
+**For you** changes only your own screen: which numbers you see, and the DPS label.
+
+**This dummy** changes the dummy for everyone:
+
+* **Decoration:** it is only for [looking at](training_dummy.md#decoration).
+* **Look like the mob:** it takes the shape of the mob or player you chose, or of a zombie in armor.
+* **Enable Knockback:** hits push it. It goes back 5 seconds after the last one.
+* **Simulate Combat Perks:** special perks and [random critical hits](combat.md) work on it.
+* **Consume Equipment Durability:** your weapons wear. Off by default. Arrows are always used up.
+* **Changed by:** only the player who placed it, or everyone. The same goes for picking it up. Hover over it to see the owner.
+
+</Column>
+
+</Row>
+
+## Decoration
+
+<Row gap="0">
+
+![The Settings tab of a decoration](images/training_dummy_decoration.png)
+
+<Column gap="0">
+
+Switch on **Decoration** in the settings to put a mob somewhere just for its looks:
+
+* It can't be hit, arrows fly through it, and it shows no texts.
+* The **Size** slider makes it 20% to 200% as big. The middle is 100%, its real size. It works for the normal dummy and the zombies in armor too.
+* A bigger size needs more space. Without it, the dummy stays at its normal size.
+* Right-click still opens the window, and sneak + right-click still picks it up. The item remembers the size.
+
+Every player sees the mob and the size you chose.
+Switch Decoration off to test on it again, at its real size.
+
+</Column>
+
+</Row>
+
+## What it doesn't do
+
+* No XP for you or your gear, no loot, and no <Color color="#B98CFF">Lifesteal</Color>.
+* Hits don't count for advancements or the Damage Dealt statistic.
+* Bonuses you get from defeating it, such as <Color color="#B98CFF">Battle Frenzy</Color>, end as soon as you hit anything else.

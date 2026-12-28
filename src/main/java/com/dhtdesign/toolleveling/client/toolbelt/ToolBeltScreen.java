@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.client.toolbelt;
 
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
+import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.mixin.ContainerScreenAccessor;
@@ -71,8 +72,6 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
 
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;
-    private static final int ROW_COLOR = 0xFFA5A5A5;
-    private static final int ROW_HOVERED_COLOR = 0xFFBEBEBE;
 
     /** Slot clicks count the buttons from 0 (left 0, right 1), unlike InputConstants.MOUSE_BUTTON_RIGHT. */
     private static final int RIGHT_CLICK = 1;
@@ -144,13 +143,6 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
                 main, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
         graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, x + main, y, PANEL_WIDTH - EDGE_RIGHT, textureY,
                 EDGE_RIGHT, partHeight, CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE);
-    }
-
-    /** A sunken field with the same edges as an item slot. */
-    private static void drawInset(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x, y, x + width, y + height, 0xFF373737);
-        graphics.fill(x + 1, y + 1, x + width, y + height, 0xFFFFFFFF);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, color);
     }
 
     /** Drawn from the window's top left corner. */
@@ -261,10 +253,10 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            drawInset(graphics, getX(), getY(), getWidth(), getHeight(), active && isHoveredOrFocused() ? ROW_HOVERED_COLOR : ROW_COLOR);
-            graphics.item(icon, getX() + 2, getY() + 2);
-            graphics.text(font, label, getX() + 21, getY() + 6, active ? TEXT_COLOR : GRAY, false);
-
+            // One pixel shorter than the button, so there is a gap between two rows.
+            Steel.box(graphics, getX(), getY(), getWidth(), getHeight() - 1, active && isHoveredOrFocused());
+            graphics.item(icon, getX() + 2, getY() + 1);
+            graphics.text(font, label, getX() + 21, getY() + 6, active ? Steel.PALE : Steel.GRAY, true);
             IronSwitch.draw(graphics, getRight() - IronSwitch.WIDTH - 2, getY() + 4, isOn(), active, isHoveredOrFocused());
         }
 

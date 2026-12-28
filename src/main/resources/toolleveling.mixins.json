@@ -3,8 +3,12 @@
   "package": "com.dhtdesign.toolleveling.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "EntityTypePredicateMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
+    "PlayerHurtEntityTriggerMixin",
+    "PlayerMixin",
+    "RepairItemRecipeMixin",
     "VillagerMixin"
   ],
   "client": [

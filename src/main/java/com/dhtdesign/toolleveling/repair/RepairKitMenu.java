@@ -32,8 +32,11 @@ public class RepairKitMenu extends AbstractContainerMenu {
 
     public static final int SLOT = 18;
     public static final int CHARGE_SLOTS = 9;
-    public static final int CHARGE_Y = 78;
-    public static final int INVENTORY_Y = 132;
+    /** The charging slots are a 3x3 square to the right of the inventory. */
+    public static final int CHARGE_COLUMNS = 3;
+    public static final int CHARGE_X = 191;
+    public static final int CHARGE_Y = 85;
+    public static final int INVENTORY_Y = 85;
     private static final int LEFT = 8;
 
     /** What the window can ask the server to change, see change. */
@@ -113,7 +116,9 @@ public class RepairKitMenu extends AbstractContainerMenu {
         this.carried = carried;
         this.kitInBelt = kitInBelt;
 
-        for (int i = 0; i < CHARGE_SLOTS; i++) addSlot(new MaterialSlot(i, LEFT + i * SLOT, CHARGE_Y));
+        for (int i = 0; i < CHARGE_SLOTS; i++) {
+            addSlot(new MaterialSlot(i, CHARGE_X + i % CHARGE_COLUMNS * SLOT, CHARGE_Y + i / CHARGE_COLUMNS * SLOT));
+        }
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new InventorySlot(9 + row * 9 + column, LEFT + column * SLOT, INVENTORY_Y + row * SLOT));

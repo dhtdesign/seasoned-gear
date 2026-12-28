@@ -182,16 +182,18 @@ public class UpgradeCards {
                             stack -> UtilityToolkitItem.install(stack, station),
                             stack -> { }))).toList(); // workstations stay in the Toolkit
 
-    /**
-     * The cards the Card Station can take off this item now. Some cards cover another one: 5x5 Mining replaced the 3x3 card,
-     * Advanced Crash Guard replaced the normal one, and
-     * Creative Flight sits on top of Elytra Flight, which can come off after it.
-     */
-    public static List<Card> removable(ItemStack stack) {
+    /** Every card on this item. Without the ones that another card replaced: 5x5 Mining the 3x3 card, Advanced Crash Guard the normal one. */
+    public static List<Card> installed(ItemStack stack) {
         if (stack.isEmpty()) return List.of();
         return CARDS.stream().filter(card -> card.fits().test(stack) && card.alreadyHas().test(stack))
                 .filter(card -> !(card.card().get() == ModItems.AREA_MINING_CARD.get() && AreaMiner.has5x5Upgrade(stack)))
                 .filter(card -> !(card.card().get() == ModItems.CRASH_GUARD_CARD.get() && CrashGuard.isAdvanced(stack)))
+                .toList();
+    }
+
+    /** The cards the Card Station can take off this item now. Creative Flight sits on top of Elytra Flight, which can come off after it. */
+    public static List<Card> removable(ItemStack stack) {
+        return installed(stack).stream()
                 .filter(card -> !(card.card().get() == ModItems.FLIGHT_CARD.get() && FlightEvents.hasCreativeFlight(stack)))
                 .toList();
     }

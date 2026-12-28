@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.spear.ChargeRestartPayload;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.sword.SwordEvents;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -108,9 +109,13 @@ public class SpearEvents {
         ItemStack spear = SwordEvents.meleeWeapon(player);
         if (!ToolProgression.isSpear(spear)) return;
 
-        if (SpearPerk.ARMOR_PIERCER.isOn(spear)) {
+        if (SpearPerk.ARMOR_PIERCER.isOn(spear) && !TrainingDummy.ignoresPerks(event.getEntity())) {
             float kept = (float) (1 - SpearPerk.armorIgnored(ToolProgression.getLevel(spear)));
-            event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * kept);
+            event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> {
+                float damage = container.getNewDamage(); // before armor
+                TrainingDummy.perk(event.getEntity(), (damage - reduction * kept) / (damage - reduction));
+                return reduction * kept;
+            });
         }
 
         if (impaleShare >= 0) {
@@ -118,6 +123,7 @@ public class SpearEvents {
             float full = EnchantmentHelper.modifyDamage(player.level(), spear, event.getEntity(), source,
                     (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
             event.setAmount((float) (full * impaleShare));
+            TrainingDummy.perkHit(event.getEntity());
         } else if (!SwordEvents.isCharging(player) && SpearPerk.IMPALE.isOn(spear)) {
             STABS.computeIfAbsent(player.getUUID(), id -> new Stab(spear, new ArrayList<>())).hit().add(event.getEntity());
         }
@@ -160,6 +166,7 @@ public class SpearEvents {
             Entity target = hit.getEntity();
             Entity whole = target instanceof PartEntity<?> part ? part.getParent() : target; // the Ender Dragon has many parts
             if (!(whole instanceof LivingEntity) || !done.add(whole)) continue;
+            if (TrainingDummy.ignoresPerks(whole)) continue;
             if (whole instanceof TamableAnimal pet && pet.isOwnedBy(player)) continue;
 
             position++;
@@ -176,7 +183,11 @@ public class SpearEvents {
 
     @SubscribeEvent
     public static void onKill(LivingDeathEvent event) {
-        DamageSource source = event.getSource();
+        onDefeat(event.getSource());
+    }
+
+    /** Something died, or a Training Dummy went down (that one has no death event). */
+    public static void onDefeat(DamageSource source) {
         if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || !source.is(DamageTypes.SPEAR)) return;
         if (SwordEvents.isCharging(player) && SpearPerk.RELENTLESS_CHARGE.isOn(player.getUseItem())) CHARGE_KILLS.add(player.getUUID());
     }
