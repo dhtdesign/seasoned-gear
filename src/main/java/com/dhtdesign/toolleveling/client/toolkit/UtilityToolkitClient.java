@@ -42,6 +42,8 @@ public class UtilityToolkitClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.TRASH_CAN, TrashCanScreen::new);
+        event.register(ModMenus.TOOLKIT_SMITHING, ToolkitSmithingScreen::new);
+        event.register(ModMenus.TOOLKIT_ANVIL, ToolkitAnvilScreen::new);
     }
 
     // ---------------- Selecting ----------------
@@ -98,6 +100,10 @@ public class UtilityToolkitClient {
         }
         lines.add(text("unlocked", Component.literal(data.count() + "/" + Workstation.values().length)
                 .withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
+        if (!data.templates().isEmpty()) {
+            lines.add(text("templates_stored", Component.literal(String.valueOf(data.templates().size()))
+                    .withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
+        }
         if (ctrl) {
             lines.add(Component.empty());
             for (Workstation station : Workstation.values()) lines.add(stationLine(data, station, station == selected));

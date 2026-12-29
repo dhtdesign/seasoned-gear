@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    "NHN",
+    "PNP"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "N": "minecraft:nautilus_shell",
+    "H": "minecraft:heart_of_the_sea"
+  },
+  "result": {
+    "id": "toolleveling:ocean_card",
+    "count": 1
+  }
+}

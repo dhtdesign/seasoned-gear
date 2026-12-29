@@ -5,7 +5,9 @@ import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
+import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
+import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
@@ -67,6 +69,12 @@ public class CardTooltip {
         }
         if (CrashGuard.hasUpgrade(stack)) {
             lines.add(line(CrashGuard.name(stack), ToolConfig.CRASH_GUARD_ENABLED.get(), CrashGuard.text(stack)));
+        }
+        if (OceanCard.hasUpgrade(stack)) {
+            lines.add(line("Ocean Card", ToolConfig.OCEAN_CARD_ENABLED.get(), OceanCard.text()));
+        }
+        if (DiversLens.hasUpgrade(stack)) {
+            lines.add(toggleLine("Diver's Lens", ToolConfig.DIVERS_LENS_ENABLED.get(), DiversLens.isOn(stack), DiversLens.TEXT));
         }
         if (StepAssist.hasUpgrade(stack)) {
             lines.add(toggleLine("Step Assist", ToolConfig.STEP_ASSIST_ENABLED.get(), StepAssist.isOn(stack),

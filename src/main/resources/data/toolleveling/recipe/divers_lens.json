@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "PGP",
+    "CPC"
+  ],
+  "key": {
+    "C": "minecraft:prismarine_crystals",
+    "P": "minecraft:paper",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "toolleveling:divers_lens",
+    "count": 1
+  }
+}

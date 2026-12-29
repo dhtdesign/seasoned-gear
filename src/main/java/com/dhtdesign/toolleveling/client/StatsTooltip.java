@@ -27,6 +27,8 @@ import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
+import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
+import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
@@ -376,6 +378,12 @@ public class StatsTooltip {
         if (CrashGuard.hasUpgrade(stack)) {
             stats.add(new Stat(icon(CrashGuard.icon(stack)), ""));
         }
+        if (OceanCard.hasUpgrade(stack)) {
+            stats.add(new Stat(icon("ocean"), ""));
+        }
+        if (DiversLens.hasUpgrade(stack)) {
+            stats.add(new Stat(icon(DiversLens.isOn(stack) ? "divers_lens_on" : "divers_lens_off"), ""));
+        }
         if (StepAssist.hasUpgrade(stack)) {
             stats.add(new Stat(icon(StepAssist.isOn(stack) ? "step_assist_on" : "step_assist_off"), ""));
         }
@@ -398,6 +406,7 @@ public class StatsTooltip {
         if (isRodItem(stack)) event.skipId(FishingEvents.LUCK_ID); // part of the luck icon
         // Helmet, chestplate, leggings and boots perks are explained under Ctrl, so their attribute lines would say it twice.
         event.skipId(Helmet.BREATH_ID);
+        OceanCard.MODIFIER_IDS.forEach(event::skipId);
         event.skipId(Chestplate.BURN_TIME_ID);
         event.skipId(FlightEvents.CREATIVE_FLIGHT_ID);
         event.skipId(Leggings.SPEED_ID);

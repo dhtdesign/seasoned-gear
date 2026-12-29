@@ -564,6 +564,18 @@ public class ModComponents {
                     .persistent(Unit.CODEC)
                     .networkSynchronized(Unit.STREAM_CODEC));
 
+    /** Helmets with the Ocean Card. Missing = no card. */
+    public static final Supplier<DataComponentType<Unit>> OCEAN =
+            COMPONENTS.registerComponentType("ocean", builder -> builder
+                    .persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    /** Helmets with the Diver's Lens: true = switched on, false = switched off, missing = no card. */
+    public static final Supplier<DataComponentType<Boolean>> DIVERS_LENS =
+            COMPONENTS.registerComponentType("divers_lens", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Pickaxes and shovels holding both Silk Touch and Fortune, tridents holding both Riptide and Loyalty: the one that is switched out right now (see EnchantSwitch). */
     public static final Supplier<DataComponentType<ItemEnchantments>> SPARE_ENCHANT =
             COMPONENTS.registerComponentType("spare_enchant", builder -> builder

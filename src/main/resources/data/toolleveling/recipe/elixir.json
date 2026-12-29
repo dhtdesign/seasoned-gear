@@ -3,12 +3,12 @@
   "category": "misc",
   "pattern": [
     " S ",
-    "GBG",
-    " G "
+    "RBR",
+    " R "
   ],
   "key": {
     "S": "minecraft:nether_star",
-    "G": "minecraft:gold_ingot",
+    "R": "minecraft:blaze_rod",
     "B": "toolleveling:potion_vial"
   },
   "result": {

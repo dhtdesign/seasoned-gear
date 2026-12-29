@@ -59,6 +59,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CREATIVE_FLIGHT_CARD.get());
                         output.accept(ModItems.CRASH_GUARD_CARD.get());
                         output.accept(ModItems.ADVANCED_CRASH_GUARD_CARD.get());
+                        output.accept(ModItems.OCEAN_CARD.get());
+                        output.accept(ModItems.DIVERS_LENS.get());
                         output.accept(ModItems.STEP_ASSIST_CARD.get());
                         output.accept(ModItems.SNIPER_CARD.get());
                         output.accept(ModItems.SOULBOUND_CARD.get());

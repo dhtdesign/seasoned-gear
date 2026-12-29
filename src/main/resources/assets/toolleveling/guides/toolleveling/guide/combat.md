@@ -74,6 +74,7 @@ Hit a [Training Dummy](training_dummy.md) to see your damage, critical hits and 
 * ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows
 * ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
 * ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: helmets
+* ![Ocean Card](icons/ocean.png) **<Color color="#FFAA00">Ocean Card</Color>** and ![Diver's Lens](icons/divers_lens_on.png) **<Color color="#FFAA00">Diver's Lens</Color>**: helmets
 * ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: boots
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: all combat gear
 

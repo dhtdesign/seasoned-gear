@@ -7,7 +7,9 @@ import com.dhtdesign.toolleveling.toolkit.Workstation;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
 import com.dhtdesign.toolleveling.upgrade.crashguard.CrashGuard;
+import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
+import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
@@ -150,6 +152,18 @@ public class UpgradeCards {
                     CrashGuard::isAdvanced,
                     CrashGuard::installAdvanced,
                     CrashGuard::takeOff),
+
+            // Ocean Card: any helmet. Always active.
+            new Card(ModItems.OCEAN_CARD, OceanCard::fits,
+                    OceanCard::hasUpgrade,
+                    stack -> stack.set(ModComponents.OCEAN.get(), Unit.INSTANCE),
+                    stack -> stack.remove(ModComponents.OCEAN.get())),
+
+            // Diver's Lens: any helmet. Starts switched on.
+            new Card(ModItems.DIVERS_LENS, DiversLens::fits,
+                    DiversLens::hasUpgrade,
+                    stack -> stack.set(ModComponents.DIVERS_LENS.get(), true),
+                    stack -> stack.remove(ModComponents.DIVERS_LENS.get())),
 
             // Step Assist: any boots (also from other mods). Starts switched on.
             new Card(ModItems.STEP_ASSIST_CARD, StepAssist::fits,

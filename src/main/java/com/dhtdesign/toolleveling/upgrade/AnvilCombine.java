@@ -31,7 +31,7 @@ public class AnvilCombine {
     private static final List<Supplier<? extends DataComponentType<?>>> SIMPLE_CARDS = List.of(
             ModComponents.TORCH_PLACING, ModComponents.AUTO_SMELT, ModComponents.VOID_FILTER, ModComponents.MAGNET,
             ModComponents.STEP_ASSIST, ModComponents.CRASH_GUARD, ModComponents.ADVANCED_CRASH_GUARD,
-            ModComponents.SOULBOUND);
+            ModComponents.OCEAN, ModComponents.DIVERS_LENS, ModComponents.SOULBOUND);
 
     // Low priority: after the changes of other mods, but before AncientTome.keepExtraLevels.
     @SubscribeEvent(priority = EventPriority.LOW)

@@ -156,6 +156,14 @@ public class ModItems {
     public static final DeferredItem<Item> ADVANCED_CRASH_GUARD_CARD =
             ITEMS.registerSimpleItem("advanced_crash_guard_card", properties -> properties.stacksTo(16).rarity(Rarity.RARE));
 
+    /** toolleveling:ocean_card, longer breath, normal mining and faster swimming underwater (any helmet). */
+    public static final DeferredItem<Item> OCEAN_CARD =
+            ITEMS.registerSimpleItem("ocean_card", properties -> properties.stacksTo(16));
+
+    /** toolleveling:divers_lens, an upgrade card that removes the fog underwater (any helmet). */
+    public static final DeferredItem<Item> DIVERS_LENS =
+            ITEMS.registerSimpleItem("divers_lens", properties -> properties.stacksTo(16));
+
     /** toolleveling:magnet_card, makes drops of blocks and mobs fly to you, and collects the loot of ranged kills at once (any tool, bow, crossbow or trident). */
     public static final DeferredItem<Item> MAGNET_CARD =
             ITEMS.registerSimpleItem("magnet_card", properties -> properties.stacksTo(16));

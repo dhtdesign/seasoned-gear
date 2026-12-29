@@ -192,13 +192,14 @@ public class TrashCanMenu extends AbstractContainerMenu {
         return ToolConfig.TOOLKIT_TRASH_CAN_ALLOW_FILLED.get() || !hasItemsInside(stack);
     }
 
-    /** Shulker boxes, bundles, quivers, Lunch Bags, Tool Belts, and items of other mods that let the game see their contents. */
+    /** Shulker boxes, bundles, quivers, Lunch Bags, Tool Belts, Toolkits with templates, and items of other mods that let the game see their contents. */
     private static boolean hasItemsInside(ItemStack stack) {
         if (stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext()) return true;
         if (stack.has(DataComponents.CONTAINER_LOOT)) return true; // a chest whose loot isn't made yet
         if (!stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).isEmpty()) return true;
         if (stack.has(ModComponents.LUNCH_BOX.get()) && !stack.get(ModComponents.LUNCH_BOX.get()).isEmpty()) return true;
         if (stack.has(ModComponents.TOOL_BELT.get()) && !stack.get(ModComponents.TOOL_BELT.get()).isEmpty()) return true;
+        if (!UtilityToolkitItem.data(stack).templates().isEmpty()) return true; // stored smithing templates
 
         ResourceHandler<ItemResource> inside = ItemAccess.forStack(stack).getCapability(Capabilities.Item.ITEM);
         if (inside == null) return false;

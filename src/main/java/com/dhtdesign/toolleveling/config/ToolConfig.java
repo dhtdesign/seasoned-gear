@@ -2286,6 +2286,23 @@ public class ToolConfig {
                     "Only counts for chests nobody has opened yet.")
             .defineInRange("advancedCrashGuardChestChance", 0.10, 0.0, 1.0);
 
+    public static final ModConfigSpec.BooleanValue OCEAN_CARD_ENABLED = BUILDER
+            .comment("Ocean Card on helmets (smithing table). false = the card does nothing.")
+            .define("oceanCardEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue OCEAN_CARD_BREATH_BONUS = BUILDER
+            .comment("How much longer your breath lasts underwater with the Ocean Card, on top of the helmet's perk and Respiration.",
+                    "1.0 = 100% longer, so twice as long.")
+            .defineInRange("oceanCardBreathBonus", 1.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue OCEAN_CARD_SWIM_BONUS = BUILDER
+            .comment("How much faster you move in water with the Ocean Card. 0.20 = 20% faster.")
+            .defineInRange("oceanCardSwimBonus", 0.20, 0.0, 5.0);
+
+    public static final ModConfigSpec.BooleanValue DIVERS_LENS_ENABLED = BUILDER
+            .comment("Diver's Lens on helmets (smithing table). false = you see the normal fog underwater.")
+            .define("diversLensEnabled", true);
+
     public static final ModConfigSpec.BooleanValue MAGNET_ENABLED = BUILDER
             .comment("Magnet card (smithing table). false = drops fall on the ground as normal.")
             .define("magnetEnabled", true);

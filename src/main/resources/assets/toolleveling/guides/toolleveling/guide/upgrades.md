@@ -44,6 +44,8 @@ Click a card to read how to get it and what it does.
 | ![Creative Flight](icons/flight.png) [Creative Flight](card_creative_flight.md) | Fly like in creative mode | Chestplate with <Color color="#FFAA00">Elytra Flight</Color> |
 | ![Crash Guard](icons/crash_guard.png) [Crash Guard](card_crash_guard.md) | 30% less crash damage while gliding | Helmet |
 | ![Advanced Crash Guard](icons/advanced_crash_guard.png) [Advanced Crash Guard](card_advanced_crash_guard.md) | 60% less crash damage while gliding | Helmet |
+| ![Ocean Card](icons/ocean.png) [Ocean Card](card_ocean.md) | Longer breath, faster swimming and normal mining underwater | Helmet |
+| ![Diver's Lens](icons/divers_lens_on.png) [Diver's Lens](card_divers_lens.md) | No fog underwater | Helmet |
 | ![Step Assist](icons/step_assist_on.png) [Step Assist](card_step_assist.md) | Walk up full blocks | Boots |
 | ![Sniper](icons/sniper.png) [Sniper](card_sniper.md) | Straight arrows and a zoom | Crossbow |
 | ![Soulbound](icons/soulbound.png) [Soulbound](card_soulbound.md) | Keep the item when you die | All gear and Curios items |

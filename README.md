@@ -602,7 +602,7 @@ Each piece you wear earns its own XP:
 | 40 | Danger Sense | While you sneak, hostile mobs within 12 blocks get a red outline, even through walls |
 | 50 | Clear Sight | Immune to Blindness and Darkness |
 
-**Cards that fit:** Crash Guard or Advanced Crash Guard, Soulbound.
+**Cards that fit:** Crash Guard or Advanced Crash Guard, Ocean Card, Diver's Lens, Soulbound.
 
 ### Chestplate
 
@@ -764,6 +764,8 @@ After that, copy it: 1 template and copper worth 40 ingots give 2 templates (see
 | [Creative Flight](#creative-flight) | Chestplates that already have Elytra Flight | Fly like in creative mode | Craft |
 | [Crash Guard](#crash-guard) | Any helmet* | 30% less damage when you crash while gliding | Craft |
 | [Advanced Crash Guard](#crash-guard) | Any helmet* | 60% less damage when you crash while gliding | End City chests, 10% each |
+| [Ocean Card](#ocean-card) | Any helmet* | 100% longer breath, normal mining speed underwater and 20% faster swimming | Craft |
+| [Diver's Lens](#divers-lens) | Any helmet* | Removes the fog underwater | Craft |
 | [Step Assist](#step-assist) | Any boots* | Walk up full blocks without jumping | Craft, Gearsmith |
 | [Sniper](#sniper) | Any crossbow* | Arrows fly straight to the crosshair, and you can zoom in | Craft, or Ancient City chests, 5% each |
 | [Soulbound](#soulbound) | Any gear, and items for Curios slots | Stays in its slot when you die | Craft, or Ancient City chests, 5% each |
@@ -842,6 +844,18 @@ Double-tap jump to start and stop flying. It costs no durability, and there is n
 ### Crash Guard
 
 Both cards work with an elytra and with Elytra Flight, when you hit a wall or the ground while gliding. They are always active. Other falls do their normal damage. The advanced card replaces the normal one, and the two don't add up.
+
+### Ocean Card
+
+- **Breath:** it doubles what you have, so 15 seconds becomes 30, and 30 seconds with Longer Breath becomes 60. Respiration is doubled too.
+- **Mining:** the same as Aqua Affinity. The two don't add up. While you float you still mine slower.
+- **Swimming:** works together with Depth Strider and Tidal Thrust.
+
+It is always active.
+
+### Diver's Lens
+
+It works in water only, not in lava. It doesn't make dark water brighter, Night Vision does that. Shader packs that draw their own fog may ignore it. Switch it on or off in [Gear Settings](#tool-settings).
 
 ### Step Assist
 
@@ -961,13 +975,14 @@ Holds 9 tools, weapons or other held equipment, also from other mods, and the Ut
 
 ## Utility Toolkit
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/utility_toolkit_window.png" alt="The Utility Toolkit window with its nine workstations" width="328"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/trash_can_window.png" alt="The Trash Can window, which refuses a sword" width="274">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/utility_toolkit_window.png" alt="The Utility Toolkit window with its nine workstations" width="328"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/trash_can_window.png" alt="The Trash Can window, which refuses a sword" width="274"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/toolkit_smithing_window.png" alt="The Toolkit's Smithing Table with worn armor on the left and stored templates on the right" width="294">
 
 Opens 9 workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil, Ender Chest and Trash Can.
 
 - **Right-click** opens the selected one, and **sneak + right-click** lets you choose. Scrolling over it in the inventory selects the next one.
 - **Unlock one** in a smithing table: Upgrade Smithing Template + Toolkit + the workstation block. The Trash Can takes a Void Filter Card instead.
-- **The Anvil** wears down like a real one (12% chance per use). When it breaks, install a new one. Only an undamaged anvil can be installed.
+- **The Smithing Table** has slots for the armor you wear and your offhand, and a storage for smithing templates: one slot for each kind, up to one stack, with the two upgrade templates always at the top. A click on a stored template uses 1, right-click takes the stack, and shift + click stores one from your inventory. They are saved in the Toolkit and are lost if it burns or despawns.
+- **The Anvil** has the same slots for your armor and offhand. It wears down like a real one (12% chance per use). When it breaks, install a new one. Only an undamaged anvil can be installed.
 - **The Trash Can** has 27 slots. You can take items out again until you close it. Then everything still in it is **deleted for good**, also when you die or leave the server.
 - **Protect gear**, a button in the Trash Can, keeps out tools, weapons, armor and accessories. It is on at first and saved on the Toolkit. With it off, any item except the open Toolkit can go in.
 
@@ -1118,7 +1133,9 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Elytra Flight Card | phantom membrane, paper, phantom membrane | paper, elytra, paper | phantom membrane, paper, phantom membrane |
 | Skybound Core | resin brick, nether star, resin brick | dragon's breath, heavy core, dragon's breath | resin brick, nether star, resin brick |
 | Creative Flight Card | echo shard, echo shard, echo shard | echo shard, Skybound Core, echo shard | echo shard, echo shard, echo shard |
-| Crash Guard Card | slime ball, paper, slime ball | paper, iron helmet, paper | slime ball, paper, slime ball |
+| Crash Guard Card | slime ball, paper, slime ball | paper, turtle scute, paper | slime ball, paper, slime ball |
+| Ocean Card | paper, nautilus shell, paper | nautilus shell, heart of the sea, nautilus shell | paper, nautilus shell, paper |
+| Diver's Lens | prismarine crystals, paper, prismarine crystals | paper, glass, paper | prismarine crystals, paper, prismarine crystals |
 | Step Assist Card | feather, paper, feather | paper, rabbit's foot, paper | feather, paper, feather |
 | Sniper Card | echo shard, spyglass, echo shard | paper, nether star, paper | echo shard, paper, echo shard |
 | Soulbound Card | echo shard, paper, echo shard | paper, nether star, paper | echo shard, paper, echo shard |
@@ -1131,7 +1148,7 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Lunch Bag | leather, leather, leather | copper, –, copper | copper, copper, copper |
 | Picnic Basket ¹ | iron, iron, iron | iron, Lunch Bag, iron | iron, diamond, iron |
 | Potion Vial | –, diamond, – | glass, glass bottle, glass | –, glass, – |
-| Elixir ¹ | –, nether star, – | gold, Potion Vial, gold | –, gold, – |
+| Elixir ¹ | –, nether star, – | blaze rod, Potion Vial, blaze rod | –, blaze rod, – |
 | Training Dummy | –, leather, – | hay bale, armor stand, hay bale | |
 | Guide book (needs GuideME) | book + copper, in any shape | | |
 
@@ -1195,7 +1212,7 @@ Press **V** to open it. It works for every item that has perks, and for other le
 | Bow | Hunter's Mark, Ricochet | Void Filter, Magnet |
 | Crossbow | | Void Filter, Magnet. With both on it: Sniper / Multishot |
 | Shield | Shield Bash, Deflection | |
-| Helmet | Night Vision, Danger Sense | |
+| Helmet | Night Vision, Danger Sense | Diver's Lens |
 | Chestplate | Shockwave | Elytra Flight, Creative Flight |
 | Leggings | Swift Stride | |
 | Boots | Lightfoot, Air Step, Windrunner | Step Assist |
@@ -1309,7 +1326,7 @@ Each world has its own file, created the first time the world loads:
 | Leggings | `quickClimbEnabled`, `quickRecoveryEnabled` |
 | Boots | `softLandingEnabled`, `lightfootEnabled`, `steadyFootingEnabled`, `airStepEnabled`, `windrunnerEnabled` |
 | Armor | `armorHealthEnabled` (extra hearts, off by default) |
-| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `crashGuardEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
+| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `crashGuardEnabled`, `oceanCardEnabled`, `diversLensEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
 
 </details>
 
@@ -1448,7 +1465,7 @@ Click a folder to see what each file does.
 | `PlayerHurtEntityTriggerMixin.java` | Hits on a Training Dummy don't count for advancements |
 | `PlayerMixin.java` | Hits on a Training Dummy don't count in the Damage Dealt statistic |
 | `RepairItemRecipeMixin.java` | Two items combined in a crafting grid get the normal durability, without durability perks |
-| `ContainerScreenAccessor.java` | Lets the Lunch Bag and Tool Belt windows get wider when their side panel opens |
+| `ContainerScreenAccessor.java` | Lets the Lunch Bag, Tool Belt and Toolkit Smithing Table windows get wider with their side panel |
 
 These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
 
@@ -1557,7 +1574,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>upgrade/</code> (25 files)</summary>
+<summary><code>upgrade/</code> (27 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1574,9 +1591,11 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
 | `crashguard/CrashGuard.java` | Both Crash Guard cards: less damage from crashing while gliding |
 | `crashguard/CrashGuardLoot.java` | Puts the Advanced Crash Guard card in End City chests |
+| `diverslens/DiversLens.java` | Diver's Lens: which items it fits and the on/off switch |
 | `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
 | `magnet/Magnet.java` | Magnet card: which drops are pulled, instant collection for ranged kills, toggle |
 | `magnet/MagnetPull.java` | The pull on one item or experience orb: how it flies, and when it stops |
+| `ocean/OceanCard.java` | Ocean Card: breath, underwater mining and swimming speed |
 | `sniper/Sniper.java` | Sniper card: straight arrows, the Sniper / Multishot switch, which items it fits |
 | `sniper/SniperLoot.java` | Puts the Sniper card in Ancient City chests |
 | `soulbound/Soulbound.java` | Soulbound card: keeps items on death, which items it fits, tooltip |
@@ -1590,10 +1609,11 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (56 files)</summary>
+<summary><code>client/</code> (61 files)</summary>
 
 | File | What it does |
 |---|---|
+| `WindowParts.java` | Drawing parts that several windows share: a window of any size, boxes, bars and sliders |
 | `IronSwitch.java` | The on/off switch in the Tool Belt, Picnic Basket and Advanced Repair Kit windows |
 | `ToolSettingsScreen.java` | The Tool Settings screen |
 | `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
@@ -1612,6 +1632,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `bow/MobileArcher.java` | Mobile Archer: faster walking while drawing |
 | `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
 | `helmet/DangerSense.java` | Draws the outline of Danger Sense |
+| `helmet/DiversLensClient.java` | Removes the water's fog for the Diver's Lens |
 | `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
 | `leggings/QuickClimb.java` | Quick Climb: the faster climbing |
 | `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket, with its side panel |
@@ -1639,6 +1660,9 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
 | `toolkit/UtilityToolkitScreen.java` | The selection window |
 | `toolkit/TrashCanScreen.java` | The window of the Trash Can |
+| `toolkit/ToolkitSmithingScreen.java` | The window of the Smithing Table, with stored templates on the right |
+| `toolkit/ToolkitAnvilScreen.java` | The window of the Anvil |
+| `toolkit/WornPanel.java` | The panel with worn armor and the offhand, left of the Smithing Table and Anvil |
 | `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
 | `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
 | `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
@@ -1712,15 +1736,18 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>toolkit/</code> (5 files)</summary>
+<summary><code>toolkit/</code> (8 files)</summary>
 
 | File | What it does |
 |---|---|
 | `UtilityToolkitItem.java` | The Utility Toolkit: right-click, selecting, name |
-| `ToolkitData.java` | What a Toolkit saves: workstations, the selected one, the Anvil's condition |
+| `ToolkitData.java` | What a Toolkit saves: workstations, the selected one, the Anvil's condition, the smithing templates |
 | `Workstation.java` | The list of workstations, with what unlocks them and their config switch |
-| `ToolkitMenus.java` | Opens the workstations, checks that you still have the Toolkit, wears down the Anvil |
+| `ToolkitMenus.java` | Opens the workstations, checks that you still have the Toolkit |
 | `TrashCanMenu.java` | The slots of the Trash Can, and deleting what is left when it closes |
+| `ToolkitSmithingMenu.java` | The slots of the Smithing Table, with the storage for templates |
+| `ToolkitAnvilMenu.java` | The slots of the Anvil, and wearing it down |
+| `WornSlots.java` | The slots for worn armor and the offhand that the Smithing Table and Anvil share |
 
 </details>
 

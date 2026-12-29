@@ -32,6 +32,8 @@ import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
+import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
+import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
@@ -227,7 +229,7 @@ public class ToolSettingsScreen extends Screen {
                 || ToolProgression.isFishingRod(stack) || ToolProgression.isBrush(stack) || ToolProgression.isTrident(stack)
                 || ToolProgression.isBow(stack) || ToolProgression.isShield(stack) || ArmorPiece.of(stack) != null
                 || AreaMiner.hasUpgrade(stack) || AutoSmelt.hasUpgrade(stack)
-                || VoidFilter.hasUpgrade(stack) || Magnet.hasUpgrade(stack) || StepAssist.hasUpgrade(stack)
+                || VoidFilter.hasUpgrade(stack) || Magnet.hasUpgrade(stack) || StepAssist.hasUpgrade(stack) || DiversLens.hasUpgrade(stack)
                 || Sniper.canSwitch(stack) || ChestplatePerk.hasSettings(stack);
     }
 
@@ -487,6 +489,10 @@ public class ToolSettingsScreen extends Screen {
                     CrashGuard.isAdvanced(stack) ? ModItems.ADVANCED_CRASH_GUARD_CARD.get() : ModItems.CRASH_GUARD_CARD.get(),
                     CrashGuard.icon(stack), CrashGuard.hasUpgrade(stack), ToolConfig.CRASH_GUARD_ENABLED.get(), CrashGuard.text(stack),
                     "Needs the Crash Guard Card (smithing table).");
+            addPassiveCard("Ocean Card", ModItems.OCEAN_CARD.get(), "ocean", OceanCard.hasUpgrade(stack), ToolConfig.OCEAN_CARD_ENABLED.get(),
+                    OceanCard.text(), "Needs the Ocean Card (smithing table).");
+            addCard("Diver's Lens", ModItems.DIVERS_LENS.get(), "divers_lens", DiversLens.hasUpgrade(stack), ToolConfig.DIVERS_LENS_ENABLED.get(),
+                    DiversLens.isOn(stack), DiversLens.TEXT, "Needs the Diver's Lens (smithing table).", ToolSettingPayload.DIVERS_LENS, null);
         }
         if (StepAssist.hasUpgrade(stack) || BootsPerk.isBoots(stack)) {
             addCard("Step Assist", ModItems.STEP_ASSIST_CARD.get(), "step_assist", StepAssist.hasUpgrade(stack), ToolConfig.STEP_ASSIST_ENABLED.get(),

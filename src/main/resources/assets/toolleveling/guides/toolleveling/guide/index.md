@@ -55,6 +55,7 @@ Every item starts at level 0, and each tier has a level cap:
 | [Other gear](other_gear.md) | 50 |
 
 A crafted iron tool climbs from 0 to 20 and earns the stone and copper perks on the way. Levels never reset.
+A new item shows its level and XP in the tooltip once it has earned its first XP.
 At the very last level (netherite 50, shield 50) the level line disappears from the tooltip.
 Each level needs 8% more XP than the one before.
 

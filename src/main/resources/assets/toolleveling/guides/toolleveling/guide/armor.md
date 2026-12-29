@@ -268,6 +268,8 @@ Respiration and the level 15 perk add up. How long your breath lasts, on average
 | Below level 15, Respiration III | 60 seconds |
 | Level 15, Respiration III | 75 seconds |
 
+An [Ocean Card](card_ocean.md) doubles all of these.
+
 ### Chestplate and fire
 
 **Fire Protection** and the level 15 perk multiply. Fire Protection IV on one piece makes you burn 60% shorter, and the perk halves what is left, so you burn 80% shorter.
@@ -328,6 +330,7 @@ You can add these cards to armor:
 
 * ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
 * ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: any helmet
+* ![Ocean Card](icons/ocean.png) **<Color color="#FFAA00">Ocean Card</Color>** and ![Diver's Lens](icons/divers_lens_on.png) **<Color color="#FFAA00">Diver's Lens</Color>**: any helmet
 * ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: any boots
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: any armor piece
 

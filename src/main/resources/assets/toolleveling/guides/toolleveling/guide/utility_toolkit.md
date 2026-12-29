@@ -68,7 +68,55 @@ The Trash Can has no block: use a <Color color="#FFAA00">Void Filter Card</Color
 
 The blocks work like the real ones, with the same recipes and XP costs, also from other mods.
 
-## The Anvil wears down
+## The Smithing Table
+
+<Row gap="0">
+
+![The Toolkit's Smithing Table with worn armor on the left and stored templates on the right](images/toolkit_smithing_window.png)
+
+<Column gap="0">
+
+The Toolkit's Smithing Table has more slots than the real one.
+
+**Left:** the armor you wear and your offhand. Shift + click a piece to upgrade it. Shift + click the result to put it back on.
+
+**Right:** a storage for smithing templates: armor trims, the Netherite Upgrade and the [Upgrade Smithing Template](upgrades.md).
+
+</Column>
+
+</Row>
+
+Each kind of template has one slot for up to one stack. The first two slots are only for the Netherite Upgrade and the Upgrade Smithing Template, so those are always at the top. Below them there is always one free slot for the next kind, up to 32 slots.
+
+| Action | Result |
+| --- | --- |
+| Shift + click a template in your inventory | Store it |
+| Click a stored template | Use 1: it goes into the first slot |
+| Right-click a stored template | Take the stack |
+| Shift + click a stored template | Move the stack to your inventory |
+
+A template you didn't use goes back to the storage when you close the window.
+The templates are saved in the Toolkit. If it burns or despawns, they are gone too.
+
+## The Anvil
+
+<Row gap="0">
+
+![Enchanting a worn chestplate in the Toolkit's Anvil, with the other armor on the left](images/toolkit_anvil_window.png)
+
+<Column gap="0">
+
+It has the same slots on the left as the Toolkit's Smithing Table: the armor you wear and your offhand.
+
+Shift + click a piece to repair, enchant or rename it. Shift + click the result to put it back on.
+
+A piece with Curse of Binding goes to your inventory instead, because you couldn't take it off again.
+
+</Column>
+
+</Row>
+
+### It wears down
 
 Each use has a 12% chance to damage it, like a real anvil: Anvil, Chipped Anvil, Damaged Anvil, broken. Hold **Ctrl** over the Toolkit to see its condition.
 When it breaks, the Toolkit goes back to the Crafting Table and keeps everything else. Install a new Anvil to use it again.
@@ -76,7 +124,7 @@ Only an undamaged Anvil can be installed.
 
 ## The Ender Chest
 
-Opens your own Ender Chest, the same one as every Ender Chest block. The Toolkit stores nothing itself.
+Opens your own Ender Chest, the same one as every Ender Chest block. Its items are not in the Toolkit.
 If you put the Toolkit in there, the window closes, and you need a real Ender Chest or another Toolkit to get it back.
 
 ## The Trash Can

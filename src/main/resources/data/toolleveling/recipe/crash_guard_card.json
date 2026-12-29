@@ -3,13 +3,13 @@
   "category": "misc",
   "pattern": [
     "SPS",
-    "PHP",
+    "PTP",
     "SPS"
   ],
   "key": {
     "S": "minecraft:slime_ball",
     "P": "minecraft:paper",
-    "H": "minecraft:iron_helmet"
+    "T": "minecraft:turtle_scute"
   },
   "result": {
     "id": "toolleveling:crash_guard_card",

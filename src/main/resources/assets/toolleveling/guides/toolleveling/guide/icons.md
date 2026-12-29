@@ -170,6 +170,8 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 | ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **<Color color="#FFAA00">Elytra Flight</Color>**, also with the **<Color color="#FFAA00">Creative Flight</Color>** upgrade |
 | ![Crash Guard](icons/crash_guard.png) | **<Color color="#FFAA00">Crash Guard</Color>** |
 | ![Advanced Crash Guard](icons/advanced_crash_guard.png) | **<Color color="#FFAA00">Advanced Crash Guard</Color>** |
+| ![Ocean Card](icons/ocean.png) | **<Color color="#FFAA00">Ocean Card</Color>** |
+| ![Diver's Lens on](icons/divers_lens_on.png) ![Diver's Lens off](icons/divers_lens_off.png) | **<Color color="#FFAA00">Diver's Lens</Color>** |
 | ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **<Color color="#FFAA00">Step Assist</Color>** |
 | ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **<Color color="#FFAA00">Magnet</Color>** |
 | ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **<Color color="#FFAA00">Sniper</Color>** (gray while Multishot is in use) |
