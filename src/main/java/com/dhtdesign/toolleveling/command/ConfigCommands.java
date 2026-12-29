@@ -148,7 +148,10 @@ public class ConfigCommands {
         try {
             if (defaultValue instanceof Integer) return Integer.parseInt(text);
             if (defaultValue instanceof Double) return Double.parseDouble(text);
-            if (defaultValue instanceof Boolean) return Boolean.parseBoolean(text);
+            if (defaultValue instanceof Boolean) {
+                // Only true or false: a typo must not count as false.
+                return text.equalsIgnoreCase("true") ? Boolean.TRUE : text.equalsIgnoreCase("false") ? Boolean.FALSE : null;
+            }
             if (defaultValue instanceof String) return text;
             if (defaultValue instanceof List<?> defaults) {
                 // A list of decimals (e.g. armorHealthSteps 2.0,2.0,1.0) or of whole numbers (e.g. veinMinerSizes 4,8,16,32).
