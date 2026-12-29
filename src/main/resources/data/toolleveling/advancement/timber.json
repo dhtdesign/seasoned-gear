@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:old_reliable",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_axe"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.timber.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.timber.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

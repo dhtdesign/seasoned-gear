@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.client.trainingdummy;
 
 import com.dhtdesign.toolleveling.registry.ModEntities;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
@@ -31,6 +32,13 @@ final class DummyPreview {
     private static final float WIDER = 1.3F;
     private static final float ARMS = 0.65F;
     private static final float TALLER = 1.1F;
+    /** Room for every pose: arms to both sides, and above the head. */
+    private static final float POSE_WIDTH = 1.95F;
+    private static final float POSE_HEIGHT = 2.45F;
+    /** Legs that point forwards reach a bit below the ground. */
+    private static final float POSE_BELOW = 0.12F;
+    /** A player who lies down is drawn more from the side. */
+    private static final float LONG_POSE_YAW = 50;
     /** For these it isn't: how wide they are drawn, in blocks. */
     private static final Map<EntityType<?>, Float> WIDTHS = Map.ofEntries(
             Map.entry(EntityTypes.ALLAY, 1.3F), Map.entry(EntityTypes.BAT, 1.3F), Map.entry(EntityTypes.BEE, 1.4F), Map.entry(EntityTypes.VEX, 1.3F),
@@ -45,15 +53,24 @@ final class DummyPreview {
 
     /** @param tick for mobs that move a little */
     void draw(GuiGraphicsExtractor graphics, Level level, DummySettings settings, int tick, int x, int y, int width, int height, int mouseX, int mouseY, float partialTick) {
+        float sideways = (float) Math.atan((x + width / 2F - mouseX) / 40);
+        float upwards = (float) Math.atan((y + height / 2F - mouseY) / 40);
+        draw(graphics, level, settings, tick, x, y, width, height, sideways * 20, upwards * 20, settings.shownPose() != DummyPose.STANDING, partialTick);
+    }
+
+    /** One of the pictures to choose a pose from. All of them have the same scale. */
+    void drawPose(GuiGraphicsExtractor graphics, Level level, DummySettings settings, int x, int y, int width, int height, float yaw, float pitch, float partialTick) {
+        draw(graphics, level, settings, 0, x, y, width, height, yaw, pitch, true, partialTick);
+    }
+
+    private void draw(GuiGraphicsExtractor graphics, Level level, DummySettings settings, int tick, int x, int y, int width, int height, float turn, float pitch, boolean inPose, float partialTick) {
         if (dummy == null || dummy.level() != level) {
             dummy = new TrainingDummy(ModEntities.trainingDummy(MobType.NORMAL), level);
             dummy.setId(NOT_IN_THE_WORLD);
         }
         dummy.showAs(settings);
         dummy.tickCount = tick;
-        float sideways = (float) Math.atan((x + width / 2F - mouseX) / 40);
-        float upwards = (float) Math.atan((y + height / 2F - mouseY) / 40);
-        float yaw = 180 + sideways * 20;
+        float yaw = 180 + turn + (dummy.pose().stance.isLong() ? LONG_POSE_YAW : 0);
         dummy.setYRot(yaw);
         dummy.yRotO = dummy.yBodyRot = dummy.yBodyRotO = dummy.yHeadRot = dummy.yHeadRotO = yaw;
 
@@ -73,8 +90,13 @@ final class DummyPreview {
         float wide = mob == null ? DUMMY_WIDTH : WIDTHS.getOrDefault(mob.type(), size.width() * WIDER + ARMS);
         float tall = mob == null ? size.height() : HEIGHTS.getOrDefault(mob.type(), lift + size.height() - bottom);
         float scale = Math.min(BIGGEST, Math.min((height - 3) / (tall * TALLER), (width - 1) / wide));
+        if (inPose && mob != null) {
+            bottom = -POSE_BELOW;
+            tall = POSE_HEIGHT;
+            scale = Math.min(BIGGEST, Math.min((height - 3) / tall, (width - 1) / POSE_WIDTH));
+        }
 
-        Quaternionf tilt = new Quaternionf().rotateX(upwards * 20 * ((float) Math.PI / 180));
+        Quaternionf tilt = new Quaternionf().rotateX(pitch * ((float) Math.PI / 180));
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
         graphics.entity(state, scale, new Vector3f(0, bottom + tall / 2, 0), rotation, tilt, x, y, x + width, y + height);
     }

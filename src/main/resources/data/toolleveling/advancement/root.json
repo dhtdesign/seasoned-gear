@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_pickaxe",
+      "components": {
+        "minecraft:item_model": "toolleveling:seasoned_gear"
+      }
+    },
+    "title": {
+      "translate": "advancements.toolleveling.root.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "toolleveling:gui/advancements/backgrounds/dark_steel"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

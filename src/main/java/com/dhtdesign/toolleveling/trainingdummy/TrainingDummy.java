@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.advancement.AdvancementEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.mixin.ServerLevelAccessor;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyHitPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -10,10 +12,14 @@ import com.dhtdesign.toolleveling.tools.bow.BowPerkEvents;
 import com.dhtdesign.toolleveling.tools.spear.SpearEvents;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
@@ -49,6 +55,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -63,6 +70,10 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -70,6 +81,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * The Training Dummy: takes hits like a mob, with Minecraft's own damage calculation, and counts them for each player.
@@ -110,11 +123,19 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private static final int COPIES = -2;
     /** The name of the player whose skin it has when it looks like one. */
     private static final EntityDataAccessor<String> PLAYER = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.STRING);
+    /** The place in DummyPose of the pose you see. What it holds is in the dummy's own hand. */
+    private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.INT);
     /** It can't be hit and shows no texts. */
     private static final EntityDataAccessor<Boolean> DECORATION = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.BOOLEAN);
+    /** From its own place to where it sits: forwards on the lower half of stairs, or up on a cushion. */
+    private static final EntityDataAccessor<Vector3fc> SEAT = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.VECTOR3);
     private static final float MIN_CLICK_SIZE = 0.4F;
     /** How often it looks whether there is space for the shape of its mob. */
     private static final int LOOK_TICKS = 20;
+    /** The same for a decoration. There can be hundreds of them, and the blocks around one don't change much. */
+    private static final int DECORATION_LOOK_TICKS = 60;
+    /** How often a decoration that stands still does everything that Minecraft does for a mob. */
+    private static final int REST_TICKS = 20;
 
     /** From the ground to the bottom of the head. */
     private static final double NECK = 1.5;
@@ -126,14 +147,28 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** Closer together than this, the texts of two dummies could cover each other. */
     private static final double CROWD_DISTANCE = 3.5;
 
+    /** Stairs are a seat when it looks away from their high half, up to this far to the side. */
+    private static final float SEAT_ANGLE = 50;
+    /** From the high half of stairs to the back of whoever sits there, and from the back to the middle of the body. */
+    private static final double BEHIND_BACK = 0.12;
+    private static final double HALF_BODY = 0.13;
+
+    private static final PartEntity<?>[] NO_PARTS = {};
+
     /** The mob it looks like right now, on both sides. Null = a dummy. */
     private DummyMob look;
-    /** Only in reach while it looks like the dragon. */
+    /** The same as SEAT, or null in its own place. Minecraft asks for the box in its own constructor, before there is anything here. */
+    private Vec3 seat;
+    /** Only in the world while it looks like the dragon and is no decoration. */
     private final DummyPart[] parts;
+    /** On the client the dummy gets its ID after it is made, and the one in the window's preview never does. */
+    private boolean hasId;
     /** The part that is being hit right now. */
     private DummyPart hitPart;
     /** While it moves, its box is on the ground. */
     private boolean moving;
+    /** Until this tick a decoration doesn't rest: something about it is new. */
+    private int busyUntil = 3;
 
     // Server
     private DummySettings settings = DummySettings.DEFAULT;
@@ -174,7 +209,6 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         super(type, level);
         parts = DummyPart.all(this);
         if (!level.isClientSide()) setId(getId()); // for the parts. The client doesn't have an ID yet: it calls setId itself
-        placeParts();
     }
 
     public static AttributeSupplier attributes() {
@@ -184,7 +218,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, NOTHING).define(DECORATION, false).define(PLAYER, "");
+        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, NOTHING).define(DECORATION, false).define(PLAYER, "").define(POSE, 0).define(SEAT, new Vector3f());
     }
 
     // ---------------- Settings and owner ----------------
@@ -207,9 +241,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return owner == null || owner.equals(player.getUUID()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
     }
 
-    /** From the window, where the armor itself isn't sent along. */
+    /** From the window, where the armor itself and the pose aren't sent along. */
     public void change(ServerPlayer player, DummySettings wanted, boolean keepsArmor) {
-        change(player, keepsArmor ? wanted.withWorn(settings.worn(), settings.defaultPlayer() && settings.player().equals(wanted.player())) : wanted);
+        if (keepsArmor) wanted = wanted.withWorn(settings.worn(), settings.defaultPlayer() && settings.player().equals(wanted.player()));
+        change(player, wanted.withPosture(settings.posture()));
     }
 
     /** A player changed something in the window. Another mob type needs another entity: then this one is replaced. */
@@ -239,6 +274,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** Everything that hits depend on is set the way Minecraft expects it on a mob, so its own calculation does the rest. */
     public void setSettings(DummySettings settings) {
         this.settings = settings;
+        busyUntil = tickCount + 3; // the game looks for new armor and items while it ticks
         mob = settings.mob().map(DummyMob::of).orElse(null);
         if (!(level() instanceof ServerLevel level)) return;
         entityData.set(SIMULATED, settings.simulated());
@@ -266,6 +302,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private void dress(ServerLevel level) {
         standIn = null; // it would still wear the old ones
         for (EquipmentSlot slot : DummyArmor.SLOTS) setItemSlot(slot, settings.worn().piece(slot).copy());
+        setItemSlot(EquipmentSlot.MAINHAND, settings.shownPose().holds ? settings.posture().held().copy() : ItemStack.EMPTY);
         if (settings.protection() == 0) return;
         // The slider: Protection only works from something that is worn. Paper has no armor of its own, and the renderer doesn't show it.
         ItemStack paper = new ItemStack(Items.PAPER);
@@ -423,6 +460,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             lastAttacker = hitter.getUUID();
             lastAttack = level().getGameTime();
             entityData.set(LAST_DAMAGE, damage);
+            AdvancementEvents.onDummyHit(hitter, this, damage);
         }
         if (sessions.size() > MOST_SESSIONS) sessions.remove(sessions.keySet().iterator().next());
         PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
@@ -484,6 +522,41 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         if (!change && !hasSpace(null, size)) size = 1;
         setBase(Attributes.SCALE, size);
         setLook(change ? wanted : null, settings);
+        updateSeat();
+    }
+
+    /** A player as a decoration sits on what is there: a cushion, or the lower half of stairs. On stairs it also turns to look straight ahead. */
+    private void updateSeat() {
+        Vec3 found = Vec3.ZERO;
+        if (isDecoration() && look != null && look.is(EntityTypes.PLAYER)) {
+            double cushion = cushionAt(position());
+            Direction ahead = cushion == 0 && pose().needsSeat() ? stairsAhead() : null;
+            if (ahead == null) {
+                found = new Vec3(0, cushion, 0);
+            } else {
+                found = Vec3.ZERO.relative(ahead, BEHIND_BACK + HALF_BODY * getScale()).add(0, -0.5, 0);
+                found = found.add(0, cushionAt(position().add(found)), 0);
+                if (getYRot() != ahead.toYRot()) setYRot(ahead.toYRot());
+            }
+        }
+        entityData.set(SEAT, found.toVector3f());
+    }
+
+    /** How high the cushion at this place is, or 0 without one. */
+    private double cushionAt(Vec3 place) {
+        AABB area = AABB.ofSize(place, 0.1, 0.1, 0.1);
+        return level().getEntitiesOfClass(Cushion.class, area, cushion -> Math.abs(cushion.getY() - place.y) < 0.05).stream().mapToDouble(Cushion::getBbHeight).max().orElse(0);
+    }
+
+    /** Where someone who sits on the stairs below it looks, or null if there are none or it looks another way. */
+    private Direction stairsAhead() {
+        BlockPos pos = BlockPos.containing(getX(), getY() - 0.1, getZ());
+        BlockState state = level().getBlockState(pos);
+        if (!(state.getBlock() instanceof StairBlock) || state.getValue(StairBlock.HALF) != Half.BOTTOM || Math.abs(getY() - pos.getY() - 1) > 0.01) return null;
+        StairsShape shape = state.getValue(StairBlock.SHAPE);
+        if (shape == StairsShape.INNER_LEFT || shape == StairsShape.INNER_RIGHT) return null; // too narrow
+        Direction ahead = state.getValue(StairBlock.FACING).getOpposite();
+        return Mth.degreesDifferenceAbs(getYRot(), ahead.toYRot()) <= SEAT_ANGLE ? ahead : null;
     }
 
     /** What it should look like, or null for the normal dummy. With one of the armor buttons or custom armor it is a zombie that wears the set. */
@@ -499,6 +572,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private void setLook(DummyMob mob, DummySettings settings) {
         entityData.set(WORN, mob == null || !wearsSet(settings) ? NOTHING : settings.worn().isEmpty() ? settings.preset().ordinal() : COPIES);
         entityData.set(PLAYER, settings.player().orElse(""));
+        entityData.set(POSE, mob != null && mob.is(EntityTypes.PLAYER) ? settings.shownPose().ordinal() : 0);
         entityData.set(LOOK, mob == null ? "" : mob.id().toString());
     }
 
@@ -508,11 +582,19 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         for (EquipmentSlot slot : DummyArmor.SLOTS) {
             if (getItemBySlot(slot) != settings.worn().piece(slot)) setItemSlot(slot, settings.worn().piece(slot));
         }
+        ItemStack held = settings.shownPose().holds ? settings.posture().held() : ItemStack.EMPTY;
+        if (getMainHandItem() != held) setItemSlot(EquipmentSlot.MAINHAND, held);
     }
 
     /** The name of the player whose skin it has. Empty if it isn't a player. */
     public String playerName() {
         return entityData.get(PLAYER);
+    }
+
+    /** How the player that it looks like stands. */
+    public DummyPose pose() {
+        int pose = entityData.get(POSE);
+        return pose < 0 || pose >= DummyPose.values().length ? DummyPose.STANDING : DummyPose.values()[pose];
     }
 
     /** Whether the mob it looks like wears what is in this dummy's armor slots. */
@@ -543,9 +625,14 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return look == null ? getBoundingBox() : look.room().scale(getScale()).makeBoundingBox(position().add(0, lift(), 0));
     }
 
-    /** Whether it has the shape of the dragon right now, with a box for each of its parts. */
+    /** Whether it has the shape of the dragon right now. */
     public boolean isDragon() {
         return look != null && look.is(EntityTypes.ENDER_DRAGON);
+    }
+
+    /** A dragon has a box for each of its parts. For a decoration the one around its body is enough: you only click on it. */
+    boolean hasParts() {
+        return isDragon() && !isDecoration();
     }
 
     /** How far above the ground it floats. Its own place stays on the ground. */
@@ -553,15 +640,20 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return look == null ? 0 : look.lift() * getScale();
     }
 
-    @Override
-    protected AABB makeBoundingBox(Vec3 position) {
-        return moving ? getType().getDimensions().makeBoundingBox(position) : super.makeBoundingBox(position.add(0, lift(), 0));
+    /** From its own place to where it sits. */
+    public Vec3 seat() {
+        return seat == null ? Vec3.ZERO : seat;
     }
 
-    /** Also for a dummy that floats, the ground and the walls count where a normal dummy would stand. */
+    @Override
+    protected AABB makeBoundingBox(Vec3 position) {
+        return moving ? getType().getDimensions().makeBoundingBox(position) : super.makeBoundingBox(position.add(seat()).add(0, lift(), 0));
+    }
+
+    /** Also for a dummy that floats or sits somewhere else, the ground and the walls count where a normal dummy would stand. */
     @Override
     public void move(MoverType type, Vec3 delta) {
-        if (lift() == 0) {
+        if (lift() == 0 && seat == null) {
             super.move(type, delta);
             return;
         }
@@ -588,17 +680,33 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     @Override
     public PartEntity<?>[] getParts() {
-        return parts;
+        return hasParts() ? parts : NO_PARTS;
     }
 
     @Override
     public void setId(int id) {
         super.setId(id);
+        hasId = true;
         for (int i = 0; i < parts.length; i++) parts[i].setId(DummyPart.id(id, i));
     }
 
     private void placeParts() {
-        for (DummyPart part : parts) part.place(isDragon());
+        for (DummyPart part : parts) part.place();
+    }
+
+    /**
+     * The game only asks for the parts when an entity comes into the world, but a dummy can become a dragon later.
+     * It must not have them all the time: whenever any mob looks around, the game goes through every part in the dimension.
+     */
+    @SuppressWarnings("unchecked")
+    private void updateParts() {
+        if (hasParts()) placeParts();
+        if (!hasId || level().getEntity(getId()) != this) return; // not in the world yet: the game will ask
+        var inWorld = (Collection<PartEntity<?>>) level().dragonParts();
+        inWorld.removeIf(part -> part.getParent() == this);
+        if (!hasParts()) return;
+        if (level() instanceof ServerLevelAccessor server) for (DummyPart part : parts) server.toolleveling$dragonParts().put(part.getId(), part);
+        else inWorld.addAll(List.of(parts));
     }
 
     /** Only for looking at: it can't be hit, but you can still open its window and pick it up. */
@@ -626,7 +734,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** You hit the parts of the dragon, not the box around its middle. */
     @Override
     public boolean isPickable() {
-        return !isDragon() && super.isPickable();
+        return !hasParts() && super.isPickable();
     }
 
     /** An arrow, a spear or an explosion hits one part. */
@@ -652,18 +760,27 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> changed) {
         super.onSyncedDataUpdated(changed);
+        if (DECORATION.equals(changed) && isDragon()) updateParts();
+        if (POSE.equals(changed)) refreshDimensions();
+        if (SEAT.equals(changed)) {
+            Vec3 place = new Vec3(entityData.get(SEAT));
+            seat = place.equals(Vec3.ZERO) ? null : place;
+            setBoundingBox(makeBoundingBox());
+        }
         if (!LOOK.equals(changed)) return;
+        boolean wasDragon = isDragon();
         Identifier id = Identifier.tryParse(entityData.get(LOOK));
         look = id == null || id.getPath().isEmpty() ? null : DummyMob.of(id);
         refreshDimensions();
         setBoundingBox(makeBoundingBox()); // one mob can be as big as the other, but higher
-        placeParts();
+        if (wasDragon || isDragon()) updateParts();
     }
 
     /** Minecraft asks this in its own constructor too, when there is no look yet. */
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
-        return look == null ? super.getDefaultDimensions(pose) : look.size();
+        if (look == null) return super.getDefaultDimensions(pose);
+        return pose() == DummyPose.STANDING ? look.size() : pose().stance.box;
     }
 
     /** Minecraft moves a mob that grows to a better place. A dummy stays: we already know that there is space. */
@@ -797,12 +914,12 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     @Override
     public void tick() {
-        super.tick();
-        if (isDragon()) placeParts();
+        if (!rests()) super.tick();
+        if (hasParts()) placeParts();
         if (level().isClientSide()) {
             fallBefore = fall;
             fall = isDown() ? Math.min(1, fall + 0.12F) : Math.max(0, fall - 0.1F);
-            if (tickCount % 10 == 1) crowded = !level().getEntitiesOfClass(TrainingDummy.class, getBoundingBox().inflate(CROWD_DISTANCE), other -> other != this && !other.isDecoration()).isEmpty();
+            if (tickCount % 10 == 1 && !isDecoration()) crowded = !level().getEntitiesOfClass(TrainingDummy.class, getBoundingBox().inflate(CROWD_DISTANCE), other -> other != this && !other.isDecoration()).isEmpty();
             return;
         }
         if (refill && !isDown()) setHealth(getMaxHealth());
@@ -810,7 +927,9 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         tickShield();
         long time = level().getGameTime();
         if (isDown() && time >= entityData.get(DOWN_UNTIL)) standUp();
-        if (tickCount % LOOK_TICKS == 1) updateLook();
+        // Not all of them in the same tick. A new one looks at once.
+        if (tickCount == 1 || (tickCount + getId()) % (settings.decoration() ? DECORATION_LOOK_TICKS : LOOK_TICKS) == 0) updateLook();
+        else if (settings.decoration() && (tickCount + getId()) % REST_TICKS == 0) updateSeat();
         if (isLike(EntityTypes.WITHER) && settings.simulated() && !isDown() && time % 20 == 0) heal(1);
         if (home != null && !isDown() && time - Math.max(lastPush, lastAttack) > RETURN_TICKS) {
             teleportTo(home.x, home.y, home.z);
@@ -818,6 +937,17 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             home = null;
         }
         if (!sessions.isEmpty() && !isDown() && time % UPDATE_TICKS == 0) updateSessions();
+    }
+
+    /**
+     * A decoration that just stands there does almost nothing in most ticks, on both sides: no looking for the ground, fluids or effects.
+     * If the block below it is gone, it falls within a second.
+     */
+    private boolean rests() {
+        return isDecoration() && tickCount > busyUntil && (tickCount + getId()) % REST_TICKS != 0
+                && onGround() && !isPassenger() && !isInterpolating()
+                && getX() == xo && getY() == yo && getZ() == zo && getYRot() == yRotO && getDeltaMovement().horizontalDistanceSqr() == 0 && getDeltaMovement().y <= 0
+                && hurtTime == 0 && getRemainingFireTicks() <= 0 && fall == 0 && fallBefore == 0 && getAttributes().getAttributesToUpdate().isEmpty();
     }
 
     /** A shield recharges between hits. After the session the next hit gets a new one anyway. */

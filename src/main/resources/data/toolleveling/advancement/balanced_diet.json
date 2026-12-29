@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:root",
+  "display": {
+    "icon": {
+      "id": "toolleveling:advanced_lunch_box"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.balanced_diet.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.balanced_diet.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

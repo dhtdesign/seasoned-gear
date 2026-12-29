@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,7 @@ final class DummyLook {
     /** Mobs of other mods that can't be drawn this way. Their dummies keep the normal look. */
     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
 
-    /** Custom armor that can't be drawn on a mob or a player. The dummy still wears it, but you don't see it. */
+    /** Custom armor, or an item in the hand, that can't be drawn on a mob or a player. The dummy still has it, but you don't see it. */
     private static final Set<Item> BROKEN_ARMOR = new HashSet<>();
 
     /** Puts its feet on the ground. */
@@ -73,6 +74,7 @@ final class DummyLook {
             follow(mob, dummy);
             EntityRenderState state = dispatcher.extractEntity(mob, partialTick);
             state.nameTag = null;
+            if (mob instanceof DummyPlayer) DummyPoseModel.set(state, dummy.pose());
             // Out of the water a fish lies on its side.
             if (state instanceof LivingEntityRenderState living && look.type().getCategory() == MobCategory.WATER_AMBIENT) living.isInWater = true;
             return state;
@@ -99,7 +101,7 @@ final class DummyLook {
     /** It is where the dummy is, looks where it looks, and turns red when it is hit. */
     private static void follow(LivingEntity mob, TrainingDummy dummy) {
         mob.tickCount = 0; // a Shulker slides to its new place when it has been in the world for a while
-        mob.setPos(dummy.position().add(0, dummy.lift(), 0));
+        mob.setPos(dummy.position().add(dummy.seat()).add(0, dummy.lift(), 0));
         mob.xo = mob.xOld = mob.getX();
         mob.yo = mob.yOld = mob.getY();
         mob.zo = mob.zOld = mob.getZ();
@@ -113,7 +115,10 @@ final class DummyLook {
             if (dummy.wearsCopies()) wearCopy(mob, slot, copies.isEmpty() ? ItemStack.EMPTY : dummy.getItemBySlot(slot));
             else wear(mob, slot, dummy.wornSet());
         }
-        if (mob instanceof DummyPlayer player) player.setName(dummy.playerName());
+        if (mob instanceof DummyPlayer player) {
+            player.setName(dummy.playerName());
+            wearCopy(player, EquipmentSlot.MAINHAND, copies.isEmpty() ? ItemStack.EMPTY : dummy.getMainHandItem());
+        }
         mob.hurtTime = dummy.hurtTime;
         mob.hurtDuration = dummy.hurtDuration;
         if (mob instanceof EnderDragon dragon) {
@@ -124,10 +129,11 @@ final class DummyLook {
         }
     }
 
-    /** The custom armor it wears, if it can be drawn. */
+    /** The custom armor it wears and the item it holds, if they can be drawn. */
     static List<Item> copies(TrainingDummy dummy) {
-        if (!dummy.wearsCopies()) return List.of();
-        List<Item> items = DummyArmor.SLOTS.stream().map(slot -> dummy.getItemBySlot(slot).getItem()).toList();
+        List<Item> items = new ArrayList<>();
+        if (dummy.wearsCopies()) for (EquipmentSlot slot : DummyArmor.SLOTS) items.add(dummy.getItemBySlot(slot).getItem());
+        if (!dummy.getMainHandItem().isEmpty()) items.add(dummy.getMainHandItem().getItem());
         return items.stream().anyMatch(BROKEN_ARMOR::contains) ? List.of() : items;
     }
 
@@ -175,6 +181,7 @@ final class DummyLook {
         own.last().set(poseStack.last());
 
         boolean dragon = state.mob.entityType == EntityTypes.ENDER_DRAGON;
+        own.translate(state.seat.x, state.seat.y, state.seat.z);
         own.translate(0, state.lift * (1 - Math.min(1, state.mapFall / Mth.HALF_PI)), 0); // a defeated one drops to the ground
         if (state.mapFall > 0) {
             // Like every mob it falls on its side: the side that is away from you. It rests on that side, not half in the ground.
@@ -186,6 +193,7 @@ final class DummyLook {
         }
         own.rotate(new Quaternionf().rotationAxis(state.mapWobble, state.mapZ, 0, -state.mapX));
         own.scale(state.mobScale, state.mobScale, state.mobScale);
+        DummyPoseModel.move(state.mob, state.bodyRot, own);
         if (dragon) {
             float yaw = state.bodyRot * Mth.DEG_TO_RAD;
             own.translate(Mth.sin(yaw) * DummyPart.DRAGON_BACK, DRAGON_UP, -Mth.cos(yaw) * DummyPart.DRAGON_BACK);
@@ -200,13 +208,13 @@ final class DummyLook {
         }
     }
 
-    /** With custom armor on, that is probably the problem: first it is tried without. */
+    /** With custom armor on or an item in its hand, that is probably the problem: first it is tried without. */
     private static void giveUp(EntityType<?> type, List<Item> copies, Throwable problem) {
         if (!copies.isEmpty()) {
             for (Item item : copies) {
                 if (item != Items.AIR) BROKEN_ARMOR.add(item);
             }
-            LOGGER.warn("A Training Dummy can't show {}, so its armor is invisible", copies, problem);
+            LOGGER.warn("A Training Dummy can't show {}, so they are invisible", copies, problem);
             return;
         }
         if (BROKEN.add(type)) LOGGER.warn("A Training Dummy can't look like {}, so it keeps its normal look", EntityType.getKey(type), problem);

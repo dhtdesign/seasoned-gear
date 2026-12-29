@@ -117,6 +117,7 @@ Test your weapons on a [Training Dummy](training_dummy.md): it shows your damage
 Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell a finished tome, and a [Gearsmith](gearsmith.md) sells upgrade cards.
 Gear you find in chests or catch while fishing is already level 5 to 20. Copper gets 5 to 10, stone and leather 0 to 3.
 See everything the mod changes in the normal game on [Minecraft Changes](minecraft_changes.md).
+Looking for goals? See the [Advancements](advancements.md).
 Want Fortune IV? Brush for an [Ancient Tome](ancient_tome.md).
 
 ## Commands (operators)

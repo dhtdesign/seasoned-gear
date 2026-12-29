@@ -1,0 +1,24 @@
+{
+  "parent": "toolleveling:stop_hitting_yourself",
+  "display": {
+    "icon": {
+      "id": "minecraft:mace"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.one_punch.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.one_punch.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

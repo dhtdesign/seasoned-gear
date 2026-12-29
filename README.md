@@ -35,7 +35,7 @@ All numbers in this README are the defaults. A server or modpack can change them
 - **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear) · [Training Dummy](#training-dummy)
 - **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Cards on found gear](#cards-on-found-gear)
 - **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Potion Vial and Elixir](#potion-vial-and-elixir) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
-- **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft)
+- **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft) · [Advancements](#advancements)
 - **Look it up:** [Recipes](#recipes) · [Keys](#keys) · [Tool Settings](#tool-settings) · [Tooltips](#tooltips) · [Common questions](#common-questions)
 - **Servers and modpacks:** [Commands](#commands) · [Config](#config) · [Data packs](#data-packs) · [Optional mods](#optional-mods)
 - **Developers:** [Building the mod](#building-the-mod) · [Code layout](#code-layout) · [Resource files](#resource-files)
@@ -713,6 +713,7 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 | Look like the mob | On by default: the dummy has the shape and size of the mob you chose. With an armor preset it looks like a zombie in the full set. If a block or another dummy is in the way, it keeps its own look and works as always |
 | Decoration | Off by default. When on, the dummy can't be hit, arrows fly through it and it shows no texts. You can still open its window and pick it up |
 | Size | Only for a decoration: 20% to 200%, with the real size in the middle of the slider. A bigger size needs more space. As a target, a dummy always has the real size |
+| Pose | Only for a decoration that is a player: 29 poses, such as Sitting, Waving and Sleeping. Holding, Sword Up, Guard, Archer and Battle can hold a copy of any item from your inventory |
 | Knockback | Off by default. When on, the dummy goes back to its place 5 seconds after the last hit |
 | Combat perks | On by default |
 | Durability | Off by default: your weapons don't wear. Arrows are always used up |
@@ -1117,6 +1118,37 @@ Places with suspicious sand and gravel are more common, in chunks that are not g
 | Trail ruins, desert wells | 4 times |
 | Desert pyramids, ocean ruins | About 2 times |
 
+## Advancements
+
+The mod has its own tab in the advancements window. It appears with your first advancement, and shows the ones up to two steps ahead of what you have.
+
+| Advancement | How to get it | Kind |
+|---|---|---|
+| Seasoned Gear | Get the first level on any gear | Normal |
+| Moving Up | Upgrade gear to the next material | Normal |
+| Old Reliable | Reach level 25 with any gear | Normal |
+| Fully Seasoned | Reach level 50 with any gear | Challenge, 100 XP |
+| Dressed to Impress | Wear four level 50 armor pieces | Challenge, 250 XP |
+| Jack of All Trades | Get a pickaxe, axe, shovel, hoe and sword to level 50 | Challenge, 250 XP |
+| Timber! | Fell a tree of 40 logs or more with one chop (Lumberjack) | Normal |
+| House Rules | Put an upgrade card on your gear | Normal |
+| Never Letting Go | Die and keep an item with the Soulbound Card | Normal |
+| Full Hand | Have 5 upgrade cards on one item | Goal |
+| Clear Waters | Dive with the Ocean Card and the Diver's Lens | Normal |
+| No Elytra Needed | Fly with the Creative Flight Card | Goal |
+| Balanced Diet, Sort Of | Let the Picnic Basket feed you | Normal |
+| Tool Time | Fill all 9 slots of the Tool Belt | Goal |
+| Workshop in a Pocket | Unlock all 9 workstations of the Utility Toolkit | Goal |
+| Trade Secrets | Trade with a Gearsmith | Normal |
+| Lost Knowledge | Find an Ancient Tome | Goal |
+| Stop Hitting Yourself | Hit a Training Dummy that looks like you | Normal |
+| One Punch | Deal 100 damage to a Training Dummy in one hit | Challenge, 50 XP |
+
+There is also a hidden one.
+
+- **Existing worlds:** levels, cards and items you already have count, a few seconds after you join. So does gear you found or bought. Things you *did* before, such as a trade, don't.
+- **Chat:** every advancement is announced. Turn that off with `advancementsInChat` in the config, or with Minecraft's own game rule.
+
 # Look it up
 
 ## Recipes
@@ -1298,6 +1330,7 @@ Each world has its own file, created the first time the world loads:
 | `cardStation` | What it costs to take a card off |
 | `upgradeTemplate` | The chance of a template in village blacksmith chests |
 | `gearsmith` | The Gearsmith's prices, and the level of its gear |
+| `advancements` | Whether completed goals and challenges are announced in chat |
 | `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, and the mob blacklist |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
@@ -1854,6 +1887,16 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
+<summary><code>advancement/</code> (2 files)</summary>
+
+| File | What it does |
+|---|---|
+| `ModAdvancement.java` | The list of the mod's advancements, gives them to a player and announces them in chat |
+| `AdvancementEvents.java` | Decides when a player gets them |
+
+</details>
+
+<details>
 <summary><code>loot/</code> (3 files)</summary>
 
 | File | What it does |
@@ -1901,6 +1944,8 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 | `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |
 | `data/toolleveling/` | Recipes, loot and tags, see [Data packs](#data-packs) |
 | `data/toolleveling/recipe/card_upgrade.json`, `mastery_tome_smithing.json`, `repair_kit_charge.json`, `potion_charge.json` | Turn on the mod's own recipe types |
+| `data/toolleveling/advancement/` | The advancements: icon, frame, place in the tree and XP. Their texts are in `en_us.json` |
+| `assets/toolleveling/textures/gui/advancements/backgrounds/dark_steel.png` | The background of the advancement tab |
 | `data/curios/`, `data/toolleveling/curios/` | The Curios slots, ignored without Curios |
 | `data/minecraft/worldgen/` | More dig sites |
 | `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json` | Lets villagers look for a Card Station |

@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:house_rules",
+  "display": {
+    "icon": {
+      "id": "toolleveling:soulbound_card"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.never_letting_go.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.never_letting_go.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

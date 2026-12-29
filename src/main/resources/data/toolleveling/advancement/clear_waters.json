@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:house_rules",
+  "display": {
+    "icon": {
+      "id": "toolleveling:ocean_card"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.clear_waters.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.clear_waters.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.tools.axe;
 
+import com.dhtdesign.toolleveling.advancement.AdvancementEvents;
+import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -129,13 +131,15 @@ public class Lumberjack {
 
     private static void chopLogs(ServerPlayer player, Tree tree) {
         // Chop every log as if the player broke it: drops, XP, durability. Stops if the axe breaks.
+        int[] chopped = {1}; // with the log the player chopped
         ToolEvents.runChained(() -> {
             for (BlockPos pos : tree.logs()) {
                 ItemStack held = player.getMainHandItem();
                 if (!ToolProgression.lumberjackActive(held) || ToolProgression.isBroken(held)) break;
-                player.gameMode.destroyBlock(pos);
+                if (player.gameMode.destroyBlock(pos)) chopped[0]++;
             }
         });
+        if (chopped[0] >= AdvancementEvents.TIMBER_LOGS) ModAdvancement.TIMBER.award(player);
     }
 
     /** Silk Touch would drop leaf blocks instead of saplings, sticks and apples. */

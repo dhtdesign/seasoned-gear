@@ -5,9 +5,11 @@ import com.dhtdesign.toolleveling.client.trainingdummy.Steel.SteelButton;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyArmorPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyChangePayload;
+import com.dhtdesign.toolleveling.network.trainingdummy.DummyPosePayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
@@ -101,6 +103,9 @@ public class TrainingDummyScreen extends Screen {
     private final DummyArmorPage armorPage = new DummyArmorPage(this);
     /** The page for custom armor is open, instead of the Target tab itself. */
     private boolean choosingArmor;
+    private final DummyPosePage posePage = new DummyPosePage(this);
+    /** The page with poses is open, instead of the Settings tab itself. */
+    private boolean choosingPose;
     private int ticks;
     /** While you drag a slider, messages from the server don't move it. */
     private boolean dragging;
@@ -121,6 +126,7 @@ public class TrainingDummyScreen extends Screen {
         settings = state.settings();
         canChange = state.canChange();
         if (!canChange) choosingArmor = false;
+        if (!canChange || !canPose()) choosingPose = false;
         isOwner = state.isOwner();
         ownerName = state.ownerName();
         stats = state.stats();
@@ -166,6 +172,15 @@ public class TrainingDummyScreen extends Screen {
     /** From the page for custom armor. The server makes the copies, so the window changes when its answer is there. */
     void changeArmor(boolean copy, int slot) {
         if (canChange) ClientPacketDistributor.sendToServer(new DummyArmorPayload(dummyId, copy, slot));
+    }
+
+    /** From the page with poses. The server copies the item for the hand. */
+    void changePose(DummyPose pose, int slot) {
+        if (canChange) ClientPacketDistributor.sendToServer(new DummyPosePayload(dummyId, pose, slot));
+    }
+
+    private boolean canPose() {
+        return settings.decoration() && settings.player().isPresent();
     }
 
     DummySettings settings() {
@@ -229,7 +244,10 @@ public class TrainingDummyScreen extends Screen {
                 if (choosingArmor) armorPage.init();
                 else initTarget();
             }
-            case SETTINGS -> initSettings();
+            case SETTINGS -> {
+                if (choosingPose) posePage.init();
+                else initSettings();
+            }
         }
     }
 
@@ -308,6 +326,11 @@ public class TrainingDummyScreen extends Screen {
             size.unit = "%";
             size.middle = 100; // the real size
             size.setTooltip(hover("size.hover"));
+            if (canPose()) {
+                SteelButton pose = button(X, 172, WIDTH, 18, text("pose", text("pose." + settings.posture().pose().getSerializedName())), () -> showPosePage(true));
+                pose.active = canChange && settings.lookLikeMob();
+                pose.setTooltip(hover(settings.lookLikeMob() ? "pose.hover" : "pose.no_look"));
+            }
         } else {
             toggle(138, "knockback", settings.knockback(), canChange, () -> change(settings.withKnockback(!settings.knockback()))).setTooltip(hover("knockback.hover"));
             toggle(157, "perks", settings.perks(), canChange, () -> change(settings.withPerks(!settings.perks()))).setTooltip(hover("perks.hover"));
@@ -328,6 +351,16 @@ public class TrainingDummyScreen extends Screen {
 
     void showArmorPage(boolean show) {
         choosingArmor = show;
+        rebuildWidgets();
+    }
+
+    void showPosePage(boolean show) {
+        choosingPose = show;
+        if (show) posePage.open();
+        rebuildWidgets();
+    }
+
+    void rebuild() {
         rebuildWidgets();
     }
 
@@ -430,9 +463,13 @@ public class TrainingDummyScreen extends Screen {
                 if (!canChange) centered(graphics, text("only_owner_hint"), 222);
             }
             case SETTINGS -> {
+                if (choosingPose) {
+                    posePage.draw(graphics, partialTick);
+                    return;
+                }
                 label(graphics, text("for_you"), X, 22, Steel.LABEL);
                 label(graphics, text("this_dummy"), X, 91, Steel.LABEL);
-                if (settings.decoration()) {
+                if (settings.decoration() && !canPose()) {
                     centered(graphics, text("decoration.info"), 171);
                     centered(graphics, text("decoration.info_2"), 183);
                 }
@@ -461,13 +498,19 @@ public class TrainingDummyScreen extends Screen {
         return choosingArmor && tab == Tab.TARGET;
     }
 
+    private boolean showsPosePage() {
+        return choosingPose && tab == Tab.SETTINGS;
+    }
+
     private Component heading() {
+        if (showsPosePage()) return posePage.heading();
         return showsArmorPage() ? text("custom_armor") : title;
     }
 
     /** Fits next to the title. */
     private Component summary() {
         if (showsNoSpace()) return text(settings.lookLikeMob() && settings.mob().isPresent() ? "no_space" : "no_space_size");
+        if (showsPosePage()) return text("pose_count", DummyPose.values().length);
         if (settings.decoration()) return text("decoration.summary");
         Preset preset = settings.preset();
         Component target = settings.player().isPresent() ? Component.literal(settings.player().get()) : settings.mob().isPresent() ? DummyMob.of(settings.mob().get()).type().getDescription()
@@ -590,10 +633,20 @@ public class TrainingDummyScreen extends Screen {
         }
     }
 
-    /** Esc goes back from the armor page first. */
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (!showsPosePage()) return super.mouseScrolled(x, y, scrollX, scrollY);
+        posePage.scrollBy(scrollY);
+        return true;
+    }
+
+    /** Esc goes back from the armor page or the poses first. */
     @Override
     public void onClose() {
         if (showsArmorPage()) showArmorPage(false);
+        else if (showsPosePage()) {
+            if (!posePage.back()) showPosePage(false);
+        }
         else super.onClose();
     }
 
@@ -616,9 +669,10 @@ public class TrainingDummyScreen extends Screen {
 
         @Override
         public void onPress(InputWithModifiers input) {
-            if (tab == opens && !choosingArmor) return;
+            if (tab == opens && !choosingArmor && !choosingPose) return;
             tab = opens;
             choosingArmor = false;
+            choosingPose = false;
             rebuildWidgets();
         }
 

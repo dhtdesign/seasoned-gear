@@ -1889,6 +1889,17 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Advancements ----------------
+
+    static { BUILDER.comment("The mod's own advancements (the Seasoned Gear tab).").push("advancements"); }
+
+    public static final ModConfigSpec.BooleanValue ADVANCEMENTS_IN_CHAT = BUILDER
+            .comment("Tell everyone in chat when a player completes one of them.",
+                    "Minecraft's game rule for advancement messages turns them off too.")
+            .define("advancementsInChat", true);
+
+    static { BUILDER.pop(); }
+
     // ---------------- Leveled loot ----------------
 
     static { BUILDER.comment("Gear found in chests or caught while fishing already has a random level, with the perks of that level.",

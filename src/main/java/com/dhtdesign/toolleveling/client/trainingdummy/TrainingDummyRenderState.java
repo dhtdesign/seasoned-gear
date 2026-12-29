@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.Vec3;
 
 /** What TrainingDummyRenderer needs to draw one dummy in one frame. */
 public class TrainingDummyRenderState extends LivingEntityRenderState {
@@ -27,11 +28,13 @@ public class TrainingDummyRenderState extends LivingEntityRenderState {
     public float fallZ;
     /** The mob to draw instead of the dummy, or null. */
     public EntityRenderState mob;
-    /** The custom armor that the mob wears. */
+    /** The custom armor that the mob wears, and the item in its hand. */
     List<Item> copies = List.of();
     public float mobScale = 1;
     /** How far above the ground the mob floats, in blocks. */
     public float lift;
+    /** From its own place to where it sits. */
+    public Vec3 seat = Vec3.ZERO;
     public boolean dragon;
     /** The direction in which it leans and falls, on the map, and how far: from a hit, and from a defeat. */
     public float mapX;

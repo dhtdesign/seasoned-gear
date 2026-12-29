@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.soulbound;
 
+import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
@@ -111,6 +112,7 @@ public class Soulbound {
             ItemStack stack = from.getItem(slot);
             if (hasUpgrade(stack) && to.getItem(slot).isEmpty()) {
                 to.setItem(slot, stack.copy());
+                if (event.getEntity() instanceof ServerPlayer player) ModAdvancement.NEVER_LETTING_GO.award(player);
             }
         }
     }

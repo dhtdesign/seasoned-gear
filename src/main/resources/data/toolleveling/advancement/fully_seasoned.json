@@ -1,0 +1,24 @@
+{
+  "parent": "toolleveling:old_reliable",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.fully_seasoned.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.fully_seasoned.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

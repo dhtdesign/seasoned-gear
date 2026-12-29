@@ -253,6 +253,27 @@ Switch Decoration off to test on it again, at its real size.
 
 </Row>
 
+### Poses
+
+<Row gap="0">
+
+![The page with poses](images/training_dummy_poses.png)
+
+<Column gap="0">
+
+A decoration that is a **player** can have a pose:
+
+* Type a player's name in the **Target** tab, switch on **Decoration**, and click **Pose** in the settings.
+* There are 29 poses, such as Sitting, Waving and Sleeping. Scroll to see them all. Armor and the size stay as they are.
+* **Holding**, **Sword Up**, **Guard**, **Archer** and **Battle** can hold any item. The first time, the dummy gets a copy of the item in your hand.
+* Click **Item** to choose another item from your inventory, or none. You keep yours, and nobody can take the copy.
+* **Sitting** and **Chair** sit on the block the dummy stands on. Put it on a slab for a seat, or on stairs: then it sits on the lower half.
+* You can put a cushion under any pose. Place the dummy first, then the cushion.
+
+</Column>
+
+</Row>
+
 ## What it doesn't do
 
 * No XP for you or your gear, no loot, and no <Color color="#B98CFF">Lifesteal</Color>.

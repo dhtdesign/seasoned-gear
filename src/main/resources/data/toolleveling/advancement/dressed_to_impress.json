@@ -1,0 +1,33 @@
+{
+  "parent": "toolleveling:fully_seasoned",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_chestplate"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.dressed_to_impress.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.dressed_to_impress.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "head": {
+      "trigger": "minecraft:impossible"
+    },
+    "chest": {
+      "trigger": "minecraft:impossible"
+    },
+    "legs": {
+      "trigger": "minecraft:impossible"
+    },
+    "feet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 250
+  }
+}

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -744,6 +745,7 @@ public class ToolProgression {
         newStack.setDamageValue(0);    // upgrading fully repairs the tool
 
         player.setItemInHand(InteractionHand.MAIN_HAND, newStack);
+        ModAdvancement.MOVING_UP.award(player);
         // Holding the button a bit too long repeats the click. A 1 second pause stops the new axe from stripping logs with it.
         if (isAxe(newStack)) player.getCooldowns().addCooldown(newStack, 20);
         player.sendSystemMessage(Component.literal("Upgraded to ")

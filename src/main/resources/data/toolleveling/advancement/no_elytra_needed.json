@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:clear_waters",
+  "display": {
+    "icon": {
+      "id": "toolleveling:creative_flight_card"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.no_elytra_needed.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.no_elytra_needed.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

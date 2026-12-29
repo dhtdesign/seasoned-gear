@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:trade_secrets",
+  "display": {
+    "icon": {
+      "id": "toolleveling:ancient_tome"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.lost_knowledge.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.lost_knowledge.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.lunchbox;
 
 import com.dhtdesign.toolleveling.compat.ModCompat;
+import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import java.util.ArrayList;
@@ -136,6 +137,7 @@ public class LunchBoxEvents {
         MEALS.remove(player);
         LunchBoxItem.eat(box, meal.slot(), player.level(), player);
         meal.box().save(box);
+        ModAdvancement.BALANCED_DIET.award(player);
     }
 
     /** The eating sound and crumbs. Normally the player's own game makes them, but it doesn't know about this meal. */

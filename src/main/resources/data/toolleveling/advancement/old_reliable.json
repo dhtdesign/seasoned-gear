@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:moving_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_sword"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.old_reliable.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.old_reliable.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "toolleveling:never_letting_go",
+  "display": {
+    "icon": {
+      "id": "toolleveling:magnet_card"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.full_hand.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.full_hand.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "1": {
+      "trigger": "minecraft:impossible"
+    },
+    "2": {
+      "trigger": "minecraft:impossible"
+    },
+    "3": {
+      "trigger": "minecraft:impossible"
+    },
+    "4": {
+      "trigger": "minecraft:impossible"
+    },
+    "5": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

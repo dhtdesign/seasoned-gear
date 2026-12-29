@@ -1,0 +1,45 @@
+{
+  "parent": "toolleveling:balanced_diet",
+  "display": {
+    "icon": {
+      "id": "toolleveling:tool_belt"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.tool_time.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.tool_time.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "1": {
+      "trigger": "minecraft:impossible"
+    },
+    "2": {
+      "trigger": "minecraft:impossible"
+    },
+    "3": {
+      "trigger": "minecraft:impossible"
+    },
+    "4": {
+      "trigger": "minecraft:impossible"
+    },
+    "5": {
+      "trigger": "minecraft:impossible"
+    },
+    "6": {
+      "trigger": "minecraft:impossible"
+    },
+    "7": {
+      "trigger": "minecraft:impossible"
+    },
+    "8": {
+      "trigger": "minecraft:impossible"
+    },
+    "9": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

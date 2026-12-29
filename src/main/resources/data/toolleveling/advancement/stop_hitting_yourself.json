@@ -1,0 +1,21 @@
+{
+  "parent": "toolleveling:root",
+  "display": {
+    "icon": {
+      "id": "toolleveling:training_dummy"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.stop_hitting_yourself.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.stop_hitting_yourself.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

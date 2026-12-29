@@ -20,7 +20,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * One part of a Training Dummy in the shape of the Ender Dragon. Like the real dragon it is too long for one box, so you hit its parts.
- * Every dummy has these parts, because the game only asks for them when an entity comes into the world. Without a dragon they are out of reach.
+ * They are only in the world while the dummy looks like the dragon and is no decoration (TrainingDummy.updateParts).
  */
 public class DummyPart extends PartEntity<TrainingDummy> {
 
@@ -52,8 +52,6 @@ public class DummyPart extends PartEntity<TrainingDummy> {
 
     /** A dragon's own middle is near its tail end. It stands this far behind the dummy's place, so that place is between its neck and its body. */
     public static final double DRAGON_BACK = 2.95;
-    /** Far below the world. */
-    private static final double OUT_OF_REACH = -10_000_000;
 
     private final Kind kind;
     private float scale = 1;
@@ -80,21 +78,17 @@ public class DummyPart extends PartEntity<TrainingDummy> {
         return kind.fullDamage;
     }
 
-    /** To where it belongs on a dragon in the dummy's place, or out of reach. */
-    void place(boolean dragon) {
+    /** To where it belongs on a dragon in the dummy's place. */
+    void place() {
         TrainingDummy dummy = getParent();
-        if (dragon) {
-            if (scale != dummy.getScale()) {
-                scale = dummy.getScale();
-                refreshDimensions();
-            }
-            Vec3 front = Vec3.directionFromRotation(0, dummy.getYRot());
-            Vec3 right = new Vec3(-front.z, 0, front.x);
-            Vec3 place = front.scale(kind.front - DRAGON_BACK).add(right.scale(kind.right)).add(0, kind.up, 0).scale(scale);
-            setPos(dummy.position().add(place).add(0, dummy.lift(), 0));
-        } else {
-            setPos(dummy.getX(), OUT_OF_REACH, dummy.getZ());
+        if (scale != dummy.getScale()) {
+            scale = dummy.getScale();
+            refreshDimensions();
         }
+        Vec3 front = Vec3.directionFromRotation(0, dummy.getYRot());
+        Vec3 right = new Vec3(-front.z, 0, front.x);
+        Vec3 place = front.scale(kind.front - DRAGON_BACK).add(right.scale(kind.right)).add(0, kind.up, 0).scale(scale);
+        setPos(dummy.position().add(place).add(0, dummy.lift(), 0));
         setOldPosAndRot();
     }
 
@@ -105,7 +99,7 @@ public class DummyPart extends PartEntity<TrainingDummy> {
 
     @Override
     public boolean isPickable() {
-        return getParent().isDragon();
+        return getParent().hasParts();
     }
 
     @Override

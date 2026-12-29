@@ -1,0 +1,22 @@
+{
+  "parent": "toolleveling:root",
+  "display": {
+    "icon": {
+      "id": "toolleveling:crude_repair_kit"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.butterfingers.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.butterfingers.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

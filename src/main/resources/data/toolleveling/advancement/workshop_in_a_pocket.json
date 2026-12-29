@@ -1,0 +1,45 @@
+{
+  "parent": "toolleveling:tool_time",
+  "display": {
+    "icon": {
+      "id": "toolleveling:utility_toolkit"
+    },
+    "title": {
+      "translate": "advancements.toolleveling.workshop_in_a_pocket.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.workshop_in_a_pocket.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "crafting_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "stonecutter": {
+      "trigger": "minecraft:impossible"
+    },
+    "loom": {
+      "trigger": "minecraft:impossible"
+    },
+    "cartography_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "smithing_table": {
+      "trigger": "minecraft:impossible"
+    },
+    "grindstone": {
+      "trigger": "minecraft:impossible"
+    },
+    "anvil": {
+      "trigger": "minecraft:impossible"
+    },
+    "ender_chest": {
+      "trigger": "minecraft:impossible"
+    },
+    "trash_can": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

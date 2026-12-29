@@ -9,11 +9,14 @@
     "PlayerHurtEntityTriggerMixin",
     "PlayerMixin",
     "RepairItemRecipeMixin",
+    "ServerLevelAccessor",
     "ServerPlayerMixin",
     "VillagerMixin"
   ],
   "client": [
-    "ContainerScreenAccessor"
+    "ContainerScreenAccessor",
+    "HumanoidModelMixin",
+    "ItemInHandLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

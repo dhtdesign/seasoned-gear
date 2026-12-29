@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Sent to the server from the window of a Training Dummy. The server checks the distance and whether this player may change it.
  *
- * @param settings the new settings without their custom armor, or empty = reset my statistics
+ * @param settings the new settings without their custom armor and pose, or empty = reset my statistics
  * @param keepsArmor whether the custom armor stays on. Which armor that is, the server knows best
  */
 @EventBusSubscriber(modid = "toolleveling")

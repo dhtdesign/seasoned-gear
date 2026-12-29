@@ -140,8 +140,9 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
             state.mob.outlineColor = state.outlineColor;
         }
         state.lift = dummy.lift();
+        state.seat = dummy.seat();
         state.dragon = dummy.isDragon();
-        if (state.nameTagAttachment != null) state.nameTagAttachment = state.nameTagAttachment.add(0, state.lift, 0);
+        if (state.nameTagAttachment != null) state.nameTagAttachment = state.nameTagAttachment.add(state.seat).add(0, state.lift, 0);
         boolean tall = state.dragon || state.lift + state.boundingBoxHeight > TALL;
         state.labelHeight = tall ? TALL_LABELS : state.lift + state.boundingBoxHeight + 0.2F;
         state.labelFront = state.dragon ? Mth.clamp((float) Math.sqrt(entityRenderDispatcher.distanceToSqr(dummy)) - LONG_DISTANCE, 0, LONG_FRONT) / PIXEL
