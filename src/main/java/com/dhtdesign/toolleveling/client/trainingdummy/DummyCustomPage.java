@@ -41,7 +41,9 @@ final class DummyCustomPage {
 
     private static final int PICTURE_Y = 20;
     private static final int PICTURE_WIDTH = 98;
-    private static final int PICTURE_HEIGHT = 100;
+    private static final int PICTURE_HEIGHT = 83;
+    /** Below the picture. */
+    private static final int RESET_Y = PICTURE_Y + PICTURE_HEIGHT + 1;
     private static final int PARTS_X = 102;
     private static final int PART_WIDTH = 58;
     private static final int PART_HEIGHT = 16;
@@ -69,6 +71,10 @@ final class DummyCustomPage {
     private static final int TO_EDGE = 4;
     private static final int PANEL_PARTS_Y = 20;
     private static final int PANEL_BUTTONS_Y = 107;
+    /** At the end of the title, away from the buttons that you click more often. */
+    private static final int PANEL_RESET_Y = 4;
+    private static final int PANEL_RESET_WIDTH = 42;
+    private static final int RESET_HEIGHT = 15;
     private static final int HINT_UP = 30;
 
     /** This many ticks after the last small step it is sent. */
@@ -81,7 +87,7 @@ final class DummyCustomPage {
 
     private final TrainingDummyScreen screen;
     private final DummyPosePage page;
-    private Limb chosen = Limb.RIGHT_ARM;
+    private Limb chosen = Limb.WHOLE;
     /** From where you look at the picture. */
     private float yaw = START_YAW;
     private float pitch = START_PITCH;
@@ -144,6 +150,15 @@ final class DummyCustomPage {
         screen.rebuild();
     }
 
+    /** Every slider back to 0, also those of the items. The items stay in the hands. */
+    private void reset() {
+        unsent = false;
+        screen.keepMine(false);
+        screen.showPosture(posture().withShape(DummyShape.DEFAULT));
+        screen.changeShape();
+        screen.rebuild();
+    }
+
     // ---------------- Where it is ----------------
 
     boolean hasRoom() {
@@ -179,6 +194,11 @@ final class DummyCustomPage {
 
     // ---------------- What is on the page ----------------
 
+    /** You come from the list of poses. From the other pages you come back to the part you were moving. */
+    void open() {
+        chosen = Limb.WHOLE;
+    }
+
     void init() {
         place();
         if (!hasRoom()) screen.add(new Picture());
@@ -186,6 +206,10 @@ final class DummyCustomPage {
         for (Limb limb : Limb.values()) screen.add(new PartButton(limb));
         screen.add(new HandButton(false));
         screen.add(new HandButton(true));
+        Steel.SteelButton reset = hasRoom()
+                ? screen.button(partsX + PARTS_WIDTH - PANEL_RESET_WIDTH - screen.left(), panelY + PANEL_RESET_Y - screen.top(), PANEL_RESET_WIDTH, RESET_HEIGHT, text("reset_pose"), this::reset)
+                : screen.button(X, RESET_Y, PICTURE_WIDTH, RESET_HEIGHT + 1, text("reset_pose"), this::reset);
+        reset.setTooltip(Tooltip.create(text("reset_pose.hover")));
         List<DummyJoint> joints = chosen.joints();
         int step = joints.size() > 5 ? CLOSER_STEP : SLIDER_STEP;
         for (int i = 0; i < joints.size(); i++) screen.add(new JointSlider(joints.get(i), (hasRoom() ? partsY : screen.top() + SLIDERS_Y) + i * step));

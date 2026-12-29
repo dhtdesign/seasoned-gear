@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
 import java.util.ArrayDeque;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Counts what one player does to one dummy. A session starts with the first hit and ends when the player stops hitting for a while
@@ -43,6 +44,7 @@ public class DummySession {
     private double lastDps;
     /** The session before this one. */
     private DummyStats before = DummyStats.EMPTY;
+    private DummyWeapons weapons = DummyWeapons.NONE;
 
     /** @param timeout ticks without a hit that end a session */
     public DummySession(int timeout) {
@@ -72,6 +74,7 @@ public class DummySession {
         boolean first = !isActive(now);
         if (first) {
             if (started) before = result();
+            weapons = new DummyWeapons(ItemStack.EMPTY, weapons.now());
             reset();
             started = true;
             start = now;
@@ -87,6 +90,17 @@ public class DummySession {
         perk += perkPart;
         add(now, damage);
         return first;
+    }
+
+    /** The last hit was with this. @return whether the player has to hear of it */
+    public boolean usedWeapon(ItemStack weapon) {
+        if (ItemStack.matches(weapon, weapons.now())) return false;
+        weapons = new DummyWeapons(weapon.copy(), weapons.before());
+        return true;
+    }
+
+    public DummyWeapons weapons() {
+        return weapons;
     }
 
     /** Fire, poison and wither: damage, but not a hit. It doesn't keep a session going either. */

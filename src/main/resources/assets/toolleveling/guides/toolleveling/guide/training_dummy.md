@@ -23,9 +23,31 @@ Every [Gearsmith](gearsmith.md) also sells one for 4 emeralds, right from the st
 * **Place it** on the ground like an armor stand. It faces you.
 * **Hit it** with anything: swords, spears, tridents, bows, crossbows, or your fist.
 * **Right-click** it to open its window. The picture in the corner shows what the dummy looks like. With a bow, spear, trident, potion or food in your hand, right-click uses that item instead.
-* **Sneak + right-click** with an empty hand to pick it up. It keeps its settings.
+* **Sneak + right-click** with an empty hand to pick it up. It [keeps its settings](training_dummy.md#picking-it-up).
 
 It wobbles when you hit it, but stays in its place.
+
+### Picking it up
+
+<Row gap="0">
+
+![The tooltip of a dummy that looks like a Wither](images/training_dummy_tooltip.png)
+
+<Column gap="0">
+
+A dummy you pick up remembers everything you set. Hover over it in your inventory to see what is saved:
+
+* The **mob** or [player](training_dummy.md#players) it looks like
+* Its **armor**, if you gave it some
+* Its **health**, or that it is a [decoration](training_dummy.md#decoration) and how big
+* The [pose](training_dummy.md#poses) of a player in Decoration mode
+* A small **picture** that turns around
+
+Place it again and it is the same as before. A new dummy shows none of this.
+
+</Column>
+
+</Row>
 
 ## The numbers
 
@@ -54,6 +76,7 @@ When dummies stand close together, their texts get smaller and the damage number
 A session starts with your first hit. After 5 seconds without a hit it is over, and the next hit starts a new one. Until then you can read everything in peace.
 
 * **Now** is this session, **Before** is the one before it. Try two weapons after each other to compare them.
+* The **pictures** above Now and Before are the weapons you hit it with last. Hover over one to see its level and enchantments. A fist has no picture.
 * The **arrows** show what changed. Green is better, red is worse.
 * **Reset Statistics** forgets both.
 
@@ -190,7 +213,6 @@ The dummy looks like the mob you chose and is just as big. It doesn't move or at
 * **The Ghast** has its real size and needs about 5 x 5 blocks, 9 high. You can hit its tentacles from the ground.
 * You can only change the size of a [decoration](training_dummy.md#decoration), so a test is always against the real size.
 * Switch it off with **Look like the mob** in the settings.
-* **As an item**, a dummy you picked up shows its mob or player, its pose and a small picture in its tooltip.
 
 ### Special rules
 
@@ -231,11 +253,27 @@ If a mob can't burn, be poisoned or be pushed, the dummy can't either.
 * **Enable Knockback:** hits push it. It goes back 5 seconds after the last one.
 * **Simulate Combat Perks:** special perks and [random critical hits](combat.md) work on it.
 * **Consume Equipment Durability:** your weapons wear. Off by default. Arrows are always used up.
+* **Full redstone signal at:** how much damage gives the strongest [redstone signal](training_dummy.md#redstone).
 * **Changed by:** only the player who placed it, or everyone. The same goes for picking it up. Hover over it to see the owner.
 
 </Column>
 
 </Row>
+
+## Redstone
+
+![A comparator hidden under the floor](images/training_dummy_redstone.png)
+
+Every hit gives a redstone signal for 1 second. It goes 2 blocks down into the ground, so you can hide the redstone under the floor.
+
+* **Comparator:** put it next to the block below the dummy, or next to the one below that. The back of the comparator has to touch that block.
+* Only comparators notice the signal. Redstone dust and lamps next to these blocks don't.
+* The block that the comparator reads must be a normal solid block, not glass or a slab.
+* **A harder hit** gives a stronger signal, from 1 to 15. Set the damage for 15 in the settings, from 5 to 200. It is 30 at first, so 10 damage gives 5.
+* The damage after armor counts, the same number you see beside the dummy.
+* If you hit again within the second, the signal stays on and changes to the strength of the new hit.
+* Fire, poison and Wither give no signal, and neither does a decoration.
+* If the block is a barrel, a composter or something else that a comparator can read, the comparator shows that instead.
 
 ## Decoration
 
@@ -290,6 +328,7 @@ A decoration that is a **player** can have a pose:
 
 * Choose a part of the body on the left and move it with the sliders on the right. The dummy moves at once.
 * The mouse wheel moves a slider one step at a time. Right-click puts it back.
+* **Reset** puts every slider of every part back to 0. The items stay in its hands.
 * **Bend** is for elbows and knees. Armor bends too, but armor from other mods with its own 3D shape may stay straight.
 * The head and arms follow the **Body**. The legs follow when it turns, and stay down when it leans.
 * **Whole Body** moves everything together: up and down, and up to 1 block to the front, back, left and right. The dummy keeps its own place.
@@ -322,6 +361,22 @@ You can copy a pose to other dummies:
 * Right-click another dummy with it. It takes the pose and copies of the items in both hands. Its armor, size and skin stay.
 * It isn't used up, and you can give it to other players.
 * It only works on a player in **Decoration** mode that you are allowed to change.
+
+</Column>
+
+</Row>
+
+<Row gap="0">
+
+![The tooltip of a paper with a pose](images/training_dummy_paper_tooltip.png)
+
+<Column gap="0">
+
+Hover over the paper to see what is saved on it:
+
+* A small picture of **you** in that pose, with the items in the hands. It turns around.
+* The names of the **items** in both hands.
+* **Based on** shows which ready-made pose it is, if you gave the paper another name.
 
 </Column>
 

@@ -8,7 +8,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, fishing rods, shears, brushes, swords, spears, tridents, bows and crossbows, shields, and armor.
 - **80 special perks**, from felling whole trees to a second jump in mid-air. You can switch many of them on and off.
-- **13 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station takes them off again.
+- **15 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station takes them off again.
 - **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
 - **A Training Dummy** that shows your damage and DPS, with the armor and health you choose.
 - **A new villager job**, the Gearsmith, who sells cards and gear.
@@ -697,7 +697,7 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 
 - **Place it** like an armor stand. **Right-click** opens its window, and **sneak + right-click** with an empty hand picks it up with its settings.
 - **Numbers** beside it show the damage after armor. Left: white for normal hits, gold for critical hits, blue for what an energy shield on custom armor took. Right: purple for the part a special perk added. The label above it shows your DPS of the last 5 seconds. Everyone sees only their own. Dummies that stand close together show smaller texts, with the damage numbers in front of them.
-- **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Reset Statistics forgets both. Fire, poison and Wither count as damage, but not as hits.
+- **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Above each column is a picture of the weapon you hit it with last; hover over it to see its level and enchantments. Reset Statistics forgets both. Fire, poison and Wither count as damage, but not as hits.
 - **Unlimited Health** never goes down. **Simulated Health** (10 to 1000) does: at zero the dummy falls over, stands up again after 3 seconds, and you see the time and hits it took. Perks that need low health or a kill only work with this one.
 
 | Setting | What you can choose |
@@ -715,13 +715,16 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 | Decoration | Off by default. When on, the dummy can't be hit, arrows fly through it and it shows no texts. You can still open its window and pick it up |
 | Size | Only for a decoration: 20% to 200%, with the real size in the middle of the slider. A bigger size needs more space. As a target, a dummy always has the real size |
 | Pose | Only for a decoration that is a player: 29 poses, such as Sitting, Waving and Sleeping. Holding, Sword Up, Guard, Archer and Battle can hold a copy of any item from your inventory |
-| Custom pose | The first one in the list of poses: sliders for the head, body, arms, legs and the whole body, which can also move up to 1 block to every side, with elbows and knees that bend, and a copy of any item in each hand. You walk around the dummy while its page is open |
+| Custom pose | The first one in the list of poses: sliders for the head, body, arms, legs and the whole body, which can also move up to 1 block to every side, with elbows and knees that bend, a copy of any item in each hand, and a Reset button. You walk around the dummy while its page is open |
 | Tooltip | A dummy that you picked up or set up before shows its mob or player, armor, health, Decoration and pose, with a small picture that turns |
-| Pose on paper | Saves a pose with its items on a paper (uses 1). Right-click another player decoration with it to copy the pose; the paper isn't used up |
+| Pose on paper | Saves a pose with its items on a paper (uses 1). Its tooltip shows you in that pose, with the items. Right-click another player decoration with it to copy the pose; the paper isn't used up |
 | Knockback | Off by default. When on, the dummy goes back to its place 5 seconds after the last hit |
 | Combat perks | On by default |
 | Durability | Off by default: your weapons don't wear. Arrows are always used up |
+| Full redstone signal at | 5 to 200 damage, 30 by default: a hit this hard gives a signal of 15, see below |
 | Who can change it | Only the player who placed it (default), or everyone. The same goes for picking it up |
+
+**Redstone:** every hit gives a signal for 1 second, and a harder hit gives a stronger one (1 to 15, by the damage after armor). A comparator reads it from the solid block below the dummy or the one below that, so it can be hidden under the floor. Nothing but comparators notices it. If you hit again within the second, the signal stays on and changes to the strength of the new hit. Fire, poison, Wither and a dummy in Decoration mode give no signal, and a block that a comparator reads anyway, such as a barrel, keeps its own.
 
 **Mobs** with special rules keep them:
 
@@ -1545,12 +1548,13 @@ Click a folder to see what each file does.
 </details>
 
 <details>
-<summary><code>mixin/</code> (13 files)</summary>
+<summary><code>mixin/</code> (14 files)</summary>
 
 | File | What it does |
 |---|---|
 | `ItemStackMixin.java` | Other gear stops wearing at its broken point, and weapons don't wear on a Training Dummy |
 | `EntityTypePredicateMixin.java` | Enchantments such as Smite see the mob that a Training Dummy stands in for |
+| `ComparatorBlockMixin.java` | Lets comparators read the signal of a Training Dummy |
 | `LivingEntityMixin.java` | Lets a Totem of Undying in the Tool Belt save the player |
 | `VillagerMixin.java` | Gives a Gearsmith its trades when it reaches a level |
 | `PlayerHurtEntityTriggerMixin.java` | Hits on a Training Dummy don't count for advancements |
@@ -1938,7 +1942,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>trainingdummy/</code> (18 files)</summary>
+<summary><code>trainingdummy/</code> (20 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1957,6 +1961,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `DummyPart.java` | The head, neck, body, wings and tail that you can hit when the dummy looks like the Ender Dragon |
 | `DummySession.java` | Counts one player's hits on one dummy |
 | `DummyStats.java` | The numbers of a session, as they are sent to the player |
+| `DummyWeapons.java` | The last weapon of a session and of the one before it |
+| `DummySignal.java` | The redstone signal of a hit: which blocks have one, how strong, and when it ends |
 | `DummyDurability.java` | Weapons, bows and thrown tridents don't wear on a dummy |
 | `DummyEvents.java` | Notices critical hits, and ends bonuses earned on a dummy when you hit something else |
 

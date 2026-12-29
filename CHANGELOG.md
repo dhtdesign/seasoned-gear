@@ -7,6 +7,7 @@ Dates are written as year-month-day. Versions with `-rc` in their name are test 
 | Version | Date | In short |
 |---|---|---|
 | [Next version](#next-version) | Not built yet | Nothing yet |
+| [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
 | [1.3.0-rc5](#130-rc5) | 2026-12-29 | Custom poses for the Training Dummy, poses on paper, pictures in the tooltip |
 | [1.3.0-rc4](#130-rc4) | 2026-12-29 | Advancements, 29 poses, talking Training Dummies |
 | [1.3.0-rc3](#130-rc3) | 2026-12-29 | Custom armor and energy shields on the Training Dummy |
@@ -21,6 +22,24 @@ Dates are written as year-month-day. Versions with `-rc` in their name are test 
 ## Next version
 
 Not built yet.
+
+## 1.3.0
+
+2026-12-29. The server and all players need the same version.
+
+This is the release of everything in the test builds 1.3.0-rc1 to 1.3.0-rc5 below. New since rc5:
+
+### New
+- **Redstone signal from the Training Dummy:** every hit gives a signal for 1 second, and a harder hit gives a stronger one, up to 15.
+  - A comparator reads it from the solid block below the dummy or the one below that, so you can hide it under the floor. Nothing but comparators notices it.
+  - The slider "Full redstone signal at" in the dummy's settings sets the damage for the strongest signal: 5 to 200, 30 by default.
+  - Fire, poison, Wither and a dummy in Decoration mode give no signal.
+- **Weapons in the statistics:** a picture above Now and Before shows the weapon you hit the Training Dummy with last. Hover over it to see its level and enchantments.
+- **Reset button for custom poses:** puts every slider back to 0. The items stay in the hands.
+- **Saved pose in the paper's tooltip:** a small turning picture shows you in the pose, with the items in the hands and their names. It works for papers from before too.
+
+### Changed
+- The page for a custom pose opens with Whole Body selected instead of Right Arm.
 
 ## 1.3.0-rc5
 

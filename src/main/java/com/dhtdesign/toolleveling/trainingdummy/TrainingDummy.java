@@ -58,6 +58,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.Cushion;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -456,19 +457,30 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         float perkPart = 0;
         boolean critical = false;
         boolean newSession = false;
+        boolean newWeapon = false;
         if (overTime) {
             session.overTime(now, damage);
         } else {
             perkPart = wholeHitFromPerk ? healthDamage : (float) (healthDamage * (1 - 1 / perkFactor));
             critical = !wholeHitFromPerk && isCritical(source);
             newSession = session.hit(now, damage, perkPart, critical);
+            if (newSession || !wholeHitFromPerk) newWeapon = session.usedWeapon(weaponOf(source));
+            if (level() instanceof ServerLevel level) DummySignal.send(level, home == null ? position() : home, DummySignal.strength(damage, settings.fullSignal()));
             lastAttacker = hitter.getUUID();
             lastAttack = level().getGameTime();
             entityData.set(LAST_DAMAGE, damage);
             AdvancementEvents.onDummyHit(hitter, this, damage);
         }
         if (sessions.size() > MOST_SESSIONS) sessions.remove(sessions.keySet().iterator().next());
-        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, critical && luckyCritical && source.getDirectEntity() == hitter, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
+        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, critical && luckyCritical && source.getDirectEntity() == hitter, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty(),
+                newSession || newWeapon ? Optional.of(session.weapons()) : Optional.empty()));
+    }
+
+    /** The sword, the bow behind an arrow, or the potion itself. Empty for a fist. */
+    private static ItemStack weaponOf(DamageSource source) {
+        ItemStack weapon = source.getWeaponItem();
+        if (weapon == null && source.getDirectEntity() instanceof ItemSupplier thrown) weapon = thrown.getItem();
+        return weapon == null ? ItemStack.EMPTY : weapon;
     }
 
     private boolean isCritical(DamageSource source) {
@@ -968,6 +980,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         }
         if (refill && !isDown()) setHealth(getMaxHealth());
         refill = false;
+        if (tickCount == 1 && level() instanceof ServerLevel level) DummySignal.refresh(level, position());
         tickShield();
         long time = level().getGameTime();
         if (isDown() && time >= entityData.get(DOWN_UNTIL)) standUp();
@@ -1019,14 +1032,14 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     // ---------------- Messages to players ----------------
 
     private void sendStats(ServerPlayer player, DummySession session) {
-        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, false, session.stats(clock()), Optional.empty()));
+        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, false, session.stats(clock()), Optional.empty(), Optional.empty()));
     }
 
     /** @param oldId the ID it had before this change, so that an open window follows it */
     private void sendState(ServerPlayer player, int oldId, boolean open) {
         DummySession session = sessions.get(player.getUUID());
         PacketDistributor.sendToPlayer(player, new DummyStatePayload(getId(), oldId, open, settings, canChange(player), isOwner(player), ownerName,
-                session == null ? DummyStats.EMPTY : session.stats(clock()), session == null ? DummyStats.EMPTY : session.before()));
+                session == null ? DummyStats.EMPTY : session.stats(clock()), session == null ? DummyStats.EMPTY : session.before(), session == null ? DummyWeapons.NONE : session.weapons()));
     }
 
     private void sendToViewers(int oldId) {

@@ -2,8 +2,9 @@ package com.dhtdesign.toolleveling.network.trainingdummy;
 
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyClient;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
-import io.netty.buffer.ByteBuf;
+import com.dhtdesign.toolleveling.trainingdummy.DummyWeapons;
 import java.util.Optional;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,15 +21,16 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param shieldDamage the part of damage that an energy shield on custom armor took
  * @param lucky      a critical hit without jumping
  * @param before     the session before this one, only with the first hit of a new session
+ * @param weapons    only when they changed
  */
 @EventBusSubscriber(modid = "toolleveling")
 public record DummyHitPayload(int entityId, float damage, float perkDamage, float shieldDamage, boolean critical, boolean lucky, DummyStats stats,
-                              Optional<DummyStats> before) implements CustomPacketPayload {
+                              Optional<DummyStats> before, Optional<DummyWeapons> weapons) implements CustomPacketPayload {
 
     public static final Type<DummyHitPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_hit"));
 
-    public static final StreamCodec<ByteBuf, DummyHitPayload> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, DummyHitPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyHitPayload::entityId,
             ByteBufCodecs.FLOAT, DummyHitPayload::damage,
             ByteBufCodecs.FLOAT, DummyHitPayload::perkDamage,
@@ -37,6 +39,7 @@ public record DummyHitPayload(int entityId, float damage, float perkDamage, floa
             ByteBufCodecs.BOOL, DummyHitPayload::lucky,
             DummyStats.STREAM_CODEC, DummyHitPayload::stats,
             ByteBufCodecs.optional(DummyStats.STREAM_CODEC), DummyHitPayload::before,
+            ByteBufCodecs.optional(DummyWeapons.STREAM_CODEC), DummyHitPayload::weapons,
             DummyHitPayload::new);
 
     @Override

@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.mojang.datafixers.util.Either;
@@ -29,7 +31,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
  * The tooltip of a Training Dummy that was set up before: who it looks like, whether it is a decoration, its pose, and a picture that turns.
- * A new dummy has nothing of this.
+ * A new dummy has nothing of this. A paper with a pose on it has the same picture, of yourself in that pose.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public final class DummyTooltip {
@@ -66,17 +68,42 @@ public final class DummyTooltip {
     /** Right below the name. */
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
-        DummySettings settings = settings(event.getItemStack());
-        if (settings == null) return;
+        ItemStack stack = event.getItemStack();
+        DummySettings settings = settings(stack);
+        DummyPosture saved = savedPose(stack);
+        if (settings == null && saved == null) return;
         List<Component> tooltip = event.getToolTip();
-        tooltip.addAll(Math.min(1, tooltip.size()), lines(settings));
+        tooltip.addAll(Math.min(1, tooltip.size()), settings != null ? lines(settings) : lines(saved, stack.getHoverName()));
     }
 
     /** Below all texts, also those of other mods. */
     @SubscribeEvent
     public static void onGather(RenderTooltipEvent.GatherComponents event) {
-        DummySettings settings = settings(event.getItemStack());
-        if (settings != null && !lines(settings).isEmpty()) event.getTooltipElements().add(Either.right(new Picture(settings, event.getItemStack().get(DataComponents.CUSTOM_NAME))));
+        ItemStack stack = event.getItemStack();
+        DummySettings settings = settings(stack);
+        DummyPosture saved = savedPose(stack);
+        if (settings != null && !lines(settings).isEmpty()) event.getTooltipElements().add(Either.right(new Picture(settings, stack.get(DataComponents.CUSTOM_NAME))));
+        else if (settings == null && saved != null) event.getTooltipElements().add(Either.right(new Picture(yourselfIn(saved), null)));
+    }
+
+    /** What is on a paper with a pose. Null for all other items. */
+    private static DummyPosture savedPose(ItemStack stack) {
+        return stack.get(ModComponents.DUMMY_POSE.get());
+    }
+
+    /** A paper doesn't know which player the dummy looked like. */
+    private static DummySettings yourselfIn(DummyPosture saved) {
+        return DummySettings.DEFAULT.withPlayer(Minecraft.getInstance().getUser().getName()).withDecoration(true).withPosture(saved);
+    }
+
+    /** @param title the name of the paper. If it already says which of the ready-made poses it is, there is no line for that */
+    static List<Component> lines(DummyPosture saved, Component title) {
+        List<Component> lines = new ArrayList<>();
+        Component pose = text("pose." + saved.pose().getSerializedName());
+        if (saved.pose() != DummyPose.CUSTOM && !title.getString().equals(text("paper.name", pose).getString())) gray(lines, text("paper.based_on", pose));
+        if (!saved.shownRight().isEmpty()) gray(lines, text("paper.right_hand", saved.shownRight().getHoverName()));
+        if (!saved.shownLeft().isEmpty()) gray(lines, text("paper.left_hand", saved.shownLeft().getHoverName()));
+        return lines;
     }
 
     /** Null for other items and for a dummy that nobody changed. */

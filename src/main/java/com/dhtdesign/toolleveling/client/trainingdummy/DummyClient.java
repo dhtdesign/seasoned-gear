@@ -77,7 +77,7 @@ public class DummyClient {
         if (hit && dummy instanceof TrainingDummy target) speak(view, target, payload);
         if (payload.damage() > 0 && ClientConfig.DUMMY_NUMBERS.get()) addNumbers(view, payload, dummy.tickCount);
         TrainingDummyScreen screen = openWindow();
-        if (screen != null) screen.onStats(payload.entityId(), payload.stats(), payload.before());
+        if (screen != null) screen.onStats(payload.entityId(), payload.stats(), payload.before(), payload.weapons());
     }
 
     private static void speak(View view, TrainingDummy dummy, DummyHitPayload payload) {

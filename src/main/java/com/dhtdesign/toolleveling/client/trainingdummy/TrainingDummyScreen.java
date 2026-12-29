@@ -17,6 +17,7 @@ import com.dhtdesign.toolleveling.trainingdummy.DummyShape;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
+import com.dhtdesign.toolleveling.trainingdummy.DummyWeapons;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -45,6 +46,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -101,6 +103,7 @@ public class TrainingDummyScreen extends Screen {
     private DummyStats stats;
     /** The session before. */
     private DummyStats before;
+    private DummyWeapons weapons;
     /** The grooves of the choices, with their places in the window: x, y, width, height. */
     private final List<int[]> grooves = new ArrayList<>();
     private final DummyPreview preview = new DummyPreview();
@@ -137,6 +140,7 @@ public class TrainingDummyScreen extends Screen {
         ownerName = state.ownerName();
         stats = state.stats();
         before = state.before();
+        weapons = state.weapons();
     }
 
     /** The server sent the dummy's state again. */
@@ -150,11 +154,13 @@ public class TrainingDummyScreen extends Screen {
         rebuildWidgets();
     }
 
-    /** @param before only there when it changed */
-    void onStats(int entityId, DummyStats stats, Optional<DummyStats> before) {
+    /** @param before  only there when it changed
+     *  @param weapons the same */
+    void onStats(int entityId, DummyStats stats, Optional<DummyStats> before, Optional<DummyWeapons> weapons) {
         if (entityId != dummyId) return;
         this.stats = stats;
         before.ifPresent(session -> this.before = session);
+        weapons.ifPresent(used -> this.weapons = used);
     }
 
     static MutableComponent text(String key, Object... values) {
@@ -366,33 +372,38 @@ public class TrainingDummyScreen extends Screen {
 
     private void initSettings() {
         boolean numbers = ClientConfig.DUMMY_NUMBERS.get();
-        toggle(31, "numbers", numbers, true, () -> flip(ClientConfig.DUMMY_NUMBERS));
+        toggle(30, "numbers", numbers, true, () -> flip(ClientConfig.DUMMY_NUMBERS));
         smallToggles(numbers);
-        toggle(69, "show_dps", ClientConfig.DUMMY_DPS.get(), true, () -> flip(ClientConfig.DUMMY_DPS));
+        toggle(66, "show_dps", ClientConfig.DUMMY_DPS.get(), true, () -> flip(ClientConfig.DUMMY_DPS));
 
-        toggle(100, "decoration", settings.decoration(), canChange, () -> change(settings.withDecoration(!settings.decoration()))).setTooltip(hover("decoration.hover"));
-        toggle(119, "look", settings.lookLikeMob(), canChange, () -> change(settings.withLookLikeMob(!settings.lookLikeMob()))).setTooltip(hover("look.hover"));
+        toggle(96, "decoration", settings.decoration(), canChange, () -> change(settings.withDecoration(!settings.decoration()))).setTooltip(hover("decoration.hover"));
+        toggle(114, "look", settings.lookLikeMob(), canChange, () -> change(settings.withLookLikeMob(!settings.lookLikeMob()))).setTooltip(hover("look.hover"));
         if (settings.decoration()) {
-            Slider size = slider(X, 141, "size", settings.size(), DummySettings.MIN_SIZE, DummySettings.MAX_SIZE, 5, value -> settings = settings.withSize((int) value));
+            Slider size = slider(X, 137, "size", settings.size(), DummySettings.MIN_SIZE, DummySettings.MAX_SIZE, 5, value -> settings = settings.withSize((int) value));
             size.setWidth(WIDTH);
             size.unit = "%";
             size.middle = 100; // the real size
             size.setTooltip(hover("size.hover"));
             if (canPose()) {
-                SteelButton pose = button(X, 172, WIDTH, 18, text("pose", text("pose." + settings.posture().pose().getSerializedName())), () -> showPosePage(true));
+                SteelButton pose = button(X, 170, WIDTH, 18, text("pose", text("pose." + settings.posture().pose().getSerializedName())), () -> showPosePage(true));
                 pose.active = canChange && settings.lookLikeMob();
                 pose.setTooltip(hover(settings.lookLikeMob() ? "pose.hover" : "pose.no_look"));
             }
         } else {
-            toggle(138, "knockback", settings.knockback(), canChange, () -> change(settings.withKnockback(!settings.knockback()))).setTooltip(hover("knockback.hover"));
-            toggle(157, "perks", settings.perks(), canChange, () -> change(settings.withPerks(!settings.perks()))).setTooltip(hover("perks.hover"));
-            toggle(176, "durability", settings.durability(), canChange, () -> change(settings.withDurability(!settings.durability()))).setTooltip(hover("durability.hover"));
+            toggle(132, "knockback", settings.knockback(), canChange, () -> change(settings.withKnockback(!settings.knockback()))).setTooltip(hover("knockback.hover"));
+            toggle(150, "perks", settings.perks(), canChange, () -> change(settings.withPerks(!settings.perks()))).setTooltip(hover("perks.hover"));
+            toggle(168, "durability", settings.durability(), canChange, () -> change(settings.withDurability(!settings.durability()))).setTooltip(hover("durability.hover"));
+            Slider signal = slider(X, 189, "signal", settings.fullSignal(), DummySettings.MIN_SIGNAL, DummySettings.MAX_SIGNAL, 5, value -> settings = settings.withFullSignal((int) value));
+            signal.setWidth(WIDTH);
+            signal.unit = " " + text("signal.unit").getString();
+            signal.middle = DummySettings.NORMAL_SIGNAL;
+            signal.setTooltip(hover("signal.hover"));
         }
-        SteelButton who = button(X, 199, 142, 20, text("who", text(settings.everyone() ? "everyone" : isOwner ? "only_me" : "only_owner")),
+        SteelButton who = button(X, 211, 142, 20, text("who", text(settings.everyone() ? "everyone" : isOwner ? "only_me" : "only_owner")),
                 () -> change(settings.withEveryone(!settings.everyone())));
         who.active = isOwner;
         who.setTooltip(Tooltip.create(text("who.hover").append("\n").append(ownerName.isEmpty() ? text("no_owner") : text("owner", ownerName))));
-        done(207, 199, 74);
+        done(207, 211, 74);
     }
 
     // ---------------- Making widgets, with places from the window's corner ----------------
@@ -489,7 +500,7 @@ public class TrainingDummyScreen extends Screen {
             Component name = text("numbers." + keys[i]);
             int start = Math.round(done + extra * i);
             done += font.width(name);
-            toggle(X + start, 50, Math.round(done + extra * (i + 1)) - start, name, colors[i], value.get(), active, () -> flip(value));
+            toggle(X + start, 48, Math.round(done + extra * (i + 1)) - start, name, colors[i], value.get(), active, () -> flip(value));
         }
     }
 
@@ -511,7 +522,7 @@ public class TrainingDummyScreen extends Screen {
         Component summary = summary();
         label(graphics, summary, X + WIDTH - font.width(summary), 8, showsNoSpace() ? Steel.LABEL_RED : Steel.LABEL_GREEN);
         switch (tab) {
-            case STATISTICS -> drawStatistics(graphics);
+            case STATISTICS -> drawStatistics(graphics, mouseX, mouseY);
             case TARGET -> {
                 if (choosingArmor) {
                     armorPage.draw(graphics, mouseX, mouseY);
@@ -525,11 +536,11 @@ public class TrainingDummyScreen extends Screen {
                     posePage.draw(graphics, partialTick);
                     return;
                 }
-                label(graphics, text("for_you"), X, 22, Steel.LABEL);
-                label(graphics, text("this_dummy"), X, 91, Steel.LABEL);
+                label(graphics, text("for_you"), X, 21, Steel.LABEL);
+                label(graphics, text("this_dummy"), X, 87, Steel.LABEL);
                 if (settings.decoration() && !canPose()) {
-                    centered(graphics, text("decoration.info"), 171);
-                    centered(graphics, text("decoration.info_2"), 183);
+                    centered(graphics, text("decoration.info"), 168);
+                    centered(graphics, text("decoration.info_2"), 180);
                 }
             }
         }
@@ -597,12 +608,14 @@ public class TrainingDummyScreen extends Screen {
         MORE, LESS, NEITHER
     }
 
-    private void drawStatistics(GuiGraphicsExtractor graphics) {
+    private void drawStatistics(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Steel.box(graphics, left + X, top + 22, WIDTH, 185);
-        Steel.rect(graphics, left + X + 1, top + 23, WIDTH - 2, 13, Steel.SLOT_LOW);
-        write(graphics, text("session"), X + 6, 26, Steel.PALE);
-        right(graphics, text("now"), NOW, 26, Steel.WHITE);
-        right(graphics, text("before"), BEFORE, 26, Steel.GRAY);
+        Steel.rect(graphics, left + X + 1, top + 23, WIDTH - 2, 28, Steel.SLOT_LOW);
+        write(graphics, text("session"), X + 6, 41, Steel.PALE);
+        right(graphics, text("now"), NOW, 41, Steel.WHITE);
+        right(graphics, text("before"), BEFORE, 41, Steel.GRAY);
+        weapon(graphics, weapons.now(), NOW, mouseX, mouseY);
+        weapon(graphics, weapons.before(), BEFORE, mouseX, mouseY);
 
         // After a session the current DPS is 0, which says nothing about how good it was.
         row(graphics, 0, "current_dps", Steel.GREEN, stats.active() ? Better.MORE : Better.NEITHER, DummyStats::currentDps, DummyClient::number);
@@ -626,9 +639,18 @@ public class TrainingDummyScreen extends Screen {
     private static final int BEFORE = X + 188;
     private static final int BEFORE_WIDTH = 41;
 
+    /** Above the name of its column. Two swords can look the same, so you can hover over them. */
+    private void weapon(GuiGraphicsExtractor graphics, ItemStack weapon, int end, int mouseX, int mouseY) {
+        if (weapon.isEmpty()) return;
+        int x = left + end - 16;
+        int y = top + 24;
+        graphics.item(weapon, x, y);
+        if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) graphics.setTooltipForNextFrame(font, weapon, mouseX, mouseY);
+    }
+
     /** @param value below 0 = there is none */
     private void row(GuiGraphicsExtractor graphics, int line, String key, int color, Better better, ToDoubleFunction<DummyStats> value, DoubleFunction<String> show) {
-        int y = 38 + line * 12;
+        int y = 53 + line * 11;
         if (line > 0) Steel.rect(graphics, left + X + 5, top + y - 2, WIDTH - 10, 1, Steel.LINE);
         write(graphics, text(key), X + 6, y, Steel.GRAY);
         double now = value.applyAsDouble(stats);
@@ -852,7 +874,7 @@ public class TrainingDummyScreen extends Screen {
         private final Runnable onClick;
 
         Toggle(int x, int y, int width, Component name, int color, boolean on, Runnable onClick) {
-            super(x, y, width, 18, name);
+            super(x, y, width, 17, name);
             this.color = color;
             this.on = on;
             this.onClick = onClick;

@@ -243,6 +243,7 @@ final class DummyPosePage {
                 screen.showPosture((empty ? start.withHeld(ItemStack.EMPTY) : start).withPose(pose));
                 screen.changePose(pose, start.shape(), empty ? DummyPosePayload.NO_ITEM : DummyPosePayload.SAME_ITEM, false);
             }
+            custom.open();
             show(View.CUSTOM);
             custom.lookAtDummy();
             return;
