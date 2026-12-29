@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.pick.VeinShape;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
 import com.mojang.serialization.Codec;
@@ -40,6 +41,12 @@ public class ModComponents {
             COMPONENTS.registerComponentType("base_durability", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Paper with the pose of a Training Dummy on it. */
+    public static final Supplier<DataComponentType<DummyPosture>> DUMMY_POSE =
+            COMPONENTS.registerComponentType("dummy_pose", builder -> builder
+                    .persistent(DummyPosture.CODEC)
+                    .networkSynchronized(DummyPosture.STREAM_CODEC));
 
     /** Boots with the Step Assist card: true = on, false = switched off. Missing = no card. */
     public static final Supplier<DataComponentType<Boolean>> STEP_ASSIST =

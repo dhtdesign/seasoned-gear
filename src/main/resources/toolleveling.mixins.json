@@ -16,7 +16,8 @@
   "client": [
     "ContainerScreenAccessor",
     "HumanoidModelMixin",
-    "ItemInHandLayerMixin"
+    "ItemInHandLayerMixin",
+    "ModelPartMixin"
   ],
   "injectors": {
     "defaultRequire": 1

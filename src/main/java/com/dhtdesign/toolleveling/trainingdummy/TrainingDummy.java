@@ -122,9 +122,12 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** Custom armor: what is in the dummy's own armor slots. */
     private static final int COPIES = -2;
     /** The name of the player whose skin it has when it looks like one. */
+    private static final EntityDataAccessor<Boolean> CAPE = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> PLAYER = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.STRING);
     /** The place in DummyPose of the pose you see. What it holds is in the dummy's own hand. */
     private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.INT);
+    /** The numbers of the custom pose, while it has that one. */
+    private static final EntityDataAccessor<DummyShape> SHAPE = SynchedEntityData.defineId(TrainingDummy.class, DummyShape.SERIALIZER);
     /** It can't be hit and shows no texts. */
     private static final EntityDataAccessor<Boolean> DECORATION = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.BOOLEAN);
     /** From its own place to where it sits: forwards on the lower half of stairs, or up on a cushion. */
@@ -219,7 +222,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, NOTHING).define(DECORATION, false).define(PLAYER, "").define(POSE, 0).define(SEAT, new Vector3f());
+        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, NOTHING).define(DECORATION, false).define(PLAYER, "").define(POSE, 0).define(SEAT, new Vector3f()).define(SHAPE, DummyShape.DEFAULT).define(CAPE, false);
     }
 
     // ---------------- Settings and owner ----------------
@@ -303,7 +306,8 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private void dress(ServerLevel level) {
         standIn = null; // it would still wear the old ones
         for (EquipmentSlot slot : DummyArmor.SLOTS) setItemSlot(slot, settings.worn().piece(slot).copy());
-        setItemSlot(EquipmentSlot.MAINHAND, settings.shownPose().holds ? settings.posture().held().copy() : ItemStack.EMPTY);
+        setItemSlot(EquipmentSlot.MAINHAND, settings.shownPosture().shownRight().copy());
+        setItemSlot(EquipmentSlot.OFFHAND, settings.shownPosture().shownLeft().copy());
         if (settings.protection() == 0) return;
         // The slider: Protection only works from something that is worn. Paper has no armor of its own, and the renderer doesn't show it.
         ItemStack paper = new ItemStack(Items.PAPER);
@@ -536,7 +540,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         Vec3 found = Vec3.ZERO;
         if (isDecoration() && look != null && look.is(EntityTypes.PLAYER)) {
             double cushion = cushionAt(position());
-            Direction ahead = cushion == 0 && pose().needsSeat() ? stairsAhead() : null;
+            Direction ahead = cushion == 0 && (pose().needsSeat() || pose() == DummyPose.CUSTOM && shape().sits()) ? stairsAhead() : null;
             if (ahead == null) {
                 found = new Vec3(0, cushion, 0);
             } else {
@@ -578,7 +582,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private void setLook(DummyMob mob, DummySettings settings) {
         entityData.set(WORN, mob == null || !wearsSet(settings) ? NOTHING : settings.worn().isEmpty() ? settings.preset().ordinal() : COPIES);
         entityData.set(PLAYER, settings.player().orElse(""));
-        entityData.set(POSE, mob != null && mob.is(EntityTypes.PLAYER) ? settings.shownPose().ordinal() : 0);
+        entityData.set(CAPE, settings.cape());
+        DummyPose pose = mob != null && mob.is(EntityTypes.PLAYER) ? settings.shownPose() : DummyPose.STANDING;
+        entityData.set(SHAPE, pose == DummyPose.CUSTOM ? settings.posture().shape() : DummyShape.DEFAULT);
+        entityData.set(POSE, pose.ordinal());
         entityData.set(LOOK, mob == null ? "" : mob.id().toString());
     }
 
@@ -588,8 +595,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         for (EquipmentSlot slot : DummyArmor.SLOTS) {
             if (getItemBySlot(slot) != settings.worn().piece(slot)) setItemSlot(slot, settings.worn().piece(slot));
         }
-        ItemStack held = settings.shownPose().holds ? settings.posture().held() : ItemStack.EMPTY;
-        if (getMainHandItem() != held) setItemSlot(EquipmentSlot.MAINHAND, held);
+        ItemStack right = settings.shownPosture().shownRight();
+        if (getMainHandItem() != right) setItemSlot(EquipmentSlot.MAINHAND, right);
+        ItemStack left = settings.shownPosture().shownLeft();
+        if (getOffhandItem() != left) setItemSlot(EquipmentSlot.OFFHAND, left);
     }
 
     /** The name of the player whose skin it has. Empty if it isn't a player. */
@@ -601,6 +610,16 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     public DummyPose pose() {
         int pose = entityData.get(POSE);
         return pose < 0 || pose >= DummyPose.values().length ? DummyPose.STANDING : DummyPose.values()[pose];
+    }
+
+    /** Whether the player it looks like shows a cape. */
+    public boolean showsCape() {
+        return entityData.get(CAPE);
+    }
+
+    /** The numbers of its custom pose. */
+    public DummyShape shape() {
+        return entityData.get(SHAPE);
     }
 
     /** Whether the mob it looks like wears what is in this dummy's armor slots. */
@@ -653,13 +672,25 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     @Override
     protected AABB makeBoundingBox(Vec3 position) {
-        return moving ? getType().getDimensions().makeBoundingBox(position) : super.makeBoundingBox(position.add(seat()).add(0, lift(), 0));
+        return moving ? getType().getDimensions().makeBoundingBox(position) : super.makeBoundingBox(position.add(seat()).add(aside()).add(0, lift(), 0));
+    }
+
+    /** How far its custom pose moves it to the front and to the side. The dummy itself stays where it is. */
+    public Vec3 aside() {
+        return look == null ? Vec3.ZERO : shape().aside(getYRot(), getScale());
+    }
+
+    /** What is in front of it changes when it turns. */
+    @Override
+    public void setYRot(float yaw) {
+        super.setYRot(yaw);
+        if (!aside().equals(Vec3.ZERO)) setBoundingBox(makeBoundingBox());
     }
 
     /** Also for a dummy that floats or sits somewhere else, the ground and the walls count where a normal dummy would stand. */
     @Override
     public void move(MoverType type, Vec3 delta) {
-        if (lift() == 0 && seat == null) {
+        if (lift() == 0 && seat == null && aside().equals(Vec3.ZERO)) {
             super.move(type, delta);
             return;
         }
@@ -767,7 +798,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     public void onSyncedDataUpdated(EntityDataAccessor<?> changed) {
         super.onSyncedDataUpdated(changed);
         if (DECORATION.equals(changed) && isDragon()) updateParts();
-        if (POSE.equals(changed)) refreshDimensions();
+        if (POSE.equals(changed) || SHAPE.equals(changed)) {
+            refreshDimensions();
+            setBoundingBox(makeBoundingBox()); // it can move without another size
+        }
         if (SEAT.equals(changed)) {
             Vec3 place = new Vec3(entityData.get(SEAT));
             seat = place.equals(Vec3.ZERO) ? null : place;
@@ -786,7 +820,11 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     protected EntityDimensions getDefaultDimensions(Pose pose) {
         if (look == null) return super.getDefaultDimensions(pose);
-        return pose() == DummyPose.STANDING ? look.size() : pose().stance.box;
+        return switch (pose()) {
+            case STANDING -> look.size();
+            case CUSTOM -> shape().box();
+            default -> pose().stance.box;
+        };
     }
 
     /** Minecraft moves a mob that grows to a better place. A dummy stays: we already know that there is space. */
@@ -1014,6 +1052,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             if (player instanceof ServerPlayer serverPlayer) pickUp(serverPlayer);
             return InteractionResult.SUCCESS;
         }
+        if (held.has(ModComponents.DUMMY_POSE.get())) {
+            if (player instanceof ServerPlayer serverPlayer) copyPose(serverPlayer, held);
+            return InteractionResult.SUCCESS;
+        }
         if (needsRightClick(player, held)) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) sendState(serverPlayer, getId(), true);
         return InteractionResult.SUCCESS;
@@ -1024,6 +1066,21 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return held.getUseDuration(player) > 0 || held.getItem() instanceof ProjectileItem || held.getItem() instanceof ProjectileWeaponItem
                 || held.is(Items.NAME_TAG)
                 || player.getOffhandItem().getItem() instanceof ProjectileWeaponItem || player.getOffhandItem().getItem() instanceof TridentItem;
+    }
+
+    /** From a paper: the pose and what is in its hands. */
+    private void copyPose(ServerPlayer player, ItemStack paper) {
+        if (!canChange(player)) {
+            player.sendSystemMessage(Component.translatable("toolleveling.training_dummy.not_yours", ownerName), true);
+            return;
+        }
+        if (!settings.decoration() || settings.player().isEmpty() || !settings.lookLikeMob()) {
+            player.sendSystemMessage(Component.translatable("toolleveling.training_dummy.paper.only_players"), true);
+            return;
+        }
+        change(player, settings.withPosture(paper.get(ModComponents.DUMMY_POSE.get())));
+        player.sendSystemMessage(paper.getHoverName(), true);
+        playSound(SoundEvents.BOOK_PAGE_TURN, 1, 1);
     }
 
     private void pickUp(ServerPlayer player) {

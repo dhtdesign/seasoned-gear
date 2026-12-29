@@ -166,6 +166,7 @@ Type the name of a player below the list and press **Choose player**. The dummy 
 * It has 20 health and no armor, and it isn't undead.
 * The **armor buttons** and [custom armor](training_dummy.md#custom-armor) dress the player. **Standard** takes the armor off again.
 * The Armor, Toughness, Protection and Resistance sliders and buttons keep the player too.
+* **Show cape** below the name shows the cape of the player, if they have one. It is off by default.
 * To get rid of the player, choose a mob or another mob type.
 * Perks that only work on monsters don't work on a player, just like on a real one.
 
@@ -183,10 +184,13 @@ The dummy looks like the mob you chose and is just as big. It doesn't move or at
 
 * **Big mobs need space.** With a block or another dummy in the way, the dummy keeps its own look and works as always. It checks this every second, so it changes as soon as there is space.
 * **The Ender Dragon** needs 13 x 13 blocks, 7 high, starting 1 block above the ground. Place it with some room behind it for the tail.
+* **Dinnerbone and Grumm** stand on their head. A mob does it too when you give the dummy one of these names with a name tag.
+* **Name tags** also work like on real mobs: a sheep named `jeb_` has rainbow wool.
 * **Flying mobs**, such as the Phantom, Bat and Ender Dragon, float 1 block above the ground.
 * **The Ghast** has its real size and needs about 5 x 5 blocks, 9 high. You can hit its tentacles from the ground.
 * You can only change the size of a [decoration](training_dummy.md#decoration), so a test is always against the real size.
 * Switch it off with **Look like the mob** in the settings.
+* **As an item**, a dummy you picked up shows its mob or player, its pose and a small picture in its tooltip.
 
 ### Special rules
 
@@ -271,6 +275,53 @@ A decoration that is a **player** can have a pose:
 * Click **Item** to choose another item from your inventory, or none. You keep yours, and nobody can take the copy.
 * **Sitting** and **Chair** sit on the block the dummy stands on. Put it on a slab for a seat, or on stairs: then it sits on the lower half.
 * You can put a cushion under any pose. Place the dummy first, then the cushion.
+
+</Column>
+
+</Row>
+
+### Your own pose
+
+![The page with the sliders](images/training_dummy_custom_pose.png)
+
+**Custom**, the first pose in the list, opens a page where you make your own. The real dummy stays in view between the two panels.
+
+#### The panels
+
+* Choose a part of the body on the left and move it with the sliders on the right. The dummy moves at once.
+* The mouse wheel moves a slider one step at a time. Right-click puts it back.
+* **Bend** is for elbows and knees. Armor bends too, but armor from other mods with its own 3D shape may stay straight.
+* The head and arms follow the **Body**. The legs follow when it turns, and stay down when it leans.
+* **Whole Body** moves everything together: up and down, and up to 1 block to the front, back, left and right. The dummy keeps its own place.
+* **Start from...** begins with one of the other poses, **Mirror** swaps left and right, and **Paper...** [saves the pose](training_dummy.md#poses-on-paper).
+* With both legs forward and the body low enough, it sits on stairs like **Sitting** does.
+
+#### Moving around
+
+* You can walk, jump, sneak and fly around the dummy while the page is open.
+* Hold the mouse button between the panels and drag to look around.
+* Your hotbar and health are hidden, but you can still get hurt.
+* On a small screen, or with a big GUI scale, it is one window with a picture that you drag. You can't walk around then.
+
+#### Items in its hands
+
+* Click the slot below **Right hand** or **Left hand** to choose any item from your inventory. The dummy gets a copy, and you keep yours.
+* **Turn** next to a slot has sliders that turn the item in every direction.
+
+### Poses on paper
+
+<Row gap="0">
+
+![The page to save a pose on paper](images/training_dummy_pose_paper.png)
+
+<Column gap="0">
+
+You can copy a pose to other dummies:
+
+* Click **Paper...** below the poses, type a name and save. This uses 1 paper, and you get one with the pose on it.
+* Right-click another dummy with it. It takes the pose and copies of the items in both hands. Its armor, size and skin stay.
+* It isn't used up, and you can give it to other players.
+* It only works on a player in **Decoration** mode that you are allowed to change.
 
 </Column>
 

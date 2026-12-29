@@ -7,6 +7,10 @@ import static com.dhtdesign.toolleveling.client.trainingdummy.TrainingDummyScree
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyPosePayload;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
+import com.dhtdesign.toolleveling.trainingdummy.DummyShape;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,7 +32,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The page of the Settings tab with the poses of a player as a decoration, each with a picture of the dummy itself. Below them is the item it
- * holds: that button opens your inventory, where you click an item to copy it.
+ * holds: that button opens your inventory, where you click an item to copy it. The first pose is the custom one, which has a page with sliders
+ * (DummyCustomPage). Every pose can be saved on paper (DummyPaperPage).
  */
 final class DummyPosePage {
 
@@ -40,7 +46,11 @@ final class DummyPosePage {
     private static final int BAR_WIDTH = 9;
     private static final int GRID_HEIGHT = ROWS * (CELL_HEIGHT + 1) - 1;
     private static final int BUTTONS_Y = 212;
-    private static final int ITEM_WIDTH = 141;
+    private static final int ITEM_WIDTH = 97;
+    private static final int BUTTON_WIDTH = 57;
+
+    /** The custom pose comes first. */
+    private static final List<DummyPose> POSES = Stream.concat(Stream.of(DummyPose.CUSTOM), Arrays.stream(DummyPose.values()).filter(pose -> pose != DummyPose.CUSTOM)).toList();
 
     private static final int SLOT = 18;
     private static final int PICTURE_HEIGHT = 92;
@@ -60,10 +70,25 @@ final class DummyPosePage {
     private final DummyPreview pictures = new DummyPreview();
     /** The first row you see. */
     private int scroll;
-    private boolean choosingItem;
+
+    private enum View {
+        POSES, ITEMS, CUSTOM, PAPER
+    }
+
+    private View view = View.POSES;
+    /** The page that this one goes back to. */
+    private View before = View.POSES;
+    /** The item is for the left hand. */
+    private boolean offhand;
+    /** The list is open to choose with which numbers the custom pose starts. */
+    private boolean starting;
+    private final DummyCustomPage custom;
+    private final DummyPaperPage paper;
 
     DummyPosePage(TrainingDummyScreen screen) {
         this.screen = screen;
+        custom = new DummyCustomPage(screen, this);
+        paper = new DummyPaperPage(screen, this);
     }
 
     private static Font font() {
@@ -72,43 +97,108 @@ final class DummyPosePage {
 
     /** Starts with the current pose in sight. */
     void open() {
-        choosingItem = false;
-        scroll = Mth.clamp(posture().pose().ordinal() / COLUMNS - 1, 0, mostScroll());
+        view = View.POSES;
+        starting = false;
+        scroll = Mth.clamp(POSES.indexOf(posture().pose()) / COLUMNS - 1, 0, mostScroll());
     }
 
-    /** Esc goes back from the items first. Returns whether it did. */
+    /** Esc goes back one page. Returns whether there was one. */
     boolean back() {
-        if (!choosingItem) return false;
-        showItems(false);
+        if (view == View.POSES && !starting) return false;
+        show(starting ? View.CUSTOM : view == View.CUSTOM ? View.POSES : before);
         return true;
     }
 
+    /** Only the custom pose, on a screen with enough room. */
+    boolean isSplit() {
+        return view == View.CUSTOM && custom.hasRoom();
+    }
+
+    boolean isOnPanel(double x, double y) {
+        return custom.isOnPanel(x, y);
+    }
+
     Component heading() {
-        return text(choosingItem ? "choose_item" : "choose_pose");
+        return text(starting ? "start_from" : switch (view) {
+            case POSES -> "choose_pose";
+            case ITEMS -> "choose_item";
+            case CUSTOM -> "custom_pose";
+            case PAPER -> "paper.title";
+        });
+    }
+
+    Component summary() {
+        return switch (view) {
+            case CUSTOM -> text("custom_pose.drag");
+            case PAPER -> Component.empty();
+            case ITEMS -> text(offhand ? "left_hand.item" : "right_hand.item");
+            case POSES -> text("pose_count", POSES.size() - 1);
+        };
     }
 
     private DummyPosture posture() {
         return screen.settings().posture();
     }
 
-    private void showItems(boolean show) {
-        choosingItem = show;
+    private void show(View next) {
+        custom.send();
+        starting = false;
+        if (next == View.ITEMS || next == View.PAPER) before = view;
+        view = next;
         screen.rebuild();
     }
 
+    void showItems(boolean offhand) {
+        this.offhand = offhand;
+        show(View.ITEMS);
+    }
+
+    void showPaper() {
+        paper.open();
+        show(View.PAPER);
+    }
+
+    void showStart() {
+        show(View.POSES);
+        starting = true;
+        scroll = 0;
+        screen.rebuild();
+    }
+
+    /** Every tick while this page is open. */
+    void tick() {
+        custom.tick();
+    }
+
+    /** The page closes, or shows something else. */
+    void close() {
+        custom.send();
+    }
+
     void init() {
-        if (choosingItem) {
-            initItems();
-            return;
+        switch (view) {
+            case POSES -> initPoses();
+            case ITEMS -> initItems();
+            case CUSTOM -> custom.init();
+            case PAPER -> paper.init();
         }
+    }
+
+    private void initPoses() {
         for (int cell = 0; cell < COLUMNS * ROWS; cell++) screen.add(new PoseButton(cell));
         screen.add(new ScrollBar());
+        if (starting) {
+            screen.button(X + WIDTH - 74, BUTTONS_Y, 74, 20, CommonComponents.GUI_BACK, this::back);
+            return;
+        }
         DummyPosture posture = posture();
         Component name = posture.held().isEmpty() ? text("held_nothing") : posture.held().getHoverName();
-        Steel.SteelButton item = screen.button(X, BUTTONS_Y, ITEM_WIDTH, 20, fitting(name), () -> showItems(true));
+        Steel.SteelButton item = screen.button(X, BUTTONS_Y, ITEM_WIDTH, 20, fitting(name), () -> showItems(false));
         item.active = posture.pose().holds;
-        item.setTooltip(Tooltip.create(text(posture.pose().holds ? "held.hover" : "held.no_hands")));
-        screen.button(X + ITEM_WIDTH + 4, BUTTONS_Y, WIDTH - ITEM_WIDTH - 4, 20, CommonComponents.GUI_DONE, () -> screen.showPosePage(false));
+        MutableComponent hover = text(posture.pose().holds ? "held.hover" : "held.no_hands");
+        item.setTooltip(Tooltip.create(posture.held().isEmpty() ? hover : Component.empty().append(posture.held().getHoverName()).append("\n").append(hover)));
+        screen.button(X + ITEM_WIDTH + 4, BUTTONS_Y, BUTTON_WIDTH, 20, text("paper"), this::showPaper).setTooltip(Tooltip.create(text("paper.hover")));
+        screen.button(X + WIDTH - BUTTON_WIDTH, BUTTONS_Y, BUTTON_WIDTH, 20, CommonComponents.GUI_DONE, () -> screen.showPosePage(false));
     }
 
     private static Component fitting(Component name) {
@@ -119,54 +209,90 @@ final class DummyPosePage {
         return text("held", font().plainSubstrByWidth(name.getString(), room - rest).trim() + "...");
     }
 
+    /** Whether you hold something in your own offhand, so that there is something to copy. */
+    private static boolean hasOffhand() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && !player.getOffhandItem().isEmpty();
+    }
+
     private void initItems() {
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
             int row = slot / 9; // the first 9 are the hotbar
             screen.add(new ItemButton(slot, X + slot % 9 * SLOT, row == 0 ? HOTBAR_Y : INVENTORY_Y + (row - 1) * SLOT));
         }
-        screen.add(new ItemButton(Inventory.SLOT_OFFHAND, SIDE_X + (SIDE_WIDTH - SLOT) / 2, INVENTORY_Y));
+        if (hasOffhand()) screen.add(new ItemButton(Inventory.SLOT_OFFHAND, SIDE_X + (SIDE_WIDTH - SLOT) / 2, INVENTORY_Y));
         Steel.SteelButton empty = screen.button(SIDE_X, 168, SIDE_WIDTH, 18, text("empty_hand"), () -> hold(DummyPosePayload.NO_ITEM));
-        empty.active = !posture().held().isEmpty();
+        empty.active = !(offhand ? posture().offhand() : posture().held()).isEmpty();
         empty.setTooltip(Tooltip.create(text("empty_hand.hover")));
-        screen.button(SIDE_X, 189, SIDE_WIDTH, 18, CommonComponents.GUI_BACK, () -> showItems(false));
+        screen.button(SIDE_X, 189, SIDE_WIDTH, 18, CommonComponents.GUI_BACK, this::back);
     }
 
-    /** The first pose that holds something gets a copy of what is in your own hand. */
+    /** The first pose that holds something gets a copy of what is in your own hand. The first custom pose starts as the one you had. */
     private void choose(DummyPose pose) {
+        if (starting) {
+            screen.showPosture(posture().withPose(DummyPose.CUSTOM).withShape(DummyShape.of(pose)));
+            screen.changeShape();
+            show(View.CUSTOM);
+            return;
+        }
+        if (pose == DummyPose.CUSTOM) {
+            DummyPosture start = posture().shape().equals(DummyShape.DEFAULT) ? posture().withShape(DummyShape.of(posture().pose())) : posture();
+            if (posture().pose() != DummyPose.CUSTOM) {
+                // A sword from before shouldn't suddenly be in the hand of a pose without one.
+                boolean empty = !posture().pose().holds && !posture().held().isEmpty() && !start.equals(posture());
+                screen.showPosture((empty ? start.withHeld(ItemStack.EMPTY) : start).withPose(pose));
+                screen.changePose(pose, start.shape(), empty ? DummyPosePayload.NO_ITEM : DummyPosePayload.SAME_ITEM, false);
+            }
+            show(View.CUSTOM);
+            custom.lookAtDummy();
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         boolean first = pose.holds && posture().held().isEmpty() && player != null && !player.getMainHandItem().isEmpty();
         screen.changePose(pose, first ? player.getInventory().getSelectedSlot() : DummyPosePayload.SAME_ITEM);
     }
 
     private void hold(int slot) {
-        screen.changePose(posture().pose(), slot);
+        screen.changePose(posture().pose(), posture().shape(), slot, offhand);
     }
 
     private static int mostScroll() {
-        return Mth.positiveCeilDiv(DummyPose.values().length, COLUMNS) - ROWS;
+        return Mth.positiveCeilDiv(POSES.size(), COLUMNS) - ROWS;
     }
 
-    void scrollBy(double lines) {
+    /** Returns whether there was something to scroll. */
+    boolean scrollBy(double lines) {
+        if (view != View.POSES) return false;
         scroll = Mth.clamp(scroll - (int) Math.signum(lines), 0, mostScroll());
+        return true;
     }
 
     // ---------------- Drawing ----------------
 
     /** Everything that you can't click. */
     void draw(GuiGraphicsExtractor graphics, float partialTick) {
-        if (!choosingItem) return;
+        if (view == View.CUSTOM) custom.draw(graphics);
+        if (view == View.PAPER) paper.draw(graphics, partialTick);
+        if (view != View.ITEMS) return;
         int x = screen.left() + X;
         int y = screen.top() + GRID_Y;
         Steel.box(graphics, x, y, WIDTH, PICTURE_HEIGHT);
         picture(graphics, posture().pose(), x + 1, y + 1, WIDTH - 2, PICTURE_HEIGHT - 2, partialTick);
         screen.label(graphics, text("copy_item"), X, 119, Steel.LABEL);
-        Component offhand = text("offhand");
-        screen.label(graphics, offhand, SIDE_X + (SIDE_WIDTH - font().width(offhand)) / 2, 119, Steel.LABEL);
+        Component own = text("offhand");
+        if (hasOffhand()) screen.label(graphics, own, X + WIDTH - font().width(own), 119, Steel.LABEL);
     }
 
-    private void picture(GuiGraphicsExtractor graphics, DummyPose pose, int x, int y, int width, int height, float partialTick) {
+    void picture(GuiGraphicsExtractor graphics, DummyPose pose, int x, int y, int width, int height, float partialTick) {
+        picture(graphics, pose, x, y, width, height, VIEW_YAW, VIEW_PITCH, partialTick);
+    }
+
+    /** From the side that you turned it to. */
+    void picture(GuiGraphicsExtractor graphics, DummyPose pose, int x, int y, int width, int height, float yaw, float pitch, float partialTick) {
         if (Minecraft.getInstance().level == null) return;
-        pictures.drawPose(graphics, Minecraft.getInstance().level, screen.settings().withPosture(posture().withPose(pose)), x, y, width, height, VIEW_YAW, VIEW_PITCH, partialTick);
+        // Only the page where you move it shows how far it is from its place.
+        DummyPosture shown = posture().withPose(pose).withShape(view == View.CUSTOM ? posture().shape() : posture().shape().centered());
+        pictures.drawPose(graphics, Minecraft.getInstance().level, screen.settings().withPosture(shown), x, y, width, height, yaw, pitch, partialTick);
     }
 
     // ---------------- What you can click ----------------
@@ -186,8 +312,8 @@ final class DummyPosePage {
 
         /** Null for the places after the last pose. */
         private DummyPose update() {
-            int index = scroll * COLUMNS + cell;
-            DummyPose pose = index < DummyPose.values().length ? DummyPose.values()[index] : null;
+            int index = scroll * COLUMNS + cell + (starting ? 1 : 0);
+            DummyPose pose = index < POSES.size() ? POSES.get(index) : null;
             active = pose != null;
             setMessage(pose == null ? Component.empty() : text("pose." + pose.getSerializedName()));
             return pose;
@@ -203,7 +329,7 @@ final class DummyPosePage {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             DummyPose pose = update();
             if (pose == null) return;
-            boolean chosen = pose == posture().pose();
+            boolean chosen = !starting && pose == posture().pose();
             Steel.box(graphics, getX(), getY(), CELL_WIDTH, CELL_HEIGHT, isHoveredOrFocused());
             if (chosen || isHoveredOrFocused()) {
                 int color = chosen ? Steel.GREEN : Steel.WHITE;
@@ -213,7 +339,16 @@ final class DummyPosePage {
                 Steel.rect(graphics, getRight() - 1, getY(), 1, CELL_HEIGHT, color);
             }
             picture(graphics, pose, getX() + 1, getY() + 1, CELL_WIDTH - 2, CELL_HEIGHT - NAME_HEIGHT - 1, partialTick);
+            if (pose == DummyPose.CUSTOM) sliders(graphics, getX() + 4, getY() + 4);
             graphics.text(font(), getMessage(), getX() + (CELL_WIDTH - font().width(getMessage()) + 1) / 2, getBottom() - NAME_HEIGHT, chosen ? Steel.GREEN : Steel.PALE, true);
+        }
+
+        /** The same little picture as on the Settings tab. */
+        private static void sliders(GuiGraphicsExtractor graphics, int x, int y) {
+            for (int i = 0; i < 3; i++) {
+                Steel.rect(graphics, x, y + 1 + i * 4, 9, 1, Steel.PALE);
+                Steel.rect(graphics, x + 5 - i % 2 * 4, y + i * 4, 2, 3, Steel.GREEN);
+            }
         }
 
         @Override

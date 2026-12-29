@@ -3,11 +3,14 @@ package com.dhtdesign.toolleveling.client.trainingdummy;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPart;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,12 +18,15 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.WitherRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -51,6 +57,8 @@ final class DummyLook {
     /** Custom armor, or an item in the hand, that can't be drawn on a mob or a player. The dummy still has it, but you don't see it. */
     private static final Set<Item> BROKEN_ARMOR = new HashSet<>();
 
+    private static final List<String> FLIPPED_NAMES = List.of("Dinnerbone", "Grumm");
+
     /** Puts its feet on the ground. */
     private static final float DRAGON_UP = 0.2F;
     /** The Ghast stands on the tips of its tentacles. In blocks of a real Ghast. */
@@ -74,7 +82,17 @@ final class DummyLook {
             follow(mob, dummy);
             EntityRenderState state = dispatcher.extractEntity(mob, partialTick);
             state.nameTag = null;
-            if (mob instanceof DummyPlayer) DummyPoseModel.set(state, dummy.pose());
+            boolean flips = hasFlippedName(dummy, mob);
+            if (mob instanceof DummyPlayer) {
+                DummyPosture moving = TrainingDummyScreen.movingOn(dummy);
+                DummyPose pose = moving == null ? dummy.pose() : moving.pose();
+                DummyPoseModel.set(state, pose, moving == null ? dummy.shape() : moving.shape());
+                flips &= pose.canFlip();
+            }
+            if (state instanceof LivingEntityRenderState living) living.isUpsideDown = flips;
+            if (state instanceof AvatarRenderState player) player.showCape = dummy.showsCape();
+            // The Wither turns its side heads by itself, and this one does nothing by itself: they would always look to the south.
+            if (state instanceof WitherRenderState wither) Arrays.fill(wither.yHeadRots, wither.bodyRot);
             // Out of the water a fish lies on its side.
             if (state instanceof LivingEntityRenderState living && look.type().getCategory() == MobCategory.WATER_AMBIENT) living.isInWater = true;
             return state;
@@ -82,6 +100,17 @@ final class DummyLook {
             giveUp(drawn(look), copies(dummy), problem);
             return null;
         }
+    }
+
+    /** Minecraft puts players and mobs with these names on their head. A player's name is typed in, so there it doesn't need the capital letter. */
+    private static boolean hasFlippedName(TrainingDummy dummy, LivingEntity mob) {
+        String tag = dummy.getCustomName() == null ? "" : dummy.getCustomName().getString();
+        String player = mob instanceof DummyPlayer ? dummy.playerName() : "";
+        return FLIPPED_NAMES.stream().anyMatch(name -> name.equals(tag) || name.equalsIgnoreCase(player));
+    }
+
+    private static boolean isUpsideDown(EntityRenderState state) {
+        return state instanceof LivingEntityRenderState living && living.isUpsideDown;
     }
 
     /** The player it looks like right now, or null. */
@@ -96,7 +125,9 @@ final class DummyLook {
 
     private static LivingEntity create(TrainingDummy dummy, DummyMob look) {
         if (look.is(EntityTypes.PLAYER)) return new DummyPlayer(dummy.level());
-        if (!(look.type().create(dummy.level(), EntitySpawnReason.SPAWNER) instanceof LivingEntity mob)) throw new IllegalStateException("Not a living entity");
+        // Without Minecraft's checks: on Peaceful it creates no hostile mobs, and this one is only drawn.
+        EntitySpawnRequest request = new EntitySpawnRequest(EntitySpawnReason.SPAWNER, true);
+        if (!(look.type().create(dummy.level(), request) instanceof LivingEntity mob)) throw new IllegalStateException("Not a living entity");
         mob.setId(-1); // the same as in a monster spawner
         if (mob instanceof Mob withAi) withAi.setNoAi(true); // or Piglins shake outside the Nether
         if (mob instanceof AbstractCubeMob cube && look.cubeSize() > 0) cube.setSize(look.cubeSize(), false);
@@ -112,6 +143,7 @@ final class DummyLook {
         mob.zo = mob.zOld = mob.getZ();
         mob.tickCount = dummy.tickCount;
         mob.setOnGround(dummy.lift() == 0);
+        mob.setCustomName(dummy.getCustomName()); // Minecraft's secrets, such as a sheep named jeb_
         float yaw = dummy.getYRot();
         mob.setYRot(yaw);
         mob.yRotO = mob.yBodyRot = mob.yBodyRotO = mob.yHeadRot = mob.yHeadRotO = yaw;
@@ -123,6 +155,7 @@ final class DummyLook {
         if (mob instanceof DummyPlayer player) {
             player.setName(dummy.playerName());
             wearCopy(player, EquipmentSlot.MAINHAND, copies.isEmpty() ? ItemStack.EMPTY : dummy.getMainHandItem());
+            wearCopy(player, EquipmentSlot.OFFHAND, copies.isEmpty() ? ItemStack.EMPTY : dummy.getOffhandItem());
         }
         mob.hurtTime = dummy.hurtTime;
         mob.hurtDuration = dummy.hurtDuration;
@@ -139,6 +172,7 @@ final class DummyLook {
         List<Item> items = new ArrayList<>();
         if (dummy.wearsCopies()) for (EquipmentSlot slot : DummyArmor.SLOTS) items.add(dummy.getItemBySlot(slot).getItem());
         if (!dummy.getMainHandItem().isEmpty()) items.add(dummy.getMainHandItem().getItem());
+        if (!dummy.getOffhandItem().isEmpty()) items.add(dummy.getOffhandItem().getItem());
         return items.stream().anyMatch(BROKEN_ARMOR::contains) ? List.of() : items;
     }
 
@@ -203,7 +237,7 @@ final class DummyLook {
             float yaw = state.bodyRot * Mth.DEG_TO_RAD;
             own.translate(Mth.sin(yaw) * DummyPart.DRAGON_BACK, DRAGON_UP, -Mth.cos(yaw) * DummyPart.DRAGON_BACK);
         }
-        if (state.mob.entityType == EntityTypes.GHAST) own.translate(0, GHAST_UP, 0);
+        if (state.mob.entityType == EntityTypes.GHAST && !isUpsideDown(state.mob)) own.translate(0, GHAST_UP, 0);
         if (state.mobScale != 1) state.mob.shadowPieces.clear(); // they are only right at the real size
         if (state.mapFall > 0 || DummyPoseModel.hasPose(state.mob)) state.mob.shadowPieces.clear(); // they would turn with the body
         try {

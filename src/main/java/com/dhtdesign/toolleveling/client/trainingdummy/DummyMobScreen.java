@@ -132,7 +132,14 @@ public class DummyMobScreen extends Screen {
             choosePlayer.setTooltip(Tooltip.create(Component.translatable("toolleveling.training_dummy.choose_player.hover")));
             addRenderableWidget(choosePlayer);
         }
-        addRenderableWidget(new Steel.SteelButton(left + 79, top + 207, 130, 20, CommonComponents.GUI_CANCEL, this::onClose));
+        if (!playersAllowed) {
+            addRenderableWidget(new Steel.SteelButton(left + 79, top + 207, 130, 20, CommonComponents.GUI_CANCEL, this::onClose));
+            return;
+        }
+        TrainingDummyScreen.Toggle cape = new TrainingDummyScreen.Toggle(left + 7, top + 208, 182, Component.translatable("toolleveling.training_dummy.cape"), Steel.PALE, parent.settings().cape(), this::changeCape);
+        cape.setTooltip(Tooltip.create(Component.translatable("toolleveling.training_dummy.cape.hover")));
+        addRenderableWidget(cape);
+        addRenderableWidget(new Steel.SteelButton(left + 193, top + 207, 88, 20, CommonComponents.GUI_CANCEL, this::onClose));
     }
 
     /** Every word must be somewhere in the mob's name, its mod or its ID. */
@@ -150,6 +157,12 @@ public class DummyMobScreen extends Screen {
     private void choose(Entry entry) {
         Minecraft.getInstance().gui.setScreen(parent);
         parent.chooseMob(entry.mob());
+    }
+
+    /** Counts at once, for the player it is now and for the next one. */
+    private void changeCape() {
+        parent.changeCape();
+        rebuildWidgets();
     }
 
     private void choosePlayer() {

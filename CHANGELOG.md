@@ -1,0 +1,307 @@
+# Changelog
+
+All changes to Seasoned Gear, for each version. The newest version is always on top.
+
+Dates are written as year-month-day. Versions with `-rc` in their name are test builds.
+
+| Version | Date | In short |
+|---|---|---|
+| [Next version](#next-version) | Not built yet | Nothing yet |
+| [1.3.0-rc5](#130-rc5) | 2026-12-29 | Custom poses for the Training Dummy, poses on paper, pictures in the tooltip |
+| [1.3.0-rc4](#130-rc4) | 2026-12-29 | Advancements, 29 poses, talking Training Dummies |
+| [1.3.0-rc3](#130-rc3) | 2026-12-29 | Custom armor and energy shields on the Training Dummy |
+| [1.3.0-rc2](#130-rc2) | 2026-12-29 | Training Dummy, Ocean Card, Diver's Lens, random critical hits |
+| [1.3.0-rc1](#130-rc1) | 2026-12-27 | Card Station, Gearsmith, Crash Guard cards, new armor and shield perks |
+| [1.2.9](#129) | 2026-12-26 | New Tool Settings window, hoe perks, Advanced Repair Kit, Magnet rework |
+| [1.2.4](#124) | 2026-12-25 | Vein Miner rework, 5x5 Mining Card, pickaxe perks |
+| [1.2.1](#121) | 2026-12-25 | Leveling for all other gear, bow perks |
+| [1.1.0](#110) | 2026-12-25 | Break mode for Hedge Trimmer |
+| [1.0.0](#100) | 2026-12-25 | First public version |
+
+## Next version
+
+Not built yet.
+
+## 1.3.0-rc5
+
+2026-12-29, test build. The server and all players need the same version.
+
+### New
+- **Custom poses for the Training Dummy:** "Custom" is the first pose in the list, for a player in Decoration mode.
+  - Sliders for the head, body, arms, legs and the whole body.
+  - The page has a panel on the left and right, with the real dummy between them and no blur. You can walk, jump, sneak and fly around it, and drag with the mouse to look. On a small screen it stays one window with a picture.
+  - Elbows and knees bend, and normal armor bends with them.
+  - The whole body can also move up, down and up to 1 block to every side.
+  - Each hand can hold a copy of any item from your inventory, and three sliders turn that item in every direction.
+  - "Start from..." begins with one of the other poses, and "Mirror" swaps left and right.
+- **Poses on paper:** save a pose with its items on a paper. Right-click another player decoration with it to copy the pose. Saving uses 1 paper, and the paper isn't used up when you copy.
+- **Show cape:** a switch in the Choose a Mob window for the cape of a player on the dummy.
+- **Training Dummy tooltip:** a dummy that you set up before shows its mob or player, armor, health, Decoration and pose, with a small picture that turns.
+- **Rainbow sheep:** name tags work on mob dummies like on real mobs. `jeb_` gives a sheep rainbow wool, and `Toast` gives a rabbit its special fur.
+- **Dinnerbone and Grumm:** a Training Dummy of one of these players stands on its head, like the real ones. A mob on the dummy does it too with that name on a name tag. Poses that sit, lie or fly and custom poses stay as they are.
+
+### Changed
+- Capes on Training Dummies are off by default. Dummies you already placed lose their cape until you switch it on.
+- The slot for the item in your own offhand is now called "Your offhand", and only shows when you hold something there.
+
+### Fixed
+- Hostile mobs were missing on Training Dummies on Peaceful difficulty.
+- The side heads of a Wither on a Training Dummy always looked south. Now they look to the front.
+
+## 1.3.0-rc4
+
+2026-12-29, test build
+
+### New
+- **Advancements:** a Seasoned Gear tab with 21 advancements, 2 of them hidden. Levels, cards and items you already have count in existing worlds.
+- **Poses for the Training Dummy:** a player in Decoration mode can have one of 29 poses, such as Sitting, Waving and Sleeping.
+  - A new page shows a picture of every pose.
+  - Holding, Sword Up, Guard, Archer and Battle can hold a copy of any item from your inventory.
+  - Sitting and Chair sit on the lower half of stairs. Every pose sits or stands on top of a cushion instead of inside it.
+- **Talking Training Dummies:** server owners can make the dummy of any player talk, with one small file per player in a data pack.
+  - There are different lines for normal, weak, strong and lucky hits, for a defeated dummy, and for hitting yourself.
+  - `/reload` loads changes, and players don't have to install the data pack. The README explains how to make one.
+- A small surprise about the author of the mod.
+
+### Changed
+- Many Training Dummies no longer slow down the server. Decorations that stand still cost much less, and only a dummy that looks like the dragon has the dragon's hit boxes.
+- A dragon in Decoration mode has one box to click on instead of eight.
+
+### Fixed
+- A posed player no longer has a turned shadow.
+
+### Config
+- `advancementsInChat` turns off the chat messages for advancements.
+- `trainingDummyAuthorLines` turns off the talking part of the surprise.
+
+## 1.3.0-rc3
+
+2026-12-29, test build
+
+### New
+- **Custom armor on the Training Dummy:** on the new "Custom..." page, click armor in your inventory or a piece you wear to put a copy on the dummy.
+  - It works with armor from other mods too. You keep the real pieces, and nobody can take the copies.
+  - The copies keep their level, enchantments and data from other mods. They don't wear, and each session starts with fresh ones.
+  - Custom armor goes on a player with your skin, or on the player you chose. A button puts it on a zombie instead.
+- **Energy shields:** shields that other mods build into players, such as those of Draconic Next, now work on a player target. They take hits, recharge and break. What a shield takes is shown as a blue number and counts in the statistics.
+
+### Changed
+- Armor, Toughness and Protection are locked while custom armor is on.
+- Dispensers can't put armor on the dummy any more.
+
+## 1.3.0-rc2
+
+2026-12-29, test build
+
+### New
+- **Training Dummy:** a target that shows your damage and DPS, with statistics for this session and the one before.
+  - Choose its armor, toughness, Protection, Resistance, health and mob type, or a preset: Standard, Iron, Diamond, Netherite or Seasoned.
+  - It can look like any hostile mob or animal, also from other mods, or like a player if you type a name.
+  - Decoration mode has a size slider, from 20% to 200%.
+  - Hitting it gives no XP, loot, Lifesteal or advancements, and weapons don't wear by default.
+  - Crafted from an armor stand, 2 hay bales and leather. Every Novice Gearsmith also sells it for 4 emeralds.
+- **Ocean Card** (helmets): 100% longer breath, normal mining speed underwater and 20% faster swimming. Crafted from a heart of the sea, 4 nautilus shells and 4 paper.
+- **Diver's Lens** (helmets): removes the fog underwater, with a switch in Gear Settings (V). Crafted from 4 prismarine crystals, 4 paper and glass.
+- **Random critical hits:** leveling swords, axes, spears and tridents have a 3% chance for a critical hit without jumping.
+- **Utility Toolkit:** the Smithing Table and Anvil have slots for the armor you wear and your offhand.
+- **Template storage:** the Toolkit's Smithing Table stores your smithing templates, up to one stack of each kind. Click one to use it, or right-click to take the whole stack.
+- **Crafting warning:** a red "You will lose" line on the result shows the levels, XP and cards a recipe would use up.
+
+### Changed
+- Combining two damaged items in a crafting grid works like normal Minecraft again, also in autocrafters. The new item starts at level 0. Use an anvil to keep levels and cards.
+- New gear shows its level and XP only after it earns its first XP.
+- The Crash Guard Card needs a turtle scute instead of an iron helmet.
+- The Elixir needs 3 blaze rods instead of gold.
+- A Utility Toolkit with stored templates counts as filled, so the Trash Can doesn't take it by mistake.
+- **Advanced Repair Kit window:** new layout that opens on the Charging page and shows how much durability each item gives.
+- **Area Mining window:** a picture, block count and durability cost for each size.
+- **Utility Toolkit window:** a round menu that closes after you select a workstation.
+- **Void Filter window:** a simpler top with an iron switch.
+- Steel look for the Tool Belt and Quiver menus, the eating modes and the Hotbar Info rows.
+- The README is completely rewritten, with pictures, install steps and common questions.
+
+### Fixed
+- The mod no longer writes the player's name to the log.
+- `/seasonedgear config set` gives an error for a misspelled true or false.
+
+### Config
+- `randomCriticalChance`, `oceanCardEnabled`, `oceanCardBreathBonus`, `oceanCardSwimBonus` and `diversLensEnabled`.
+- Training Dummy: price, session time, time on the ground and a mob blacklist.
+
+## 1.3.0-rc1
+
+2026-12-27, test build
+
+**Delete the old jar first.** The file name now starts with `seasonedgear` instead of `toolleveling`, so the new file doesn't replace the old one. Your worlds and items stay.
+
+### New
+- **Card Station:** a block that takes an upgrade card off your gear for 5 XP levels. You get the card back.
+- **Gearsmith:** a villager without a job becomes one at a Card Station. It sells starter gear, templates, upgrade cards, leveled diamond gear, the Blank Mastery Tome, and maps to an Ancient City or a Bastion Remnant.
+- **Crash Guard Card** (helmets): 30% less damage when you crash while gliding.
+- **Advanced Crash Guard Card** (helmets): 60% less. Found in End City chests.
+- Gear in chests has a 5% chance to have one upgrade card on it.
+- **Helmet perks:** Quick Learner (level 5) and Danger Sense (40).
+- **Chestplate perks:** Purity (20) and Shockwave (40).
+- **Leggings perks:** Quick Climb (5) and Quick Recovery (40).
+- **Shield perks:** Quick Guard (10), Unshaken (20), Shield Bash (40) and Deflection (50).
+- **Quiver:** 5 extra stacks for firework rockets, which only a crossbow can select and shoot. The menu shows the flight and stars of each rocket.
+- **Rocket Boost:** press or hold X while gliding to use a rocket without stars from the quiver. The flight, rockets left and cooldown are shown above the hotbar.
+- **Tool Belt:** a slot for a Totem of Undying, with an icon next to the hotbar.
+- **Hotbar Info:** a panel to show or hide the Repair Kit, basket, totem and arrow info.
+- **Command `/seasonedgear`:** does the same as `/toolleveling`, which still works.
+
+### Changed
+- **Upgrade Smithing Template:** find the first one in village blacksmith chests: always at a weaponsmith, 50% at a toolsmith or armorer. A template, 4 copper ingots and 4 blocks of copper then give 2 templates. The old recipe is gone.
+- **Blank Mastery Tome:** no recipe any more. A Master Gearsmith sells it for 1 echo shard.
+- **Wandering traders** sell a finished Mastery Tome for 5 bottles o' enchanting and 1 echo shard, instead of leveled gear. Traders that already sell gear keep it until they leave.
+- Stone and leather gear from chests and fishing is level 0 to 3 (was always 5).
+- **Torch Card:** a shield, bow, bucket or food in your offhand is used first. Sneak to place a torch anyway.
+- **Night Vision** from the helmet is dimmer, like the light 7 blocks from a torch.
+- Always on, without a switch: Environmental Protection, Guardian, Last Stand, Soft Landing and Steady Footing.
+- Swift Stride can be switched off.
+- Empty Hand is hidden in the Tool Belt menu when the belt is full.
+- New on/off switches in the Tool Belt, Picnic Basket and Advanced Repair Kit windows.
+- Every upgrade card has its own guide page.
+
+### Fixed
+- **Anvil:** combining two of the same item keeps the one with the higher level, whichever side it is on. The result also gets the upgrade cards that only the other item has.
+- **Anvil:** a switched-off enchantment, such as Silk Touch or Fortune, is no longer lost.
+- The missing icon of a switched-off Advanced Crash Guard Card.
+
+### Config
+- New settings for the new perks, the cards, the Card Station and the Gearsmith's prices.
+- `helmetNightVisionLight` sets the brightness of the helmet's Night Vision. It replaces `helmetNightVisionStrength`.
+
+## 1.2.9
+
+2026-12-26
+
+### New
+- **Tool Settings (V):** a new window with the item, its level and XP at the top, perks on the left and upgrade cards on the right.
+  - Green is on, red is off, blue is always on, and gray is locked or not in use. Point at a box to read what it does.
+  - It opens for every item that has perks.
+- **Gear Settings:** the same window for your armor and the shield in your offhand, with a tab for each piece. Night Vision and Step Assist can be switched here too.
+- **Hoe perks:** Mass Planting (level 6), Seed Saver (10), Soil Keeper (30), Cultivator (40) and Bountiful Harvest (50).
+- **Advanced Repair Kit:** stores 25,000 durability. Its own window sets the repair modes, thresholds, order, reserve, charging and messages. A counter shows on the right of the hotbar.
+- **Trash Can:** the ninth workstation of the Utility Toolkit, unlocked with a Void Filter Card. You can take items back until you close it, then they are deleted. "Protect gear" keeps tools, weapons, armor and accessories out.
+- **Tool Belt:** nine tool slots instead of eight, and slots for a Repair Kit and a Picnic Basket that keep working from there. The Utility Toolkit fits in a tool slot.
+- **Leveled loot:** gear from chests and fishing has a random level from 5 to 20, with its perks. It never goes above the top level of its material.
+- **Silk Touch and Fortune:** shovels can hold both, like pickaxes. A pickaxe or shovel with only Silk Touch can switch it off and on.
+
+### Changed
+- **Magnet Card:** items and experience now fly to you, through walls, for up to 5 seconds and 16 blocks. With a full inventory they stay at your feet.
+- **Magnet Card** also fits bows, crossbows and tridents. Loot and experience from ranged kills go straight into your inventory, from any distance.
+- **Hoe:** Area Harvest only harvests now, and grows up to 11x11 (levels 4, 8, 20 and 30). Mass Planting does the replanting.
+- **Repair Kits** store durability instead of points: 1,000 in the Crude Repair Kit and 10,000 in the Repair Kit. Old kits convert by themselves. The Repair Kit is now made from a Crude Repair Kit.
+- The Repair Kit in the belt repairs held items, armor, items in Curios slots and the tools in the belt. Broken items go first.
+- **Picnic Basket and Lunch Bag:** a new window with a side panel for the eating mode. Click the shanks to set when automatic eating starts, and middle-click a food to lock it.
+- **Sniper Card:** scroll while zoomed in to change the zoom, from 1.5x to 10x. The zoom stays after a shot until you let go of right-click.
+- **Auto Smelt:** stone, deepslate and sand cost 1 extra durability for every 5 blocks. The card shows "Not in use" while Silk Touch is active.
+- 24 perks are always active once unlocked, and no longer have a switch.
+- **Tooltips:** only the basic stats have numbers. Perk and card icons sit close together.
+- **Guide:** new screenshots, tips, a Gear Settings section and a Minecraft Changes page that lists what the mod changes in the normal game.
+
+### Removed
+- The Curios belt slots for the Repair Kit and Picnic Basket. Items in them go back to your inventory.
+
+### Config
+- `toolBeltSlots` is now `toolBeltToolSlots`, with 9 as the default.
+- `sniperZoom` is now the maximum zoom.
+- `autoSmeltBlocksPerDurability` sets the extra durability cost of Auto Smelt (0 is free).
+- New settings for the Magnet Card, the Trash Can and leveled loot.
+- The settings for the hoe's harvest and the Repair Kits have new names. Set them again if you changed them.
+
+## 1.2.4
+
+2026-12-25
+
+### New
+- **Vein Miner rework:** pickaxes unlock it at level 5 (was 24). It grows every 5 levels, from 4 blocks to 64 blocks at level 45.
+  - At level 50 it works on every block a pickaxe is made for, not only ores.
+  - Level 50 also unlocks shapes: Shapeless, 1x1, 1x2, 3x3 (needs the 3x3 or 5x5 Mining Card), Mining Tunnel (diagonally down) and Escape Tunnel (diagonally up). Hold Sneak and scroll to change the shape.
+  - Ores are always mined as a vein, whatever shape you choose.
+  - An outline and a panel show what will be mined.
+  - Level 50 shovels get Vein Miner too.
+- **5x5 Mining Card:** fits diamond and netherite pickaxes, shovels and hoes, and shears from level 20. Crafted from the 3x3 Mining Card, 4 blocks of redstone, 2 diamonds and 2 paper.
+  - It replaces the 3x3 Mining Card on your tool. Choose 1x1, 3x3 or 5x5 in the Area Mining Settings window, or press Z for the next size.
+  - On walls it mines 3 blocks above and 1 below the block you hit, so tunnel floors stay flat.
+  - Hoes also till 5x5.
+- **Pickaxe perks:**
+  - Stone Saver (level 5): natural stone sometimes costs no durability.
+  - Prospector (level 15): press H to learn which ores are nearby.
+  - Mineral Recovery (level 30): natural stone in the Overworld sometimes drops extra minerals.
+  - Deep Miner (level 40): you mine faster underwater and while not standing on the ground.
+  - Motherlode (level 50): natural deepslate at Y 0 or lower very rarely drops a treasure.
+
+### Changed
+- Vein Miner costs much less hunger: about 2 shanks for 64 blocks.
+- 3x3 Mining is slower: each extra block adds 15% mining time. A full 3x3 takes 2.2 times as long as one block.
+- Pickaxes show breaking cracks on every block that 3x3 or 5x5 Mining will break.
+- Perk names in the guide are purple.
+
+### Config
+- New settings for Vein Miner's levels, sizes, shapes, speed and hunger, and a block blacklist. Some have new names, so set them again if you changed them.
+- `areaMining5x5Enabled`, `areaMining5x5Size`, `areaMining5x5VerticalOffset`, `areaMining5x5ExtraDurability` and `areaMining5x5OutlineEnabled`.
+
+## 1.2.1
+
+2026-12-25
+
+### New
+- **All other gear levels up:** tools, weapons and armor from other mods level from 0 to 50. So do wooden and golden gear, chainmail, maces, turtle helmets and elytra.
+  - This gear has no perks, only better stats: +25% durability at levels 5, 15, 25, 35 and 45. Armor also gets +5% armor and +2% toughness at levels 10, 20, 30, 40 and 50.
+  - When it runs out of durability it becomes broken instead of disappearing, so you can repair it.
+  - The Mastery Tome works on it.
+  - Not included: bows, shields, fishing rods and brushes from other mods, and items without durability.
+- **Bow perks**, each with its own switch. Crossbows don't get them.
+  - Steady Aim (level 5): fully drawn arrows fly straighter.
+  - Mobile Archer (level 15): walk faster while drawing.
+  - Longshot (level 25): more damage against distant enemies.
+  - Hunter's Mark (level 35): fully drawn hits outline hostile mobs. Only you see the outline.
+  - Quick Nock (level 45): killing a hostile mob with an arrow makes your next draw faster.
+  - Ricochet (level 50): fully drawn hits on hostile mobs can bounce to up to two more.
+
+### Changed
+- Ores give pickaxes 2 XP per dropped item (was 1).
+- Pickaxes also get 1 XP for every 20 natural stone blocks. Blocks placed by players give no XP.
+
+### Config
+- Leveling for other gear can be turned off, can get another maximum level, and has a blacklist for a whole mod or a single item.
+- `oreXpPerDrop` and `stoneBlocksPerXp`. The block tag `toolleveling:pickaxe_xp_stone` decides which stone counts.
+
+## 1.1.0
+
+2026-12-25
+
+### New
+- **Hedge Trimmer Break mode** (shears): breaks plants normally instead of shearing them, so you get seeds from grass and saplings from leaves. The button in Tool Settings (V) now has Shear, Break and Void. Void destroys the drops and still needs the Void Filter Card.
+
+## 1.0.0
+
+2026-12-25
+
+First public version, for Minecraft 26.3 with NeoForge. Your tools, weapons and armor level up as you use them, unlock perks, and upgrade to the next material without losing anything.
+
+### New
+- **Leveling** for pickaxes, axes, shovels, hoes, swords, spears, tridents, bows and crossbows, shields, armor, fishing rods, shears and brushes.
+- **Materials:** gear goes from stone or leather to copper, iron, diamond and netherite, with a top level of 5, 10, 20, 40 and 50. It keeps its level, perks, cards, enchantments and name.
+- **Over 50 perks**, such as Vein Miner, Lumberjack, Area Harvest, Mass Shearing, Lifesteal, Guardian and a jump in the air.
+- **Broken state:** leveling items never disappear. They stop working until you repair them.
+- **10 upgrade cards:** 3x3 Mining, Torch, Auto Smelt, Void Filter, Magnet, Elytra Flight, Creative Flight, Step Assist, Sniper and Soulbound.
+- **Crude Repair Kit and Repair Kit:** repair your gear from the inventory.
+- **Tool Belt:** holds 8 tools, with a round menu (R) to swap them.
+- **Utility Toolkit:** portable workstations, from a crafting table to an ender chest.
+- **Quiver:** holds 5 stacks of arrows of any kind.
+- **Lunch Bag and Picnic Basket:** eat from a bag. The basket also feeds you by itself.
+- **Potion Vial and Elixir:** hold 8 or 16 drinks of one potion.
+- **Mastery Tome:** turns 30 experience levels into 5 levels for an item.
+- **Ancient Tome:** found by brushing, with one enchantment at one level above its normal maximum.
+- **Tool Settings (V), tooltips with icons, and an in-game guide** (needs GuideME).
+- **Config file and commands:** almost every number can be changed.
+
+### Changes to normal Minecraft
+- Wandering traders sell 2 random pieces of level 30 gear for 64 emeralds each.
+- Trail ruins, desert wells, desert pyramids and ocean ruins are more common in new chunks.
+- The Warden always drops 1 to 5 echo shards.
+- Potions stack to 3.
+- Enchanting tables keep the lapis you leave in them.

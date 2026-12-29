@@ -43,7 +43,9 @@ public enum DummyPose implements StringRepresentable {
     FLIPPED("flipped", Stance.FLIPPED, Part.STILL, Part.STILL, at(-176, 0, -18), at(-176, 0, 18), at(0, 0, 10), at(0, 0, -10)),
     MEDITATE("meditate", Stance.FLOAT, at(8, 0, 0), Part.STILL, at(-28, 0, 16), at(-28, 0, -16), at(-84, -34, 0), at(-84, 34, 0)),
     ARCHER("archer", Stance.STAND, 0, Part.STILL, Part.STILL, at(-90, -6, 0), at(-90, 38, 0), at(8, 0, 3), at(-8, 0, -3)),
-    BATTLE("battle", Stance.STAND, 14, at(4, 0, 0), Part.STILL, at(-60, 22, 0), at(-30, 24, 0), at(20, 0, 4), at(-22, 0, -4));
+    BATTLE("battle", Stance.STAND, 14, at(4, 0, 0), Part.STILL, at(-60, 22, 0), at(-30, 24, 0), at(20, 0, 4), at(-22, 0, -4)),
+    /** The one with sliders: see DummyShape. Both of its hands can have an item. */
+    CUSTOM("custom", Stance.STAND, 0, Part.STILL, Part.STILL, Part.RIGHT_ARM, Part.LEFT_ARM, Part.STILL, Part.STILL);
 
     /**
      * One part of Minecraft's player model: how far it turns, in degrees, and how far it moves, in pixels of the model, both in the model's own
@@ -138,6 +140,11 @@ public enum DummyPose implements StringRepresentable {
 
     private static Part at(float xRot, float yRot, float zRot, float x, float y, float z) {
         return new Part(xRot, yRot, zRot, x, y, z);
+    }
+
+    /** Whether a player named Dinnerbone or Grumm is on its head in this pose. The others would end up in the ground, and a custom pose stays as it was made. */
+    public boolean canFlip() {
+        return this != CUSTOM && (stance == Stance.STAND || stance == Stance.RUN);
     }
 
     @Override

@@ -5,16 +5,20 @@ import com.dhtdesign.toolleveling.client.trainingdummy.Steel.SteelButton;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyArmorPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyChangePayload;
+import com.dhtdesign.toolleveling.network.trainingdummy.DummyPaperPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyPosePayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
+import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
+import com.dhtdesign.toolleveling.trainingdummy.DummyShape;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -115,6 +119,8 @@ public class TrainingDummyScreen extends Screen {
     private int noSpace;
     private int left;
     private int top;
+    /** You hold the mouse between the two panels of the custom pose, to look around. */
+    private boolean looking;
 
     public TrainingDummyScreen(DummyStatePayload state) {
         super(Component.translatable("entity.toolleveling.training_dummy"));
@@ -179,6 +185,47 @@ public class TrainingDummyScreen extends Screen {
         if (canChange) ClientPacketDistributor.sendToServer(new DummyPosePayload(dummyId, pose, slot));
     }
 
+    /** The same with the numbers of the custom pose, and for one of both hands. */
+    void changePose(DummyPose pose, DummyShape shape, int slot, boolean offhand) {
+        if (canChange) ClientPacketDistributor.sendToServer(new DummyPosePayload(dummyId, pose, Optional.of(shape), slot, offhand));
+    }
+
+    /** Sends the custom pose as the window shows it. */
+    void changeShape() {
+        changePose(DummyPose.CUSTOM, settings.posture().shape(), DummyPosePayload.SAME_ITEM, false);
+    }
+
+    /** Only in the window, until it is sent. */
+    void showPosture(DummyPosture posture) {
+        settings = settings.withPosture(posture);
+    }
+
+    void saveOnPaper(String name) {
+        if (canChange) ClientPacketDistributor.sendToServer(new DummyPaperPayload(dummyId, name));
+    }
+
+    /** While it is true, messages from the server don't change what you are changing yourself. */
+    void keepMine(boolean dragging) {
+        this.dragging = dragging;
+    }
+
+    /** The custom pose has a panel on the left and on the right, and between them you see the dummy itself. */
+    boolean isSplit() {
+        return showsPosePage() && posePage.isSplit();
+    }
+
+    /** The pose while you are changing it on that page. The server doesn't know it yet. Null for all other dummies. */
+    static DummyPosture movingOn(TrainingDummy dummy) {
+        return Minecraft.getInstance().gui.screen() instanceof TrainingDummyScreen screen && screen.isSplit() && dummy.getId() == screen.dummyId
+                ? screen.settings.posture() : null;
+    }
+
+    /** The dummy in the world, or null. */
+    TrainingDummy dummy() {
+        Level level = Minecraft.getInstance().level;
+        return level != null && level.getEntity(dummyId) instanceof TrainingDummy dummy ? dummy : null;
+    }
+
     private boolean canPose() {
         return settings.decoration() && settings.player().isPresent();
     }
@@ -194,6 +241,11 @@ public class TrainingDummyScreen extends Screen {
 
     void choosePlayer(String name) {
         change(settings.withPlayer(name));
+    }
+
+    /** From the list of mobs, which stays open. */
+    void changeCape() {
+        change(settings.withCape(!settings.cape()));
     }
 
     /** What is special about a mob, for hover texts. */
@@ -234,7 +286,7 @@ public class TrainingDummyScreen extends Screen {
         left = (width - WINDOW_WIDTH) / 2;
         top = Math.max(0, (height - WINDOW_HEIGHT) / 2);
         grooves.clear();
-        for (Tab each : Tab.values()) addRenderableWidget(new SideTab(each));
+        if (!isSplit()) for (Tab each : Tab.values()) addRenderableWidget(new SideTab(each));
         switch (tab) {
             case STATISTICS -> {
                 button(X, 211, 119, 20, text("reset"), () -> ClientPacketDistributor.sendToServer(DummyChangePayload.resetStatistics(dummyId)));
@@ -355,6 +407,7 @@ public class TrainingDummyScreen extends Screen {
     }
 
     void showPosePage(boolean show) {
+        if (!show) posePage.close();
         choosingPose = show;
         if (show) posePage.open();
         rebuildWidgets();
@@ -444,6 +497,11 @@ public class TrainingDummyScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        if (isSplit()) { // no blur, so you see the dummy
+            Minecraft.getInstance().gui.hud.extractDeferredSubtitles();
+            posePage.draw(graphics, partialTick);
+            return;
+        }
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         Steel.window(graphics, left, top, WINDOW_WIDTH, WINDOW_HEIGHT);
         drawPreview(graphics, mouseX, mouseY, partialTick);
@@ -486,11 +544,13 @@ public class TrainingDummyScreen extends Screen {
         Steel.rect(graphics, x + 1, y + 60, SIDE_WIDTH - 2, PREVIEW_HEIGHT - 61, Steel.DARK);
         Steel.rect(graphics, x + 1, y + 60, SIDE_WIDTH - 2, 1, Steel.SLOT_LOW);
         Level level = Minecraft.getInstance().level;
+        TrainingDummy dummy = dummy();
+        preview.setName(dummy == null ? null : dummy.getCustomName());
         if (level != null) preview.draw(graphics, level, settings, ticks, x + 1, y + 1, SIDE_WIDTH - 2, PREVIEW_HEIGHT - 2, mouseX, mouseY, partialTick);
     }
 
     /** It should look like its mob, but has no space for it. */
-    private boolean showsNoSpace() {
+    boolean showsNoSpace() {
         return noSpace > 10 && tab != Tab.STATISTICS;
     }
 
@@ -509,8 +569,8 @@ public class TrainingDummyScreen extends Screen {
 
     /** Fits next to the title. */
     private Component summary() {
-        if (showsNoSpace()) return text(settings.lookLikeMob() && settings.mob().isPresent() ? "no_space" : "no_space_size");
-        if (showsPosePage()) return text("pose_count", DummyPose.values().length);
+        if (showsNoSpace()) return noSpace();
+        if (showsPosePage()) return posePage.summary();
         if (settings.decoration()) return text("decoration.summary");
         Preset preset = settings.preset();
         Component target = settings.player().isPresent() ? Component.literal(settings.player().get()) : settings.mob().isPresent() ? DummyMob.of(settings.mob().get()).type().getDescription()
@@ -520,6 +580,10 @@ public class TrainingDummyScreen extends Screen {
         if (font.width(whole) <= room) return whole;
         int rest = font.width(whole) - font.width(target) + font.width("...");
         return summary(Component.literal(font.plainSubstrByWidth(target.getString(), Math.max(0, room - rest)).trim() + "..."));
+    }
+
+    Component noSpace() {
+        return text(settings.lookLikeMob() && settings.mob().isPresent() ? "no_space" : "no_space_size");
     }
 
     private Component summary(Component target) {
@@ -622,6 +686,7 @@ public class TrainingDummyScreen extends Screen {
         Minecraft game = Minecraft.getInstance();
         if (game.player == null || game.level == null) return;
         ticks++;
+        if (showsPosePage()) posePage.tick();
         if (game.level.getEntity(dummyId) instanceof TrainingDummy dummy) {
             missing = 0;
             boolean wrongLook = settings.lookLikeMob() && settings.mob().isPresent() && dummy.look() == null;
@@ -635,9 +700,34 @@ public class TrainingDummyScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (!showsPosePage()) return super.mouseScrolled(x, y, scrollX, scrollY);
-        posePage.scrollBy(scrollY);
+        return showsPosePage() && posePage.scrollBy(scrollY) || super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) return true;
+        boolean button = event.button() == InputConstants.MOUSE_BUTTON_LEFT || event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
+        if (!button || !isSplit() || posePage.isOnPanel(event.x(), event.y())) return false;
+        looking = true;
         return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double x, double y) {
+        if (!looking || !isSplit()) return super.mouseDragged(event, x, y);
+        DummyWalk.look(x, y);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        looking = false;
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        return !event.isEscape() && isSplit() && DummyWalk.isWalkingKey(event) || super.keyPressed(event);
     }
 
     /** Esc goes back from the armor page or the poses first. */
@@ -670,6 +760,7 @@ public class TrainingDummyScreen extends Screen {
         @Override
         public void onPress(InputWithModifiers input) {
             if (tab == opens && !choosingArmor && !choosingPose) return;
+            if (choosingPose) posePage.close();
             tab = opens;
             choosingArmor = false;
             choosingPose = false;
@@ -754,7 +845,7 @@ public class TrainingDummyScreen extends Screen {
     }
 
     /** A row with a name and an iron switch. Click anywhere on it. */
-    private class Toggle extends AbstractButton {
+    static class Toggle extends AbstractButton {
 
         private final int color;
         private final boolean on;
@@ -775,7 +866,7 @@ public class TrainingDummyScreen extends Screen {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             Steel.box(graphics, getX(), getY(), getWidth(), getHeight());
-            graphics.text(font, getMessage(), getX() + 6, getY() + 5, color, true);
+            graphics.text(Minecraft.getInstance().font, getMessage(), getX() + 6, getY() + 5, color, true);
             IronSwitch.draw(graphics, getRight() - IronSwitch.WIDTH - 4, getY() + 2, on, active, active && isHoveredOrFocused());
         }
 

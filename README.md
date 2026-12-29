@@ -711,9 +711,13 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 | Resistance | None to IV |
 | Mob Type | Normal, Undead (Smite), Arthropod (Bane of Arthropods), Aquatic (Impaling) |
 | Look like the mob | On by default: the dummy has the shape and size of the mob you chose. With an armor preset it looks like a zombie in the full set. If a block or another dummy is in the way, it keeps its own look and works as always |
+| Show cape | Off by default. In the list of mobs, below the name of the player: when on, the player on the dummy shows their cape, if they have one |
 | Decoration | Off by default. When on, the dummy can't be hit, arrows fly through it and it shows no texts. You can still open its window and pick it up |
 | Size | Only for a decoration: 20% to 200%, with the real size in the middle of the slider. A bigger size needs more space. As a target, a dummy always has the real size |
 | Pose | Only for a decoration that is a player: 29 poses, such as Sitting, Waving and Sleeping. Holding, Sword Up, Guard, Archer and Battle can hold a copy of any item from your inventory |
+| Custom pose | The first one in the list of poses: sliders for the head, body, arms, legs and the whole body, which can also move up to 1 block to every side, with elbows and knees that bend, and a copy of any item in each hand. You walk around the dummy while its page is open |
+| Tooltip | A dummy that you picked up or set up before shows its mob or player, armor, health, Decoration and pose, with a small picture that turns |
+| Pose on paper | Saves a pose with its items on a paper (uses 1). Right-click another player decoration with it to copy the pose; the paper isn't used up |
 | Knockback | Off by default. When on, the dummy goes back to its place 5 seconds after the last hit |
 | Combat perks | On by default |
 | Durability | Off by default: your weapons don't wear. Arrows are always used up |
@@ -1541,7 +1545,7 @@ Click a folder to see what each file does.
 </details>
 
 <details>
-<summary><code>mixin/</code> (9 files)</summary>
+<summary><code>mixin/</code> (13 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1553,6 +1557,7 @@ Click a folder to see what each file does.
 | `PlayerMixin.java` | Hits on a Training Dummy don't count in the Damage Dealt statistic |
 | `RepairItemRecipeMixin.java` | Two items combined in a crafting grid get the normal durability, without durability perks |
 | `ServerPlayerMixin.java` | Lets the hidden player of a Training Dummy recharge its shield |
+| `ModelPartMixin.java` | Lets arms and legs of a player decoration bend |
 | `ContainerScreenAccessor.java` | Lets the Lunch Bag, Tool Belt and Toolkit Smithing Table windows get wider with their side panel |
 
 These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
@@ -1697,7 +1702,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (65 files)</summary>
+<summary><code>client/</code> (73 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1756,6 +1761,13 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
 | `trainingdummy/DummySpeech.java` | Chooses what a talking dummy says, and when |
 | `trainingdummy/DummyArmorPage.java` | The page for custom armor: the four pieces and your inventory |
+| `trainingdummy/DummyPosePage.java` | The page with the poses, and the inventory to choose an item for a hand |
+| `trainingdummy/DummyCustomPage.java` | The page with the sliders for a custom pose |
+| `trainingdummy/DummyWalk.java` | Walking and looking around while that page is open |
+| `trainingdummy/DummyPaperPage.java` | The page that saves a pose on paper |
+| `trainingdummy/DummyPoseModel.java` | Puts the player's model in its pose |
+| `trainingdummy/DummyTooltip.java` | The tooltip of a dummy you set up before, with a picture that turns |
+| `trainingdummy/DummyBend.java`, `BendablePart.java` | Draw arms and legs with an elbow or a knee |
 | `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
 | `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
 | `trainingdummy/DummyPlayer.java` | The player it draws, with the skin that belongs to the name |
@@ -1770,7 +1782,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>network/</code> (23 files)</summary>
+<summary><code>network/</code> (25 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1796,6 +1808,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `trainingdummy/DummyLinesPayload.java` | Sends the lines from data packs to a player who joins |
 | `trainingdummy/DummyStatePayload.java` | Sends the dummy's settings to its window |
 | `trainingdummy/DummyChangePayload.java` | Tells the server what you changed in the window, or that you reset the statistics |
+| `trainingdummy/DummyPosePayload.java` | Tells the server which pose you chose, and which item goes in which hand |
+| `trainingdummy/DummyPaperPayload.java` | Tells the server to save the pose on a paper |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
 
 </details>
@@ -1924,7 +1938,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>trainingdummy/</code> (14 files)</summary>
+<summary><code>trainingdummy/</code> (18 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1932,6 +1946,9 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `TrainingDummyItem.java` | Placing it, with the settings the item remembers |
 | `DummySettings.java` | All settings of one dummy, the presets and the mob types |
 | `DummyArmor.java` | The copies of custom armor, and what they add up to |
+| `DummyPose.java` | The 29 poses |
+| `DummyShape.java`, `DummyJoint.java` | A custom pose, and all of its sliders |
+| `DummyPosture.java` | The pose of one dummy together with the items in both hands |
 | `DummyLines.java` | What the dummy of one player can say: the format of the data pack files |
 | `DummyLinesLoader.java` | Loads those files, and sends them to the players |
 | `DummyStandIn.java` | A hidden player that wears the custom armor, so energy shields that only work on players work on the dummy |
