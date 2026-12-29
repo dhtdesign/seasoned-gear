@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.tools.RandomCriticals;
 import com.dhtdesign.toolleveling.tools.bow.BowPerkEvents;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,7 @@ public class DummyEvents {
     /** Last, because other mods can still change whether a hit is critical. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onCritical(CriticalHitEvent event) {
-        if (event.getTarget() instanceof TrainingDummy dummy && event.getEntity() instanceof ServerPlayer player) dummy.markCritical(player, event.isCriticalHit());
+        if (event.getTarget() instanceof TrainingDummy dummy && event.getEntity() instanceof ServerPlayer player) dummy.markCritical(player, event.isCriticalHit(), RandomCriticals.isLucky(player));
     }
 
     /** Before the attack's strength is worked out. */

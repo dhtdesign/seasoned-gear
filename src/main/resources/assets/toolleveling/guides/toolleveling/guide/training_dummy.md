@@ -175,6 +175,8 @@ The skin comes from Mojang, so it can take a moment. If there is no such player,
 
 </Row>
 
+On some servers the dummy of a player **talks** when you hit it. Server owners can add lines with a data pack, the README of the mod shows how.
+
 ### Shape
 
 The dummy looks like the mob you chose and is just as big. It doesn't move or attack, but it turns red when you hit it and falls over when you defeat it.

@@ -1,0 +1,32 @@
+{
+  "parent": "toolleveling:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:player_head",
+      "components": {
+        "minecraft:profile": {
+          "id": [
+            -426534589,
+            -576696539,
+            -1872982887,
+            907687198
+          ]
+        }
+      }
+    },
+    "title": {
+      "translate": "advancements.toolleveling.met_the_maker.title"
+    },
+    "description": {
+      "translate": "advancements.toolleveling.met_the_maker.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

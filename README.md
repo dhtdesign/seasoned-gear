@@ -1144,7 +1144,7 @@ The mod has its own tab in the advancements window. It appears with your first a
 | Stop Hitting Yourself | Hit a Training Dummy that looks like you | Normal |
 | One Punch | Deal 100 damage to a Training Dummy in one hit | Challenge, 50 XP |
 
-There is also a hidden one.
+There are also two hidden ones.
 
 - **Existing worlds:** levels, cards and items you already have count, a few seconds after you join. So does gear you found or bought. Things you *did* before, such as a trade, don't.
 - **Chat:** every advancement is announced. Turn that off with `advancementsInChat` in the config, or with Minecraft's own game rule.
@@ -1331,7 +1331,7 @@ Each world has its own file, created the first time the world loads:
 | `upgradeTemplate` | The chance of a template in village blacksmith chests |
 | `gearsmith` | The Gearsmith's prices, and the level of its gear |
 | `advancements` | Whether completed goals and challenges are announced in chat |
-| `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, and the mob blacklist |
+| `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, the mob blacklist, and whether the dummy of the mod's author talks (`trainingDummyAuthorLines`) |
 | `specialPerks` | On/off switches for special perks and cards, and a few card values |
 
 ### Switching things off
@@ -1378,6 +1378,7 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `loot_modifiers/*.json` | Which chests can hold a card or template. The chances are in the config |
 | `trade_set/gearsmith/level_1.json` to `level_5.json` | Don't exist by default. Add them for extra Gearsmith trades, in the same format as Minecraft's own |
 | `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |
+| `training_dummy_lines/*.json` | What the Training Dummy of a player says, see [Talking Training Dummies](#talking-training-dummies). The mod has none itself, and new files work in any namespace |
 | `loot_table/archaeology/ancient_discovery.json` | The Ancient Discovery treasure |
 | `loot_table/gameplay/fishing_rare_finds.json` | The rare finds of Treasure Sense |
 | `loot_table/gameplay/mineral_recovery.json` | What Mineral Recovery finds |
@@ -1395,6 +1396,58 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
 
 - **Dig sites** are set by files in `data/minecraft/worldgen/`. A smaller `spacing` in `structure_set/` means more of a structure (keep it larger than `separation`). A smaller `chance` in `placed_feature/desert_well.json` means more wells.
+
+### Talking Training Dummies
+
+Make the Training Dummy of a player say something when you hit it. One data pack can hold as many players as you like, with one file for each:
+
+```
+datapacks/dummy_lines/pack.mcmeta
+datapacks/dummy_lines/data/dummy_lines/training_dummy_lines/steve.json
+```
+
+The `datapacks` folder is in the folder of your world. `dummy_lines` and `steve` are only examples: use any name you like, in small letters. Only `training_dummy_lines` has to stay as it is. `pack.mcmeta`:
+
+```json
+{
+  "pack": {
+    "description": "Lines for Training Dummies",
+    "min_format": 121,
+    "max_format": 121
+  }
+}
+```
+
+`steve.json`:
+
+```json
+{
+  "player": "Steve",
+  "hit": ["Hey, that's my good side!", "I'm telling the admin."],
+  "weak": ["Did you say something?"],
+  "strong": ["Ouch."],
+  "lucky": ["Lucky shot."],
+  "defeated": ["I'll be back."],
+  "self": ["Why am I hitting myself?"]
+}
+```
+
+| Group | When the dummy says one of these |
+|---|---|
+| `hit` | A normal hit |
+| `weak` | Less than 2 damage |
+| `strong` | 100 damage or more |
+| `lucky` | A [random critical hit](#combat). Without this group it is like any other hit |
+| `defeated` | While it lies on the ground (Simulated Health) |
+| `self` | The first line when Steve hits it. Without this group Steve gets the same lines as everyone |
+
+- **Only `player` is needed.** Without `hit`, `weak`, `strong` or `defeated`, the dummy says nothing at that moment.
+- **`player`** is a name or an account ID with dashes. A name is easier, an ID still works after the player changes their name.
+- **Length:** up to 200 characters for a line. Short ones look best.
+- **When:** at most one line every 10 seconds, and only the player who hits the dummy sees it.
+- **`/reload`** loads your changes, for everyone on the server. Players don't have to install anything. If a file has a mistake, the server log says which one.
+- With two files for the same player, only the first one by name counts.
+- Lines for dhtdesign, who made this mod, are built in, and a data pack can't change them. `trainingDummyAuthorLines` turns them off.
 
 ## Optional mods
 
@@ -1644,7 +1697,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (62 files)</summary>
+<summary><code>client/</code> (65 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1660,6 +1713,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
 | `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
 | `areamining/AreaMiningCracks.java` | Pickaxes: breaking cracks on every block 3x3 or 5x5 Mining will break |
+| `author/AuthorCape.java` | The cape of the mod's author |
+| `author/AuthorLines.java` | What a Training Dummy that looks like the author says |
 | `axe/BarkStripperOutline.java` | Shows the logs Bark Stripper will strip, with the same outline |
 | `boots/BootsMovement.java` | Air Step and Windrunner themselves: the keys, the second jump and the dash |
 | `brush/ArchaeologistsEye.java` | The outline around nearby suspicious blocks |
@@ -1699,6 +1754,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `toolkit/ToolkitAnvilScreen.java` | The window of the Anvil |
 | `toolkit/WornPanel.java` | The panel with worn armor and the offhand, left of the Smithing Table and Anvil |
 | `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
+| `trainingdummy/DummySpeech.java` | Chooses what a talking dummy says, and when |
 | `trainingdummy/DummyArmorPage.java` | The page for custom armor: the four pieces and your inventory |
 | `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
 | `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
@@ -1714,7 +1770,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>network/</code> (22 files)</summary>
+<summary><code>network/</code> (23 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1737,6 +1793,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
 | `trainingdummy/DummyArmorPayload.java` | Tells the server which armor to copy onto the dummy, or to take off |
 | `trainingdummy/DummyHitPayload.java` | Tells you what your hit did, with your statistics |
+| `trainingdummy/DummyLinesPayload.java` | Sends the lines from data packs to a player who joins |
 | `trainingdummy/DummyStatePayload.java` | Sends the dummy's settings to its window |
 | `trainingdummy/DummyChangePayload.java` | Tells the server what you changed in the window, or that you reset the statistics |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
@@ -1867,7 +1924,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>trainingdummy/</code> (12 files)</summary>
+<summary><code>trainingdummy/</code> (14 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1875,6 +1932,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `TrainingDummyItem.java` | Placing it, with the settings the item remembers |
 | `DummySettings.java` | All settings of one dummy, the presets and the mob types |
 | `DummyArmor.java` | The copies of custom armor, and what they add up to |
+| `DummyLines.java` | What the dummy of one player can say: the format of the data pack files |
+| `DummyLinesLoader.java` | Loads those files, and sends them to the players |
 | `DummyStandIn.java` | A hidden player that wears the custom armor, so energy shields that only work on players work on the dummy |
 | `PlayerTick.java` | Lets the hidden player recharge its shield, see `mixin/ServerPlayerMixin` |
 | `DummyMob.java` | Reads the armor, health and mob type of every hostile mob and animal from the game, also of other mods |
@@ -1893,6 +1952,15 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 |---|---|
 | `ModAdvancement.java` | The list of the mod's advancements, gives them to a player and announces them in chat |
 | `AdvancementEvents.java` | Decides when a player gets them |
+
+</details>
+
+<details>
+<summary><code>author/</code> (1 file)</summary>
+
+| File | What it does |
+|---|---|
+| `Author.java` | The Minecraft account of the mod's author, for a small easter egg |
 
 </details>
 
@@ -1950,7 +2018,7 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 | `data/minecraft/worldgen/` | More dig sites |
 | `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json` | Lets villagers look for a Card Station |
 | `data/minecraft/tags/entity_type/` | Which Training Dummy is undead, an arthropod or aquatic |
-| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager. Also the Training Dummy, standing and defeated |
+| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager. Also the Training Dummy, standing and defeated, and the author's cape |
 | `toolleveling.png` | The mod's logo |
 
 # Feedback

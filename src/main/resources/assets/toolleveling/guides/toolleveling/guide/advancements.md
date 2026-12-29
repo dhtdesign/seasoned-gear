@@ -31,6 +31,6 @@ The mod has its own tab in Minecraft's advancements window. It appears with your
 | Stop Hitting Yourself | Hit a Training Dummy that looks like you | Normal |
 | One Punch | Deal 100 damage to a Training Dummy in one hit | Challenge, 50 XP |
 
-There is also a hidden one.
+There are also two hidden ones.
 
 Levels, cards and items you already have count too, a few seconds after you join a world.

@@ -1887,6 +1887,11 @@ public class ToolConfig {
             .defineListAllowEmpty("trainingDummyMobBlacklist", List.of("minecraft:giant", "minecraft:creaking"), () -> "minecraft:giant",
                     o -> o instanceof String text && !text.isBlank());
 
+    public static final ModConfigSpec.BooleanValue TRAINING_DUMMY_AUTHOR_LINES = BUILDER
+            .comment("A dummy that looks like dhtdesign, who made this mod, says something when you hit it.",
+                    "Lines for other players come from data packs, see the README.")
+            .define("trainingDummyAuthorLines", true);
+
     static { BUILDER.pop(); }
 
     // ---------------- Advancements ----------------

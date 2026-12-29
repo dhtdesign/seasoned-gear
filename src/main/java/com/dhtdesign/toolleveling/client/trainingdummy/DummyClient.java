@@ -1,9 +1,15 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.client.author.AuthorLines;
 import com.dhtdesign.toolleveling.config.ClientConfig;
+import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyHitPayload;
+import com.dhtdesign.toolleveling.network.trainingdummy.DummyLinesPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
+import com.dhtdesign.toolleveling.trainingdummy.DummyLines;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,10 +52,14 @@ public class DummyClient {
         /** The dummy's tick count when the statistics last changed. */
         int updated;
         final List<FloatingNumber> numbers = new ArrayList<>();
+        DummySpeech speech = new DummySpeech();
     }
 
     /** By entity ID. */
     private static final Map<Integer, View> VIEWS = new HashMap<>();
+
+    /** From the data packs of the server. */
+    private static List<DummyLines> serverLines = List.of();
 
     static View view(int entityId) {
         return VIEWS.get(entityId);
@@ -60,11 +70,39 @@ public class DummyClient {
         Entity dummy = minecraft.level == null ? null : minecraft.level.getEntity(payload.entityId());
         if (dummy == null) return;
         View view = VIEWS.computeIfAbsent(payload.entityId(), id -> new View());
+        // Fire and poison do damage too, but they aren't hits.
+        boolean hit = payload.damage() > 0 && (payload.before().isPresent() || payload.stats().hits() > view.stats.hits());
         view.stats = payload.stats();
         view.updated = dummy.tickCount;
+        if (hit && dummy instanceof TrainingDummy target) speak(view, target, payload);
         if (payload.damage() > 0 && ClientConfig.DUMMY_NUMBERS.get()) addNumbers(view, payload, dummy.tickCount);
         TrainingDummyScreen screen = openWindow();
         if (screen != null) screen.onStats(payload.entityId(), payload.stats(), payload.before());
+    }
+
+    private static void speak(View view, TrainingDummy dummy, DummyHitPayload payload) {
+        DummyLines lines = linesOf(dummy);
+        if (lines == null) return;
+        GameProfile account = DummyLook.player(dummy).account();
+        boolean you = Minecraft.getInstance().player != null && account.id().equals(Minecraft.getInstance().player.getUUID());
+        view.speech.onHit(lines, you, payload.damage(), payload.lucky(), dummy.tickCount);
+    }
+
+    /** What the player it looks like can say, or null. */
+    static DummyLines linesOf(TrainingDummy dummy) {
+        DummyPlayer player = DummyLook.player(dummy);
+        GameProfile account = player == null ? null : player.account();
+        if (account == null) return null;
+        if (player.isAuthor()) return ToolConfig.TRAINING_DUMMY_AUTHOR_LINES.get() ? AuthorLines.lines() : null;
+        String id = account.id().toString();
+        for (DummyLines lines : serverLines) {
+            if (lines.isFor(account.name(), id)) return lines;
+        }
+        return null;
+    }
+
+    public static void onLines(DummyLinesPayload payload) {
+        serverLines = payload.lines();
     }
 
     /** The whole hit in white or gold, and in purple what the perks added to it. A hit that only exists because of a perk is purple. What an energy shield took is blue, the rest of that hit has its own number. */
@@ -109,6 +147,7 @@ public class DummyClient {
         if (view == null) view = new View();
         view.stats = payload.stats();
         view.numbers.clear(); // another entity has another tick count
+        view.speech = new DummySpeech();
         Entity dummy = minecraft.level == null ? null : minecraft.level.getEntity(payload.entityId());
         view.updated = dummy == null ? 0 : dummy.tickCount;
         VIEWS.put(payload.entityId(), view);
@@ -127,6 +166,7 @@ public class DummyClient {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         VIEWS.clear();
+        serverLines = List.of();
     }
 
     /** One digit behind the point, whatever language the computer uses. */

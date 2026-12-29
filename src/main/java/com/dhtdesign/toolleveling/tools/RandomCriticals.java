@@ -71,7 +71,12 @@ public class RandomCriticals {
 
     /** For Wide Sweep: Minecraft's own sweep damage grows with a critical hit, so the extra area's must too. 1 = no random critical hit. */
     public static float sweepMultiplier(Player player) {
-        return player.getUUID().equals(luckyAttacker) ? MULTIPLIER : 1;
+        return isLucky(player) ? MULTIPLIER : 1;
+    }
+
+    /** Whether this player's attack, right now, is a random critical hit. */
+    public static boolean isLucky(Player player) {
+        return player.getUUID().equals(luckyAttacker);
     }
 
     // ---------------- Spears ----------------
@@ -90,7 +95,7 @@ public class RandomCriticals {
         if (!ToolProgression.isSpear(spear)) return;
 
         boolean critical = roll(player, target);
-        if (target instanceof TrainingDummy dummy) dummy.markCritical(player, critical);
+        if (target instanceof TrainingDummy dummy) dummy.markCritical(player, critical, critical);
         if (!critical) return;
 
         float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);

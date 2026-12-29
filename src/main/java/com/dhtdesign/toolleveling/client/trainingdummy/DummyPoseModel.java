@@ -42,6 +42,11 @@ public final class DummyPoseModel {
         humanoid.elytraRotZ = WINGS_SPREAD;
     }
 
+    /** Anything but Standing. */
+    static boolean hasPose(EntityRenderState state) {
+        return state.getRenderData(POSE) != null;
+    }
+
     /** After Minecraft has put every part where it belongs. */
     public static void apply(HumanoidModel<?> model, HumanoidRenderState state) {
         DummyPose pose = state.getRenderData(POSE);

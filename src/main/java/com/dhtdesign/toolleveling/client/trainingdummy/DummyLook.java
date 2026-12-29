@@ -84,6 +84,11 @@ final class DummyLook {
         }
     }
 
+    /** The player it looks like right now, or null. */
+    static DummyPlayer player(TrainingDummy dummy) {
+        return dummy.look() != null && dummy.look().is(EntityTypes.PLAYER) && MOBS.get(dummy) instanceof DummyPlayer player ? player : null;
+    }
+
     /** Players can't be created by their type. Minecraft has the mannequin for that. */
     private static EntityType<?> drawn(DummyMob look) {
         return look.is(EntityTypes.PLAYER) ? EntityTypes.MANNEQUIN : look.type();
@@ -200,7 +205,7 @@ final class DummyLook {
         }
         if (state.mob.entityType == EntityTypes.GHAST) own.translate(0, GHAST_UP, 0);
         if (state.mobScale != 1) state.mob.shadowPieces.clear(); // they are only right at the real size
-        if (state.mapFall > 0) state.mob.shadowPieces.clear();
+        if (state.mapFall > 0 || DummyPoseModel.hasPose(state.mob)) state.mob.shadowPieces.clear(); // they would turn with the body
         try {
             dispatcher.submit(state.mob, camera, 0, 0, 0, own, collector);
         } catch (RuntimeException | LinkageError problem) {

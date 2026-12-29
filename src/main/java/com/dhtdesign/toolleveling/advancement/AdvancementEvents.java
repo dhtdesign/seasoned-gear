@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.advancement;
 
+import com.dhtdesign.toolleveling.author.Author;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.registry.ModVillagers;
@@ -45,6 +46,8 @@ public class AdvancementEvents {
     /** The size of the tree for Timber!, with the log you chop yourself. */
     public static final int TIMBER_LOGS = 40;
     private static final float ONE_PUNCH_DAMAGE = 100;
+    /** How close you must be to the author of this mod for Met the Maker, in blocks. */
+    private static final double MEETING_DISTANCE = 16;
 
     private static final Map<String, TagKey<Item>> TRADES = Map.of(
             "pickaxe", ItemTags.PICKAXES, "axe", ItemTags.AXES, "shovel", ItemTags.SHOVELS, "hoe", ItemTags.HOES, "sword", ItemTags.SWORDS);
@@ -55,6 +58,13 @@ public class AdvancementEvents {
         if ((player.tickCount + player.getId()) % CHECK_INTERVAL != 0 || !player.isAlive() || player.isSpectator()) return;
         checkItems(player);
         checkWorn(player);
+        checkMeeting(player);
+    }
+
+    private static void checkMeeting(ServerPlayer player) {
+        ServerPlayer author = player.level().getServer().getPlayerList().getPlayer(Author.ID);
+        if (author == null || author == player || author.isSpectator() || author.level() != player.level()) return;
+        if (author.distanceToSqr(player) <= MEETING_DISTANCE * MEETING_DISTANCE) ModAdvancement.MET_THE_MAKER.award(player);
     }
 
     /** Everything the player carries, and the tools in their Tool Belts. */

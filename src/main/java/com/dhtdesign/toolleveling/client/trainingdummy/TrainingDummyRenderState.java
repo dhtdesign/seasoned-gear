@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,4 +52,9 @@ public class TrainingDummyRenderState extends LivingEntityRenderState {
     /** How much closer to you than the middle all of the texts above it are, in font pixels. */
     public float labelFront;
     final List<Label> labels = new ArrayList<>();
+    /** What it says, in lines. Only a dummy that looks like a player with lines of its own talks. */
+    List<FormattedCharSequence> speech = List.of();
+    /** The lower end of the speech bubble, in font pixels. */
+    public float speechY;
+    public float speechFront;
 }

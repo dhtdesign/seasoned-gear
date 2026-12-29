@@ -6,6 +6,7 @@ import com.dhtdesign.toolleveling.registry.ModEntities;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -46,6 +48,15 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
     private static final int BAR_WIDTH = 64;
     private static final int BAR_HEIGHT = 7;
     private static final int LINE = 12;
+
+    /** The speech bubble: longer texts get another line. */
+    private static final int BUBBLE_WIDTH = 120;
+    private static final int BUBBLE_BORDER = 5;
+    private static final int BUBBLE_LINE = 10;
+    private static final int BUBBLE_TIP = 4;
+    private static final int BUBBLE_COLOR = 0xFFE6E8F2;
+    private static final int BUBBLE_EDGE = 0xFF1E1E1E;
+    private static final int BUBBLE_TEXT = 0xFF2B2E3A;
 
     /** Between other dummies all texts stay this narrow: a little less than one block. */
     private static final int COLUMN = 38;
@@ -150,6 +161,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
 
         state.labels.clear();
         state.health = -1;
+        state.speech = List.of();
         if (!dummy.isDecoration() && entityRenderDispatcher.distanceToSqr(dummy) < LABEL_DISTANCE * LABEL_DISTANCE) addLabels(dummy, state, partialTick);
     }
 
@@ -178,6 +190,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
                 label(state, Component.translatable("toolleveling.training_dummy.back_in", (dummy.ticksDown() + 19) / 20), y, WHITE, false);
                 label(state, Component.translatable("toolleveling.training_dummy.defeated", seconds), y - LINE, GOLD, false);
             }
+            y -= LINE;
         } else {
             if (dummy.isSimulated()) {
                 addHealth(dummy, state, y, small);
@@ -192,6 +205,15 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
             }
         }
         if (view != null) addNumbers(view, state, dummy.tickCount + partialTick, small);
+        if (view != null && DummyLook.player(dummy) != null) addSpeech(view.speech.current(state.down, dummy.tickCount, () -> DummyClient.linesOf(dummy)), state, y - BUBBLE_TIP - 2, small);
+    }
+
+    /** Above all other texts, so the numbers stay readable. */
+    private static void addSpeech(String line, TrainingDummyRenderState state, float y, boolean small) {
+        if (line == null) return;
+        state.speech = Minecraft.getInstance().font.split(Component.literal(line), BUBBLE_WIDTH);
+        state.speechY = y;
+        state.speechFront = small ? 4 : 0; // before the texts of the dummies next to it
     }
 
     /** The health in numbers is right of the bar, or on a short bar in the middle. */
@@ -251,7 +273,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
     public void submit(TrainingDummyRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         super.submit(state, poseStack, collector, camera);
         if (state.mob != null) DummyLook.submit(state, entityRenderDispatcher, poseStack, collector, camera);
-        if (state.labels.isEmpty() && state.health < 0) return;
+        if (state.labels.isEmpty() && state.health < 0 && state.speech.isEmpty()) return;
         poseStack.pushPose();
         poseStack.translate(0, state.labelHeight, 0);
         poseStack.rotate(camera.orientation); // always facing you
@@ -265,6 +287,32 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
             collector.submitText(poseStack, 0, 0, label.text().getVisualOrderText(), !label.background(), Font.DisplayMode.NORMAL,
                     LightCoordsUtil.FULL_BRIGHT, label.color(), label.background() ? ARGB.color((int) (BACKGROUND_ALPHA * ARGB.alpha(label.color()) / 255F), 0) : 0, 0);
             poseStack.popPose();
+        }
+        if (!state.speech.isEmpty()) submitSpeech(state, poseStack, collector);
+        poseStack.popPose();
+    }
+
+    private static void submitSpeech(TrainingDummyRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Font font = Minecraft.getInstance().font;
+        int width = state.speech.stream().mapToInt(font::width).max().orElse(0) + 2 * BUBBLE_BORDER;
+        int height = state.speech.size() * BUBBLE_LINE + 2 * BUBBLE_BORDER - 2;
+        float left = -width / 2F;
+        float top = state.speechY - height;
+        poseStack.pushPose();
+        poseStack.translate(0, 0, state.speechFront);
+        // The dark edge without its corners, the light part, and the tip that gets narrower.
+        rectangle(poseStack, collector, left + 1, top, width - 2, height, 0, BUBBLE_EDGE);
+        rectangle(poseStack, collector, left, top + 1, width, height - 2, 0, BUBBLE_EDGE);
+        rectangle(poseStack, collector, left + 1, top + 1, width - 2, height - 2, 0.5F, BUBBLE_COLOR);
+        for (int i = 0; i < BUBBLE_TIP; i++) {
+            rectangle(poseStack, collector, i - BUBBLE_TIP, state.speechY + i, 2 * (BUBBLE_TIP - i), 1, 0, BUBBLE_EDGE);
+            if (i < BUBBLE_TIP - 1) rectangle(poseStack, collector, i - BUBBLE_TIP + 1, state.speechY - 1 + i, 2 * (BUBBLE_TIP - 1 - i), 1, 1, BUBBLE_COLOR);
+        }
+        poseStack.translate(0, 0, 1.5F);
+        for (int i = 0; i < state.speech.size(); i++) {
+            FormattedCharSequence line = state.speech.get(i);
+            collector.submitText(poseStack, -font.width(line) / 2F, top + BUBBLE_BORDER + i * BUBBLE_LINE, line, false, Font.DisplayMode.NORMAL,
+                    LightCoordsUtil.FULL_BRIGHT, BUBBLE_TEXT, 0, 0);
         }
         poseStack.popPose();
     }

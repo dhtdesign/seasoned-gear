@@ -183,6 +183,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private UUID lastAttacker;
     private long lastAttack;
     private UUID criticalBy;
+    private boolean luckyCritical;
     private long criticalTime;
     /** Custom armor can give health, but only from the next tick on. Then a dummy with new settings gets full health again. */
     private boolean refill;
@@ -463,7 +464,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             AdvancementEvents.onDummyHit(hitter, this, damage);
         }
         if (sessions.size() > MOST_SESSIONS) sessions.remove(sessions.keySet().iterator().next());
-        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
+        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, critical && luckyCritical && source.getDirectEntity() == hitter, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
     }
 
     private boolean isCritical(DamageSource source) {
@@ -471,8 +472,13 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return source.getDirectEntity() == hitter && hitter.getUUID().equals(criticalBy) && criticalTime == level().getGameTime();
     }
 
-    /** Whether this player's hit, right now, is a critical one. */
-    public void markCritical(Player player, boolean critical) {
+    /**
+     * Whether this player's hit, right now, is a critical one.
+     *
+     * @param lucky a random critical hit, without jumping
+     */
+    public void markCritical(Player player, boolean critical, boolean lucky) {
+        luckyCritical = lucky;
         criticalBy = critical ? player.getUUID() : null;
         criticalTime = level().getGameTime();
     }
@@ -975,7 +981,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     // ---------------- Messages to players ----------------
 
     private void sendStats(ServerPlayer player, DummySession session) {
-        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, session.stats(clock()), Optional.empty()));
+        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, false, session.stats(clock()), Optional.empty()));
     }
 
     /** @param oldId the ID it had before this change, so that an open window follows it */

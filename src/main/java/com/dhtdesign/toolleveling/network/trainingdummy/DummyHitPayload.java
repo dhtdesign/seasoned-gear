@@ -18,10 +18,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param damage     0 = no new hit, only the statistics
  * @param perkDamage the part of damage that special perks added
  * @param shieldDamage the part of damage that an energy shield on custom armor took
+ * @param lucky      a critical hit without jumping
  * @param before     the session before this one, only with the first hit of a new session
  */
 @EventBusSubscriber(modid = "toolleveling")
-public record DummyHitPayload(int entityId, float damage, float perkDamage, float shieldDamage, boolean critical, DummyStats stats,
+public record DummyHitPayload(int entityId, float damage, float perkDamage, float shieldDamage, boolean critical, boolean lucky, DummyStats stats,
                               Optional<DummyStats> before) implements CustomPacketPayload {
 
     public static final Type<DummyHitPayload> TYPE =
@@ -33,6 +34,7 @@ public record DummyHitPayload(int entityId, float damage, float perkDamage, floa
             ByteBufCodecs.FLOAT, DummyHitPayload::perkDamage,
             ByteBufCodecs.FLOAT, DummyHitPayload::shieldDamage,
             ByteBufCodecs.BOOL, DummyHitPayload::critical,
+            ByteBufCodecs.BOOL, DummyHitPayload::lucky,
             DummyStats.STREAM_CODEC, DummyHitPayload::stats,
             ByteBufCodecs.optional(DummyStats.STREAM_CODEC), DummyHitPayload::before,
             DummyHitPayload::new);
