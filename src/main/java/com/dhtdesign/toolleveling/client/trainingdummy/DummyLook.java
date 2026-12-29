@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPart;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
@@ -7,6 +8,7 @@ import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -40,12 +42,13 @@ final class DummyLook {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-
     /** The mob that is drawn for each dummy. */
     private static final Map<TrainingDummy, LivingEntity> MOBS = new WeakHashMap<>();
     /** Mobs of other mods that can't be drawn this way. Their dummies keep the normal look. */
     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
+
+    /** Custom armor that can't be drawn on a mob or a player. The dummy still wears it, but you don't see it. */
+    private static final Set<Item> BROKEN_ARMOR = new HashSet<>();
 
     /** Puts its feet on the ground. */
     private static final float DRAGON_UP = 0.2F;
@@ -74,7 +77,7 @@ final class DummyLook {
             if (state instanceof LivingEntityRenderState living && look.type().getCategory() == MobCategory.WATER_AMBIENT) living.isInWater = true;
             return state;
         } catch (RuntimeException | LinkageError problem) {
-            giveUp(drawn(look), problem);
+            giveUp(drawn(look), copies(dummy), problem);
             return null;
         }
     }
@@ -105,7 +108,11 @@ final class DummyLook {
         float yaw = dummy.getYRot();
         mob.setYRot(yaw);
         mob.yRotO = mob.yBodyRot = mob.yBodyRotO = mob.yHeadRot = mob.yHeadRotO = yaw;
-        for (EquipmentSlot slot : ARMOR_SLOTS) wear(mob, slot, dummy.wornSet());
+        List<Item> copies = copies(dummy);
+        for (EquipmentSlot slot : DummyArmor.SLOTS) {
+            if (dummy.wearsCopies()) wearCopy(mob, slot, copies.isEmpty() ? ItemStack.EMPTY : dummy.getItemBySlot(slot));
+            else wear(mob, slot, dummy.wornSet());
+        }
         if (mob instanceof DummyPlayer player) player.setName(dummy.playerName());
         mob.hurtTime = dummy.hurtTime;
         mob.hurtDuration = dummy.hurtDuration;
@@ -115,6 +122,17 @@ final class DummyLook {
             dragon.oFlapTime = flap(dummy.tickCount);
             dragon.flapTime = flap(dummy.tickCount + 1);
         }
+    }
+
+    /** The custom armor it wears, if it can be drawn. */
+    static List<Item> copies(TrainingDummy dummy) {
+        if (!dummy.wearsCopies()) return List.of();
+        List<Item> items = DummyArmor.SLOTS.stream().map(slot -> dummy.getItemBySlot(slot).getItem()).toList();
+        return items.stream().anyMatch(BROKEN_ARMOR::contains) ? List.of() : items;
+    }
+
+    private static void wearCopy(LivingEntity mob, EquipmentSlot slot, ItemStack piece) {
+        if (mob.getItemBySlot(slot) != piece) mob.setItemSlot(slot, piece);
     }
 
     private static void wear(LivingEntity mob, EquipmentSlot slot, Preset set) {
@@ -178,11 +196,19 @@ final class DummyLook {
         try {
             dispatcher.submit(state.mob, camera, 0, 0, 0, own, collector);
         } catch (RuntimeException | LinkageError problem) {
-            giveUp(state.mob.entityType, problem);
+            giveUp(state.mob.entityType, state.copies, problem);
         }
     }
 
-    private static void giveUp(EntityType<?> type, Throwable problem) {
+    /** With custom armor on, that is probably the problem: first it is tried without. */
+    private static void giveUp(EntityType<?> type, List<Item> copies, Throwable problem) {
+        if (!copies.isEmpty()) {
+            for (Item item : copies) {
+                if (item != Items.AIR) BROKEN_ARMOR.add(item);
+            }
+            LOGGER.warn("A Training Dummy can't show {}, so its armor is invisible", copies, problem);
+            return;
+        }
         if (BROKEN.add(type)) LOGGER.warn("A Training Dummy can't look like {}, so it keeps its normal look", EntityType.getKey(type), problem);
     }
 }

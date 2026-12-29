@@ -103,8 +103,11 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     /** The ID of the mob it looks like, or empty when it looks like a dummy. */
     private static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.STRING);
-    /** The armor button whose set the mob it looks like wears. -1 = nothing. */
+    /** The armor button whose set the mob it looks like wears, or one of the two below. */
     private static final EntityDataAccessor<Integer> WORN = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.INT);
+    private static final int NOTHING = -1;
+    /** Custom armor: what is in the dummy's own armor slots. */
+    private static final int COPIES = -2;
     /** The name of the player whose skin it has when it looks like one. */
     private static final EntityDataAccessor<String> PLAYER = SynchedEntityData.defineId(TrainingDummy.class, EntityDataSerializers.STRING);
     /** It can't be hit and shows no texts. */
@@ -146,12 +149,18 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private long lastAttack;
     private UUID criticalBy;
     private long criticalTime;
+    /** Custom armor can give health, but only from the next tick on. Then a dummy with new settings gets full health again. */
+    private boolean refill;
+    /** Wears the custom armor too when the target is a player, from the first hit of a session until its end. */
+    private DummyStandIn standIn;
 
     // The hit that is being worked out right now
     private ServerPlayer hitter;
     private boolean overTime;
     private double perkFactor;
     private boolean wholeHitFromPerk;
+    /** What an energy shield of another mod took of it. */
+    private float shieldDamage;
 
     // Client: the animation
     private int wobbleTick = -1000;
@@ -175,7 +184,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, -1).define(DECORATION, false).define(PLAYER, "");
+        builder.define(SIMULATED, false).define(DOWN_UNTIL, 0L).define(DEFEAT_TICKS, 0).define(LAST_DAMAGE, 0F).define(LOOK, "").define(WORN, NOTHING).define(DECORATION, false).define(PLAYER, "");
     }
 
     // ---------------- Settings and owner ----------------
@@ -196,6 +205,11 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     private boolean isOwner(ServerPlayer player) {
         return owner == null || owner.equals(player.getUUID()) || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    /** From the window, where the armor itself isn't sent along. */
+    public void change(ServerPlayer player, DummySettings wanted, boolean keepsArmor) {
+        change(player, keepsArmor ? wanted.withWorn(settings.worn(), settings.defaultPlayer() && settings.player().equals(wanted.player())) : wanted);
     }
 
     /** A player changed something in the window. Another mob type needs another entity: then this one is replaced. */
@@ -239,18 +253,30 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             removeAllEffects();
         }
 
-        // Protection only works from something that is worn. Paper has no armor of its own, and the renderer doesn't show it.
-        ItemStack worn = ItemStack.EMPTY;
-        if (settings.protection() > 0) {
-            worn = new ItemStack(Items.PAPER);
-            worn.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), settings.protection());
-        }
-        setItemSlot(EquipmentSlot.CHEST, worn);
+        dress(level);
         applyResistance();
 
         if (isDown()) standUp();
         else setHealth(getMaxHealth());
+        refill = !settings.worn().isEmpty();
         updateLook();
+    }
+
+    /** Puts on fresh copies of the custom armor. Minecraft counts them like armor on any mob. */
+    private void dress(ServerLevel level) {
+        standIn = null; // it would still wear the old ones
+        for (EquipmentSlot slot : DummyArmor.SLOTS) setItemSlot(slot, settings.worn().piece(slot).copy());
+        if (settings.protection() == 0) return;
+        // The slider: Protection only works from something that is worn. Paper has no armor of its own, and the renderer doesn't show it.
+        ItemStack paper = new ItemStack(Items.PAPER);
+        paper.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), settings.protection());
+        setItemSlot(EquipmentSlot.CHEST, paper);
+    }
+
+    /** Real armor from a dispenser would be lost. */
+    @Override
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return false;
     }
 
     private void setBase(Holder<Attribute> attribute, double value) {
@@ -336,14 +362,31 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         if (isLike(EntityTypes.ENDER_DRAGON) && !(isDragon() ? hitPart != null && hitPart.takesFullDamage() : hitsHead(source))) damage = damage / 4 + Math.min(damage, 1); // Minecraft's own rule
         perkFactor = 1;
         wholeHitFromPerk = false;
+        // Every test starts with fresh copies: an energy shield of another mod, for example, is full again.
+        if (!settings.worn().isEmpty() && sessions.values().stream().noneMatch(session -> session.isActive(clock()))) dress(level);
         try {
-            boolean hurt = super.hurtServer(level, source, damage);
+            float left = throughShield(level, source, damage);
+            boolean hurt = left >= 0 && super.hurtServer(level, source, left);
+            if (hurt && left < damage) lastHurt = Math.max(lastHurt, damage); // quick hits after this one are compared with all of it
+            if (shieldDamage > 0) countHit(source, 0); // nothing got through
             if (settings.simulated() && getHealth() <= 0) defeat(level, source);
             else if (!settings.simulated()) setHealth(getMaxHealth());
             return hurt;
         } finally {
             hitter = null;
+            shieldDamage = 0;
         }
+    }
+
+    /** Mobs don't get the shields that other mods make for players, so only a player as the target does. Returns what is left of the hit, negative = nothing. */
+    private float throughShield(ServerLevel level, DamageSource source, float damage) {
+        shieldDamage = 0;
+        if (settings.worn().isEmpty() || settings.player().isEmpty()) return damage;
+        if (standIn == null) standIn = new DummyStandIn(level, this);
+        DummyStandIn.Result result = standIn.take(level, source, damage);
+        shieldDamage = result.taken();
+        if (shieldDamage > 0 && result.passed() < 0) playSound(SoundEvents.SHIELD_BLOCK.value(), 0.5F, 1.4F);
+        return result.passed();
     }
 
     /** Whose fire, poison or wither this is. Null for anything else that hurts the dummy: that doesn't count. */
@@ -357,7 +400,14 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     public void onDamageTaken(DamageContainer container) {
         super.onDamageTaken(container);
-        float damage = container.getInflictedDamage();
+        countHit(container.getSource(), container.getInflictedDamage());
+    }
+
+    /** Into the statistics, and to the player as a number. What a shield took counts too. */
+    private void countHit(DamageSource source, float healthDamage) {
+        float shield = shieldDamage;
+        float damage = healthDamage + shield;
+        shieldDamage = 0;
         if (hitter == null || damage <= 0) return;
         long now = clock();
         DummySession session = sessions.computeIfAbsent(hitter.getUUID(), id -> new DummySession((int) Math.round(ToolConfig.TRAINING_DUMMY_SESSION_SECONDS.get() * 20)));
@@ -367,15 +417,15 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         if (overTime) {
             session.overTime(now, damage);
         } else {
-            perkPart = wholeHitFromPerk ? damage : (float) (damage * (1 - 1 / perkFactor));
-            critical = !wholeHitFromPerk && isCritical(container.getSource());
+            perkPart = wholeHitFromPerk ? healthDamage : (float) (healthDamage * (1 - 1 / perkFactor));
+            critical = !wholeHitFromPerk && isCritical(source);
             newSession = session.hit(now, damage, perkPart, critical);
             lastAttacker = hitter.getUUID();
             lastAttack = level().getGameTime();
             entityData.set(LAST_DAMAGE, damage);
         }
         if (sessions.size() > MOST_SESSIONS) sessions.remove(sessions.keySet().iterator().next());
-        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, critical, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
+        PacketDistributor.sendToPlayer(hitter, new DummyHitPayload(getId(), damage, perkPart, shield, critical, session.stats(now), newSession ? Optional.of(session.before()) : Optional.empty()));
     }
 
     private boolean isCritical(DamageSource source) {
@@ -436,18 +486,18 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         setLook(change ? wanted : null, settings);
     }
 
-    /** What it should look like, or null for the normal dummy. With one of the armor buttons it is a zombie that wears the set. */
+    /** What it should look like, or null for the normal dummy. With one of the armor buttons or custom armor it is a zombie that wears the set. */
     private static DummyMob wantedLook(DummySettings settings) {
         if (!settings.lookLikeMob()) return null;
         return wearsSet(settings) && settings.player().isEmpty() ? DummyMob.of(EntityType.getKey(EntityTypes.ZOMBIE)) : settings.mob().map(DummyMob::of).orElse(null);
     }
 
     private static boolean wearsSet(DummySettings settings) {
-        return settings.preset() != null && settings.preset().isSet();
+        return !settings.worn().isEmpty() || settings.preset() != null && settings.preset().isSet();
     }
 
     private void setLook(DummyMob mob, DummySettings settings) {
-        entityData.set(WORN, mob != null && wearsSet(settings) ? settings.preset().ordinal() : -1);
+        entityData.set(WORN, mob == null || !wearsSet(settings) ? NOTHING : settings.worn().isEmpty() ? settings.preset().ordinal() : COPIES);
         entityData.set(PLAYER, settings.player().orElse(""));
         entityData.set(LOOK, mob == null ? "" : mob.id().toString());
     }
@@ -455,11 +505,19 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** Only for the picture in the window, which is a dummy that isn't in the world. */
     public void showAs(DummySettings settings) {
         setLook(wantedLook(settings), settings);
+        for (EquipmentSlot slot : DummyArmor.SLOTS) {
+            if (getItemBySlot(slot) != settings.worn().piece(slot)) setItemSlot(slot, settings.worn().piece(slot));
+        }
     }
 
     /** The name of the player whose skin it has. Empty if it isn't a player. */
     public String playerName() {
         return entityData.get(PLAYER);
+    }
+
+    /** Whether the mob it looks like wears what is in this dummy's armor slots. */
+    public boolean wearsCopies() {
+        return entityData.get(WORN) == COPIES;
     }
 
     /** The armor button whose set the mob it looks like wears, or null. */
@@ -715,6 +773,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         clearFire();
         removeAllEffects(); // poison from before the defeat doesn't count for the next fight
         applyResistance();
+        if (!settings.worn().isEmpty() && level() instanceof ServerLevel level) dress(level);
         setHealth(getMaxHealth());
         playSound(SoundEvents.ARMOR_STAND_PLACE, 0.75F, 0.9F);
     }
@@ -746,6 +805,9 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             if (tickCount % 10 == 1) crowded = !level().getEntitiesOfClass(TrainingDummy.class, getBoundingBox().inflate(CROWD_DISTANCE), other -> other != this && !other.isDecoration()).isEmpty();
             return;
         }
+        if (refill && !isDown()) setHealth(getMaxHealth());
+        refill = false;
+        tickShield();
         long time = level().getGameTime();
         if (isDown() && time >= entityData.get(DOWN_UNTIL)) standUp();
         if (tickCount % LOOK_TICKS == 1) updateLook();
@@ -756,6 +818,13 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             home = null;
         }
         if (!sessions.isEmpty() && !isDown() && time % UPDATE_TICKS == 0) updateSessions();
+    }
+
+    /** A shield recharges between hits. After the session the next hit gets a new one anyway. */
+    private void tickShield() {
+        if (standIn == null || isDown()) return;
+        if (sessions.values().stream().anyMatch(session -> session.isActive(clock()))) standIn.tickArmor();
+        else standIn = null;
     }
 
     /** Once more after a session has ended, so its player sees that it's over. */
@@ -776,7 +845,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     // ---------------- Messages to players ----------------
 
     private void sendStats(ServerPlayer player, DummySession session) {
-        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, false, session.stats(clock()), Optional.empty()));
+        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, session.stats(clock()), Optional.empty()));
     }
 
     /** @param oldId the ID it had before this change, so that an open window follows it */

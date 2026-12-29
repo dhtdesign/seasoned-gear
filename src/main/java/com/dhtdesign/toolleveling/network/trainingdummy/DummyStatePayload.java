@@ -3,7 +3,7 @@ package com.dhtdesign.toolleveling.network.trainingdummy;
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyClient;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -28,7 +28,7 @@ public record DummyStatePayload(int entityId, int oldId, boolean open, DummySett
     public static final Type<DummyStatePayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_state"));
 
-    public static final StreamCodec<ByteBuf, DummyStatePayload> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, DummyStatePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyStatePayload::entityId,
             ByteBufCodecs.VAR_INT, DummyStatePayload::oldId,
             ByteBufCodecs.BOOL, DummyStatePayload::open,

@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
 
 /** What TrainingDummyRenderer needs to draw one dummy in one frame. */
 public class TrainingDummyRenderState extends LivingEntityRenderState {
@@ -26,6 +27,8 @@ public class TrainingDummyRenderState extends LivingEntityRenderState {
     public float fallZ;
     /** The mob to draw instead of the dummy, or null. */
     public EntityRenderState mob;
+    /** The custom armor that the mob wears. */
+    List<Item> copies = List.of();
     public float mobScale = 1;
     /** How far above the ground the mob floats, in blocks. */
     public float lift;

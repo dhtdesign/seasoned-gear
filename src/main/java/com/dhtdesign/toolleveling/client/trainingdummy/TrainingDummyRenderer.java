@@ -134,6 +134,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
         state.mapWobble = wobble;
         state.mapFall = fall;
         state.mob = DummyLook.extract(dummy, entityRenderDispatcher, partialTick);
+        state.copies = DummyLook.copies(dummy);
         if (state.mob != null) {
             state.mobScale = dummy.getScale();
             state.mob.outlineColor = state.outlineColor;

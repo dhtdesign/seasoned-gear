@@ -23,6 +23,7 @@ public class DummyClient {
     static final int NORMAL = 0xFFFFFF;
     static final int CRITICAL = 0xFFAA00;
     static final int PERK = 0xD58BFF;
+    static final int SHIELD = 0x55C8FF;
 
     /** How long a damage number floats, in ticks. */
     static final int NUMBER_TICKS = 26;
@@ -66,11 +67,13 @@ public class DummyClient {
         if (screen != null) screen.onStats(payload.entityId(), payload.stats(), payload.before());
     }
 
-    /** The whole hit in white or gold, and in purple what the perks added to it. A hit that only exists because of a perk is purple. */
+    /** The whole hit in white or gold, and in purple what the perks added to it. A hit that only exists because of a perk is purple. What an energy shield took is blue, the rest of that hit has its own number. */
     private static void addNumbers(View view, DummyHitPayload payload, int tick) {
-        boolean onlyPerk = payload.perkDamage() >= payload.damage();
-        if (!onlyPerk && (payload.critical() ? ClientConfig.DUMMY_CRITICAL_NUMBERS : ClientConfig.DUMMY_NORMAL_NUMBERS).get()) {
-            add(view, number(payload.damage()), payload.critical() ? CRITICAL : NORMAL, tick, false, payload.critical());
+        float damage = payload.damage() - payload.shieldDamage();
+        boolean onlyPerk = payload.perkDamage() >= damage;
+        if ((payload.critical() ? ClientConfig.DUMMY_CRITICAL_NUMBERS : ClientConfig.DUMMY_NORMAL_NUMBERS).get()) {
+            if (payload.shieldDamage() > 0) add(view, number(payload.shieldDamage()), SHIELD, tick, false, payload.critical());
+            if (!onlyPerk) add(view, number(damage), payload.critical() ? CRITICAL : NORMAL, tick, false, payload.critical());
         }
         if (payload.perkDamage() >= 0.05F && ClientConfig.DUMMY_PERK_NUMBERS.get()) {
             add(view, (onlyPerk ? "" : "+") + number(payload.perkDamage()), PERK, tick, true, false);

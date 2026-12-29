@@ -35,7 +35,7 @@ public final class Steel {
     public static final int OUTLINE = 0xFF1E1E1E;
     public static final int DARK = 0xFF3F4350;
     public static final int DARKER = 0xFF30333E;
-    private static final int WINDOW = 0xFFC6C6C6;
+    static final int WINDOW = 0xFFC6C6C6;
     private static final int WINDOW_LOW = 0xFF555555;
     private static final int WINDOW_OUTLINE = 0xFF000000;
     public static final int SLOT = 0xFF6F7382;

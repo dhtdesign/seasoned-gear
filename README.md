@@ -696,13 +696,14 @@ Example: `/seasonedgear config set otherGearBlacklist somemod,othermod:big_hamme
 A target that shows how much damage you do, with Minecraft's real damage rules. It never dies.
 
 - **Place it** like an armor stand. **Right-click** opens its window, and **sneak + right-click** with an empty hand picks it up with its settings.
-- **Numbers** beside it show the damage after armor. Left: white for normal hits, gold for critical hits. Right: purple for the part a special perk added. The label above it shows your DPS of the last 5 seconds. Everyone sees only their own. Dummies that stand close together show smaller texts, with the damage numbers in front of them.
+- **Numbers** beside it show the damage after armor. Left: white for normal hits, gold for critical hits, blue for what an energy shield on custom armor took. Right: purple for the part a special perk added. The label above it shows your DPS of the last 5 seconds. Everyone sees only their own. Dummies that stand close together show smaller texts, with the damage numbers in front of them.
 - **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Reset Statistics forgets both. Fire, poison and Wither count as damage, but not as hits.
 - **Unlimited Health** never goes down. **Simulated Health** (10 to 1000) does: at zero the dummy falls over, stands up again after 3 seconds, and you see the time and hits it took. Perks that need low health or a kill only work with this one.
 
 | Setting | What you can choose |
 |---|---|
 | Preset | Standard (the normal dummy, no armor), or a real zombie in a full set, undead and with 20 health: Iron (17 armor), Diamond (22 armor, 8 toughness), Netherite (22, 12), Seasoned (27, 13.2: netherite at level 50). The 2 armor of the zombie itself is included |
+| Custom armor | Copies of armor from your inventory or that you wear, also from other mods, with their level, enchantments and data. You keep the real pieces and nobody can take the copies. The dummy becomes a player with your skin that wears them, or stays the player you chose. A button puts them on a zombie instead (with its own 2 armor, undead). Armor, Toughness and Protection are locked and show what the pieces give. The copies don't wear, and each session starts with fresh ones. On a player, energy shields that a mod builds into players (such as Draconic Next's) take the hits first, recharge and break. Other effects made only for players may not work |
 | Mob | Any hostile mob or animal, also from other mods, from a list with a search box. Sets its real armor, health and mob type |
 | Player | Type a name below the list of mobs: the dummy gets that player's skin, 20 health and no armor. The presets then dress the player instead of a zombie, without the 2 extra armor (15, 20, 20 and 25) |
 | Armor, Toughness | 0 to 30, 0 to 20 |
@@ -1454,7 +1455,7 @@ Click a folder to see what each file does.
 </details>
 
 <details>
-<summary><code>mixin/</code> (8 files)</summary>
+<summary><code>mixin/</code> (9 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1465,6 +1466,7 @@ Click a folder to see what each file does.
 | `PlayerHurtEntityTriggerMixin.java` | Hits on a Training Dummy don't count for advancements |
 | `PlayerMixin.java` | Hits on a Training Dummy don't count in the Damage Dealt statistic |
 | `RepairItemRecipeMixin.java` | Two items combined in a crafting grid get the normal durability, without durability perks |
+| `ServerPlayerMixin.java` | Lets the hidden player of a Training Dummy recharge its shield |
 | `ContainerScreenAccessor.java` | Lets the Lunch Bag, Tool Belt and Toolkit Smithing Table windows get wider with their side panel |
 
 These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
@@ -1609,7 +1611,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (61 files)</summary>
+<summary><code>client/</code> (62 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1664,6 +1666,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `toolkit/ToolkitAnvilScreen.java` | The window of the Anvil |
 | `toolkit/WornPanel.java` | The panel with worn armor and the offhand, left of the Smithing Table and Anvil |
 | `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
+| `trainingdummy/DummyArmorPage.java` | The page for custom armor: the four pieces and your inventory |
 | `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
 | `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
 | `trainingdummy/DummyPlayer.java` | The player it draws, with the skin that belongs to the name |
@@ -1678,7 +1681,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>network/</code> (21 files)</summary>
+<summary><code>network/</code> (22 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1699,6 +1702,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the Advanced Repair Kit |
 | `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or the Advanced Repair Kit in the belt, or that you switch the kit's counter |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
+| `trainingdummy/DummyArmorPayload.java` | Tells the server which armor to copy onto the dummy, or to take off |
 | `trainingdummy/DummyHitPayload.java` | Tells you what your hit did, with your statistics |
 | `trainingdummy/DummyStatePayload.java` | Sends the dummy's settings to its window |
 | `trainingdummy/DummyChangePayload.java` | Tells the server what you changed in the window, or that you reset the statistics |
@@ -1830,13 +1834,16 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>trainingdummy/</code> (9 files)</summary>
+<summary><code>trainingdummy/</code> (12 files)</summary>
 
 | File | What it does |
 |---|---|
 | `TrainingDummy.java` | The dummy itself: taking hits, falling over, standing up, who can change it |
 | `TrainingDummyItem.java` | Placing it, with the settings the item remembers |
 | `DummySettings.java` | All settings of one dummy, the presets and the mob types |
+| `DummyArmor.java` | The copies of custom armor, and what they add up to |
+| `DummyStandIn.java` | A hidden player that wears the custom armor, so energy shields that only work on players work on the dummy |
+| `PlayerTick.java` | Lets the hidden player recharge its shield, see `mixin/ServerPlayerMixin` |
 | `DummyMob.java` | Reads the armor, health and mob type of every hostile mob and animal from the game, also of other mods |
 | `DummyPart.java` | The head, neck, body, wings and tail that you can hit when the dummy looks like the Ender Dragon |
 | `DummySession.java` | Counts one player's hits on one dummy |

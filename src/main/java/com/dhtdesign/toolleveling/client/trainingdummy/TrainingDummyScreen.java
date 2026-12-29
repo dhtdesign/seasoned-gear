@@ -3,8 +3,10 @@ package com.dhtdesign.toolleveling.client.trainingdummy;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel.SteelButton;
 import com.dhtdesign.toolleveling.config.ClientConfig;
+import com.dhtdesign.toolleveling.network.trainingdummy.DummyArmorPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyChangePayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
+import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
@@ -29,11 +31,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -43,6 +48,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * - Statistics: what you did to this dummy, now and in the session before. Only yours.
  * - Target: how strong the dummy is. For everyone who uses it.
  * - Settings: what you see (saved on your own computer), and how this dummy behaves (for everyone).
+ * The Target tab has a second page for custom armor (DummyArmorPage).
  * Every change is sent to the server, which checks it and sends the result back (DummyStatePayload).
  */
 public class TrainingDummyScreen extends Screen {
@@ -69,8 +75,8 @@ public class TrainingDummyScreen extends Screen {
     private static final int TAB_HEIGHT = 47;
 
     // Everything else is right of it
-    private static final int X = 62;
-    private static final int WIDTH = 219;
+    static final int X = 62;
+    static final int WIDTH = 219;
     /** Two things next to each other. */
     private static final int HALF = 106;
     private static final int X2 = X + WIDTH - HALF;
@@ -92,6 +98,9 @@ public class TrainingDummyScreen extends Screen {
     /** The grooves of the choices, with their places in the window: x, y, width, height. */
     private final List<int[]> grooves = new ArrayList<>();
     private final DummyPreview preview = new DummyPreview();
+    private final DummyArmorPage armorPage = new DummyArmorPage(this);
+    /** The page for custom armor is open, instead of the Target tab itself. */
+    private boolean choosingArmor;
     private int ticks;
     /** While you drag a slider, messages from the server don't move it. */
     private boolean dragging;
@@ -111,6 +120,7 @@ public class TrainingDummyScreen extends Screen {
         dummyId = state.entityId();
         settings = state.settings();
         canChange = state.canChange();
+        if (!canChange) choosingArmor = false;
         isOwner = state.isOwner();
         ownerName = state.ownerName();
         stats = state.stats();
@@ -135,7 +145,7 @@ public class TrainingDummyScreen extends Screen {
         before.ifPresent(session -> this.before = session);
     }
 
-    private static MutableComponent text(String key, Object... values) {
+    static MutableComponent text(String key, Object... values) {
         return Component.translatable("toolleveling.training_dummy." + key, values);
     }
 
@@ -149,8 +159,17 @@ public class TrainingDummyScreen extends Screen {
     private void change(DummySettings wanted) {
         if (!canChange) return;
         settings = wanted;
-        ClientPacketDistributor.sendToServer(new DummyChangePayload(dummyId, Optional.of(wanted)));
+        ClientPacketDistributor.sendToServer(DummyChangePayload.change(dummyId, wanted));
         rebuildWidgets();
+    }
+
+    /** From the page for custom armor. The server makes the copies, so the window changes when its answer is there. */
+    void changeArmor(boolean copy, int slot) {
+        if (canChange) ClientPacketDistributor.sendToServer(new DummyArmorPayload(dummyId, copy, slot));
+    }
+
+    DummySettings settings() {
+        return settings;
     }
 
     /** From the list of mobs. */
@@ -203,10 +222,13 @@ public class TrainingDummyScreen extends Screen {
         for (Tab each : Tab.values()) addRenderableWidget(new SideTab(each));
         switch (tab) {
             case STATISTICS -> {
-                button(X, 211, 119, 20, text("reset"), () -> ClientPacketDistributor.sendToServer(new DummyChangePayload(dummyId, Optional.empty())));
+                button(X, 211, 119, 20, text("reset"), () -> ClientPacketDistributor.sendToServer(DummyChangePayload.resetStatistics(dummyId)));
                 done(184, 211, 97);
             }
-            case TARGET -> initTarget();
+            case TARGET -> {
+                if (choosingArmor) armorPage.init();
+                else initTarget();
+            }
             case SETTINGS -> initSettings();
         }
     }
@@ -222,9 +244,9 @@ public class TrainingDummyScreen extends Screen {
                     .append(text("armor_toughness", shorten(preset.armor(player != null)), shorten(preset.toughness)))));
             presets.add(choice);
         }
-        Choice custom = new Choice(text("preset.custom"), current == null && (mob == null || player != null), () -> { });
+        Choice custom = new Choice(text("custom_button"), current == null && (mob == null || player != null), () -> showArmorPage(true));
         custom.setTooltip(hover("preset.custom.hover"));
-        custom.justShows = true;
+        custom.opens = true;
         presets.add(custom);
         choices(24, 17, presets.subList(0, 3));
         choices(43, 17, presets.subList(3, 6));
@@ -233,10 +255,17 @@ public class TrainingDummyScreen extends Screen {
         mobs.active = canChange;
         mobs.setTooltip(mob == null ? hover("choose_mob.hover") : Tooltip.create(CommonComponents.joinLines(player == null ? describe(mob) : describePlayer(mob, player))));
 
-        slider(X, 84, "armor", settings.armor(), 0, Math.max(DummySettings.MAX_ARMOR, settings.armor()), 1, value -> settings = settings.withArmor((float) value, settings.toughness()));
-        slider(X2, 84, "toughness", settings.toughness(), 0, Math.max(DummySettings.MAX_TOUGHNESS, settings.toughness()), 0.5, value -> settings = settings.withArmor(settings.armor(), (float) value));
-        slider(X, 108, "protection", settings.protection(), 0, DummySettings.MAX_PROTECTION, 1, value -> settings = settings.withProtection((int) value))
-                .setTooltip(hover("protection.hover"));
+        // With custom armor these three only show what the pieces give.
+        DummyArmor worn = settings.worn();
+        boolean locked = !worn.isEmpty();
+        double armor = locked ? worn.total(Attributes.ARMOR, settings.armor()) : settings.armor();
+        double toughness = locked ? worn.total(Attributes.ARMOR_TOUGHNESS, settings.toughness()) : settings.toughness();
+        int protection = locked ? worn.protection(registries()) : settings.protection();
+        Slider armorSlider = slider(X, 84, "armor", armor, 0, Math.max(DummySettings.MAX_ARMOR, armor), 1, value -> settings = settings.withArmor((float) value, settings.toughness()));
+        Slider toughnessSlider = slider(X2, 84, "toughness", toughness, 0, Math.max(DummySettings.MAX_TOUGHNESS, toughness), 0.5, value -> settings = settings.withArmor(settings.armor(), (float) value));
+        Slider protectionSlider = slider(X, 108, "protection", protection, 0, Math.max(DummySettings.MAX_PROTECTION, protection), 1, value -> settings = settings.withProtection((int) value));
+        protectionSlider.setTooltip(hover("protection.hover"));
+        if (locked) for (Slider slider : List.of(armorSlider, toughnessSlider, protectionSlider)) slider.lock();
         SteelButton resistance = button(X2, 109, HALF, 18, text("resistance", settings.resistance() == 0 ? text("none") : Component.translatable("enchantment.level." + settings.resistance())),
                 () -> change(settings.withResistance((settings.resistance() + 1) % (DummySettings.MAX_RESISTANCE + 1))));
         resistance.active = canChange;
@@ -293,8 +322,30 @@ public class TrainingDummyScreen extends Screen {
 
     // ---------------- Making widgets, with places from the window's corner ----------------
 
-    private SteelButton button(int x, int y, int width, int height, Component text, Runnable onClick) {
+    SteelButton button(int x, int y, int width, int height, Component text, Runnable onClick) {
         return addRenderableWidget(new SteelButton(left + x, top + y, width, height, text, onClick));
+    }
+
+    void showArmorPage(boolean show) {
+        choosingArmor = show;
+        rebuildWidgets();
+    }
+
+    <T extends AbstractWidget> T add(T widget) {
+        return addRenderableWidget(widget);
+    }
+
+    int left() {
+        return left;
+    }
+
+    int top() {
+        return top;
+    }
+
+    /** For looking up enchantments. */
+    static HolderLookup.Provider registries() {
+        return Minecraft.getInstance().level.registryAccess();
     }
 
     private void done(int x, int y, int width) {
@@ -365,12 +416,16 @@ public class TrainingDummyScreen extends Screen {
         drawPreview(graphics, mouseX, mouseY, partialTick);
         Steel.slot(graphics, left + SIDE_X, top + TABS_Y, SIDE_WIDTH, 3 * TAB_HEIGHT + 3);
         for (int[] groove : grooves) Steel.slot(graphics, left + groove[0], top + groove[1], groove[2], groove[3]);
-        label(graphics, title, X, 8, Steel.TITLE);
+        label(graphics, heading(), X, 8, Steel.TITLE);
         Component summary = summary();
         label(graphics, summary, X + WIDTH - font.width(summary), 8, showsNoSpace() ? Steel.LABEL_RED : Steel.LABEL_GREEN);
         switch (tab) {
             case STATISTICS -> drawStatistics(graphics);
             case TARGET -> {
+                if (choosingArmor) {
+                    armorPage.draw(graphics, mouseX, mouseY);
+                    return;
+                }
                 label(graphics, text("mob"), X, 134, Steel.LABEL);
                 if (!canChange) centered(graphics, text("only_owner_hint"), 222);
             }
@@ -402,14 +457,23 @@ public class TrainingDummyScreen extends Screen {
         return noSpace > 10 && tab != Tab.STATISTICS;
     }
 
+    private boolean showsArmorPage() {
+        return choosingArmor && tab == Tab.TARGET;
+    }
+
+    private Component heading() {
+        return showsArmorPage() ? text("custom_armor") : title;
+    }
+
     /** Fits next to the title. */
     private Component summary() {
         if (showsNoSpace()) return text(settings.lookLikeMob() && settings.mob().isPresent() ? "no_space" : "no_space_size");
         if (settings.decoration()) return text("decoration.summary");
         Preset preset = settings.preset();
-        Component target = settings.player().isPresent() ? Component.literal(settings.player().get()) : settings.mob().isPresent() ? DummyMob.of(settings.mob().get()).type().getDescription() : text("preset." + (preset == null ? "custom" : preset.key));
+        Component target = settings.player().isPresent() ? Component.literal(settings.player().get()) : settings.mob().isPresent() ? DummyMob.of(settings.mob().get()).type().getDescription()
+                : showsArmorPage() && !settings.worn().isEmpty() ? EntityTypes.ZOMBIE.getDescription() : text("preset." + (preset == null ? "custom" : preset.key));
         Component whole = summary(target);
-        int room = WIDTH - font.width(title) - 8;
+        int room = WIDTH - font.width(heading()) - 8;
         if (font.width(whole) <= room) return whole;
         int rest = font.width(whole) - font.width(target) + font.width("...");
         return summary(Component.literal(font.plainSubstrByWidth(target.getString(), Math.max(0, room - rest)).trim() + "..."));
@@ -487,16 +551,16 @@ public class TrainingDummyScreen extends Screen {
     // ---------------- Texts ----------------
 
     /** Text right on the light window. */
-    private void label(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
+    void label(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
         graphics.text(font, text, left + x, top + y, color, false);
     }
 
     /** Text on a dark box. */
-    private void write(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
+    void write(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
         graphics.text(font, text, left + x, top + y, color, color != Steel.GRAY);
     }
 
-    private void right(GuiGraphicsExtractor graphics, Component text, int end, int y, int color) {
+    void right(GuiGraphicsExtractor graphics, Component text, int end, int y, int color) {
         write(graphics, text, end - font.width(text), y, color);
     }
 
@@ -520,10 +584,17 @@ public class TrainingDummyScreen extends Screen {
             boolean wrongLook = settings.lookLikeMob() && settings.mob().isPresent() && dummy.look() == null;
             boolean wrongSize = !dragging && settings.decoration() && Math.round(dummy.getScale() * 100) != settings.size();
             noSpace = wrongLook || wrongSize ? noSpace + 1 : 0; // it takes a moment to change
-            if (dummy.distanceToSqr(game.player) > 32 * 32) onClose();
+            if (dummy.distanceToSqr(game.player) > 32 * 32) super.onClose();
         } else if (++missing > 20) { // another mob type makes it another entity, which can take a moment to arrive
-            onClose();
+            super.onClose();
         }
+    }
+
+    /** Esc goes back from the armor page first. */
+    @Override
+    public void onClose() {
+        if (showsArmorPage()) showArmorPage(false);
+        else super.onClose();
     }
 
     @Override
@@ -545,8 +616,9 @@ public class TrainingDummyScreen extends Screen {
 
         @Override
         public void onPress(InputWithModifiers input) {
-            if (tab == opens) return;
+            if (tab == opens && !choosingArmor) return;
             tab = opens;
+            choosingArmor = false;
             rebuildWidgets();
         }
 
@@ -588,8 +660,8 @@ public class TrainingDummyScreen extends Screen {
 
         private final boolean selected;
         private final Runnable onClick;
-        /** You can't choose it yourself. */
-        private boolean justShows;
+        /** It opens a page, also when it is selected already. */
+        private boolean opens;
         /** A line between this one and the one before it. */
         private boolean line;
         private float bar = -1;
@@ -603,13 +675,13 @@ public class TrainingDummyScreen extends Screen {
 
         @Override
         public void onPress(InputWithModifiers input) {
-            if (!selected) onClick.run();
+            if (!selected || opens) onClick.run();
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            boolean hovered = active && !selected && !justShows && isHoveredOrFocused();
-            if (selected) Steel.knob(graphics, getX(), getY(), getWidth(), getHeight(), active, false);
+            boolean hovered = active && !selected && isHoveredOrFocused();
+            if (selected) Steel.knob(graphics, getX(), getY(), getWidth(), getHeight(), active, opens && active && isHoveredOrFocused());
             else if (hovered) Steel.rect(graphics, getX() + 1, getY() + 2, getWidth() - 2, getHeight() - 4, Steel.RIDGE);
             if (line) Steel.rect(graphics, getX(), getY() + 4, 1, getHeight() - 8, Steel.DARK);
             int color = selected ? active ? Steel.INK : Steel.INK_OFF : hovered ? Steel.WHITE : active ? Steel.PALE : Steel.GRAY;
@@ -673,6 +745,8 @@ public class TrainingDummyScreen extends Screen {
         private String unit = "";
         /** The value in the middle of the slider. */
         private double middle;
+        /** The value comes from custom armor. */
+        private boolean locked;
 
         Slider(int x, int y, Component name, double value, double lowest, double highest, double step, DoubleConsumer onMove) {
             super(x, y, HALF, 20, name);
@@ -683,6 +757,12 @@ public class TrainingDummyScreen extends Screen {
             this.middle = (lowest + highest) / 2;
             this.step = step;
             this.onMove = onMove;
+        }
+
+        private void lock() {
+            locked = true;
+            active = false;
+            setTooltip(hover("locked.hover"));
         }
 
         private void moveTo(double wanted) {
@@ -726,12 +806,21 @@ public class TrainingDummyScreen extends Screen {
             return true;
         }
 
+        private static void drawLock(GuiGraphicsExtractor graphics, int x, int y) {
+            Steel.rect(graphics, x + 2, y, 4, 1, Steel.LABEL_OFF);
+            Steel.rect(graphics, x + 1, y + 1, 1, 2, Steel.LABEL_OFF);
+            Steel.rect(graphics, x + 6, y + 1, 1, 2, Steel.LABEL_OFF);
+            Steel.rect(graphics, x, y + 3, 8, 5, Steel.LABEL_OFF);
+            Steel.rect(graphics, x + 3, y + 5, 2, 1, Steel.WINDOW);
+        }
+
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             int textColor = active ? Steel.TITLE : Steel.LABEL_OFF;
             String number = shorten(value) + unit;
             graphics.text(font, name, getX(), getY(), textColor, false);
             graphics.text(font, number, getRight() - font.width(number), getY(), textColor, false);
+            if (locked) drawLock(graphics, getX() + font.width(name) + 4, getY() - 1);
             Steel.slot(graphics, getX(), getY() + 11, getWidth(), 7);
             int handle = (int) Math.round(share() * (getWidth() - HANDLE));
             if (active) {

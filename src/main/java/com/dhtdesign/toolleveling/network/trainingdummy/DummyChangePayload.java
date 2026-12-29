@@ -16,10 +16,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Sent to the server from the window of a Training Dummy. The server checks the distance and whether this player may change it.
  *
- * @param settings the new settings, or empty = reset my statistics
+ * @param settings the new settings without their custom armor, or empty = reset my statistics
+ * @param keepsArmor whether the custom armor stays on. Which armor that is, the server knows best
  */
 @EventBusSubscriber(modid = "toolleveling")
-public record DummyChangePayload(int entityId, Optional<DummySettings> settings) implements CustomPacketPayload {
+public record DummyChangePayload(int entityId, Optional<DummySettings> settings, boolean keepsArmor) implements CustomPacketPayload {
 
     /** The window stays open while you walk a bit away, but not for another dummy across the world. */
     private static final double MOST_DISTANCE = 32;
@@ -29,8 +30,17 @@ public record DummyChangePayload(int entityId, Optional<DummySettings> settings)
 
     public static final StreamCodec<ByteBuf, DummyChangePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyChangePayload::entityId,
-            ByteBufCodecs.optional(DummySettings.STREAM_CODEC), DummyChangePayload::settings,
+            ByteBufCodecs.optional(DummySettings.NUMBERS_STREAM_CODEC), DummyChangePayload::settings,
+            ByteBufCodecs.BOOL, DummyChangePayload::keepsArmor,
             DummyChangePayload::new);
+
+    public static DummyChangePayload change(int entityId, DummySettings settings) {
+        return new DummyChangePayload(entityId, Optional.of(settings), !settings.worn().isEmpty());
+    }
+
+    public static DummyChangePayload resetStatistics(int entityId) {
+        return new DummyChangePayload(entityId, Optional.empty(), true);
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -45,8 +55,14 @@ public record DummyChangePayload(int entityId, Optional<DummySettings> settings)
     }
 
     private void apply(ServerPlayer player) {
-        if (!(player.level().getEntity(entityId) instanceof TrainingDummy dummy) || player.distanceToSqr(dummy) > MOST_DISTANCE * MOST_DISTANCE) return;
-        if (settings.isPresent()) dummy.change(player, settings.get());
+        TrainingDummy dummy = dummy(player, entityId);
+        if (dummy == null) return;
+        if (settings.isPresent()) dummy.change(player, settings.get(), keepsArmor);
         else dummy.resetStatistics(player);
+    }
+
+    /** The dummy with this ID, or null when it is gone or too far away. */
+    static TrainingDummy dummy(ServerPlayer player, int entityId) {
+        return player.level().getEntity(entityId) instanceof TrainingDummy dummy && player.distanceToSqr(dummy) <= MOST_DISTANCE * MOST_DISTANCE ? dummy : null;
     }
 }

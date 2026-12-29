@@ -35,6 +35,7 @@ Every hit shows its damage beside the dummy, after its armor. Your hits are on t
 |---|---|
 | White | A normal hit |
 | Gold | A critical hit |
+| Blue | What an energy shield on [custom armor](training_dummy.md#custom-armor) took of your hit |
 | Purple | The part of the hit that a special perk added, or a hit that a perk made by itself, such as <Color color="#B98CFF">Ricochet</Color> |
 
 The label above the dummy is your **DPS** (damage per second) of the last 5 seconds. After a session you see the average for a while.
@@ -77,6 +78,7 @@ Choose what you want to test against. A change counts from the next hit.
 
 * **Iron, Diamond, Netherite and Seasoned** make it a real zombie that wears the whole set: undead, with 20 health. If you chose a [player](training_dummy.md#players), the player wears it.
 * **Standard** is the normal dummy. Move a slider for your own target.
+* **Custom...** puts copies of [your own armor](training_dummy.md#custom-armor) on it, also from other mods.
 * **Choose mob...** makes the dummy like any [hostile mob or animal](training_dummy.md#mobs), or like a [player](training_dummy.md#players).
 * **Protection** is all four armor pieces together: 16 is Protection IV on each.
 * **Resistance** is the potion effect, 20% less damage for each level.
@@ -100,6 +102,36 @@ A zombie has 2 armor of its own, which is included here. A player doesn't: 15, 2
 **Simulated Health** (10 to 1000) goes down like on a real mob. At zero the dummy falls over and stands up again after 3 seconds.
 
 **<Color color="#55FF55">Tip:</Color>** <Color color="#B98CFF">Executioner</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Battle Frenzy</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Finishing Blow</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Quick Nock</Color><Color color="#55FF55"> and </Color><Color color="#B98CFF">Relentless Charge</Color><Color color="#55FF55"> need low health or a kill, so test them with Simulated Health.</Color>
+
+## Custom armor
+
+<Row gap="0">
+
+![The page for custom armor](images/training_dummy_armor.png)
+
+<Column gap="0">
+
+Test against any armor you have, also from other mods. Press **Custom...** on the Target tab.
+
+* **Click armor** in your inventory, or a piece you wear, to put a copy on the dummy. You keep the real one, and nobody can take the copy.
+* The copy has everything that is on the piece: its level, enchantments and the data of other mods. If your piece changes later, click it again.
+* The columns are armor, toughness and **Protection** levels. Hover over a piece to see all of it.
+* The **red cross** takes off one piece, **Clear** takes off all of them.
+
+</Column>
+
+</Row>
+
+**You** wear it: the dummy becomes a player with your skin and 20 health, or stays the [player](training_dummy.md#players) you chose. The **Zombie** button puts the armor on a zombie instead, which has 2 armor of its own and is undead, so Smite and perks against monsters work. **Player** changes it back to you.
+
+Armor, Toughness and Protection are locked on the Target tab, because they come from the pieces. You can still change the rest.
+
+* The copies don't wear, and each session starts with fresh ones.
+* An armor button, a mob or **Clear** ends it. Then your own player goes away too, but a player you chose stays.
+* **Thorns** on a copy hurts you, like on a real enemy.
+* Minecraft rounds armor down when you hit: 25.8 counts as 25.
+* **Energy shields:** armor such as that of Draconic Next only has its shield on a player, not on the zombie. The shield takes hits, recharges and breaks like on a real player. What it takes is a blue number and counts in your statistics. It is full again in the next session if it was full when you copied the piece.
+* **Other mods:** armor, toughness and enchantments work if the mod uses Minecraft's own armor system. Not every special effect that a mod made for players works. Neither do perks such as <Color color="#B98CFF">Guardian</Color> and <Color color="#B98CFF">Last Stand</Color>.
 
 ## Mobs
 
@@ -132,7 +164,7 @@ If you change the armor, protection, resistance or mob type afterwards, it is a 
 Type the name of a player below the list and press **Choose player**. The dummy gets the skin of that player.
 
 * It has 20 health and no armor, and it isn't undead.
-* The **armor buttons** dress the player. **Standard** takes the armor off again.
+* The **armor buttons** and [custom armor](training_dummy.md#custom-armor) dress the player. **Standard** takes the armor off again.
 * The Armor, Toughness, Protection and Resistance sliders and buttons keep the player too.
 * To get rid of the player, choose a mob or another mob type.
 * Perks that only work on monsters don't work on a player, just like on a real one.

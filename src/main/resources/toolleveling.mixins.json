@@ -9,6 +9,7 @@
     "PlayerHurtEntityTriggerMixin",
     "PlayerMixin",
     "RepairItemRecipeMixin",
+    "ServerPlayerMixin",
     "VillagerMixin"
   ],
   "client": [
