@@ -53,17 +53,17 @@ public class RocketPouchClient {
     @SubscribeEvent public static void onTooltip(ItemTooltipEvent event) {
         ItemStack pouch = event.getItemStack();
         if (!pouch.is(ModItems.ROCKET_POUCH.get())) return;
-        event.getToolTip().add(Component.translatable("item.toolleveling.rocket_pouch.hint", RocketPouchItem.capacity()).withStyle(ChatFormatting.GRAY));
+        event.getToolTip().add(Component.translatable("item.toolleveling.rocket_pouch.hint", RocketPouchItem.capacity(pouch)).withStyle(ChatFormatting.GRAY));
         event.getToolTip().add(Component.translatable("item.toolleveling.rocket_pouch.select", QuiverClient.QUIVER_KEY.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
         event.getToolTip().add(Component.translatable("item.toolleveling.rocket_pouch.boost", BOOST_KEY.getTranslatedKeyMessage()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @SubscribeEvent public static void registerTooltip(RegisterClientTooltipComponentFactoriesEvent event) {
-        event.register(RocketPouchItem.PouchTooltip.class, tooltip -> new Picture(tooltip.contents(), tooltip.selected()));
+        event.register(RocketPouchItem.PouchTooltip.class, tooltip -> new Picture(tooltip.contents(), tooltip.selected(), tooltip.capacity()));
     }
 
     /** Three combined totals, followed by the actual stacks for scrolling/withdrawal. */
-    private record Picture(BundleContents contents, int selected) implements ClientTooltipComponent {
+    private record Picture(BundleContents contents, int selected, int capacity) implements ClientTooltipComponent {
         private static final int COLUMNS = 6, SLOT = 24, WIDTH = COLUMNS * SLOT;
         private static Identifier sprite(String name) { return Identifier.withDefaultNamespace("container/bundle/" + name); }
         @Override public int getWidth(Font font) { return WIDTH; }
@@ -87,11 +87,11 @@ public class RocketPouchClient {
             }
             int total = RocketPouchItem.count(contents);
             int barY = y + 22;
-            float fullness = Math.min(1f, (float) total / RocketPouchItem.capacity());
+            float fullness = Math.min(1f, (float) total / capacity);
             if (fullness * (WIDTH - 2) >= 1) graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
                     sprite(fullness >= 1 ? "bundle_progressbar_full" : "bundle_progressbar_fill"), x + 1, barY, (int) (fullness * (WIDTH - 2)), 13);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("bundle_progressbar_border"), x, barY, WIDTH, 13);
-            graphics.centeredText(font, total + "/" + RocketPouchItem.capacity(), x + WIDTH / 2, barY + 3, 0xFFFFFFFF);
+            graphics.centeredText(font, total + "/" + capacity, x + WIDTH / 2, barY + 3, 0xFFFFFFFF);
             for (int i = 0; i < cells(); i++) {
                 int sx = x + i % COLUMNS * SLOT, sy = y + 38 + i / COLUMNS * SLOT;
                 if (i == shown()) {

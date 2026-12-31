@@ -128,7 +128,7 @@ public class QuiverClient {
 
     @SubscribeEvent
     public static void registerTooltip(RegisterClientTooltipComponentFactoriesEvent event) {
-        event.register(QuiverItem.Tooltip.class, tooltip -> new Picture(tooltip.contents()));
+        event.register(QuiverItem.Tooltip.class, tooltip -> new Picture(tooltip.contents(), tooltip.arrowStacks(), tooltip.crossbowStacks()));
     }
 
     /**
@@ -137,7 +137,7 @@ public class QuiverClient {
      * It looks like a bundle's picture, but Minecraft centers that one, fills it from the right, and its bar is
      * already full at one stack.
      */
-    private record Picture(BundleContents contents) implements ClientTooltipComponent {
+    private record Picture(BundleContents contents, int arrowStacks, int crossbowStacks) implements ClientTooltipComponent {
         private static final int COLUMNS = 5;
         private static final int SLOT = 24;
         private static final int MIN_WIDTH = 96;
@@ -151,7 +151,7 @@ public class QuiverClient {
         }
 
         /** Actual bundle indices, rather than assuming old saved quivers were already sorted by the new sections. */
-        private record Part(boolean crossbow, List<Integer> shown, List<Integer> hidden) {
+        private record Part(boolean crossbow, List<Integer> shown, List<Integer> hidden, int maxStacks) {
             boolean isEmpty() { return shown.isEmpty() && hidden.isEmpty(); }
             int cells() { return shown.size() + (hidden.isEmpty() ? 0 : 1); }
             Component label() {
@@ -159,7 +159,7 @@ public class QuiverClient {
             }
             Component emptyText() {
                 return Component.translatable("item.toolleveling.quiver.empty_section",
-                        crossbow ? QuiverItem.maxRocketStacks() : QuiverItem.maxStacks());
+                        maxStacks);
             }
             int gridHeight(Font font) {
                 return isEmpty() ? font.lineHeight : (cells() + COLUMNS - 1) / COLUMNS * SLOT;
@@ -179,12 +179,12 @@ public class QuiverClient {
                 if (QuiverItem.isCrossbowAmmo(contents.items().get(i).create()) != crossbow) continue;
                 (i < limit ? shown : hidden).add(i);
             }
-            return new Part(crossbow, shown, hidden);
+            return new Part(crossbow, shown, hidden, crossbow ? crossbowStacks : arrowStacks);
         }
 
         private List<Part> parts() {
             Part first = part(false), second = part(true);
-            return second.isEmpty() && QuiverItem.maxRocketStacks() == 0 ? List.of(first) : List.of(first, second);
+            return second.isEmpty() && crossbowStacks == 0 ? List.of(first) : List.of(first, second);
         }
 
         @Override
@@ -218,7 +218,7 @@ public class QuiverClient {
         }
 
         private void drawBar(Font font, Part part, int x, int y, int w, GuiGraphicsExtractor graphics) {
-            float fullness = part.isEmpty() ? 0 : QuiverItem.fullness(contents, part.crossbow());
+            float fullness = part.isEmpty() ? 0 : QuiverItem.fullness(contents, part.crossbow(), part.maxStacks());
             int fill = (int) (fullness * (w - 2));
             if (fill > 0) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED,

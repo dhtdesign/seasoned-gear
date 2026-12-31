@@ -4,6 +4,8 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModBlocks;
 import com.dhtdesign.toolleveling.registry.ModMenus;
 import com.dhtdesign.toolleveling.upgrade.UpgradeCards;
+import com.dhtdesign.toolleveling.registry.ModItems;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -28,23 +30,28 @@ import net.minecraft.world.level.block.LevelEvent;
 public class CardStationMenu extends AbstractContainerMenu {
 
     public static final int GEAR_X = 15;
-    public static final int GEAR_Y = 37;
+    public static final int GEAR_Y = 57;
     public static final int CARD_X = 141;
-    public static final int CARD_Y = 37;
+    public static final int CARD_Y = 57;
     private static final int INVENTORY_X = 8;
-    private static final int INVENTORY_Y = 90;
+    private static final int INVENTORY_Y = 110;
 
     /** Buttons in the window. Enough for every card one item can have: a pickaxe has the most, 6. */
     public static final int MAX_BUTTONS = 6;
     private static final int NOTHING = -1;
 
     private static final int GEAR_SLOT = 0;
-    private static final int FIRST_INVENTORY_SLOT = 2;
+    private static final int FIRST_INVENTORY_SLOT = 4;
+    public static final int CARDS = 10, UPGRADES = 11, INSTALL = 12, SETTINGS_START = 20;
+    public static final int UPGRADE_X = 79, TEMPLATE_X = 141;
+    private static final int UPGRADE_SLOT = 2, TEMPLATE_SLOT = 3;
 
     private final ContainerLevelAccess access;
     private final Player player;
     /** Which button is selected, or NOTHING. */
     private final DataSlot selected = DataSlot.standalone();
+    private final DataSlot mode = DataSlot.standalone();
+    private final Container materials = new SimpleContainer(2);
     private final Container takenCard = new SimpleContainer(1);
     private List<UpgradeCards.Card> installed = List.of();
     private final Container gear = new SimpleContainer(1) {
@@ -66,8 +73,11 @@ public class CardStationMenu extends AbstractContainerMenu {
         this.player = inventory.player;
         addSlot(new GearSlot());
         addSlot(new CardSlot());
+        addSlot(new MaterialSlot(0, UPGRADE_X));
+        addSlot(new MaterialSlot(1, TEMPLATE_X));
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
         addDataSlot(selected).set(NOTHING);
+        addDataSlot(mode).set(CARDS);
     }
 
     /** Levels per card. Creative players pay nothing. */
@@ -102,10 +112,38 @@ public class CardStationMenu extends AbstractContainerMenu {
         return slot instanceof CardSlot;
     }
 
-    /** The player clicked the button of a card. */
+    public boolean upgrades() { return mode.get() == UPGRADES; }
+    public ItemStack gear() { return gear.getItem(0); }
+    public UtilityUpgrades.Upgrade requestedUpgrade() { return UtilityUpgrades.Upgrade.of(materials.getItem(0)); }
+    public boolean canInstall() {
+        var upgrade = requestedUpgrade();
+        return upgrades() && upgrade != null && gear().getCount() == 1
+                && upgrade.compatible(gear()) && upgrade.enabled() && !upgrade.installed(gear())
+                && (!UtilityUpgrades.requiresTemplate() || materials.getItem(1).is(ModItems.UPGRADE_TEMPLATE.get()));
+    }
+
+    /** The player clicked the button of a card or utility upgrade. */
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (button < 0 || button >= installed.size()) return false;
+        if (button == CARDS || button == UPGRADES) {
+            mode.set(button);
+            select(NOTHING);
+            return true;
+        }
+        if (button == INSTALL) {
+            if (player.level().isClientSide() || !canInstall() || !UtilityUpgrades.install(gear(), requestedUpgrade())) return false;
+            materials.removeItem(0, 1);
+            if (UtilityUpgrades.requiresTemplate()) materials.removeItem(1, 1);
+            gear.setChanged();
+            access.execute((level, pos) -> level.levelEvent(LevelEvent.SOUND_SMITHING_TABLE_USED, pos, 0));
+            return true;
+        }
+        if (button >= SETTINGS_START && button < SETTINGS_START + 5) {
+            if (player.level().isClientSide() || !upgrades() || !UtilityUpgrades.change(gear(), button - SETTINGS_START)) return false;
+            gear.setChanged();
+            return true;
+        }
+        if (upgrades() || button < 0 || button >= installed.size()) return false;
         select(button);
         return true;
     }
@@ -141,7 +179,7 @@ public class CardStationMenu extends AbstractContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
         Slot slot = slots.get(slotIndex);
-        if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        if (!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         int hotbar = slots.size() - Inventory.getSelectionSize();
@@ -149,7 +187,8 @@ public class CardStationMenu extends AbstractContainerMenu {
         if (slotIndex < FIRST_INVENTORY_SLOT) {
             moved = moveItemStackTo(stack, FIRST_INVENTORY_SLOT, slots.size(), true);
         } else {
-            moved = moveItemStackTo(stack, GEAR_SLOT, GEAR_SLOT + 1, false)
+            moved = (upgrades() && moveItemStackTo(stack, UPGRADE_SLOT, TEMPLATE_SLOT + 1, false))
+                    || moveItemStackTo(stack, GEAR_SLOT, GEAR_SLOT + 1, false)
                     || (slotIndex < hotbar ? moveItemStackTo(stack, hotbar, slots.size(), false)
                     : moveItemStackTo(stack, FIRST_INVENTORY_SLOT, hotbar, false));
         }
@@ -163,7 +202,7 @@ public class CardStationMenu extends AbstractContainerMenu {
     /** Double-clicking a card collects the same cards from the inventory, but doesn't take more off the gear. */
     @Override
     public boolean canTakeItemForPickAll(ItemStack carried, Slot target) {
-        return !isCardSlot(target) && super.canTakeItemForPickAll(carried, target);
+        return target.isActive() && !isCardSlot(target) && super.canTakeItemForPickAll(carried, target);
     }
 
     @Override
@@ -175,7 +214,10 @@ public class CardStationMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        access.execute((level, pos) -> clearContainer(player, gear));
+        access.execute((level, pos) -> {
+            clearContainer(player, gear);
+            clearContainer(player, materials);
+        });
     }
 
     private class GearSlot extends Slot {
@@ -186,7 +228,7 @@ public class CardStationMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return !UpgradeCards.removable(stack).isEmpty();
+            return upgrades() ? UtilityUpgrades.supported(stack) : !UpgradeCards.removable(stack).isEmpty();
         }
 
         @Override
@@ -195,10 +237,22 @@ public class CardStationMenu extends AbstractContainerMenu {
         }
     }
 
+    private class MaterialSlot extends Slot {
+        MaterialSlot(int index, int x) { super(materials, index, x, GEAR_Y); }
+        @Override public boolean isActive() { return upgrades(); }
+        @Override public boolean mayPickup(Player player) { return isActive(); }
+        @Override public boolean mayPlace(ItemStack stack) {
+            return isActive() && (getContainerSlot() == 0 ? UtilityUpgrades.Upgrade.of(stack) != null : stack.is(ModItems.UPGRADE_TEMPLATE.get()));
+        }
+        @Override public int getMaxStackSize() { return 1; }
+    }
+
     private class CardSlot extends Slot {
         CardSlot() {
             super(takenCard, 0, CARD_X, CARD_Y);
         }
+
+        @Override public boolean isActive() { return !upgrades(); }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
@@ -207,12 +261,12 @@ public class CardStationMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return hasItem() && canPay();
+            return isActive() && hasItem() && canPay();
         }
 
         @Override
         public void onTake(Player player, ItemStack card) {
-            takeOff(player, card);
+            if (isActive()) takeOff(player, card);
         }
     }
 }

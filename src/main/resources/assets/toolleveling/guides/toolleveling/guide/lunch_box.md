@@ -110,3 +110,5 @@ You can't put this card on a Lunch Bag.
 If you carry the basket in a [Tool Belt](tool_belt.md), put the card on the belt instead. You then keep the belt and everything in it.
 
 How to get and use the card: [Soulbound](card_soulbound.md).
+
+The Picnic Basket supports Reinforced Storage (18 slots by default) and Restocking, including a Restocking page in the side panel. The Lunch Bag does not accept either upgrade. See [Permanent utility upgrades](upgrades.md).

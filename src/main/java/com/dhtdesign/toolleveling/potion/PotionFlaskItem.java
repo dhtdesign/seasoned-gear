@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.potion;
 
+import net.minecraft.util.Unit;
+import com.dhtdesign.toolleveling.utilityupgrade.Restocking;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.oil.OilType;
@@ -50,6 +52,12 @@ public class PotionFlaskItem extends Item {
         return flask.get(ModComponents.FLASK_OIL.get());
     }
 
+    public static boolean concentrated(ItemStack flask) { return flask.has(ModComponents.FLASK_CONCENTRATED.get()); }
+
+    public static boolean bottleConcentrated(ItemStack stack) {
+        return stack.getItem() instanceof WeaponOilItem item && item.concentrated();
+    }
+
     public static boolean hasDrink(ItemStack flask) {
         return oil(flask) == null && getCharges(flask) > 0 && flask.has(DataComponents.POTION_CONTENTS);
     }
@@ -63,8 +71,10 @@ public class PotionFlaskItem extends Item {
 
     /** A zero count clears both kinds of content and restores the ordinary drink component. */
     public static void clear(ItemStack flask) {
+        Restocking.observe(flask);
         flask.remove(DataComponents.POTION_CONTENTS);
         flask.remove(ModComponents.FLASK_OIL.get());
+        flask.remove(ModComponents.FLASK_CONCENTRATED.get());
         flask.remove(ModComponents.POTION_CHARGES.get());
         flask.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK);
         applyDurationBonus(flask);
@@ -73,19 +83,26 @@ public class PotionFlaskItem extends Item {
     public static void setCharges(ItemStack flask, PotionContents potion, int charges) {
         if (charges <= 0) { clear(flask); return; }
         flask.remove(ModComponents.FLASK_OIL.get());
+        flask.remove(ModComponents.FLASK_CONCENTRATED.get());
         flask.set(DataComponents.POTION_CONTENTS, potion);
         flask.set(ModComponents.POTION_CHARGES.get(), charges);
         flask.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK);
         applyDurationBonus(flask);
+        Restocking.observe(flask);
     }
 
-    public static void setOil(ItemStack flask, OilType oil, int charges) {
+    public static void setOil(ItemStack flask, OilType oil, int charges) { setOil(flask, oil, false, charges); }
+
+    public static void setOil(ItemStack flask, OilType oil, boolean concentrated, int charges) {
         if (charges <= 0) { clear(flask); return; }
         flask.remove(DataComponents.POTION_CONTENTS);
         flask.remove(DataComponents.POTION_DURATION_SCALE);
         flask.remove(DataComponents.CONSUMABLE);
         flask.set(ModComponents.FLASK_OIL.get(), oil);
+        if (concentrated) flask.set(ModComponents.FLASK_CONCENTRATED.get(), Unit.INSTANCE);
+        else flask.remove(ModComponents.FLASK_CONCENTRATED.get());
         flask.set(ModComponents.POTION_CHARGES.get(), charges);
+        Restocking.observe(flask);
     }
 
     /** Restore the ordinary Flask potion bonus; oil-filled containers never call this. */
@@ -150,8 +167,8 @@ public class PotionFlaskItem extends Item {
         OilType oil = oil(flask);
         int charges = getCharges(flask);
         if (oil == null || charges <= 0 || flask.getCount() != 1) return false;
-        WeaponOilItem.Application result = WeaponOilItem.applyOil(oil, weapon, player);
-        if (result == WeaponOilItem.Application.APPLIED && !player.hasInfiniteMaterials()) setOil(flask, oil, charges - 1);
+        WeaponOilItem.Application result = WeaponOilItem.applyOil(oil, concentrated(flask), weapon, player);
+        if (result == WeaponOilItem.Application.APPLIED && !player.hasInfiniteMaterials()) setOil(flask, oil, concentrated(flask), charges - 1);
         return result != WeaponOilItem.Application.NOT_APPLICABLE;
     }
 
@@ -160,7 +177,7 @@ public class PotionFlaskItem extends Item {
     @Override
     public Component getName(ItemStack flask) {
         OilType oil = oil(flask);
-        if (oil != null && getCharges(flask) > 0) return Component.translatable(this.descriptionId + ".filled", oil.title());
+        if (oil != null && getCharges(flask) > 0) return Component.translatable(this.descriptionId + ".filled", oil.title(concentrated(flask)));
         PotionContents potion = flask.get(DataComponents.POTION_CONTENTS);
         if (potion == null || !potion.hasEffects()) return super.getName(flask);
         return Component.translatable(this.descriptionId + ".filled", potionName(potion));
@@ -205,7 +222,7 @@ public class PotionFlaskItem extends Item {
         if (oil != null && charges > 0) {
             tooltip.accept(oil.effect().copy().withStyle(ChatFormatting.GRAY));
             tooltip.accept(Component.translatable("item.toolleveling.potion_flask.applications", charges, maxCharges(flask)).withStyle(ChatFormatting.AQUA));
-            tooltip.accept(Component.translatable("item.toolleveling.potion_flask.charges_per_application", WeaponOils.capacity()).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.toolleveling.potion_flask.charges_per_application", WeaponOils.capacity(concentrated(flask))).withStyle(ChatFormatting.GRAY));
             tooltip.accept(Component.translatable("toolleveling.oil.activation", Math.round(WeaponOils.chance() * 100)).withStyle(ChatFormatting.GRAY));
             tooltip.accept(Component.translatable("toolleveling.oil.apply_info").withStyle(ChatFormatting.DARK_GRAY));
         } else {

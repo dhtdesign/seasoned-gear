@@ -98,11 +98,11 @@ public final class Steel {
     }
 
     /** A steel button. */
-    static class SteelButton extends AbstractButton {
+    public static class SteelButton extends AbstractButton {
 
         private final Runnable onClick;
 
-        SteelButton(int x, int y, int width, int height, Component text, Runnable onClick) {
+        public SteelButton(int x, int y, int width, int height, Component text, Runnable onClick) {
             super(x, y, width, height, text);
             this.onClick = onClick;
         }

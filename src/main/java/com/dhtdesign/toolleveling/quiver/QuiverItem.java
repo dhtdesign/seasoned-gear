@@ -1,5 +1,8 @@
 package com.dhtdesign.toolleveling.quiver;
 
+import java.util.Comparator;
+import com.dhtdesign.toolleveling.rocketpouch.RocketPouchItem;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
@@ -76,6 +79,10 @@ public class QuiverItem extends BundleItem {
         return ToolConfig.isLoaded() ? ToolConfig.QUIVER_FIREWORK_STACKS.get() : 5;
     }
 
+    public static int maxStacks(ItemStack quiver) { return UtilityUpgrades.capacity(quiver, maxStacks()); }
+
+    public static int maxRocketStacks(ItemStack quiver) { return UtilityUpgrades.capacity(quiver, maxRocketStacks()); }
+
     /** How many stacks of arrows, or of rockets, are in it, e.g. 1.5 for 96 arrows. */
     private static Fraction usedStacks(BundleContents contents, boolean rockets) {
         Fraction used = Fraction.ZERO;
@@ -87,27 +94,27 @@ public class QuiverItem extends BundleItem {
     }
 
     /** How full the part for arrows, or the part for rockets, is: 0 = empty, 1 = full. */
-    public static float fullness(BundleContents contents, boolean rockets) {
-        int max = rockets ? maxRocketStacks() : maxStacks();
+    public static float fullness(BundleContents contents, boolean rockets, int max) {
         float used = usedStacks(contents, rockets).floatValue();
         return used >= max ? 1f : used / max;
     }
 
     /** For the bar under the item: the arrows, or the rockets if there are no arrows. */
     protected float barFullness(ItemStack quiver) {
-        float arrows = fullness(contents(quiver), false);
-        return arrows > 0 ? arrows : fullness(contents(quiver), true);
+        float arrows = fullness(contents(quiver), false, maxStacks(quiver));
+        return arrows > 0 ? arrows : fullness(contents(quiver), true, maxRocketStacks(quiver));
     }
 
     /** How many more of these arrows or rockets fit. */
-    private static int quiverSpace(BundleContents contents, ItemStack arrow) {
+    private static int quiverSpace(ItemStack quiver, ItemStack arrow) {
+        BundleContents contents = contents(quiver);
         boolean rocket = isCrossbowAmmo(arrow);
-        Fraction free = Fraction.getFraction(rocket ? maxRocketStacks() : maxStacks(), 1).subtract(usedStacks(contents, rocket));
+        Fraction free = Fraction.getFraction(rocket ? maxRocketStacks(quiver) : maxStacks(quiver), 1).subtract(usedStacks(contents, rocket));
         return Math.max(0, free.multiplyBy(Fraction.getFraction(arrow.getMaxStackSize(), 1)).intValue());
     }
 
-    protected int space(BundleContents contents, ItemStack arrow) {
-        return quiverSpace(contents, arrow);
+    protected int space(ItemStack quiver, ItemStack arrow) {
+        return quiverSpace(quiver, arrow);
     }
 
     // ---------------- Clicks in the inventory ----------------
@@ -118,7 +125,7 @@ public class QuiverItem extends BundleItem {
         if (quiver.getCount() != 1) return false; // never copy arrows into stacked quivers
         ItemStack other = slot.getItem();
         if (action == ClickAction.PRIMARY && !other.isEmpty()) {
-            int fits = fitsInside(other) ? space(contents(quiver), other) : 0;
+            int fits = fitsInside(other) ? space(quiver, other) : 0;
             ItemStack taken = fits > 0 ? slot.safeTake(other.getCount(), fits, player) : ItemStack.EMPTY;
             putInFront(quiver, taken);
             finishClick(player, taken.isEmpty() ? SoundEvents.BUNDLE_INSERT_FAIL : SoundEvents.BUNDLE_INSERT);
@@ -146,7 +153,7 @@ public class QuiverItem extends BundleItem {
         if (quiver.getCount() != 1) return false; // never copy arrows into stacked quivers
         boolean handled;
         if (action == ClickAction.PRIMARY && !other.isEmpty()) {
-            int fits = fitsInside(other) && slot.allowModification(player) ? space(contents(quiver), other) : 0;
+            int fits = fitsInside(other) && slot.allowModification(player) ? space(quiver, other) : 0;
             ItemStack taken = fits > 0 ? other.split(Math.min(fits, other.getCount())) : ItemStack.EMPTY;
             putInFront(quiver, taken);
             finishClick(player, taken.isEmpty() ? SoundEvents.BUNDLE_INSERT_FAIL : SoundEvents.BUNDLE_INSERT);
@@ -179,13 +186,13 @@ public class QuiverItem extends BundleItem {
     }
 
     /** What the tooltip draws: see client/quiver/QuiverClient. */
-    public record Tooltip(BundleContents contents) implements TooltipComponent {
+    public record Tooltip(BundleContents contents, int arrowStacks, int crossbowStacks) implements TooltipComponent {
     }
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         // super decides whether to show it at all (it can be hidden with tooltip_display)
-        return super.getTooltipImage(stack).map(shown -> new Tooltip(contents(stack)));
+        return super.getTooltipImage(stack).map(shown -> new Tooltip(contents(stack), maxStacks(stack), maxRocketStacks(stack)));
     }
 
     // ---------------- The arrows inside ----------------
@@ -208,6 +215,7 @@ public class QuiverItem extends BundleItem {
             if (!rocket.isEmpty() && isCrossbowAmmo(rocket)) items.add(ItemStackTemplate.fromNonEmptyStack(rocket));
         }
         quiver.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(items));
+        for (ItemStack item : arrows) UtilityUpgrades.remember(quiver, item);
     }
 
     /** Puts arrows at the front, together with the ones of the same kind already inside. Check space() first. */
@@ -287,8 +295,8 @@ public class QuiverItem extends BundleItem {
      * never changes which arrow you shoot next.
      */
     public static int insert(ItemStack quiver, ItemStack stack) {
-        if (quiver.getCount() != 1 || stack.isEmpty() || !isArrow(stack)) return 0;
-        int fits = Math.min(stack.getCount(), quiverSpace(contents(quiver), stack));
+        if (quiver.getCount() != 1 || stack.isEmpty() || !(quiver.getItem() instanceof QuiverItem item) || !item.fitsInside(stack)) return 0;
+        int fits = Math.min(stack.getCount(), item.space(quiver, stack));
         if (fits <= 0) return 0;
 
         List<ItemStack> arrows = arrows(quiver);
@@ -301,7 +309,13 @@ public class QuiverItem extends BundleItem {
             arrow.grow(added);
             left -= added;
         }
-        if (left > 0) arrows.add(stack.copyWithCount(left));
+        while (left > 0) {
+            int amount = Math.min(left, stack.getMaxStackSize());
+            arrows.add(stack.copyWithCount(amount));
+            left -= amount;
+        }
+        if (quiver.getItem() instanceof RocketPouchItem)
+            arrows.sort(Comparator.comparingInt(RocketPouchItem::flight));
         setArrows(quiver, arrows);
         stack.shrink(fits);
         return fits;

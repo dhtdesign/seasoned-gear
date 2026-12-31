@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.lunchbox;
 
+import com.dhtdesign.toolleveling.utilityupgrade.Restocking;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import java.util.Optional;
@@ -60,12 +62,15 @@ public class LunchBoxItem extends Item {
     }
 
     public static void setData(ItemStack box, LunchBoxData data) {
+        Restocking.rememberSelected(box, LunchBoxItem.data(box).get(LunchBoxItem.data(box).selected()));
         box.set(ModComponents.LUNCH_BOX.get(), data);
+        Restocking.rememberSelected(box, data.get(data.selected()));
+        for (int i = 0; i < data.usedSlots(); i++) UtilityUpgrades.remember(box, data.get(i));
     }
 
     /** How many slots take food: 3, or 9 for the advanced one (both in the config). */
     public static int openSlots(ItemStack box) {
-        if (isAdvanced(box)) return ToolConfig.isLoaded() ? ToolConfig.ADVANCED_LUNCH_BOX_SLOTS.get() : 9;
+        if (isAdvanced(box)) return UtilityUpgrades.capacity(box, ToolConfig.isLoaded() ? ToolConfig.ADVANCED_LUNCH_BOX_SLOTS.get() : 9);
         return ToolConfig.isLoaded() ? ToolConfig.LUNCH_BOX_SLOTS.get() : 3;
     }
 
@@ -89,6 +94,7 @@ public class LunchBoxItem extends Item {
     public static final int SET_AUTO_EAT = 3;
     public static final int SET_THRESHOLD = 4;
     public static final int SET_FILL_TO_FULL = 5;
+    public static final int RESTOCK_SETTING = 6;
 
     /** Changes one setting. Values that make no sense are ignored: they come from the player's game. */
     public static void change(ItemStack box, int setting, int value) {
@@ -113,6 +119,7 @@ public class LunchBoxItem extends Item {
             case SET_FILL_TO_FULL -> {
                 if (isAdvanced(box) && (value == 0 || value == 1)) setData(box, data.withFillToFull(value == 1));
             }
+            case RESTOCK_SETTING -> UtilityUpgrades.change(box, value);
             default -> { }
         }
     }
@@ -123,6 +130,7 @@ public class LunchBoxItem extends Item {
     public static int insert(ItemStack box, ItemStack stack) {
         if (box.getCount() != 1 || !FoodRules.canStore(stack)) return 0;
         LunchBoxData data = data(box);
+        if (data.usedSlots() > openSlots(box)) return 0;
         int before = stack.getCount();
         // First fill up stacks of the same food, then the empty slots.
         for (boolean emptySlots : new boolean[] {false, true}) {

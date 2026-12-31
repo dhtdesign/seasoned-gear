@@ -10,15 +10,25 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 
 /** A finished oil or a cleaning cloth. Apply with the same inventory right-click gesture as the Repair Kit. */
 public class WeaponOilItem extends Item {
     private final OilType oil; // null for cloth
 
+    private final boolean concentrated;
+
     public WeaponOilItem(Properties properties, OilType oil) {
-        super(properties);
-        this.oil = oil;
+        this(properties, oil, false);
     }
+
+    public WeaponOilItem(Properties properties, OilType oil, boolean concentrated) {
+        super(concentrated ? properties.rarity(Rarity.RARE) : properties);
+        this.oil = oil;
+        this.concentrated = concentrated;
+    }
+
+    public boolean concentrated() { return concentrated; }
 
     public OilType oil() { return oil; }
 
@@ -67,14 +77,19 @@ public class WeaponOilItem extends Item {
 
     /** Shared with alchemical containers: the caller consumes its own bottle/application only on APPLIED. */
     public static Application applyOil(OilType oil, ItemStack weapon, Player player) {
+        return applyOil(oil, false, weapon, player);
+    }
+
+    public static Application applyOil(OilType oil, boolean concentrated, ItemStack weapon, Player player) {
         if (oil == null || !WeaponOils.eligible(weapon)) return Application.NOT_APPLICABLE;
         OilData current = weapon.get(ModComponents.WEAPON_OIL.get());
         if (current != null && current.type() != oil) {
             if (!player.level().isClientSide()) player.sendOverlayMessage(Component.translatable("toolleveling.oil.clean_first"));
             return Application.BLOCKED;
         }
-        if (current != null && current.charges() >= WeaponOils.capacity()) return Application.BLOCKED;
-        weapon.set(ModComponents.WEAPON_OIL.get(), new OilData(oil, WeaponOils.capacity()));
+        int capacity = WeaponOils.capacity(concentrated);
+        if (current != null && current.charges() >= capacity) return Application.BLOCKED;
+        weapon.set(ModComponents.WEAPON_OIL.get(), new OilData(oil, capacity, concentrated));
         player.playSound(SoundEvents.BOTTLE_EMPTY, 0.6F, 1.1F);
         return Application.APPLIED;
     }
@@ -86,7 +101,7 @@ public class WeaponOilItem extends Item {
             weapon.remove(ModComponents.WEAPON_OIL.get());
             player.playSound(SoundEvents.BOTTLE_EMPTY, 0.6F, 1.1F);
         } else {
-            Application applied = applyOil(oil, weapon, player);
+            Application applied = applyOil(oil, concentrated, weapon, player);
             if (applied != Application.APPLIED) return applied == Application.BLOCKED;
         }
         if (!player.hasInfiniteMaterials()) self.shrink(1);

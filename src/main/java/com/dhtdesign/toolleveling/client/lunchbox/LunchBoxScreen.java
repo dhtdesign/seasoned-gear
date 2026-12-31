@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.client.IronSwitch;
+import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -106,11 +108,14 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int PROTECTED_COLOR = 0xFFD08BFF;
     private static final int BADGE_COLOR = 0xFF1C1C1C;
 
+    private boolean restockPage;
+    private boolean hasRestock;
+    private Steel.SteelButton restockToggle, restockMode, reserveLess, reserveMore;
     private Button previous;
     private Button next;
 
     public LunchBoxScreen(LunchBoxMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, WINDOW_WIDTH, WINDOW_HEIGHT);
+        super(menu, inventory, title, WINDOW_WIDTH, WINDOW_HEIGHT + menu.extraHeight());
     }
 
     private ItemStack box() {
@@ -125,8 +130,10 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         return ClientConfig.LUNCH_BOX_PANEL_OPEN.get();
     }
 
+    private int nextY() { return NEXT_Y + menu.extraHeight(); }
+
     private int panelHeight() {
-        return menu.advanced() ? WINDOW_HEIGHT : PANEL_HEIGHT_SMALL;
+        return menu.advanced() ? Math.max(WINDOW_HEIGHT + menu.extraHeight(), hasRestock ? 176 : 0) : PANEL_HEIGHT_SMALL;
     }
 
     private static void send(int setting, int value) {
@@ -145,18 +152,34 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         addRenderableWidget(new PanelButton());
 
         previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> selectNeighbour(1))
-                .bounds(leftPos + LEFT - 1, topPos + NEXT_Y, ARROW_WIDTH, NEXT_HEIGHT).build());
+                .bounds(leftPos + LEFT - 1, topPos + nextY(), ARROW_WIDTH, NEXT_HEIGHT).build());
         next = addRenderableWidget(Button.builder(Component.literal(">"), button -> selectNeighbour(-1))
-                .bounds(leftPos + RIGHT + 1 - ARROW_WIDTH, topPos + NEXT_Y, ARROW_WIDTH, NEXT_HEIGHT).build());
+                .bounds(leftPos + RIGHT + 1 - ARROW_WIDTH, topPos + nextY(), ARROW_WIDTH, NEXT_HEIGHT).build());
         previous.setTooltip(Tooltip.create(LunchBoxClient.text("select_other")));
         next.setTooltip(Tooltip.create(LunchBoxClient.text("select_other")));
 
+        hasRestock = UtilityUpgrades.settings(box()) != null;
+        if (!hasRestock) restockPage = false;
         if (panelOpen()) addPanelControls();
         updateArrows();
     }
 
     private void addPanelControls() {
         int x = leftPos + PANEL_X + PANEL_LEFT;
+        if (hasRestock) {
+            addRenderableWidget(new Steel.SteelButton(x, topPos + panelHeight() - 23, PANEL_INNER, 18,
+                    Component.translatable(restockPage ? "toolleveling.lunch_box.panel" : "toolleveling.card_station.restock_title"),
+                    () -> { restockPage = !restockPage; rebuildWidgets(); }));
+        }
+        if (restockPage) {
+            restockToggle = restockButton(x, 20, PANEL_INNER, Component.empty(), 0);
+            restockMode = restockButton(x, 40, PANEL_INNER, Component.empty(), 1);
+            reserveLess = restockButton(x, 72, 22, Component.literal("-"), 2);
+            reserveMore = restockButton(x + PANEL_INNER - 22, 72, 22, Component.literal("+"), 3);
+            restockButton(x, 94, PANEL_INNER, Component.translatable("toolleveling.card_station.forget"), 4);
+            updateRestockButtons();
+            return;
+        }
         for (LunchBoxData.Mode mode : LunchBoxData.Mode.values()) {
             addRenderableWidget(new ModeButton(mode, x, topPos + MODES_Y + mode.ordinal() * MODE_HEIGHT));
         }
@@ -173,6 +196,11 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         toggle.setTooltip(hint);
         shanks.setTooltip(hint);
         fill.setTooltip(Tooltip.create(LunchBoxClient.text(allowed ? "fill_to_full_hint" : "auto_disabled")));
+    }
+
+    private Steel.SteelButton restockButton(int x, int y, int width, Component label, int action) {
+        return addRenderableWidget(new Steel.SteelButton(x, topPos + y, width, 18, label,
+                () -> send(LunchBoxItem.RESTOCK_SETTING, action)));
     }
 
     private void switchPanel() {
@@ -194,7 +222,19 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
     @Override
     protected void containerTick() {
+        if (hasRestock != (UtilityUpgrades.settings(box()) != null)) rebuildWidgets();
         updateArrows();
+        updateRestockButtons();
+    }
+
+    private void updateRestockButtons() {
+        if (!restockPage || !panelOpen() || restockToggle == null || restockMode == null) return;
+        var settings = UtilityUpgrades.settings(box());
+        if (settings == null) return;
+        restockToggle.setMessage(Component.translatable("toolleveling.card_station." + (settings.enabled() ? "restock_on" : "restock_off")));
+        restockMode.setMessage(Component.translatable("toolleveling.utility.mode." + settings.mode()));
+        reserveLess.active = settings.reserve() > 0;
+        reserveMore.active = settings.reserve() < 64;
     }
 
     // ---------------- Locking with the middle mouse button ----------------
@@ -264,10 +304,10 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        drawWindow(graphics, leftPos, WINDOW_WIDTH, WINDOW_HEIGHT);
+        drawWindow(graphics, leftPos, WINDOW_WIDTH, WINDOW_HEIGHT + menu.extraHeight());
         if (panelOpen()) {
             drawWindow(graphics, leftPos + PANEL_X, PANEL_WIDTH, panelHeight());
-            drawModeGroove(graphics, leftPos + PANEL_X + PANEL_LEFT, topPos + MODES_Y);
+            if (!restockPage) drawModeGroove(graphics, leftPos + PANEL_X + PANEL_LEFT, topPos + MODES_Y);
         }
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
@@ -311,7 +351,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         LunchBoxData data = data();
-        String count = data.totalCount() + " / " + menu.foodSlots() * 64;
+        String count = data.totalCount() + " / " + LunchBoxItem.openSlots(box()) * 64;
         int countX = (menu.advanced() ? LIGHT_X - 4 : PANEL_BUTTON_X - 3) - font.width(count);
         graphics.text(font, font.plainSubstrByWidth(title.getString(), countX - LEFT - 6), LEFT, 6, TEXT_COLOR, false);
         graphics.text(font, count, countX, 6, GRAY, false);
@@ -320,7 +360,13 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         if (!panelOpen()) return;
 
         int x = PANEL_X + PANEL_LEFT;
-        graphics.text(font, LunchBoxClient.text("panel"), x, 6, TEXT_COLOR, false);
+        graphics.text(font, restockPage ? Component.translatable("toolleveling.card_station.restock_title") : LunchBoxClient.text("panel"), x, 6, TEXT_COLOR, false);
+        if (restockPage) {
+            var settings = UtilityUpgrades.settings(box());
+            if (settings != null) WindowParts.centered(graphics, font, Component.translatable("toolleveling.card_station.reserve", settings.reserve()),
+                    x + PANEL_INNER / 2, 62, TEXT_COLOR);
+            return;
+        }
         if (!menu.advanced()) return;
         Component auto = autoEatOn()
                 ? LunchBoxClient.text("auto_label_on", LunchBoxClient.shanks(LunchBoxItem.threshold(box())))
@@ -350,18 +396,18 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         int right = RIGHT - ARROW_WIDTH - 4;
         int slot = LunchBoxClient.nextSlot(box());
         if (slot < 0) {
-            graphics.text(font, LunchBoxClient.text("nothing"), x, NEXT_Y + 6, TEXT_COLOR, false);
+            graphics.text(font, LunchBoxClient.text("nothing"), x, nextY() + 6, TEXT_COLOR, false);
             return;
         }
         ItemStack food = data.get(slot);
         String name = LunchBoxClient.text("next", food.getHoverName()).getString();
-        graphics.text(font, font.plainSubstrByWidth(name, right - x), x, NEXT_Y, TEXT_COLOR, false);
+        graphics.text(font, font.plainSubstrByWidth(name, right - x), x, nextY(), TEXT_COLOR, false);
         FoodProperties numbers = food.get(DataComponents.FOOD);
         if (numbers == null) return;
         int points = Math.min(20, numbers.nutrition());
-        for (int shank = 0; shank * 2 < points; shank++) drawShank(graphics, x + shank * 8, NEXT_Y + 10, points - shank * 2);
+        for (int shank = 0; shank * 2 < points; shank++) drawShank(graphics, x + shank * 8, nextY() + 10, points - shank * 2);
         String saturation = LunchBoxClient.text("saturation", String.format(Locale.ROOT, "%.1f", numbers.saturation())).getString();
-        graphics.text(font, saturation, right - font.width(saturation), NEXT_Y + 11, GRAY, false);
+        graphics.text(font, saturation, right - font.width(saturation), nextY() + 11, GRAY, false);
     }
 
     /** One shank with this many hunger points left for it: 2 or more = full, 1 = half, 0 or less = empty. */

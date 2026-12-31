@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ISI",
+    "SDS",
+    "ISI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:shulker_shell",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "toolleveling:reinforced_storage_upgrade",
+    "count": 1
+  }
+}

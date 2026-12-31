@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "toolleveling:hemorrhage_oil"
+  },
+  "reagent": {
+    "item": "minecraft:wind_charge"
+  },
+  "output": {
+    "id": "toolleveling:concentrated_hemorrhage_oil"
+  }
+}

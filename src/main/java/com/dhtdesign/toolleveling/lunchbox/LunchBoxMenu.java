@@ -107,16 +107,16 @@ public class LunchBoxMenu extends AbstractContainerMenu {
         this.food = food;
         this.boxInBelt = boxInBelt;
 
-        int foodX = LEFT + (9 - foodSlots) * SLOT / 2; // centered
-        for (int i = 0; i < foodSlots; i++) addSlot(new FoodSlot(food, i, foodX + i * SLOT, FOOD_Y));
+        int foodX = LEFT + (9 - Math.min(9, foodSlots)) * SLOT / 2;
+        for (int i = 0; i < foodSlots; i++) addSlot(new FoodSlot(food, i, foodX + i % 9 * SLOT, FOOD_Y + i / 9 * SLOT));
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new InventorySlot(9 + row * 9 + column, LEFT + column * SLOT, INVENTORY_Y + row * SLOT));
+                addSlot(new InventorySlot(9 + row * 9 + column, LEFT + column * SLOT, INVENTORY_Y + extraHeight() + row * SLOT));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new InventorySlot(column, LEFT + column * SLOT, INVENTORY_Y + 3 * SLOT + 4));
+            addSlot(new InventorySlot(column, LEFT + column * SLOT, INVENTORY_Y + extraHeight() + 3 * SLOT + 4));
         }
         // Not shown. They only make the game send us the changes to a box in a belt or in the offhand.
         if (boxInBelt != null) addSlot(new HiddenSlot(boxInBelt, 0));
@@ -144,6 +144,8 @@ public class LunchBoxMenu extends AbstractContainerMenu {
     public int foodSlots() {
         return foodSlots;
     }
+
+    public int extraHeight() { return (foodSlots - 1) / 9 * SLOT; }
 
     @Override
     public boolean stillValid(Player player) {
@@ -185,7 +187,7 @@ public class LunchBoxMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return getContainerSlot() < LunchBoxItem.openSlots(box()) && FoodRules.canStore(stack);
+            return getContainerSlot() < LunchBoxItem.openSlots(box()) && LunchBoxItem.data(box()).usedSlots() <= LunchBoxItem.openSlots(box()) && FoodRules.canStore(stack);
         }
     }
 

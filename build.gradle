@@ -132,6 +132,10 @@ dependencies {
     // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
 
 
+    // Optional recipe viewers: use compile-only APIs so neither is required to run the mod.
+    // Use the NeoForge JEI version ID (the same version number also exists for Fabric).
+    compileOnly("maven.modrinth:jei:h0ChCCm1") { transitive = false } // JEI 31.25.0.136
+    compileOnly "maven.modrinth:pf-emi:2.0.2+26.3+neoforge"
     runtimeOnly "maven.modrinth:pf-emi:2.0.2+26.3+neoforge"
     runtimeOnly "maven.modrinth:building-wands:3.3.4_release_neoforge_26.3"
     runtimeOnly "maven.modrinth:cloth-config:26.3.159+neoforge"

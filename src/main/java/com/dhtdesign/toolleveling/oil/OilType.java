@@ -19,4 +19,8 @@ public enum OilType implements StringRepresentable {
     public String itemId() { return getSerializedName() + "_oil"; }
     public Component title() { return Component.translatable("item.toolleveling." + itemId()); }
     public Component effect() { return Component.translatable("item.toolleveling." + itemId() + ".effect"); }
+
+    public Component title(boolean concentrated) {
+        return concentrated ? Component.translatable("toolleveling.oil.concentrated", title()) : title();
+    }
 }

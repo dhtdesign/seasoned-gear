@@ -2,12 +2,12 @@
   "type": "toolleveling:repair_kit_upgrade",
   "category": "equipment",
   "pattern": [
-    "DED",
+    "SES",
     "NKN",
-    "DED"
+    "SES"
   ],
   "key": {
-    "D": "minecraft:diamond",
+    "S": "minecraft:shulker_shell",
     "E": "minecraft:echo_shard",
     "N": "minecraft:netherite_ingot",
     "K": "toolleveling:repair_kit"

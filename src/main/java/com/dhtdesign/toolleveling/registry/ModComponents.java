@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.utilityupgrade.RestockSettings;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
 import com.dhtdesign.toolleveling.oil.OilData;
 import com.dhtdesign.toolleveling.oil.OilType;
@@ -105,6 +106,22 @@ public class ModComponents {
     public static final Supplier<DataComponentType<OilType>> FLASK_OIL =
             COMPONENTS.registerComponentType("flask_oil", builder -> builder.persistent(OilType.CODEC)
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.map(OilType::valueOf, OilType::name)));
+
+    public static final Supplier<DataComponentType<Unit>> FLASK_CONCENTRATED =
+            COMPONENTS.registerComponentType("flask_concentrated", builder -> builder.persistent(Unit.CODEC)
+                    .networkSynchronized(Unit.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<Unit>> REINFORCED_STORAGE =
+            COMPONENTS.registerComponentType("reinforced_storage", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<RestockSettings>> RESTOCK_SETTINGS =
+            COMPONENTS.registerComponentType("restock_settings", builder -> builder
+                    .persistent(RestockSettings.CODEC)
+                    .networkSynchronized(RestockSettings.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<ItemStackTemplate>> RESTOCK_SELECTED =
+            COMPONENTS.registerComponentType("restock_selected", builder -> builder
+                    .persistent(ItemStackTemplate.CODEC).networkSynchronized(ItemStackTemplate.STREAM_CODEC));
 
     /** Remaining weapon oil charges. Independent of leveling, durability and enchantments. */
     public static final Supplier<DataComponentType<OilData>> WEAPON_OIL =

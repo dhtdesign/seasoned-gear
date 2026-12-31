@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.client.utilityupgrade.RestockSettingsScreen;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltScreen;
 import com.dhtdesign.toolleveling.client.toolkit.UtilityToolkitClient;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -150,7 +152,10 @@ public class ClientEvents {
             ClientPacketDistributor.sendToServer(new VeinKeyPayload(held));
         }
         while (TOOL_SETTINGS_KEY.consumeClick()) {
-            if (mc.gui.screen() == null && ToolSettingsScreen.hasSettings(ToolSettingsScreen.settingsItem(mc.player))) mc.gui.setScreen(new ToolSettingsScreen());
+            if (mc.gui.screen() != null) continue;
+            if (UtilityUpgrades.settings(mc.player.getMainHandItem()) != null)
+                mc.gui.setScreen(new RestockSettingsScreen(mc.player.getInventory().getSelectedSlot()));
+            else if (ToolSettingsScreen.hasSettings(ToolSettingsScreen.settingsItem(mc.player))) mc.gui.setScreen(new ToolSettingsScreen());
         }
         while (TOGGLE_STEP_ASSIST_KEY.consumeClick()) {
             ClientPacketDistributor.sendToServer(new ToggleStepAssistPayload());
@@ -169,6 +174,9 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (UtilityUpgrades.settings(stack) != null)
+            event.getToolTip().add(Component.translatable("toolleveling.utility.settings_hint", TOOL_SETTINGS_KEY.getTranslatedKeyMessage())
+                    .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         if (stack.getItem() instanceof RepairKitItem) {
             RepairKitItem.addTooltip(stack, event.getToolTip()::add, Minecraft.getInstance().hasControlDown(), ToolBeltScreen.isHoveredKit(stack));
         }

@@ -8,7 +8,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, fishing rods, shears, brushes, swords, spears, tridents, bows and crossbows, shields, and armor.
 - **80 special perks**, from felling whole trees to a second jump in mid-air. You can switch many of them on and off.
-- **15 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station takes them off again.
+- **15 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station removes cards and installs permanent utility upgrades.
 - **New items:** repair kits, a tool belt, portable workstations, a quiver, a Rocket Pouch, food bags, potion vials and two kinds of tomes.
 - **A Training Dummy** that shows your damage and DPS, with the armor and health you choose.
 - **A new villager job**, the Gearsmith, who sells cards and gear.
@@ -889,15 +889,30 @@ Arrows start to fall after about 200 blocks or in water. It doesn't work togethe
 
 ## Card Station
 
-This block takes cards off again. Put the gear in the left slot and click a card. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot.
+The Cards tab takes cards off again. Put the gear in the left slot and click a card. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot.
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/card_station_window.png" alt="The Card Station with a pickaxe and its six cards" width="540">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/card_station_window.png" alt="The original Cards tab layout (before the utility upgrade tabs)" width="540">
 
 - It costs **5 experience levels** per card (`cardRemovalCost`). You get the card back, and the gear keeps its level, perks, enchantments and other cards.
 - The card's settings are lost, such as the items in a Void Filter.
 - The 5x5 card comes back as the 5x5 card. The 3x3 card it replaced doesn't come back. Advanced Crash Guard works the same way.
 - Creative Flight comes off before Elytra Flight.
 - Workstations in a Utility Toolkit can't be taken out.
+
+### Permanent utility upgrades
+
+The **Upgrades** tab installs a crafted upgrade on a compatible utility. Put the utility in the left slot, the upgrade in the middle and an Upgrade Smithing Template in the right slot, then click Install. The upgrade and template are consumed; the utility keeps its contents, name, cards and settings. Each upgrade can be installed once. The Smithing Table continues to install cards as before.
+
+| Utility | Reinforced Storage | Restocking |
+|---|---|---|
+| Quiver | 10 stacks of arrows and 10 shared crossbow stacks | Yes |
+| Rocket Pouch | 12 stacks (768 rockets) | Yes |
+| Picnic Basket | 18 food slots (1,152 items at 64 per stack) | Yes |
+| Alchemical Vial / Flask | No | Yes |
+
+Reinforced Storage doubles the configured capacity by default. There is no Supply Protection upgrade. Restocking checks the main inventory every 20 ticks; it consumes real compatible items, not other containers. It does not change manual ammo/flight choices. Settings: on/off, All compatible, Previously stored (default), Selected only, Keep 0–64 of each exact type in inventory, and Reset remembered. Previously stored types remain remembered even when depleted. Existing food restrictions still apply. Alchemical containers remember the last matching potion or oil variant and never mix contents.
+
+Hold an upgraded utility and press the Tool Settings key (V by default), or edit it in the Card Station. The Picnic Basket also has a Restocking page in its side panel. Settings are per item. Lowered storage config retains overflow; remove/eat/shoot contents to make room. Restocking pauses in other open container menus.
 
 A villager without a job becomes a [Gearsmith](#gearsmith-villager) at this block.
 
@@ -1072,7 +1087,8 @@ Brew Weapon Oils in a normal Brewing Stand. A Water Bottle and a Slimeball make 
 | Withering | Wither Rose | Wither II for 5 seconds |
 | Brittleness | Amethyst Shard | Next successful melee or projectile hit deals 25% more damage within 8 seconds |
 
-* Right-click a finished oil onto a weapon in the inventory, or the weapon onto the oil. Applying returns an empty bottle in the same slot/cursor. The same oil refills to the configured capacity (8 by default); a different oil is rejected until the old one is removed.
+* Right-click a finished oil onto a weapon in the inventory, or the weapon onto the oil. Applying returns an empty bottle in the same slot/cursor. The same oil refills to the configured capacity (8 normal, 16 concentrated by default); a different oil is rejected until the old one is removed.
+* **Concentrated oils:** brew any finished oil with a Wind Charge (up to three bottles per reagent). Doubles weapon charges, not the 15% chance, duration or strength. Normal and concentrated variants stack separately to 3; already concentrated oil cannot be concentrated again. A normal bottle never reduces existing charges.
 * **Cleaning Cloth:** 1 wool (any color) + 1 string makes 4. Use it the same way to remove oil and discard its remaining charges. It does not change any other item data.
 * An independent 15% chance per fully charged primary melee hit. Successful activations consume exactly one charge, not misses or failed rolls. Immune targets do not waste a charge when no effect is applied. Weapon data persists, with no expiry.
 * Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Add individual item or mod IDs to the synced config lists for compatibility. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
@@ -1120,11 +1136,11 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 
 An Alchemical Vial holds 8 drinks or oil applications, and an Alchemical Flask holds 16. Timed potion effects last 50% longer from the Flask by default; oils receive no bonus to chance, duration, strength or weapon charges.
 
-- **Fill:** craft with identical drinkable potions or identical finished weapon oils, one charge per bottle. No mixing or empty bottles returned. Overfilling gives no result.
+- **Fill:** craft with identical drinkable potions or identical finished weapon oils of the same concentration, one charge per bottle. No mixing or empty bottles returned. Overfilling gives no result.
 - **Potions:** drink normally. The container uses its potion's name and color, such as Vial of Regeneration or Flask of Strength.
-- **Oils:** right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores the oil's configured weapon charges (8 by default) and spends one container charge. Wrong oils, fully charged weapons and invalid items do not spend a charge. An oil-filled container cannot be drunk.
+- **Oils:** right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores the oil's configured weapon charges (8 normal, 16 concentrated by default) and spends one container charge. Wrong oils, fully charged weapons and invalid items do not spend a charge. An oil-filled container cannot be drunk.
 - **Empty:** consuming the last charge restores the empty container; crafting it alone discards its contents.
-- **Upgrade:** a Vial retains its potion or oil, remaining charges, name and Soulbound card when crafted into a Flask.
+- **Upgrade:** a Vial retains its potion or oil, remaining charges, concentration, installed Restocking upgrade, name and Soulbound card when crafted into a Flask.
 
 ## Mastery Tome
 
@@ -1261,7 +1277,9 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Soulbound Card | echo shard, paper, echo shard | paper, nether star, paper | echo shard, paper, echo shard |
 | Crude Repair Kit | –, leather, – | iron, copper, iron | iron, iron, iron |
 | Repair Kit ¹ | diamond, gold, diamond | iron, Crude Repair Kit, iron | diamond, gold, diamond |
-| Advanced Repair Kit ¹ | diamond, echo shard, diamond | netherite, Repair Kit, netherite | diamond, echo shard, diamond |
+| Advanced Repair Kit ¹ | shulker shell, echo shard, shulker shell | netherite, Repair Kit, netherite | shulker shell, echo shard, shulker shell |
+| Reinforced Storage Upgrade | iron, shulker shell, iron | shulker shell, diamond, shulker shell | iron, shulker shell, iron |
+| Restocking Upgrade | copper, redstone, copper | redstone, hopper, redstone | copper, redstone, copper |
 | Tool Belt | leather, iron, leather | leather, chest, leather | leather, iron, leather |
 | Utility Toolkit | copper, leather, copper | leather, crafting table, leather | copper, leather, copper |
 | Quiver (2 wide) | string, leather | string, leather | string, leather |
@@ -1414,6 +1432,8 @@ Each world has its own file, created the first time the world loads:
 | `swordPerks`, `spear`, `trident` | Their special perks |
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `rocketPouch`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
+| `utilityUpgrades` | Enable storage/restocking, storage multiplier (2), scan interval (20 ticks), template requirement (true) |
+| `weaponOils.concentratedOilMultiplier` | Charge multiplier (2) |
 | `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's price for one |
 | `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level, highest level of stone and leather. Also the chance of an upgrade card on gear in chests |
 | `cardStation` | What it costs to take a card off |

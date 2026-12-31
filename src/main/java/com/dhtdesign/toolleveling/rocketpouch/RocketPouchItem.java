@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.rocketpouch;
 
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -39,14 +40,16 @@ public class RocketPouchItem extends QuiverItem {
         return 64 * (ToolConfig.isLoaded() ? ToolConfig.ROCKET_POUCH_STACKS.get() : 6);
     }
 
+    public static int capacity(ItemStack pouch) { return UtilityUpgrades.capacity(pouch, capacity()); }
+
     public static int count(BundleContents contents) {
         return contents.items().stream().mapToInt(item -> item.count()).sum();
     }
 
     @Override protected boolean fitsInside(ItemStack stack) { return accepts(stack); }
 
-    @Override protected int space(BundleContents contents, ItemStack rocket) {
-        return Math.max(0, capacity() - count(contents));
+    @Override protected int space(ItemStack pouch, ItemStack rocket) {
+        return Math.max(0, capacity(pouch) - count(contents(pouch)));
     }
 
     /** Keep stacks of the same flight together, including rockets with different cosmetic components. */
@@ -59,7 +62,7 @@ public class RocketPouchItem extends QuiverItem {
     }
 
     @Override protected float barFullness(ItemStack stack) {
-        return Math.min(1f, (float) count(contents(stack)) / capacity());
+        return Math.min(1f, (float) count(contents(stack)) / capacity(stack));
     }
 
     /** Missing component means automatic selection. Keep the existing saved manual values compatible. */
@@ -109,9 +112,9 @@ public class RocketPouchItem extends QuiverItem {
         return handled;
     }
 
-    public record PouchTooltip(BundleContents contents, int selected) implements TooltipComponent {}
+    public record PouchTooltip(BundleContents contents, int selected, int capacity) implements TooltipComponent {}
 
     @Override public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        return super.getTooltipImage(stack).map(shown -> new PouchTooltip(contents(stack), selected(stack)));
+        return super.getTooltipImage(stack).map(shown -> new PouchTooltip(contents(stack), selected(stack), capacity(stack)));
     }
 }

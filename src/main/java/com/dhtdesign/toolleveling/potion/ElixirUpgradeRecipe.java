@@ -57,7 +57,7 @@ public class ElixirUpgradeRecipe extends ShapedRecipe {
             ItemStack elixir = TransmuteRecipe.createWithOriginalComponents(upgraded, vial);
             // Set the charges again, so the Elixir's longer effect time from the config is applied right away
             int charges = PotionFlaskItem.getCharges(vial);
-            if (charges > 0 && PotionFlaskItem.oil(vial) != null) PotionFlaskItem.setOil(elixir, PotionFlaskItem.oil(vial), charges);
+            if (charges > 0 && PotionFlaskItem.oil(vial) != null) PotionFlaskItem.setOil(elixir, PotionFlaskItem.oil(vial), PotionFlaskItem.concentrated(vial), charges);
             else if (charges > 0) PotionFlaskItem.setCharges(elixir, vial.get(DataComponents.POTION_CONTENTS), charges);
             return elixir;
         }

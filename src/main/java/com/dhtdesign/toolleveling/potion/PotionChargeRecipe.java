@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.potion;
 
+import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.oil.OilType;
 import com.mojang.serialization.MapCodec;
@@ -37,6 +39,7 @@ public class PotionChargeRecipe extends CustomRecipe {
         ItemStack flask = ItemStack.EMPTY;
         PotionContents potion = null;
         OilType oil = null;
+        boolean concentrated = false;
         int added = 0;
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
@@ -48,8 +51,9 @@ public class PotionChargeRecipe extends CustomRecipe {
             }
             OilType bottle = PotionFlaskItem.bottleOil(stack);
             if (bottle != null) {
-                if (potion != null || oil != null && oil != bottle) return ItemStack.EMPTY;
+                if (potion != null || oil != null && (oil != bottle || concentrated != PotionFlaskItem.bottleConcentrated(stack))) return ItemStack.EMPTY;
                 oil = bottle;
+                concentrated = PotionFlaskItem.bottleConcentrated(stack);
             } else {
                 if (oil != null || !PotionFlaskItem.canCharge(stack)) return ItemStack.EMPTY;
                 PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
@@ -65,14 +69,16 @@ public class PotionChargeRecipe extends CustomRecipe {
             if (charges <= 0) return ItemStack.EMPTY; // already empty
             ItemStack emptied = flask.copyWithCount(1);
             PotionFlaskItem.clear(emptied);
+            emptied.remove(ModComponents.RESTOCK_SELECTED.get());
+            UtilityUpgrades.change(emptied, 4);
             return emptied;
         }
-        if (charges > 0 && (oil != null ? oil != PotionFlaskItem.oil(flask)
+        if (charges > 0 && (oil != null ? (oil != PotionFlaskItem.oil(flask) || concentrated != PotionFlaskItem.concentrated(flask))
                 : PotionFlaskItem.oil(flask) != null || !potion.equals(flask.get(DataComponents.POTION_CONTENTS)))) return ItemStack.EMPTY;
         if (charges + added > PotionFlaskItem.maxCharges(flask)) return ItemStack.EMPTY; // doesn't fit, so nothing is wasted
 
         ItemStack result = flask.copyWithCount(1);
-        if (oil != null) PotionFlaskItem.setOil(result, oil, charges + added);
+        if (oil != null) PotionFlaskItem.setOil(result, oil, concentrated, charges + added);
         else PotionFlaskItem.setCharges(result, potion, charges + added);
         return result;
     }

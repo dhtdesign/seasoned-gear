@@ -227,3 +227,5 @@ You can't put this card on a Crude Repair Kit.
 If you carry the kit in a [Tool Belt](tool_belt.md), put the card on the belt instead. You then keep the belt and everything in it.
 
 How to get and use the card: [Soulbound](card_soulbound.md).
+
+The Advanced Repair Kit recipe uses four Shulker Shells in the corners instead of diamonds, alongside two Echo Shards, two Netherite Ingots and the normal Repair Kit. See [Permanent utility upgrades](upgrades.md).

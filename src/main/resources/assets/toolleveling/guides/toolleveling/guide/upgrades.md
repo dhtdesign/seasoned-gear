@@ -6,6 +6,8 @@ navigation:
 item_ids:
   - toolleveling:upgrade_template
   - toolleveling:card_station
+  - toolleveling:reinforced_storage_upgrade
+  - toolleveling:restocking_upgrade
 ---
 
 # Upgrade Cards
@@ -71,10 +73,10 @@ Not every village has one, so you may have to visit a few. Chests you opened bef
 
 <ItemImage id="toolleveling:card_station" scale="2" />
 
-The **Card Station** is a block that takes cards off again. Put the gear in the left slot and click one of its cards.
+The **Card Station** Cards tab takes cards off again. Put the gear in the left slot and click one of its cards.
 The panel on the right tells what the card does and what it costs. Then take the card out of the right slot. You get the card back, and the gear keeps its level, perks, enchantments and other cards. It costs **5 experience levels** per card.
 
-![The Card Station with a pickaxe and its six cards, Soulbound selected](images/card_station_window.png)
+![The original Card Station window before the Upgrades tab was added](images/card_station_window.png)
 
 A green line under a card means it is selected.
 
@@ -86,6 +88,30 @@ A green line under a card means it is selected.
 A villager without a job who finds a Card Station becomes a [Gearsmith](gearsmith.md), who sells some of these cards.
 
 <RecipeFor id="toolleveling:card_station" />
+
+## Permanent utility upgrades
+
+Switch to **Upgrades** in the Card Station. Put the utility, upgrade item and Upgrade Smithing Template in their slots and click Install. The upgrade and template are consumed; the utility keeps all existing data. The Smithing Table still installs cards, and the Cards tab still removes them.
+
+<ItemImage id="toolleveling:reinforced_storage_upgrade" scale="2" /> **Reinforced Storage Upgrade**
+
+<RecipeFor id="toolleveling:reinforced_storage_upgrade" />
+
+Doubles configured storage: Quiver 10 arrow and 10 crossbow stacks; Rocket Pouch 768 flight rockets; Picnic Basket 18 slots (1,152 food at 64 per slot). Lowering config retains overflow.
+
+<ItemImage id="toolleveling:restocking_upgrade" scale="2" /> **Restocking Upgrade**
+
+<RecipeFor id="toolleveling:restocking_upgrade" />
+
+Fits Quiver, Rocket Pouch, Picnic Basket, Alchemical Vial and Flask. Refills from the main inventory every 20 ticks by default. No containers are drained. Open settings with the Tool Settings key while holding it, in the Card Station, or in the Picnic Basket side panel.
+
+* All compatible: any accepted item.
+* Previously stored: remember items even when depleted (default).
+* Selected only: currently chosen ammo, food or alchemical content.
+* Keep: leave this many matching items in the main inventory (0–64).
+* Reset remembered: forget old types, retaining currently stored ones.
+
+Restocking never mixes potions or oil variants and does not change your manual ammo choices. A disabled upgrade remains on the item. Permanent upgrades cannot be removed.
 
 ## Cards on found gear
 

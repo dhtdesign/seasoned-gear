@@ -102,25 +102,46 @@ public class ModItems {
     public static final DeferredItem<SpecialBoltItem> SHOCK_BOLT =
             ITEMS.registerItem("shock_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.SHOCK), properties -> properties.stacksTo(64));
 
+    public static final DeferredItem<Item> REINFORCED_STORAGE_UPGRADE = ITEMS.registerSimpleItem("reinforced_storage_upgrade");
+    public static final DeferredItem<Item> RESTOCKING_UPGRADE = ITEMS.registerSimpleItem("restocking_upgrade");
+
     /** Separate oil items are intentionally not drinkable potion items. */
     public static final DeferredItem<Item> BASE_WEAPON_OIL = ITEMS.registerSimpleItem("base_weapon_oil", properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> CLEANING_CLOTH = ITEMS.registerItem("cleaning_cloth", properties -> new WeaponOilItem(properties, null), properties -> properties.stacksTo(64));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_VENOM_OIL =
+            ITEMS.registerItem("concentrated_venom_oil", properties -> new WeaponOilItem(properties, OilType.VENOM, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> VENOM_OIL =
             ITEMS.registerItem("venom_oil", properties -> new WeaponOilItem(properties, OilType.VENOM), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_FROSTBITE_OIL =
+            ITEMS.registerItem("concentrated_frostbite_oil", properties -> new WeaponOilItem(properties, OilType.FROSTBITE, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> FROSTBITE_OIL =
             ITEMS.registerItem("frostbite_oil", properties -> new WeaponOilItem(properties, OilType.FROSTBITE), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_PARALYTIC_OIL =
+            ITEMS.registerItem("concentrated_paralytic_oil", properties -> new WeaponOilItem(properties, OilType.PARALYTIC, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> PARALYTIC_OIL =
             ITEMS.registerItem("paralytic_oil", properties -> new WeaponOilItem(properties, OilType.PARALYTIC), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_HEMORRHAGE_OIL =
+            ITEMS.registerItem("concentrated_hemorrhage_oil", properties -> new WeaponOilItem(properties, OilType.HEMORRHAGE, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> HEMORRHAGE_OIL =
             ITEMS.registerItem("hemorrhage_oil", properties -> new WeaponOilItem(properties, OilType.HEMORRHAGE), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_DISRUPTION_OIL =
+            ITEMS.registerItem("concentrated_disruption_oil", properties -> new WeaponOilItem(properties, OilType.DISRUPTION, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> DISRUPTION_OIL =
             ITEMS.registerItem("disruption_oil", properties -> new WeaponOilItem(properties, OilType.DISRUPTION), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_WEAKENING_OIL =
+            ITEMS.registerItem("concentrated_weakening_oil", properties -> new WeaponOilItem(properties, OilType.WEAKENING, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> WEAKENING_OIL =
             ITEMS.registerItem("weakening_oil", properties -> new WeaponOilItem(properties, OilType.WEAKENING), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_NULLIFICATION_OIL =
+            ITEMS.registerItem("concentrated_nullification_oil", properties -> new WeaponOilItem(properties, OilType.NULLIFICATION, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> NULLIFICATION_OIL =
             ITEMS.registerItem("nullification_oil", properties -> new WeaponOilItem(properties, OilType.NULLIFICATION), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_WITHERING_OIL =
+            ITEMS.registerItem("concentrated_withering_oil", properties -> new WeaponOilItem(properties, OilType.WITHERING, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> WITHERING_OIL =
             ITEMS.registerItem("withering_oil", properties -> new WeaponOilItem(properties, OilType.WITHERING), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CONCENTRATED_BRITTLENESS_OIL =
+            ITEMS.registerItem("concentrated_brittleness_oil", properties -> new WeaponOilItem(properties, OilType.BRITTLENESS, true), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
     public static final DeferredItem<WeaponOilItem> BRITTLENESS_OIL =
             ITEMS.registerItem("brittleness_oil", properties -> new WeaponOilItem(properties, OilType.BRITTLENESS), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
 

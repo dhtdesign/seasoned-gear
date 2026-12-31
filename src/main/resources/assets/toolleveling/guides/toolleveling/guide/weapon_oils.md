@@ -16,6 +16,15 @@ item_ids:
   - toolleveling:nullification_oil
   - toolleveling:withering_oil
   - toolleveling:brittleness_oil
+  - toolleveling:concentrated_venom_oil
+  - toolleveling:concentrated_frostbite_oil
+  - toolleveling:concentrated_paralytic_oil
+  - toolleveling:concentrated_hemorrhage_oil
+  - toolleveling:concentrated_disruption_oil
+  - toolleveling:concentrated_weakening_oil
+  - toolleveling:concentrated_nullification_oil
+  - toolleveling:concentrated_withering_oil
+  - toolleveling:concentrated_brittleness_oil
 ---
 
 # Weapon Oils
@@ -28,6 +37,8 @@ Weapon Oils are consumable, temporary combat effects. They work with ordinary me
 
 1. Brew Water Bottles with a Slimeball to create Base Weapon Oil, up to three bottles at a time.
 2. Brew Base Weapon Oil with the requested ingredient. Oil bottles use tinted vanilla potion models, are not drinkable and cannot become splash or lingering potions. Identical Base Weapon Oil and finished oils stack to 3; brewing stands still use one bottle per slot.
+
+3. Brew any finished oil with a Wind Charge to make its concentrated variant. One reagent works on up to three bottles. It doubles weapon charges (8 to 16 by default) without changing effect strength, duration or activation chance. Normal and concentrated oils stack to 3 separately. Already concentrated oil cannot be brewed again.
 
 | Oil | Brewing ingredient | Effect (defaults) |
 |---|---|---|
@@ -127,7 +138,7 @@ Bosses (configured via the oil boss tag) are immune to Paralytic and Nullificati
 
 * Right-click a finished oil onto a weapon in your inventory, or right-click the weapon onto the oil. One oil bottle is consumed and you receive an empty Glass Bottle. If oils remain in the stack, the empty bottle goes into your inventory (or drops if full). Creative players do not consume the bottle.
 * Matching finished oils can be stored in an [Alchemical Vial or Flask](potion_vial.md). Each successful application from the container spends one bottle charge, with no extra oil bonus.
-* Each oil has 8 charges, and cannot expire on its own. Applying the same type refills it; trying a different type will not override it.
+* Each normal oil has 8 charges and concentrated oil has 16 charges by default, and cannot expire on its own. Applying the same type refills it to the relevant capacity without reducing its remaining charges; trying a different type will not override it.
 * Apply a Cleaning Cloth to remove an existing oil and discard its charges. Levels, enchantments, durability and cards are not changed.
 
 <RecipeFor id="toolleveling:cleaning_cloth" />

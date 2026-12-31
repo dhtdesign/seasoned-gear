@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "toolleveling:nullification_oil"
+  },
+  "reagent": {
+    "item": "minecraft:wind_charge"
+  },
+  "output": {
+    "id": "toolleveling:concentrated_nullification_oil"
+  }
+}

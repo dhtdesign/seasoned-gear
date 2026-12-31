@@ -40,6 +40,8 @@ public class ModCreativeTabs {
                         output.accept(fullToolkit()); // handy for testing
                         output.accept(ModItems.QUIVER.get());
                         output.accept(ModItems.ROCKET_POUCH.get());
+                        output.accept(ModItems.REINFORCED_STORAGE_UPGRADE.get());
+                        output.accept(ModItems.RESTOCKING_UPGRADE.get());
                         output.accept(ModItems.SNIPER_BOLT.get());
                         output.accept(ModItems.ARMOR_PIERCING_BOLT.get());
                         output.accept(ModItems.INCENDIARY_BOLT.get());
@@ -51,14 +53,23 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SHOCK_BOLT.get());
                         output.accept(ModItems.BASE_WEAPON_OIL.get());
                         output.accept(ModItems.VENOM_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_VENOM_OIL.get());
                         output.accept(ModItems.FROSTBITE_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_FROSTBITE_OIL.get());
                         output.accept(ModItems.PARALYTIC_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_PARALYTIC_OIL.get());
                         output.accept(ModItems.HEMORRHAGE_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_HEMORRHAGE_OIL.get());
                         output.accept(ModItems.DISRUPTION_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_DISRUPTION_OIL.get());
                         output.accept(ModItems.WEAKENING_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_WEAKENING_OIL.get());
                         output.accept(ModItems.NULLIFICATION_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_NULLIFICATION_OIL.get());
                         output.accept(ModItems.WITHERING_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_WITHERING_OIL.get());
                         output.accept(ModItems.BRITTLENESS_OIL.get());
+                        output.accept(ModItems.CONCENTRATED_BRITTLENESS_OIL.get());
                         output.accept(ModItems.CLEANING_CLOTH.get());
                         output.accept(ModItems.LUNCH_BOX.get());
                         output.accept(ModItems.ADVANCED_LUNCH_BOX.get());

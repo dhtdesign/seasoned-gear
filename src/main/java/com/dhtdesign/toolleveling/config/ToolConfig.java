@@ -1547,6 +1547,15 @@ public class ToolConfig {
 
     static { BUILDER.pop(); }
 
+    // ---------------- Utility upgrades ----------------
+    static { BUILDER.comment("Permanent utility upgrades installed at the Card Station.").push("utilityUpgrades"); }
+    public static final ModConfigSpec.BooleanValue REINFORCED_STORAGE_ENABLED = BUILDER.define("reinforcedStorageEnabled", true);
+    public static final ModConfigSpec.IntValue REINFORCED_STORAGE_MULTIPLIER = BUILDER.defineInRange("reinforcedStorageMultiplier", 2, 1, 3);
+    public static final ModConfigSpec.BooleanValue RESTOCKING_ENABLED = BUILDER.define("restockingEnabled", true);
+    public static final ModConfigSpec.IntValue RESTOCKING_CHECK_INTERVAL = BUILDER.defineInRange("restockingCheckInterval", 20, 1, 1200);
+    public static final ModConfigSpec.BooleanValue UPGRADE_TEMPLATE_REQUIRED = BUILDER.define("upgradeTemplateRequired", true);
+    static { BUILDER.pop(); }
+
     // ---------------- Quiver ----------------
 
     static { BUILDER.comment("Quiver: a bundle for arrows that bows and crossbows shoot from.").push("quiver"); }
@@ -2496,6 +2505,10 @@ public class ToolConfig {
     public static final ModConfigSpec.DoubleValue OIL_CHANCE = BUILDER
             .comment("Chance per eligible melee attack. 0.15 = 15%.")
             .defineInRange("activationChance", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue CONCENTRATED_OIL_MULTIPLIER = BUILDER
+            .comment("Charge multiplier for concentrated weapon oils.")
+            .defineInRange("concentratedOilMultiplier", 2, 1, 10);
 
     public static final ModConfigSpec.IntValue OIL_CHARGES = BUILDER
             .comment("Charges supplied by one oil bottle.")

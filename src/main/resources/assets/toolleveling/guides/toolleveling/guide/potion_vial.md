@@ -27,7 +27,7 @@ A 3:00 potion lasts 4:30 from a Flask. Instant effects stay the same. Oils never
 
 <RecipeFor id="toolleveling:elixir" />
 
-A Flask is made from a Vial, and keeps its potion or oil and remaining charges.
+A Flask is made from a Vial, and keeps its potion or oil concentration, remaining charges and Restocking upgrade.
 
 ## Filling it
 
@@ -41,7 +41,7 @@ The container takes its contents' name and color, for example **Vial of Regenera
 
 ## Using it
 
-Drink a potion-filled container normally. For oils, right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores 8 weapon charges by default and spends one container charge. Wrong oils, invalid items and already-full weapons do not spend a charge. Oil-filled containers cannot be drunk.
+Drink a potion-filled container normally. For oils, right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores 8 normal or 16 concentrated weapon charges by default and spends one container charge. Wrong oils, invalid items and already-full weapons do not spend a charge. Oil-filled containers cannot be drunk.
 
 ## Emptying it
 
@@ -50,3 +50,5 @@ After the last charge the container is empty. To clear it early, craft the conta
 ## Normal potions
 
 Identical potions stack to 3. Drinking one from a stack still gives you the empty bottle.
+
+Normal and concentrated oils cannot be mixed in one container. Each stored bottle is one application. The [Restocking Upgrade](upgrades.md) can refill matching bottles from inventory, but Reinforced Storage does not fit Alchemical Vials or Flasks.

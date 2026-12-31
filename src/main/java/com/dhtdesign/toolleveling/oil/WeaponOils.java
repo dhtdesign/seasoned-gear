@@ -70,7 +70,12 @@ public class WeaponOils {
         Attack(ServerPlayer player, ItemStack weapon, Entity primary) { this.player = player; this.weapon = weapon; this.primary = primary; }
     }
 
-    public static int capacity() { return ToolConfig.isLoaded() ? ToolConfig.OIL_CHARGES.get() : 8; }
+    public static int capacity() { return capacity(false); }
+
+    public static int capacity(boolean concentrated) {
+        int base = ToolConfig.isLoaded() ? ToolConfig.OIL_CHARGES.get() : 8;
+        return concentrated ? base * (ToolConfig.isLoaded() ? ToolConfig.CONCENTRATED_OIL_MULTIPLIER.get() : 2) : base;
+    }
     public static double chance() { return ToolConfig.isLoaded() ? ToolConfig.OIL_CHANCE.get() : 0.15; }
 
     private static boolean listed(List<? extends String> list, String id) {
@@ -189,7 +194,7 @@ public class WeaponOils {
         if (data == null || attack.player.getRandom().nextDouble() >= chance()) return;
         if (!apply(data.type(), target, attack.player)) return;
         if (data.charges() <= 1) attack.weapon.remove(ModComponents.WEAPON_OIL.get());
-        else attack.weapon.set(ModComponents.WEAPON_OIL.get(), new OilData(data.type(), data.charges() - 1));
+        else attack.weapon.set(ModComponents.WEAPON_OIL.get(), new OilData(data.type(), data.charges() - 1, data.concentrated()));
         if (target.level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.WITCH,
                 target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 6, 0.2, 0.3, 0.2, 0.02);
         attack.player.getInventory().setChanged();
@@ -264,9 +269,9 @@ public class WeaponOils {
         ItemStack stack = event.getItemStack();
         OilData data = stack.get(ModComponents.WEAPON_OIL.get());
         if (data != null) {
-            event.getToolTip().add(data.type().title().copy().withStyle(ChatFormatting.GREEN));
+            event.getToolTip().add(data.type().title(data.concentrated()).copy().withStyle(ChatFormatting.GREEN));
             event.getToolTip().add(Component.translatable("toolleveling.oil.activation", Math.round(chance() * 100)).withStyle(ChatFormatting.GRAY));
-            event.getToolTip().add(Component.translatable("toolleveling.oil.charges", data.charges(), Math.max(capacity(), data.charges())).withStyle(ChatFormatting.GRAY));
+            event.getToolTip().add(Component.translatable("toolleveling.oil.charges", data.charges(), Math.max(capacity(data.concentrated()), data.charges())).withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(data.type().effect().copy().withStyle(ChatFormatting.DARK_GRAY));
         } else if (stack.is(com.dhtdesign.toolleveling.registry.ModItems.BASE_WEAPON_OIL.get())) {
             event.getToolTip().add(Component.translatable("toolleveling.oil.base_info").withStyle(ChatFormatting.GRAY));
@@ -275,7 +280,7 @@ public class WeaponOils {
             else {
                 event.getToolTip().add(item.oil().effect().copy().withStyle(ChatFormatting.GRAY));
                 event.getToolTip().add(Component.translatable("toolleveling.oil.activation", Math.round(chance() * 100)).withStyle(ChatFormatting.GRAY));
-                event.getToolTip().add(Component.translatable("toolleveling.oil.charges", capacity(), capacity()).withStyle(ChatFormatting.GRAY));
+                event.getToolTip().add(Component.translatable("toolleveling.oil.charges", capacity(item.concentrated()), capacity(item.concentrated())).withStyle(ChatFormatting.GRAY));
                 event.getToolTip().add(Component.translatable("toolleveling.oil.apply_info").withStyle(ChatFormatting.DARK_GRAY));
             }
         }

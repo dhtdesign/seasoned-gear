@@ -32,8 +32,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public record LunchBoxData(ItemContainerContents food, int selected, Mode mode, int locks, boolean autoEat,
                            int threshold, int eating, Optional<Identifier> lastEaten, boolean fillToFull) {
 
-    /** The most slots a box can have: one row in its window. */
-    public static final int MAX_SLOTS = 9;
+    /** The most slots a box can have: three rows with the maximum upgrade multiplier. */
+    public static final int MAX_SLOTS = 27;
 
     public enum Mode implements StringRepresentable {
         SELECTED("selected"),
