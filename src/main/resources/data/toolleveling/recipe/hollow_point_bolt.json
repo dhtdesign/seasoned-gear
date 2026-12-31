@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "toolleveling:sniper_bolt",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "toolleveling:hollow_point_bolt",
+    "count": 1
+  }
+}

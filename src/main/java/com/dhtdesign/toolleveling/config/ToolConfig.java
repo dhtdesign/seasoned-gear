@@ -1461,19 +1461,21 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue REPAIR_KIT_CAPACITY = BUILDER
             .comment("Most durability one Repair Kit can store. 1 stored durability repairs 1 durability.")
-            .defineInRange("repairKitCapacity", 10000, 1, MAX_REPAIR_KIT_CAPACITY);
+            .defineInRange("repairKitCapacity", 15000, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.IntValue CRUDE_REPAIR_KIT_CAPACITY = BUILDER
             .comment("Most durability one Crude Repair Kit can store. The crude kit never auto-repairs and doesn't fit in a Tool Belt.")
-            .defineInRange("crudeRepairKitCapacity", 1000, 1, MAX_REPAIR_KIT_CAPACITY);
+            .defineInRange("crudeRepairKitCapacity", 2500, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REPAIR_KIT_MATERIALS = BUILDER
             .comment("Items that charge the kits, as item ID=durability. Items from other mods work too.",
                     "The vanilla storage blocks (copper, iron, gold, emerald, diamond, netherite) work without being listed:",
-                    "they give 9 times their item's durability. List a block yourself to give it another value (0 = not usable).")
+                    "they give 9 times their item's durability. Quartz and amethyst blocks give 4 times their material value.",
+                    "List a block yourself to give it another value (0 = not usable).")
             .defineListAllowEmpty("repairKitMaterials",
                     List.of("minecraft:copper_ingot=5", "minecraft:iron_ingot=15", "minecraft:gold_ingot=30",
-                            "minecraft:emerald=50", "minecraft:diamond=200", "minecraft:netherite_ingot=1000"),
+                            "minecraft:emerald=50", "minecraft:diamond=200", "minecraft:netherite_ingot=1000",
+                            "minecraft:quartz=10", "minecraft:amethyst_shard=20", "minecraft:nether_star=5000"),
                     () -> "minecraft:iron_ingot=15",
                     o -> o instanceof String text && text.contains("="));
 
@@ -1493,7 +1495,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_CAPACITY = BUILDER
             .comment("Most durability one Advanced Repair Kit can store.")
-            .defineInRange("advancedRepairKitCapacity", 25000, 1, MAX_REPAIR_KIT_CAPACITY);
+            .defineInRange("advancedRepairKitCapacity", 50000, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_INTERVAL_TICKS = BUILDER
             .comment("How often an Advanced Repair Kit in the Tool Belt repairs, in ticks. 20 ticks = 1 second.",
@@ -1530,6 +1532,10 @@ public class ToolConfig {
                     "all (also every repaired item) or off. Players change it in the kit's window.")
             .define("advancedRepairKitDefaultMessages", "warnings", o -> o instanceof String name && RepairKitSettings.Messages.byName(name) != null);
 
+    public static final ModConfigSpec.BooleanValue REPAIR_KIT_CHARGING_GUI = BUILDER
+            .comment("true = the normal Repair Kit can be charged in its own window. The crafting grid always works.")
+            .define("repairKitChargingGui", true);
+
     public static final ModConfigSpec.BooleanValue ADVANCED_REPAIR_KIT_CHARGING_GUI = BUILDER
             .comment("true = the Advanced Repair Kit can be charged in its own window. The crafting grid always works.")
             .define("advancedRepairKitChargingGui", true);
@@ -1551,8 +1557,8 @@ public class ToolConfig {
             .defineInRange("quiverStacks", 5, 1, 64);
 
     public static final ModConfigSpec.IntValue QUIVER_FIREWORK_STACKS = BUILDER
-            .comment("How many stacks of firework rockets a quiver holds, next to its arrows. For crossbows only. 0 = no rockets.",
-                    "If you lower it, fuller quivers keep their rockets but take no new ones until there is room.")
+            .comment("Shared stacks of crossbow-only ammunition (damaging fireworks and specialized bolts). 0 = disabled.",
+                    "If you lower it, fuller quivers keep their crossbow ammunition but take no new ones until there is room.")
             .defineInRange("quiverFireworkStacks", 5, 0, 64);
 
     static { BUILDER.pop(); }
@@ -2413,6 +2419,42 @@ public class ToolConfig {
                     "Players scroll to zoom less, down to 1.5.")
             .defineInRange("sniperZoom", 10.0, 1.5, 10.0);
 
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_ARMOR_IGNORE = BUILDER
+            .comment("Fraction of armor damage reduction ignored by armor-piercing bolts.")
+            .defineInRange("sniperBoltArmorIgnore", 0.50, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_FIRE_SECONDS = BUILDER
+            .comment("Seconds an incendiary bolt sets its target on fire.")
+            .defineInRange("sniperBoltFireSeconds", 8.0, 0.0, 60.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_EXPLOSION_POWER = BUILDER
+            .comment("Explosive bolt blast strength. Never breaks blocks or starts fires.")
+            .defineInRange("sniperBoltExplosionPower", 1.5, 0.0, 4.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_HIGH_EXPLOSION_POWER = BUILDER
+            .comment("High-explosive bolt blast strength. Never breaks blocks or starts fires.")
+            .defineInRange("sniperBoltHighExplosionPower", 2.5, 0.0, 6.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_FRAGMENT_RADIUS = BUILDER
+            .comment("Fragmentation bolt splash radius in blocks.")
+            .defineInRange("sniperBoltFragmentRadius", 3.0, 0.0, 12.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_FRAGMENT_DAMAGE = BUILDER
+            .comment("Fragmentation bolt splash base damage in health points, before armor.")
+            .defineInRange("sniperBoltFragmentDamage", 4.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue SNIPER_BOLT_HOLLOW_BONUS = BUILDER
+            .comment("Extra damage against targets with zero armor. 0.5 = 50%.")
+            .defineInRange("sniperBoltHollowBonus", 0.50, 0.0, 3.0);
+
+    public static final ModConfigSpec.IntValue SNIPER_BOLT_CRYO_SECONDS = BUILDER
+            .comment("Cryogenic bolt slows targets at Slowness III for this many seconds. Freeze-capable targets also get frozen ticks.")
+            .defineInRange("sniperBoltCryoSeconds", 5, 0, 60);
+
+    public static final ModConfigSpec.IntValue SNIPER_BOLT_SHOCK_SECONDS = BUILDER
+            .comment("Shock bolt disables ordinary melee damage and ground movement (Slowness VII) for this many seconds.")
+            .defineInRange("sniperBoltShockSeconds", 2, 0, 20);
+
     public static final ModConfigSpec.DoubleValue SNIPER_CHEST_CHANCE = BUILDER
             .comment("Chance to find a Sniper card in each Ancient City chest. 0.05 = 5%. 0 = never.",
                     "Only counts for chests nobody has opened yet.")
@@ -2446,6 +2488,94 @@ public class ToolConfig {
             .comment("Durability a pickaxe with the Torch card loses for each torch it places. 0 = free.",
                     "Always charged in full: Unbreaking doesn't reduce it.")
             .defineInRange("torchDurabilityCost", 2, 0, 1000);
+
+    static { BUILDER.pop(); }
+
+    // ---------------- Weapon oils ----------------
+    static { BUILDER.comment("Consumable oils, independent of leveling. A charge is spent only after a successful activation.").push("weaponOils"); }
+    public static final ModConfigSpec.DoubleValue OIL_CHANCE = BUILDER
+            .comment("Chance per eligible melee attack. 0.15 = 15%.")
+            .defineInRange("activationChance", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue OIL_CHARGES = BUILDER
+            .comment("Charges supplied by one oil bottle.")
+            .defineInRange("charges", 8, 1, 1000);
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> OIL_WHITELIST = BUILDER
+            .comment("Oil weapon whitelist. Item IDs or mod IDs. Blacklist takes priority; ranged weapon items are always excluded.")
+            .defineListAllowEmpty("weaponWhitelist", List.of(), () -> "somemod:greatsword", o -> o instanceof String text && !text.isBlank());
+
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> OIL_BLACKLIST = BUILDER
+            .comment("Oil weapon blacklist. Item IDs or mod IDs. Blacklist takes priority; ranged weapon items are always excluded.")
+            .defineListAllowEmpty("weaponBlacklist", List.of(), () -> "somemod:greatsword", o -> o instanceof String text && !text.isBlank());
+
+    public static final ModConfigSpec.IntValue OIL_VENOM_SECONDS = BUILDER
+            .comment("venom effect duration in seconds.")
+            .defineInRange("venomSeconds", 5, 0, 120);
+
+    public static final ModConfigSpec.IntValue OIL_VENOM_LEVEL = BUILDER
+            .comment("venom status effect level (1 = I).")
+            .defineInRange("venomLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue OIL_FROST_SECONDS = BUILDER
+            .comment("frostbite effect duration in seconds.")
+            .defineInRange("frostbiteSeconds", 5, 0, 120);
+
+    public static final ModConfigSpec.IntValue OIL_FROST_LEVEL = BUILDER
+            .comment("frostbite status effect level (1 = I).")
+            .defineInRange("frostbiteLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue OIL_WITHER_SECONDS = BUILDER
+            .comment("withering effect duration in seconds.")
+            .defineInRange("witheringSeconds", 5, 0, 120);
+
+    public static final ModConfigSpec.IntValue OIL_WITHER_LEVEL = BUILDER
+            .comment("withering status effect level (1 = I).")
+            .defineInRange("witheringLevel", 2, 1, 10);
+
+    public static final ModConfigSpec.IntValue OIL_PARALYSIS_SECONDS = BUILDER
+            .comment("Paralysis length in seconds. Bosses immune.")
+            .defineInRange("paralyticSeconds", 2, 0, 60);
+
+    public static final ModConfigSpec.IntValue OIL_BLEED_SECONDS = BUILDER
+            .comment("Bleeding duration, refreshed on each activation.")
+            .defineInRange("hemorrhageSeconds", 5, 0, 120);
+
+    public static final ModConfigSpec.DoubleValue OIL_BLEED_DAMAGE = BUILDER
+            .comment("Base health points per second per bleed stack.")
+            .defineInRange("hemorrhageDamagePerStack", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue OIL_BLEED_STACKS = BUILDER
+            .comment("Maximum stacks of hemorrhage.")
+            .defineInRange("hemorrhageMaxStacks", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue OIL_DISRUPTION_SECONDS = BUILDER
+            .comment("disruption duration in seconds.")
+            .defineInRange("disruptionSeconds", 8, 0, 120);
+
+    public static final ModConfigSpec.DoubleValue OIL_DISRUPTION_AMOUNT = BUILDER
+            .comment("disruption fraction, reduced by half on configured bosses.")
+            .defineInRange("disruptionAmount", 0.75, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue OIL_WEAKEN_SECONDS = BUILDER
+            .comment("weakening duration in seconds.")
+            .defineInRange("weakeningSeconds", 6, 0, 120);
+
+    public static final ModConfigSpec.DoubleValue OIL_WEAKEN_AMOUNT = BUILDER
+            .comment("weakening fraction, reduced by half on configured bosses.")
+            .defineInRange("weakeningAmount", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue OIL_NULLIFICATION_SECONDS = BUILDER
+            .comment("Duration for which nullification prevents the target inflicting harmful status effects on others. Configured bosses are immune.")
+            .defineInRange("nullificationSeconds", 6, 0, 120);
+
+    public static final ModConfigSpec.IntValue OIL_BRITTLE_SECONDS = BUILDER
+            .comment("brittleness duration in seconds.")
+            .defineInRange("brittlenessSeconds", 8, 0, 120);
+
+    public static final ModConfigSpec.DoubleValue OIL_BRITTLE_AMOUNT = BUILDER
+            .comment("brittleness fraction, reduced by half on configured bosses.")
+            .defineInRange("brittlenessAmount", 0.25, 0.0, 1.0);
 
     static { BUILDER.pop(); }
 

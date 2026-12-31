@@ -12,8 +12,8 @@ item_ids:
 
 <ItemImage id="toolleveling:quiver" scale="2" />
 
-A bundle just for arrows and firework rockets. It holds **5 stacks (320 arrows)**, and you can mix normal, tipped and spectral arrows.
-Next to them it has room for **5 stacks of damaging firework rockets** for your crossbow. Flight rockets without stars belong in the [Rocket Pouch](rocket_pouch.md).
+A bundle for arrows and crossbow ammunition. It holds **5 stacks (320 arrows)**, and you can mix normal, tipped and spectral arrows.
+Next to them it has room for **5 shared stacks of crossbow ammunition**, any mix of damaging firework rockets and specialized bolts. Flight rockets without stars belong in the [Rocket Pouch](rocket_pouch.md).
 [Bows and crossbows](bow.md) shoot straight from it.
 
 <RecipeFor id="toolleveling:quiver" />
@@ -22,17 +22,17 @@ Next to them it has room for **5 stacks of damaging firework rockets** for your 
 
 <Row gap="0">
 
-![The quiver's tooltip with arrows and firework rockets](images/quiver_tooltip.png)
+![Earlier quiver tooltip with arrows and firework rockets](images/quiver_tooltip.png)
 
 <Column gap="0">
 
 It works like a bundle:
 
-* **Left-click** arrows or rockets onto the quiver, or the quiver onto them, to put them in.
+* **Left-click** arrows, bolts or damaging rockets onto the quiver, or the quiver onto them, to put them in.
 * **Right-click** the quiver to take a stack out. In your inventory you can scroll to choose which one.
 * Hold it and **right-click** to throw everything out.
 
-Arrows and rockets never take each other's room. Hover over the quiver to see both, each with its own bar that shows how full it is.
+Arrows and crossbow ammunition never take each other's room. Hover over the quiver to see both labeled sections, each with its own fullness bar. Previously filled quivers keep every stored item even if the new crossbow section is over capacity. Withdraw ammunition before adding more.
 
 </Column>
 
@@ -40,7 +40,7 @@ Arrows and rockets never take each other's room. Hover over the quiver to see bo
 
 ## Picking up arrows
 
-Arrows you walk over go into the quiver first: dropped arrows and arrows stuck in blocks.
+Arrows you walk over go into the quiver first: dropped arrows and arrows stuck in blocks. Dropped specialized bolt items are picked up into the crossbow section; fired bolts cannot be recovered.
 When it is full they go to your inventory as normal.
 Rockets you pick up always go to your inventory, so put them in yourself.
 
@@ -52,8 +52,8 @@ Rockets you pick up always go to your inventory, so put them in yourself.
 
 <Column gap="0">
 
-While you carry a quiver, a quiver icon left of the hotbar shows how many arrows are in it. The number turns red at 0.
-Loose arrows in your inventory and firework rockets are not counted.
+While you carry a quiver, a quiver icon left of the hotbar shows how many ordinary arrows are in it (not bolts or rockets). The number turns red at 0.
+Loose arrows in your inventory are not counted either.
 
 To hide the arrow count, open your [Tool Belt](tool_belt.md#hotbar-info), click the sliders button and turn off **Arrows**. Without a Tool Belt, the arrow count always shows.
 
@@ -75,7 +75,7 @@ With a bow or crossbow in your main hand, **hold Shift**, point at an arrow and 
 
 * Arrows of the same kind share one segment, with their total number. The yellow edge marks the arrow that is shot next.
 * Letting go in the middle changes nothing. You can keep walking while the menu is open.
-* The menu opens when there are at least two kinds to choose from, or one kind of rocket with a crossbow, and not while you are drawing the bow.
+* The menu opens when there are at least two kinds to choose from, or one kind of rocket with a crossbow or one kind of bolt with active Sniper, and not while you are drawing the bow.
 * Shift also makes you sneak. To keep sneaking without the menu, click in its middle and hold Shift.
 * Your choice is remembered, also when that kind runs out and you pick up more.
 
@@ -83,10 +83,12 @@ You can change the key in Options > Controls > Key Binds, under "Seasoned Gear".
 
 ## Which arrow is shot
 
-1. Arrows in your other hand.
-2. The arrows you chose in the radial menu.
-3. The first arrows in the quiver, if you chose nothing or the chosen kind has run out.
-4. Loose arrows in your inventory.
+1. Eligible ammunition in your other hand.
+2. The specialized bolt you chose, if Sniper is active.
+3. The damaging rocket you chose, if using a crossbow.
+4. The ordinary arrow you chose.
+5. The first ordinary arrows in the quiver, if you chose nothing or the chosen kind has run out.
+6. Loose arrows in your inventory.
 
 Arrows you pick up never change the order.
 Infinity works with arrows in the quiver.
@@ -104,6 +106,10 @@ With a **crossbow** in your main hand, the rockets in the quiver are in the menu
 </Column>
 
 </Row>
+
+## Specialized bolts
+
+A crossbow with an active [Sniper Card](card_sniper.md) can choose [Specialized Bolts](special_bolts.md) in the radial menu. They share the five Crossbow Ammunition stacks with damaging rockets, not the ordinary arrow slots. Pick the selected bolt again to return to ordinary ammo. Bolts cannot be shot with ordinary bows or with Multishot.
 
 ## Curios quiver slot
 

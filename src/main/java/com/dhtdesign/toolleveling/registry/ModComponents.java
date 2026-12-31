@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.registry;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
+import com.dhtdesign.toolleveling.oil.OilData;
+import com.dhtdesign.toolleveling.oil.OilType;
 import com.dhtdesign.toolleveling.repair.RepairKitSettings;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltData;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
@@ -96,6 +98,21 @@ public class ModComponents {
     /** Quivers: the kind of firework rocket chosen with a crossbow. It goes before the chosen arrow. Missing = no rockets are shot. */
     public static final Supplier<DataComponentType<ItemStackTemplate>> CHOSEN_ROCKET =
             COMPONENTS.registerComponentType("chosen_rocket", builder -> builder
+                    .persistent(ItemStackTemplate.CODEC)
+                    .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
+
+    /** The one oil type in an alchemical container. POTION_CHARGES counts bottles, not weapon activations. */
+    public static final Supplier<DataComponentType<OilType>> FLASK_OIL =
+            COMPONENTS.registerComponentType("flask_oil", builder -> builder.persistent(OilType.CODEC)
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8.map(OilType::valueOf, OilType::name)));
+
+    /** Remaining weapon oil charges. Independent of leveling, durability and enchantments. */
+    public static final Supplier<DataComponentType<OilData>> WEAPON_OIL =
+            COMPONENTS.registerComponentType("weapon_oil", builder -> builder.persistent(OilData.CODEC).networkSynchronized(OilData.STREAM_CODEC));
+
+    /** Quivers: separately selected special bolt, used only with active Sniper. */
+    public static final Supplier<DataComponentType<ItemStackTemplate>> CHOSEN_SNIPER_BOLT =
+            COMPONENTS.registerComponentType("chosen_sniper_bolt", builder -> builder
                     .persistent(ItemStackTemplate.CODEC)
                     .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
 

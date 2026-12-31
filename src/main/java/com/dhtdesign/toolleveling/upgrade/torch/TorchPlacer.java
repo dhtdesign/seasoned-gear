@@ -96,7 +96,7 @@ public class TorchPlacer {
     /** Can the item in the offhand do something of its own with this click? Food only while you can eat it, so with a full stomach you get the torch. */
     private static boolean offhandGoesFirst(Player player, ItemStack offhand) {
         if (offhand.getItem() instanceof BucketItem) return true;
-        if (offhand.getItem() instanceof PotionFlaskItem) return PotionFlaskItem.getCharges(offhand) > 0;
+        if (offhand.getItem() instanceof PotionFlaskItem) return PotionFlaskItem.hasDrink(offhand);
         if (offhand.getItem() instanceof LunchBoxItem) return LunchBoxItem.canEatFrom(offhand, player);
         Consumable food = offhand.get(DataComponents.CONSUMABLE);
         if (food != null) return food.canConsume(player, offhand);

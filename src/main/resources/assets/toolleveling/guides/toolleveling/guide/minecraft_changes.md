@@ -62,7 +62,7 @@ The table can also enchant a [Mastery Tome](mastery_tome.md). Everything else ab
 <ItemImage id="minecraft:potion" scale="2" />
 
 **Identical potions stack to 3**, splash and lingering potions too. Drinking one from a stack still gives you the empty bottle.
-A brewing stand still takes one potion per slot. To carry more, see [Potion Vial and Elixir](potion_vial.md).
+A brewing stand still takes one potion per slot. To carry more, see [Alchemical Vial and Flask](potion_vial.md).
 
 ## Wandering trader
 

@@ -10,6 +10,7 @@ import com.dhtdesign.toolleveling.quiver.QuiverEvents;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -149,46 +150,40 @@ public class QuiverClient {
             return Identifier.withDefaultNamespace("container/bundle/" + name);
         }
 
-        /** The arrows or the rockets: the stacks in the quiver from the first up to (not including) the last number. */
-        private record Part(boolean rockets, int from, int to, int shown) {
-            boolean isEmpty() {
-                return from == to;
+        /** Actual bundle indices, rather than assuming old saved quivers were already sorted by the new sections. */
+        private record Part(boolean crossbow, List<Integer> shown, List<Integer> hidden) {
+            boolean isEmpty() { return shown.isEmpty() && hidden.isEmpty(); }
+            int cells() { return shown.size() + (hidden.isEmpty() ? 0 : 1); }
+            Component label() {
+                return Component.translatable(crossbow ? "item.toolleveling.quiver.section_crossbow" : "item.toolleveling.quiver.section_arrows");
             }
-
-            /** Where the shown stacks of this part end. Minecraft only shows (and scrolls through) the first 12 or so of all stacks. */
-            int shownTo() {
-                return Math.clamp(shown, from, to);
-            }
-
-            /** Grid places used: the stacks shown, plus one for "+123" if there are more than fit. */
-            int cells() {
-                return shownTo() - from + (shownTo() < to ? 1 : 0);
-            }
-
             Component emptyText() {
-                return Component.translatable(rockets ? "item.toolleveling.quiver.empty_rockets" : "item.toolleveling.quiver.empty",
-                        rockets ? QuiverItem.maxRocketStacks() : QuiverItem.maxStacks());
+                return Component.translatable("item.toolleveling.quiver.empty_section",
+                        crossbow ? QuiverItem.maxRocketStacks() : QuiverItem.maxStacks());
             }
-
             int gridHeight(Font font) {
                 return isEmpty() ? font.lineHeight : (cells() + COLUMNS - 1) / COLUMNS * SLOT;
             }
-
             int height(Font font) {
-                return gridHeight(font) + GAP + BAR_HEIGHT + GAP;
+                return font.lineHeight + 2 + gridHeight(font) + GAP + BAR_HEIGHT + GAP;
             }
-
             int width(Font font) {
-                return isEmpty() ? font.width(emptyText()) : Math.min(cells(), COLUMNS) * SLOT;
+                return Math.max(font.width(label()), isEmpty() ? font.width(emptyText()) : Math.min(cells(), COLUMNS) * SLOT);
             }
         }
 
-        /** The rockets always come after the arrows. No part for them if the config allows none. */
+        private Part part(boolean crossbow) {
+            List<Integer> shown = new ArrayList<>(), hidden = new ArrayList<>();
+            int limit = contents.getNumberOfItemsToShow();
+            for (int i = 0; i < contents.size(); i++) {
+                if (QuiverItem.isCrossbowAmmo(contents.items().get(i).create()) != crossbow) continue;
+                (i < limit ? shown : hidden).add(i);
+            }
+            return new Part(crossbow, shown, hidden);
+        }
+
         private List<Part> parts() {
-            int arrows = (int) contents.items().stream().filter(item -> !QuiverItem.isRocket(item.create())).count();
-            int shown = contents.getNumberOfItemsToShow();
-            Part first = new Part(false, 0, arrows, shown);
-            Part second = new Part(true, arrows, contents.size(), shown);
+            Part first = part(false), second = part(true);
             return second.isEmpty() && QuiverItem.maxRocketStacks() == 0 ? List.of(first) : List.of(first, second);
         }
 
@@ -212,16 +207,18 @@ public class QuiverClient {
         public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor graphics) {
             int partY = y;
             for (Part part : parts()) {
-                if (part.isEmpty()) graphics.text(font, part.emptyText(), x, partY, GRAY);
-                else drawGrid(font, part, x, partY, graphics);
-                drawBar(font, part, x, partY + part.gridHeight(font) + GAP, w, graphics);
+                graphics.text(font, part.label(), x, partY, WHITE);
+                int gridY = partY + font.lineHeight + 2;
+                if (part.isEmpty()) graphics.text(font, part.emptyText(), x, gridY, GRAY);
+                else drawGrid(font, part, x, gridY, graphics);
+                drawBar(font, part, x, gridY + part.gridHeight(font) + GAP, w, graphics);
                 partY += part.height(font);
             }
             drawSelectedName(font, x, y, w, graphics);
         }
 
         private void drawBar(Font font, Part part, int x, int y, int w, GuiGraphicsExtractor graphics) {
-            float fullness = part.isEmpty() ? 0 : QuiverItem.fullness(contents, part.rockets());
+            float fullness = part.isEmpty() ? 0 : QuiverItem.fullness(contents, part.crossbow());
             int fill = (int) (fullness * (w - 2));
             if (fill > 0) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
@@ -235,11 +232,11 @@ public class QuiverClient {
             for (int cell = 0; cell < part.cells(); cell++) {
                 int slotX = x + cell % COLUMNS * SLOT;
                 int slotY = y + cell / COLUMNS * SLOT;
-                int i = part.from() + cell;
-                if (i == part.shownTo()) { // the last place: how many are not shown
-                    graphics.centeredText(font, "+" + count(i, part.to()), slotX + SLOT / 2, slotY + 10, WHITE);
+                if (cell == part.shown().size()) { // the last place: how many are not shown
+                    graphics.centeredText(font, "+" + count(part.hidden()), slotX + SLOT / 2, slotY + 10, WHITE);
                     continue;
                 }
+                int i = part.shown().get(cell);
                 boolean selected = i == contents.getSelectedItemIndex(); // chosen by scrolling
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
                         sprite(selected ? "slot_highlight_back" : "slot_background"), slotX, slotY, SLOT, SLOT);
@@ -252,8 +249,8 @@ public class QuiverClient {
             }
         }
 
-        private int count(int from, int to) {
-            return contents.items().subList(from, to).stream().mapToInt(ItemStackTemplate::count).sum();
+        private int count(List<Integer> indices) {
+            return indices.stream().map(contents.items()::get).mapToInt(ItemStackTemplate::count).sum();
         }
 
         /** The name of the arrows chosen by scrolling, in a small tooltip above the grid. */
@@ -270,7 +267,7 @@ public class QuiverClient {
         private Component barText(Part part, float fullness) {
             if (part.isEmpty()) return Component.translatable("item.minecraft.bundle.empty");
             if (fullness >= 1f) return Component.translatable("item.minecraft.bundle.full");
-            return Component.literal(String.valueOf(count(part.from(), part.to())));
+            return Component.literal(String.valueOf(count(part.shown()) + count(part.hidden())));
         }
     }
 }

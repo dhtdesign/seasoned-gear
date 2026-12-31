@@ -28,7 +28,7 @@ It also has a slot for a [Repair Kit](repair_kit.md), one for a [Picnic Basket](
 | Sneak + right-click with the belt in your hand | Open the belt |
 | Right-click a tool, Repair Kit, Picnic Basket or Totem of Undying onto the belt in your inventory (or the belt onto it) | Put it in |
 | Right-click the Picnic Basket in the open belt | Open the basket |
-| Right-click the Advanced Repair Kit in the open belt | Open its repair settings |
+| Right-click the normal or Advanced Repair Kit in the open belt | Open charging (advanced also has settings) |
 | Click the sliders button in the open belt | Choose what is shown next to the hotbar |
 
 <Row gap="0">

@@ -94,13 +94,19 @@ public class Sniper {
     }
 
     /** Left-click, sent by the client (SniperShotPayload): shoots the way Minecraft's right-click does. */
-    public static void shoot(ServerPlayer player, float yRot, float xRot) {
+    public static void shoot(ServerPlayer player, float yRot, float xRot, boolean scoped) {
         if (!player.isAlive() || !isReady(player) || !Float.isFinite(yRot) || !Float.isFinite(xRot)) return;
         ItemStack crossbow = player.getMainHandItem();
         if (player.getCooldowns().isOnCooldown(crossbow)) return;
+        boolean bolt = SpecialBolts.hasLoaded(crossbow);
+        if (bolt && !scoped) {
+            SpecialBolts.warn(player);
+            return;
+        }
         player.resetLastActionTime();
         player.absSnapRotationTo(Mth.wrapDegrees(yRot), Mth.wrapDegrees(xRot));
-        crossbow.use(player.level(), player, InteractionHand.MAIN_HAND); // loaded, so this shoots
+        if (bolt) SpecialBolts.scopedShot(player, () -> crossbow.use(player.level(), player, InteractionHand.MAIN_HAND));
+        else crossbow.use(player.level(), player, InteractionHand.MAIN_HAND); // loaded, so this shoots
     }
 
     // ---------------- Sniper or Multishot ----------------
@@ -136,6 +142,10 @@ public class Sniper {
             stack.remove(ModComponents.MULTISHOT_CHOSEN.get());
             keepOneArrow(stack);
         } else {
+            if (SpecialBolts.hasLoaded(stack)) {
+                player.sendOverlayMessage(Component.translatable("toolleveling.sniper.bolt_switch_blocked").withStyle(ChatFormatting.RED));
+                return;
+            }
             stack.set(ModComponents.MULTISHOT_CHOSEN.get(), Unit.INSTANCE);
         }
         player.sendSystemMessage(Component.literal("Now using " + (isActive(stack) ? "Sniper" : "Multishot"))

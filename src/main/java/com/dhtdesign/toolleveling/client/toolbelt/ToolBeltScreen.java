@@ -176,7 +176,7 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
     @Override
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> lines = super.getTooltipFromContainerItem(stack);
-        boolean kit = isAdvancedKit(getHoveredSlot());
+        boolean kit = isWindowKit(getHoveredSlot());
         if (!kit && !isBasket(getHoveredSlot())) return lines;
         lines = new ArrayList<>(lines);
         lines.add(ToolBeltClient.text(kit ? "hint_kit" : "hint_basket").withStyle(ChatFormatting.YELLOW));
@@ -194,14 +194,14 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
         return slot instanceof ToolBeltMenu.AccessorySlot accessory && accessory.accessory == ToolBeltData.PICNIC_BASKET && slot.hasItem();
     }
 
-    private static boolean isAdvancedKit(Slot slot) {
-        return slot instanceof ToolBeltMenu.AccessorySlot && RepairKitItem.isAdvanced(slot.getItem());
+    private static boolean isWindowKit(Slot slot) {
+        return slot instanceof ToolBeltMenu.AccessorySlot accessory && accessory.accessory == ToolBeltData.REPAIR_KIT && RepairKitItem.canOpenWindow(slot.getItem());
     }
 
-    /** Right-click on the basket or the Advanced Repair Kit with nothing on the cursor: the server opens its window. */
+    /** Right-click on the basket or the normal/advanced Repair Kit with nothing on the cursor: the server opens its window. */
     @Override
     protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
-        boolean kit = isAdvancedKit(slot);
+        boolean kit = isWindowKit(slot);
         if (input == ContainerInput.PICKUP && button == RIGHT_CLICK && (kit || isBasket(slot)) && menu.getCarried().isEmpty()) {
             ClientPacketDistributor.sendToServer(new ToolBeltPayload(kit ? ToolBeltPayload.OPEN_KIT : ToolBeltPayload.OPEN_BASKET));
             return;

@@ -1,6 +1,9 @@
 package com.dhtdesign.toolleveling.registry;
 
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
+import com.dhtdesign.toolleveling.oil.OilType;
+import com.dhtdesign.toolleveling.oil.WeaponOilItem;
+import com.dhtdesign.toolleveling.tools.potion.StackablePotions;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxUpgradeRecipe;
 import com.dhtdesign.toolleveling.potion.ElixirUpgradeRecipe;
 import com.dhtdesign.toolleveling.potion.PotionChargeRecipe;
@@ -16,6 +19,7 @@ import com.dhtdesign.toolleveling.toolbelt.ToolBeltItem;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummyItem;
 import com.dhtdesign.toolleveling.upgrade.UpgradeSmithingRecipe;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
@@ -77,6 +81,48 @@ public class ModItems {
                     .component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
     public static final Supplier<RecipeSerializer<ShapedRecipe>> ROCKET_POUCH_RECIPE =
             RECIPE_SERIALIZERS.register("rocket_pouch", () -> RocketPouchRecipe.SERIALIZER);
+
+    public static final DeferredItem<SpecialBoltItem> SNIPER_BOLT =
+            ITEMS.registerItem("sniper_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.SNIPER), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> ARMOR_PIERCING_BOLT =
+            ITEMS.registerItem("armor_piercing_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.ARMOR_PIERCING), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> INCENDIARY_BOLT =
+            ITEMS.registerItem("incendiary_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.INCENDIARY), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> EXPLOSIVE_BOLT =
+            ITEMS.registerItem("explosive_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.EXPLOSIVE), properties -> properties.stacksTo(64));
+
+    public static final DeferredItem<SpecialBoltItem> HIGH_EXPLOSIVE_BOLT =
+            ITEMS.registerItem("high_explosive_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.HIGH_EXPLOSIVE), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> FRAGMENTATION_BOLT =
+            ITEMS.registerItem("fragmentation_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.FRAGMENTATION), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> HOLLOW_POINT_BOLT =
+            ITEMS.registerItem("hollow_point_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.HOLLOW_POINT), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> CRYOGENIC_BOLT =
+            ITEMS.registerItem("cryogenic_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.CRYOGENIC), properties -> properties.stacksTo(64));
+    public static final DeferredItem<SpecialBoltItem> SHOCK_BOLT =
+            ITEMS.registerItem("shock_bolt", properties -> new SpecialBoltItem(properties, SpecialBoltItem.Kind.SHOCK), properties -> properties.stacksTo(64));
+
+    /** Separate oil items are intentionally not drinkable potion items. */
+    public static final DeferredItem<Item> BASE_WEAPON_OIL = ITEMS.registerSimpleItem("base_weapon_oil", properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> CLEANING_CLOTH = ITEMS.registerItem("cleaning_cloth", properties -> new WeaponOilItem(properties, null), properties -> properties.stacksTo(64));
+    public static final DeferredItem<WeaponOilItem> VENOM_OIL =
+            ITEMS.registerItem("venom_oil", properties -> new WeaponOilItem(properties, OilType.VENOM), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> FROSTBITE_OIL =
+            ITEMS.registerItem("frostbite_oil", properties -> new WeaponOilItem(properties, OilType.FROSTBITE), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> PARALYTIC_OIL =
+            ITEMS.registerItem("paralytic_oil", properties -> new WeaponOilItem(properties, OilType.PARALYTIC), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> HEMORRHAGE_OIL =
+            ITEMS.registerItem("hemorrhage_oil", properties -> new WeaponOilItem(properties, OilType.HEMORRHAGE), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> DISRUPTION_OIL =
+            ITEMS.registerItem("disruption_oil", properties -> new WeaponOilItem(properties, OilType.DISRUPTION), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> WEAKENING_OIL =
+            ITEMS.registerItem("weakening_oil", properties -> new WeaponOilItem(properties, OilType.WEAKENING), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> NULLIFICATION_OIL =
+            ITEMS.registerItem("nullification_oil", properties -> new WeaponOilItem(properties, OilType.NULLIFICATION), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> WITHERING_OIL =
+            ITEMS.registerItem("withering_oil", properties -> new WeaponOilItem(properties, OilType.WITHERING), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
+    public static final DeferredItem<WeaponOilItem> BRITTLENESS_OIL =
+            ITEMS.registerItem("brittleness_oil", properties -> new WeaponOilItem(properties, OilType.BRITTLENESS), properties -> properties.stacksTo(StackablePotions.MAX_BOTTLE_STACK));
 
     /** toolleveling:lunch_box, carries 3 stacks of food you can eat straight from it. */
     public static final DeferredItem<LunchBoxItem> LUNCH_BOX =

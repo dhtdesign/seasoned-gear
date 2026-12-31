@@ -2,6 +2,13 @@ package com.dhtdesign.toolleveling.potion;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.oil.OilType;
+import com.dhtdesign.toolleveling.oil.WeaponOilItem;
+import com.dhtdesign.toolleveling.oil.WeaponOils;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.component.Consumables;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -19,12 +26,9 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 
 /**
- * The Potion Vial (8 charges) and the Elixir (16 charges): a potion you can drink more than once.
- * - Charge it in a crafting grid with drinkable potions, 1 charge each (PotionChargeRecipe). All must be the same potion.
- * - It stores the potion the way a normal potion does (minecraft:potion_contents), so the game itself gives the
- *   effects, the color and the effect lines in the tooltip.
- * - Timed effects last 50% longer from an Elixir (elixirDurationBonus in the config). Instant ones stay the same.
- * - Each drink uses one charge. After the last one it is empty again and can take any potion.
+ * Alchemical Vial (8 charges) and Flask (16 charges): store one potion or finished weapon oil type.
+ * Potions use vanilla potion contents and drinking; oils use a separate component and inventory application.
+ * Only timed potion effects receive the Flask duration bonus. One drink or oil application spends one charge.
  */
 public class PotionFlaskItem extends Item {
 
@@ -38,7 +42,16 @@ public class PotionFlaskItem extends Item {
     // ---------------- Charges ----------------
 
     public static int getCharges(ItemStack flask) {
-        return flask.has(DataComponents.POTION_CONTENTS) ? flask.getOrDefault(ModComponents.POTION_CHARGES.get(), 0) : 0;
+        return flask.has(DataComponents.POTION_CONTENTS) || flask.has(ModComponents.FLASK_OIL.get())
+                ? flask.getOrDefault(ModComponents.POTION_CHARGES.get(), 0) : 0;
+    }
+
+    public static OilType oil(ItemStack flask) {
+        return flask.get(ModComponents.FLASK_OIL.get());
+    }
+
+    public static boolean hasDrink(ItemStack flask) {
+        return oil(flask) == null && getCharges(flask) > 0 && flask.has(DataComponents.POTION_CONTENTS);
     }
 
     /** Most charges this one can hold: 8 for the vial, 16 for the elixir (both in the config). */
@@ -48,23 +61,42 @@ public class PotionFlaskItem extends Item {
         return ToolConfig.isLoaded() ? ToolConfig.POTION_VIAL_CHARGES.get() : 8;
     }
 
-    /** Fills the flask with this potion. 0 charges empties it, so it forgets the potion. */
+    /** A zero count clears both kinds of content and restores the ordinary drink component. */
+    public static void clear(ItemStack flask) {
+        flask.remove(DataComponents.POTION_CONTENTS);
+        flask.remove(ModComponents.FLASK_OIL.get());
+        flask.remove(ModComponents.POTION_CHARGES.get());
+        flask.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK);
+        applyDurationBonus(flask);
+    }
+
     public static void setCharges(ItemStack flask, PotionContents potion, int charges) {
-        if (charges <= 0) {
-            flask.remove(DataComponents.POTION_CONTENTS);
-            flask.remove(ModComponents.POTION_CHARGES.get());
-        } else {
-            flask.set(DataComponents.POTION_CONTENTS, potion);
-            flask.set(ModComponents.POTION_CHARGES.get(), charges);
-            applyDurationBonus(flask);
+        if (charges <= 0) { clear(flask); return; }
+        flask.remove(ModComponents.FLASK_OIL.get());
+        flask.set(DataComponents.POTION_CONTENTS, potion);
+        flask.set(ModComponents.POTION_CHARGES.get(), charges);
+        flask.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK);
+        applyDurationBonus(flask);
+    }
+
+    public static void setOil(ItemStack flask, OilType oil, int charges) {
+        if (charges <= 0) { clear(flask); return; }
+        flask.remove(DataComponents.POTION_CONTENTS);
+        flask.remove(DataComponents.POTION_DURATION_SCALE);
+        flask.remove(DataComponents.CONSUMABLE);
+        flask.set(ModComponents.FLASK_OIL.get(), oil);
+        flask.set(ModComponents.POTION_CHARGES.get(), charges);
+    }
+
+    /** Restore the ordinary Flask potion bonus; oil-filled containers never call this. */
+    private static void applyDurationBonus(ItemStack flask) {
+        if (flask.getItem() instanceof PotionFlaskItem item && item.elixir) {
+            flask.set(DataComponents.POTION_DURATION_SCALE, ToolConfig.isLoaded() ? 1f + ToolConfig.ELIXIR_DURATION_BONUS.get().floatValue() : 1.5F);
         }
     }
 
-    /** Elixir only: stores how much longer its effects last. The game uses it for the effects and the times in the tooltip. */
-    private static void applyDurationBonus(ItemStack flask) {
-        if (flask.getItem() instanceof PotionFlaskItem item && item.elixir && ToolConfig.isLoaded()) {
-            flask.set(DataComponents.POTION_DURATION_SCALE, 1f + ToolConfig.ELIXIR_DURATION_BONUS.get().floatValue());
-        }
+    public static OilType bottleOil(ItemStack stack) {
+        return stack.getItem() instanceof WeaponOilItem item ? item.oil() : null;
     }
 
     /** True for drinkable potions that do something. Water, awkward, splash and lingering potions can't charge it. */
@@ -76,14 +108,14 @@ public class PotionFlaskItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (getCharges(player.getItemInHand(hand)) <= 0) return InteractionResult.PASS; // nothing to drink
+        if (!hasDrink(player.getItemInHand(hand))) return InteractionResult.PASS; // nothing to drink
         return super.use(level, player, hand);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack flask, Level level, LivingEntity entity) {
         int charges = getCharges(flask);
-        if (charges <= 0) return flask;
+        if (!hasDrink(flask)) return flask;
         PotionContents potion = flask.get(DataComponents.POTION_CONTENTS);
         applyDurationBonus(flask); // in case the config changed since it was charged
         // The game uses up the item it drinks, so let it drink a copy. The real one only loses a charge.
@@ -92,10 +124,43 @@ public class PotionFlaskItem extends Item {
         return flask;
     }
 
+    // ---------------- Oil applications (inventory only) ----------------
+
+    @Override
+    public boolean overrideStackedOnOther(ItemStack flask, Slot slot, ClickAction action, Player player) {
+        if (action != ClickAction.SECONDARY || !slot.allowModification(player)) return false;
+        ItemStack weapon = slot.getItem();
+        if (!apply(flask, weapon, player)) return false;
+        slot.set(weapon);
+        player.containerMenu.slotsChanged(player.getInventory());
+        return true;
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack flask, ItemStack weapon, Slot slot, ClickAction action,
+                                            Player player, SlotAccess carried) {
+        if (action != ClickAction.SECONDARY || !slot.allowModification(player) || !apply(flask, weapon, player)) return false;
+        slot.set(flask);
+        carried.set(weapon);
+        player.containerMenu.slotsChanged(player.getInventory());
+        return true;
+    }
+
+    private static boolean apply(ItemStack flask, ItemStack weapon, Player player) {
+        OilType oil = oil(flask);
+        int charges = getCharges(flask);
+        if (oil == null || charges <= 0 || flask.getCount() != 1) return false;
+        WeaponOilItem.Application result = WeaponOilItem.applyOil(oil, weapon, player);
+        if (result == WeaponOilItem.Application.APPLIED && !player.hasInfiniteMaterials()) setOil(flask, oil, charges - 1);
+        return result != WeaponOilItem.Application.NOT_APPLICABLE;
+    }
+
     // ---------------- Name: "Vial of Regeneration" ----------------
 
     @Override
     public Component getName(ItemStack flask) {
+        OilType oil = oil(flask);
+        if (oil != null && getCharges(flask) > 0) return Component.translatable(this.descriptionId + ".filled", oil.title());
         PotionContents potion = flask.get(DataComponents.POTION_CONTENTS);
         if (potion == null || !potion.hasEffects()) return super.getName(flask);
         return Component.translatable(this.descriptionId + ".filled", potionName(potion));
@@ -127,7 +192,8 @@ public class PotionFlaskItem extends Item {
 
     @Override
     public int getBarColor(ItemStack flask) {
-        return flask.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor() & 0xFFFFFF;
+        OilType oil = oil(flask);
+        return oil != null ? oil.color() : flask.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor() & 0xFFFFFF;
     }
 
     // ---------------- Tooltip ----------------
@@ -135,13 +201,27 @@ public class PotionFlaskItem extends Item {
     /** Called from ClientEvents, like the repair kit's lines. The game adds the potion's effects by itself. */
     public static void addTooltip(ItemStack flask, Consumer<Component> tooltip) {
         int charges = getCharges(flask);
-        tooltip.accept(Component.translatable("item.toolleveling.potion_flask.charges", charges, maxCharges(flask))
-                .withStyle(ChatFormatting.AQUA));
+        OilType oil = oil(flask);
+        if (oil != null && charges > 0) {
+            tooltip.accept(oil.effect().copy().withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.toolleveling.potion_flask.applications", charges, maxCharges(flask)).withStyle(ChatFormatting.AQUA));
+            tooltip.accept(Component.translatable("item.toolleveling.potion_flask.charges_per_application", WeaponOils.capacity()).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("toolleveling.oil.activation", Math.round(WeaponOils.chance() * 100)).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("toolleveling.oil.apply_info").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            if (charges > 0) {
+                tooltip.accept(Component.translatable("item.toolleveling.potion_flask.charges", charges, maxCharges(flask)).withStyle(ChatFormatting.AQUA));
+            } else {
+                tooltip.accept(Component.translatable("item.toolleveling.potion_flask.empty").withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("item.toolleveling.potion_flask.capacity", maxCharges(flask)).withStyle(ChatFormatting.AQUA));
+            }
+            if (flask.getItem() instanceof PotionFlaskItem item && item.elixir)
+                tooltip.accept(Component.translatable("item.toolleveling.potion_flask.potion_bonus",
+                        Math.round((ToolConfig.isLoaded() ? ToolConfig.ELIXIR_DURATION_BONUS.get() : 0.5) * 100)).withStyle(ChatFormatting.GREEN));
+        }
         tooltip.accept(Component.translatable(charges > 0
                         ? "item.toolleveling.potion_flask.hint_same" : "item.toolleveling.potion_flask.hint_empty")
                 .withStyle(ChatFormatting.DARK_GRAY));
-        if (charges > 0) {
-            tooltip.accept(Component.translatable("item.toolleveling.potion_flask.hint_clear").withStyle(ChatFormatting.DARK_GRAY));
-        }
+        if (charges > 0) tooltip.accept(Component.translatable("item.toolleveling.potion_flask.hint_clear").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

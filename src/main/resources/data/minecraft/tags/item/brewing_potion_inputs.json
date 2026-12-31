@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "toolleveling:base_weapon_oil",
+    "toolleveling:venom_oil",
+    "toolleveling:frostbite_oil",
+    "toolleveling:paralytic_oil",
+    "toolleveling:hemorrhage_oil",
+    "toolleveling:disruption_oil",
+    "toolleveling:weakening_oil",
+    "toolleveling:nullification_oil",
+    "toolleveling:withering_oil",
+    "toolleveling:brittleness_oil"
+  ]
+}

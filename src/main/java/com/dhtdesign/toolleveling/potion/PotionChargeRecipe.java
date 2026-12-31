@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.potion;
 
 import com.dhtdesign.toolleveling.registry.ModItems;
+import com.dhtdesign.toolleveling.oil.OilType;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,10 +14,10 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * Charging a Potion Vial or Elixir: put one in a crafting grid with drinkable potions, 1 charge per potion.
- * All potions must be the same, and the same as what is already inside. One potion is used from each filled slot.
+ * Charging an Alchemical Vial or Flask: combine it with matching potions or matching finished oils.
+ * Each bottle contributes one charge; never mix different contents. One bottle is used from each filled slot.
  * No empty bottles come back.
- * Emptying: a filled one alone in the grid gives it back empty, so it can take another potion.
+ * Emptying: a filled one alone in the grid gives it back empty, so it can take another potion or oil.
  */
 public class PotionChargeRecipe extends CustomRecipe {
 
@@ -35,6 +36,7 @@ public class PotionChargeRecipe extends CustomRecipe {
     public ItemStack assemble(CraftingInput input) {
         ItemStack flask = ItemStack.EMPTY;
         PotionContents potion = null;
+        OilType oil = null;
         int added = 0;
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
@@ -44,26 +46,34 @@ public class PotionChargeRecipe extends CustomRecipe {
                 flask = stack;
                 continue;
             }
-            if (!PotionFlaskItem.canCharge(stack)) return ItemStack.EMPTY;
-            PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-            if (potion != null && !potion.equals(contents)) return ItemStack.EMPTY; // mixed potions
-            potion = contents;
+            OilType bottle = PotionFlaskItem.bottleOil(stack);
+            if (bottle != null) {
+                if (potion != null || oil != null && oil != bottle) return ItemStack.EMPTY;
+                oil = bottle;
+            } else {
+                if (oil != null || !PotionFlaskItem.canCharge(stack)) return ItemStack.EMPTY;
+                PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+                if (potion != null && !potion.equals(contents)) return ItemStack.EMPTY;
+                potion = contents;
+            }
             added++;
         }
         if (flask.isEmpty()) return ItemStack.EMPTY;
 
         int charges = PotionFlaskItem.getCharges(flask);
-        if (potion == null) { // no potions in the grid: empty the flask
+        if (added == 0) { // no bottles in the grid: empty the flask
             if (charges <= 0) return ItemStack.EMPTY; // already empty
             ItemStack emptied = flask.copyWithCount(1);
-            PotionFlaskItem.setCharges(emptied, PotionContents.EMPTY, 0);
+            PotionFlaskItem.clear(emptied);
             return emptied;
         }
-        if (charges > 0 && !potion.equals(flask.get(DataComponents.POTION_CONTENTS))) return ItemStack.EMPTY; // another potion inside
+        if (charges > 0 && (oil != null ? oil != PotionFlaskItem.oil(flask)
+                : PotionFlaskItem.oil(flask) != null || !potion.equals(flask.get(DataComponents.POTION_CONTENTS)))) return ItemStack.EMPTY;
         if (charges + added > PotionFlaskItem.maxCharges(flask)) return ItemStack.EMPTY; // doesn't fit, so nothing is wasted
 
         ItemStack result = flask.copyWithCount(1);
-        PotionFlaskItem.setCharges(result, potion, charges + added);
+        if (oil != null) PotionFlaskItem.setOil(result, oil, charges + added);
+        else PotionFlaskItem.setCharges(result, potion, charges + added);
         return result;
     }
 

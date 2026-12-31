@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "toolleveling:sniper_bolt",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "toolleveling:armor_piercing_bolt",
+    "count": 1
+  }
+}

@@ -7,6 +7,7 @@ import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltClient;
 import com.dhtdesign.toolleveling.network.quiver.QuiverPayload;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -197,7 +198,7 @@ public class QuiverRadialScreen extends Screen {
         Component effect = QuiverItem.isRocket(arrow) ? rocketInfo(arrow) : effect(arrow);
         if (effect != null) lineY = drawLines(graphics, effect, x, lineY, GRAY) + 1;
         if (!isNext(arrow)) return;
-        String key = QuiverEvents.isOnlyRocket(choices) ? "toolleveling.quiver.stop" : "toolleveling.quiver.next";
+        String key = (QuiverEvents.isOnlyRocket(choices) || SpecialBoltItem.isBolt(arrow)) ? "toolleveling.quiver.stop" : "toolleveling.quiver.next";
         drawLines(graphics, Component.translatable(key), x, lineY, EDGE_IN_HAND);
     }
 
@@ -238,6 +239,8 @@ public class QuiverRadialScreen extends Screen {
 
     /** The first potion effect with its strength and time: "Arrow of Harming" has the same name for level I and II. */
     private Component effect(ItemStack arrow) {
+        SpecialBoltItem.Kind bolt = SpecialBoltItem.kind(arrow);
+        if (bolt != null) return bolt.effect();
         PotionContents potion = arrow.get(DataComponents.POTION_CONTENTS);
         if (potion == null || !potion.hasEffects() || minecraft.level == null) return null;
         List<Component> lines = new ArrayList<>();

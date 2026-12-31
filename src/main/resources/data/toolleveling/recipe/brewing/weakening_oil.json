@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "toolleveling:base_weapon_oil"
+  },
+  "reagent": {
+    "item": "minecraft:brown_mushroom"
+  },
+  "output": {
+    "id": "toolleveling:weakening_oil"
+  }
+}

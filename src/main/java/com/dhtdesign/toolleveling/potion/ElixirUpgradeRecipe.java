@@ -16,8 +16,8 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.TransmuteRecipe;
 
 /**
- * A normal shaped recipe, except that the Potion Vial in the grid passes everything on to the Elixir:
- * its potion, charges, name and Soulbound card. An empty vial gives an empty Elixir.
+ * A normal shaped recipe, except that the Alchemical Vial in the grid passes everything on to the Flask:
+ * its potion or oil, charges, name and Soulbound card. An empty vial gives an empty Flask.
  * Used by data/toolleveling/recipe/elixir.json.
  */
 public class ElixirUpgradeRecipe extends ShapedRecipe {
@@ -57,7 +57,8 @@ public class ElixirUpgradeRecipe extends ShapedRecipe {
             ItemStack elixir = TransmuteRecipe.createWithOriginalComponents(upgraded, vial);
             // Set the charges again, so the Elixir's longer effect time from the config is applied right away
             int charges = PotionFlaskItem.getCharges(vial);
-            if (charges > 0) PotionFlaskItem.setCharges(elixir, vial.get(DataComponents.POTION_CONTENTS), charges);
+            if (charges > 0 && PotionFlaskItem.oil(vial) != null) PotionFlaskItem.setOil(elixir, PotionFlaskItem.oil(vial), charges);
+            else if (charges > 0) PotionFlaskItem.setCharges(elixir, vial.get(DataComponents.POTION_CONTENTS), charges);
             return elixir;
         }
         return super.assemble(input);

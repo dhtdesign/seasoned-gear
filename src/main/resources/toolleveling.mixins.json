@@ -3,6 +3,11 @@
   "package": "com.dhtdesign.toolleveling.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractArrowMixin",
+    "OilPlayerAttackMixin",
+    "OilPiercingWeaponMixin",
+    "OilKineticWeaponMixin",
+    "ProjectileWeaponItemMixin",
     "ComparatorBlockMixin",
     "EntityTypePredicateMixin",
     "ItemStackMixin",

@@ -5,6 +5,7 @@ import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.sniper.SniperShotPayload;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBolts;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -114,8 +115,13 @@ public class SniperZoom {
             } else if (Sniper.isReady(mc.player)) {
                 cancel(event);
                 shotHeld = true;
+                boolean scoped = isZooming();
+                if (SpecialBolts.hasLoaded(mc.player.getMainHandItem()) && !scoped) {
+                    SpecialBolts.warn(mc.player);
+                    return;
+                }
                 if (mc.options.keyUse.isDown()) watchedSlot = mc.player.getInventory().getSelectedSlot();
-                ClientPacketDistributor.sendToServer(new SniperShotPayload(mc.player.getYRot(), mc.player.getXRot()));
+                ClientPacketDistributor.sendToServer(new SniperShotPayload(mc.player.getYRot(), mc.player.getXRot(), scoped));
             } else if (isWatchingShot(mc)) {
                 cancel(event); // clicking again while watching must not hit or mine
                 shotHeld = true;

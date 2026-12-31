@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "toolleveling:sniper_bolt",
+    "minecraft:packed_ice"
+  ],
+  "result": {
+    "id": "toolleveling:cryogenic_bolt",
+    "count": 1
+  }
+}

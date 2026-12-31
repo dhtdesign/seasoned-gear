@@ -68,13 +68,14 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int PANEL_LEFT = 7;
     private static final int PANEL_INNER = PANEL_WIDTH - 2 * PANEL_LEFT;
     private static final int MODES_Y = 17;
-    private static final int MODE_HEIGHT = 17;
+    private static final int MODE_HEIGHT = 15;
     private static final int MODES_HEIGHT = LunchBoxData.Mode.values().length * MODE_HEIGHT;
     /** Without automatic eating the panel ends under the modes. */
     private static final int PANEL_HEIGHT_SMALL = MODES_Y + MODES_HEIGHT + 7;
-    private static final int AUTO_Y = 111;
-    private static final int SHANKS_Y = 126;
-    private static final int SHANKS_HEIGHT = 18;
+    private static final int AUTO_Y = MODES_Y + MODES_HEIGHT + 8;
+    private static final int SHANKS_Y = AUTO_Y + 13;
+    private static final int SHANKS_HEIGHT = 16;
+    private static final int FILL_Y = SHANKS_Y + SHANKS_HEIGHT + 4;
     private static final int SHANK_WIDTH = PANEL_INNER / 9;
 
     /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
@@ -160,14 +161,18 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
             addRenderableWidget(new ModeButton(mode, x, topPos + MODES_Y + mode.ordinal() * MODE_HEIGHT));
         }
         if (!menu.advanced()) return;
-        AutoEatSwitch toggle = addRenderableWidget(new AutoEatSwitch(x + PANEL_INNER - IronSwitch.WIDTH, topPos + AUTO_Y - 3));
+        int switchX = x + PANEL_INNER - IronSwitch.WIDTH;
+        BasketSwitch toggle = addRenderableWidget(new BasketSwitch(switchX, topPos + AUTO_Y - 3, false));
         ShankBar shanks = addRenderableWidget(new ShankBar(x, topPos + SHANKS_Y));
+        BasketSwitch fill = addRenderableWidget(new BasketSwitch(switchX, topPos + FILL_Y - 3, true));
         boolean allowed = ToolConfig.LUNCH_BOX_AUTO_EAT_ENABLED.get();
         Tooltip hint = Tooltip.create(LunchBoxClient.text(allowed ? "auto_hint" : "auto_disabled"));
         toggle.active = allowed;
         shanks.active = allowed;
+        fill.active = allowed;
         toggle.setTooltip(hint);
         shanks.setTooltip(hint);
+        fill.setTooltip(Tooltip.create(LunchBoxClient.text(allowed ? "fill_to_full_hint" : "auto_disabled")));
     }
 
     private void switchPanel() {
@@ -243,7 +248,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (menu.advanced() && isHovering(LIGHT_X, LIGHT_Y, LIGHT_SIZE, LIGHT_SIZE, mouseX, mouseY)) {
-            graphics.setComponentTooltipForNextFrame(font, List.of(LunchBoxClient.autoEatLine(box())), mouseX, mouseY);
+            graphics.setComponentTooltipForNextFrame(font, List.of(LunchBoxClient.autoEatLine(box()), LunchBoxClient.fillToFullLine(box())), mouseX, mouseY);
             return;
         }
         if (hoveredSlot != null && isFoodSlot(hoveredSlot) && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
@@ -321,6 +326,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                 ? LunchBoxClient.text("auto_label_on", LunchBoxClient.shanks(LunchBoxItem.threshold(box())))
                 : LunchBoxClient.text("auto_label_off");
         graphics.text(font, auto, x, AUTO_Y, TEXT_COLOR, false);
+        graphics.text(font, LunchBoxClient.text("fill_to_full"), x, FILL_Y, TEXT_COLOR, false);
     }
 
     private boolean autoEatOn() {
@@ -474,8 +480,8 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                     Steel.rect(graphics, getX() + 1, getY(), getWidth() - 2, 1, Steel.SLOT_LOW);
                 }
             }
-            drawModeIcon(graphics, mode, getX() + 3, getY() + 3);
-            graphics.text(font, mode.label(), getX() + 19, getY() + 5, chosen ? Steel.INK : Steel.PALE, !chosen);
+            drawModeIcon(graphics, mode, getX() + 3, getY() + 2);
+            graphics.text(font, mode.label(), getX() + 19, getY() + 4, chosen ? Steel.INK : Steel.PALE, !chosen);
         }
 
         @Override
@@ -484,21 +490,27 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         }
     }
 
-    /** Automatic eating on or off. */
-    private class AutoEatSwitch extends AbstractButton {
+    /** Reuses the same switch widget for both automatic-eating settings. */
+    private class BasketSwitch extends AbstractButton {
+        private final boolean fill;
 
-        AutoEatSwitch(int x, int y) {
-            super(x, y, IronSwitch.WIDTH, IronSwitch.HEIGHT, LunchBoxClient.text("auto"));
+        BasketSwitch(int x, int y, boolean fill) {
+            super(x, y, IronSwitch.WIDTH, IronSwitch.HEIGHT, LunchBoxClient.text(fill ? "fill_to_full" : "auto"));
+            this.fill = fill;
+        }
+
+        private boolean on() {
+            return fill ? data().fillToFull() : data().autoEat();
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            send(LunchBoxItem.SET_AUTO_EAT, data().autoEat() ? 0 : 1);
+            send(fill ? LunchBoxItem.SET_FILL_TO_FULL : LunchBoxItem.SET_AUTO_EAT, on() ? 0 : 1);
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            IronSwitch.draw(graphics, getX(), getY(), data().autoEat(), active, isHoveredOrFocused());
+            IronSwitch.draw(graphics, getX(), getY(), on(), active, isHoveredOrFocused());
         }
 
         @Override
@@ -556,7 +568,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                 graphics.fill(Math.max(x, getX() + 1), getY() + 1, Math.min(x + SHANK_WIDTH, getRight() - 1), getBottom() - 1, 0x60FFFFFF);
             }
             for (int shank = 0; shank < 9; shank++) {
-                drawShank(graphics, getX() + 1 + shank * SHANK_WIDTH, getY() + 5, points - shank * 2);
+                drawShank(graphics, getX() + 1 + shank * SHANK_WIDTH, getY() + (SHANKS_HEIGHT - 9) / 2, points - shank * 2);
             }
             if (!active || !data().autoEat()) {
                 graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, SHANKS_OFF_COLOR);

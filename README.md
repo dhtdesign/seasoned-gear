@@ -34,7 +34,7 @@ All numbers in this README are the defaults. A server or modpack can change them
 - **Tools:** [Pickaxe](#pickaxe) · [Axe](#axe) · [Shovel](#shovel) · [Hoe](#hoe) · [Fishing rod](#fishing-rod) · [Shears](#shears) · [Brush](#brush)
 - **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear) · [Training Dummy](#training-dummy)
 - **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Cards on found gear](#cards-on-found-gear)
-- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Potion Vial and Elixir](#potion-vial-and-elixir) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
+- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Alchemical Vial and Flask](#alchemical-vial-and-flask) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
 - **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft) · [Advancements](#advancements)
 - **Look it up:** [Recipes](#recipes) · [Keys](#keys) · [Tool Settings](#tool-settings) · [Tooltips](#tooltips) · [Common questions](#common-questions)
 - **Servers and modpacks:** [Commands](#commands) · [Config](#config) · [Data packs](#data-packs) · [Optional mods](#optional-mods)
@@ -921,21 +921,49 @@ All recipes are under [Recipes](#recipes).
 
 | | Crude Repair Kit | Repair Kit | Advanced Repair Kit |
 |---|---|---|---|
-| Stores | 1,000 durability | 10,000 durability | 25,000 durability |
+| Stores | 2,500 durability | 15,000 durability | 50,000 durability |
 | Repairs by hand | Yes | Yes | Yes |
 | Repairs by itself | No | Yes | Yes, with your own settings |
 | Fits in the Tool Belt | No | Yes | Yes |
 
-**Charging:** put the kit in a crafting grid with materials. If they don't all fit in the kit there is no result, so nothing is lost.
+**Charging:** put the kit in a crafting grid with materials. If they don't all fit in the kit there is no result, so nothing is lost. Normal and Advanced Repair Kits also have a nine-slot charging window: sneak + right-click in hand, or right-click the kit in the open Tool Belt. The normal kit has no Settings tab; the advanced kit retains both tabs.
 
 | Material | Durability | As a block |
 |---|---|---|
 | Copper ingot | 5 | 45 |
+| Nether quartz | 10 | 40 |
 | Iron ingot | 15 | 135 |
+| Amethyst shard | 20 | 80 |
 | Gold ingot | 30 | 270 |
 | Emerald | 50 | 450 |
 | Diamond | 200 | 1,800 |
 | Netherite ingot | 1,000 | 9,000 |
+| Nether Star | 5,000 | No vanilla block |
+
+**Existing worlds:** saved synced config values are preserved. To use the new default capacities, an operator can run:
+
+```
+/seasonedgear config reset crudeRepairKitCapacity
+/seasonedgear config reset repairKitCapacity
+/seasonedgear config reset advancedRepairKitCapacity
+/seasonedgear config reset repairKitMaterials
+```
+
+Resetting the material list replaces any customized entries. If you have custom materials, use the commands below to add new entries without replacing the list. Quartz and amethyst blocks count as four pieces; other listed storage blocks count as nine.
+
+**Custom charging materials:** operators can change the charging materials in-game or from the server console. For example:
+
+```
+/seasonedgear repairkit add minecraft:bone 10
+/seasonedgear repairkit set minecraft:bone 25
+/seasonedgear repairkit remove minecraft:bone
+/seasonedgear repairkit list
+/seasonedgear repairkit reset
+```
+
+These commands work with registered vanilla and modded item IDs, including tab completion. Values are durability per individual item (1 to 1,000,000). Add only accepts materials not currently enabled; Set changes an existing material. List includes the calculated values of storage blocks. Set a block directly to override its multiplier, or Remove it to disable it. Adding it again enables it with the specified value. Changing an ingot or gem also changes its automatic block value unless that block has its own entry.
+
+Changes apply to all three kits, both crafting-grid and window charging, and are saved in the synced config. The usual capacity limits still apply. Reset restores the default charging material list and removes custom entries and block overrides; it does not change kit capacities or stored durability. `/toolleveling repairkit` works too.
 
 **Repairing by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 stored durability repairs exactly 1 durability.
 
@@ -976,7 +1004,7 @@ Holds 9 tools, weapons or other held equipment, also from other mods, and the Ut
 
 | Slot | What it does there |
 |---|---|
-| Repair Kit, normal or advanced | Repairs your gear. Right-click the advanced one to open its window |
+| Repair Kit, normal or advanced | Repairs your gear. Right-click either one to open its window |
 | Picnic Basket | Feeds you. Right-click it to open it |
 | Totem of Undying | Saves you from any belt you carry, worn or in your inventory. A totem in your hand is used first |
 
@@ -999,16 +1027,59 @@ Opens 9 workstations without placing them: Crafting Table (always there), Stonec
 
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_menu.png" alt="The quiver's radial menu before the flight-rocket separation" width="360"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_tooltip.png" alt="The quiver's tooltip" width="394">
 
-A bundle for arrows and firework rockets. It holds 5 stacks of arrows (320) of any kind, also mixed, and next to them 5 stacks of damaging firework rockets (with firework stars). Flight rockets go in the Rocket Pouch.
+A bundle for arrows and crossbow ammunition. It holds 5 stacks of ordinary arrows (320) and 5 shared stacks of crossbow ammunition (damaging firework rockets and specialized bolts). Flight rockets go in the Rocket Pouch.
 
 - Bows and crossbows shoot from it, anywhere in your inventory. With Curios it also has its own slot.
 - **Choose an arrow:** hold **Shift** with a bow or crossbow in your main hand. The menu opens when there are at least two kinds.
-- **Arrows you walk over** go into the quiver first. Rockets you pick up go to your inventory.
+- **Arrows and dropped bolt items you walk over** go into the quiver first. Rockets you pick up go to your inventory.
 - **A counter** left of the hotbar shows how many arrows are in it.
 
-**Which one is shot:** arrows in your other hand, the rocket you chose (crossbow), the arrow you chose, the first arrows in the quiver, then loose arrows.
+**Which one is shot:** eligible ammunition in your other hand, the bolt you chose (active Sniper), the rocket you chose (crossbow), the arrow you chose, the first ordinary arrows in the quiver, then loose arrows.
 
 **Firework rockets** are only in the menu with a crossbow, and only a crossbow shoots them. It never shoots them until you choose them. Choose an arrow to go back, or the same rocket again if there are no arrows. The numbers under each rocket are its flight (white arrow) and its stars (yellow star).
+
+## Specialized crossbow bolts
+
+Specialized bolts require an active Sniper Card and a scoped shot with a main-hand crossbow. Hold Shift to choose one in the Quiver, right-click to load, release and hold right-click to scope, then left-click to fire. Selecting the chosen bolt again returns to ordinary ammunition. Bolts have a separate remembered selection, share the Quiver's crossbow ammunition capacity with damaging rockets, and are never automatically spent when ordinary ammunition runs out. They are always consumed in Survival.
+
+| Bolt | Effect | Recipe |
+|---|---|---|
+| Sniper Bolt | No damage falloff over distance | Netherite Scrap, iron ingot, feather (4) |
+| Armor-Piercing Bolt | Ignores 50% of armor damage reduction by default | Sniper Bolt + iron nugget |
+| Incendiary Bolt | Ignites target for 8 seconds by default | Sniper Bolt + blaze powder |
+| Explosive Bolt | Strength 1.5 blast on impact by default; no block damage or fire | Sniper Bolt + gunpowder |
+| High-Explosive Bolt | Strength 2.5 blast, no block damage or fire | Explosive Bolt + TNT |
+| Fragmentation Bolt | 4 health points of splash damage within 3 blocks | Sniper Bolt + iron bars |
+| Hollow-Point Bolt | 50% extra damage against targets with zero armor | Sniper Bolt + copper ingot |
+| Cryogenic Bolt | Slowness III for 5 seconds and frozen ticks on freeze-capable targets | Sniper Bolt + packed ice |
+| Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds | Sniper Bolt + redstone |
+
+All nine keep launch-speed damage without changing trajectory; none can be recovered. Special effects are configurable. The crossbow capacity retains its existing quiverFireworkStacks config key. Existing ammunition is never deleted if its section is over capacity. Fire a loaded bolt before switching to Multishot.
+
+## Weapon Oils
+
+Brew Weapon Oils in a normal Brewing Stand. A Water Bottle and a Slimeball make Base Weapon Oil (up to three bottles per reagent). Brew one more time with the ingredient below. No Netherite is needed for oils.
+
+| Oil | Brewing ingredient | Default effect |
+|---|---|---|
+| Venom | Spider Eye | Poison III for 5 seconds |
+| Frostbite | Packed Ice | Slowness III for 5 seconds and frozen ticks |
+| Paralytic | Pufferfish | Slowness VII and blocked direct melee damage for 2 seconds |
+| Hemorrhage | Ghast Tear | 1 health point of base bleed damage per second per stack for 5 seconds, up to 3 stacks |
+| Disruption | Fermented Spider Eye | 75% less healing for 8 seconds |
+| Weakening | Brown Mushroom | 25% less direct melee and projectile attack damage for 6 seconds |
+| Nullification | Echo Shard | Prevents the target inflicting harmful status effects on others for 6 seconds |
+| Withering | Wither Rose | Wither II for 5 seconds |
+| Brittleness | Amethyst Shard | Next successful melee or projectile hit deals 25% more damage within 8 seconds |
+
+* Right-click a finished oil onto a weapon in the inventory, or the weapon onto the oil. Applying returns an empty bottle in the same slot/cursor. The same oil refills to the configured capacity (8 by default); a different oil is rejected until the old one is removed.
+* **Cleaning Cloth:** 1 wool (any color) + 1 string makes 4. Use it the same way to remove oil and discard its remaining charges. It does not change any other item data.
+* An independent 15% chance per fully charged primary melee hit. Successful activations consume exactly one charge, not misses or failed rolls. Immune targets do not waste a charge when no effect is applied. Weapon data persists, with no expiry.
+* Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Add individual item or mod IDs to the synced config lists for compatibility. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
+* Only the primary hit can activate oil. Sweeps, secondary piercing hits, thrown weapons and Riptide do not activate it. A spear charge can roll on its first damaging target per vanilla charge damage pass. Training Dummies do not consume oil or receive oil effects.
+* The weaponOils synced config includes chance, charges, eligibility lists and effect durations/strengths. Bosses in toolleveling:oil_bosses are immune to Paralytic and Nullification, and other timed effects have half duration. Disruption, Weakening, Brittleness and bleed damage also have half strength on bosses. Existing enchantments and weapon perks are unchanged.
+* Oils are separate non-drinkable items (no splash or lingering oil), with tinted vanilla potion bottle models. Identical base and finished oils stack up to 3. Applying one returns a glass bottle without consuming the remaining oils. Brew with hoppers in the same way as other Brewing Stand recipes. Store matching finished oils in an [Alchemical Vial or Flask](#alchemical-vial-and-flask) for multiple applications.
+* Nullification blocks new harmful effects from the marked attacker or its projectiles when an effect source is available. It does not remove existing effects, block direct damage, or affect environmental/status sources with no attributable attacker.
 
 ## Rocket Pouch
 
@@ -1023,7 +1094,7 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 
 ## Lunch Bag and Picnic Basket
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The Picnic Basket window with its side panel" width="582">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The previous Picnic Basket window with its side panel (now also includes Fill to full)" width="582">
 
 | | Lunch Bag | Picnic Basket |
 |---|---|---|
@@ -1034,7 +1105,7 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 - **Eat** by holding right-click. It works the same as eating from your hand.
 - **Open** it with sneak + right-click. The button in the top right corner opens and closes the side panel, and shows the mode.
 - **In the inventory**, right-click food onto it to put it in, and scroll over it to select a food.
-- **Automatic eating** starts at 7 shanks or less, which you can change in the window. It works from the Tool Belt. Without Curios it also works loose in your inventory.
+- **Automatic eating** starts at 7 shanks or less, which you can change in the window. **Fill to full** (on by default) continues eating until all 10 shanks are full, or no eligible food remains. Turn it off to stop once hunger rises above the threshold. This setting is saved on each basket. Auto-eat works from the Tool Belt. Without Curios it also works loose in your inventory.
 - **Middle-click** a food slot in the window to lock it. Locked slots, golden apples and chorus fruit are only eaten by hand, in the Selected mode.
 
 | Mode | What you eat next |
@@ -1045,12 +1116,15 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 | Saturation | The food with the most saturation |
 | Variety | A different kind each time |
 
-## Potion Vial and Elixir
+## Alchemical Vial and Flask
 
-A Potion Vial holds 8 drinks of one potion, an Elixir 16. Timed effects last 50% longer from an Elixir.
+An Alchemical Vial holds 8 drinks or oil applications, and an Alchemical Flask holds 16. Timed potion effects last 50% longer from the Flask by default; oils receive no bonus to chance, duration, strength or weapon charges.
 
-- **Charge them** in a crafting grid with drinkable potions that are all the same, 1 charge each. You don't get the bottles back.
-- **Empty them** by putting them alone in a crafting grid. The charges are lost.
+- **Fill:** craft with identical drinkable potions or identical finished weapon oils, one charge per bottle. No mixing or empty bottles returned. Overfilling gives no result.
+- **Potions:** drink normally. The container uses its potion's name and color, such as Vial of Regeneration or Flask of Strength.
+- **Oils:** right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores the oil's configured weapon charges (8 by default) and spends one container charge. Wrong oils, fully charged weapons and invalid items do not spend a charge. An oil-filled container cannot be drunk.
+- **Empty:** consuming the last charge restores the empty container; crafting it alone discards its contents.
+- **Upgrade:** a Vial retains its potion or oil, remaining charges, name and Soulbound card when crafted into a Flask.
 
 ## Mastery Tome
 
@@ -1194,12 +1268,12 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Rocket Pouch | flight rocket, flight rocket, flight rocket | flight rocket, empty bundle, flight rocket | flight rocket, flight rocket, flight rocket |
 | Lunch Bag | leather, leather, leather | copper, –, copper | copper, copper, copper |
 | Picnic Basket ¹ | iron, iron, iron | iron, Lunch Bag, iron | iron, diamond, iron |
-| Potion Vial | –, diamond, – | glass, glass bottle, glass | –, glass, – |
-| Elixir ¹ | –, nether star, – | blaze rod, Potion Vial, blaze rod | –, blaze rod, – |
+| Alchemical Vial | –, diamond, – | glass, glass bottle, glass | –, glass, – |
+| Alchemical Flask ¹ | –, nether star, – | blaze rod, Alchemical Vial, blaze rod | –, blaze rod, – |
 | Training Dummy | –, leather, – | hay bale, armor stand, hay bale | |
 | Guide book (needs GuideME) | book + copper, in any shape | | |
 
-¹ Keeps what was in the item it is made from: stored durability, food or potion charges.
+¹ Keeps what was in the item it is made from: stored durability, food, or potion/oil charges.
 
 Everything except the guide book is also in the **Seasoned Gear** creative tab.
 
@@ -1751,7 +1825,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `rocketpouch/RocketHud.java` | The rockets left, above the hotbar while you glide |
 | `rocketpouch/RocketPouchClient.java` | Rocket Boost key and pouch tooltip |
 | `rocketpouch/RocketPouchRadialScreen.java` | Flight duration selection menu |
-| `repair/RepairKitScreen.java` | The window of the Advanced Repair Kit |
+| `repair/RepairKitScreen.java` | The window of the normal or Advanced Repair Kit |
 | `repair/RepairKitHud.java` | The durability counter right of the hotbar |
 | `quiver/QuiverClient.java` | The shared Shift key, scrolling through the quiver's arrows, and its tooltip lines |
 | `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
@@ -1815,8 +1889,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
 | `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
 | `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
-| `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the Advanced Repair Kit |
-| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or the Advanced Repair Kit in the belt, or that you switch the kit's counter |
+| `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the normal or Advanced Repair Kit |
+| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or either Repair Kit in the belt, or that you switch the kit's counter |
 | `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
 | `trainingdummy/DummyArmorPayload.java` | Tells the server which armor to copy onto the dummy, or to take off |
 | `trainingdummy/DummyHitPayload.java` | Tells you what your hit did, with your statistics |
@@ -1836,9 +1910,10 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 |---|---|
 | `RepairKitItem.java` | All three repair kits: stored durability, bar, tooltip and right-click repair in the inventory |
 | `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
+| `RepairKitMaterials.java` | Shared charging values, automatic storage blocks and material list updates |
 | `RepairKitUpgradeRecipe.java` | Recipes of the Repair Kit and the Advanced Repair Kit, keep what the kit before it had |
 | `RepairKitSettings.java` | What the player set up on an Advanced Repair Kit: categories, mode, reserve, counter |
-| `RepairKitMenu.java` | The slots and buttons of the Advanced Repair Kit's window, on the server |
+| `RepairKitMenu.java` | The slots and buttons of the normal or Advanced Repair Kit's window, on the server |
 | `CarriedKit.java` | A kit the player carries: loose, or inside a Tool Belt |
 | `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items, the advanced kit with its own settings |
 
@@ -1879,7 +1954,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 
 | File | What it does |
 |---|---|
-| `QuiverItem.java` | The quiver: a bundle that takes arrows and damaging firework rockets |
+| `QuiverItem.java` | The quiver: a bundle that takes arrows, specialized bolts and damaging firework rockets |
 | `QuiverEvents.java` | Bows shoot from the quiver, crossbows also its chosen rockets, picked-up arrows go into it |
 
 
@@ -1918,8 +1993,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 
 | File | What it does |
 |---|---|
-| `PotionFlaskItem.java` | Potion Vial and Elixir: charges, drinking, name, bar, tooltip |
-| `ElixirUpgradeRecipe.java` | Crafting an Elixir from a Potion Vial, keeping its potion and charges |
+| `PotionFlaskItem.java` | Alchemical Vial and Flask: potion/oil charges, drinking, application, name, bar, tooltip |
+| `ElixirUpgradeRecipe.java` | Crafting a Flask from a Vial, keeping its potion or oil and charges |
 | `PotionChargeRecipe.java` | Crafting-grid recipe that charges them with potions |
 
 </details>
@@ -2028,6 +2103,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | File | What it does |
 |---|---|
 | `ConfigCommands.java` | Operator-only `/seasonedgear config list / get / set / reset` |
+| `RepairKitCommands.java` | Operator-only `/seasonedgear repairkit add / set / remove / list / reset` |
 | `ModCommands.java` | `/seasonedgear xp add <amount>` and `/seasonedgear level set <level>`, and the list of command names (`/toolleveling` too) |
 
 </details>
@@ -2045,7 +2121,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 
 ## Resource files
 
-All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Rocket Pouch, Potion Vial and Elixir have a second model for when they are filled.
+All under `src/main/resources/`. Most items have three files with their name (oils reuse the vanilla potion model): `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Rocket Pouch, Alchemical Vial and Flask have a second model for when they are filled.
 
 Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `advanced_lunch_box` is the Picnic Basket.
 

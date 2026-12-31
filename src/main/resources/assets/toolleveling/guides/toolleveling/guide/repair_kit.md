@@ -18,7 +18,7 @@ There are three, and each one is made from the one before.
 
 <ItemImage id="toolleveling:crude_repair_kit" scale="2" />
 
-A cheap, worn-out kit for the early game. It stores only **1,000 durability** and works **by hand only**: right-click it onto
+A cheap, worn-out kit for the early game. It stores only **2,500 durability** and works **by hand only**: right-click it onto
 damaged tools or armor in your inventory. It never repairs anything by itself and doesn't fit in a [Tool Belt](tool_belt.md).
 It charges with the same items as the other kits.
 
@@ -28,8 +28,8 @@ It charges with the same items as the other kits.
 
 <ItemImage id="toolleveling:repair_kit" scale="2" />
 
-It stores **10,000 durability**. Use it by hand, or keep it anywhere in your inventory and it also repairs your armor when it gets low.
-It fits in a [Tool Belt](tool_belt.md), where it repairs your other equipment too.
+It stores **15,000 durability**. Use it by hand, or keep it anywhere in your inventory and it also repairs your armor when it gets low.
+It fits in a [Tool Belt](tool_belt.md), where it repairs your other equipment too. Sneak + right-click in hand or right-click it in the open Tool Belt to open its charging window. It has no settings tabs.
 
 <RecipeFor id="toolleveling:repair_kit" />
 
@@ -39,7 +39,7 @@ The Crude Repair Kit in the recipe passes on its stored durability and its name.
 
 <ItemImage id="toolleveling:advanced_repair_kit" scale="2" />
 
-The late-game kit. It stores **25,000 durability**, and you decide how it repairs your equipment.
+The late-game kit. It stores **50,000 durability**, and you decide how it repairs your equipment.
 Everything on this page about charging and repairing by hand works the same for it.
 
 <RecipeFor id="toolleveling:advanced_repair_kit" />
@@ -48,7 +48,7 @@ The Repair Kit in the recipe passes on its stored durability, its name and its S
 
 | | Crude | Normal | Advanced |
 | --- | --- | --- | --- |
-| Stores | 1,000 | 10,000 | 25,000 |
+| Stores | 2,500 | 15,000 | 50,000 |
 | Repairs by itself | No | Yes | Yes |
 | Tool Belt slot | No | Yes | Yes |
 | Interval in the Tool Belt | - | 30 seconds | 10 seconds |
@@ -114,7 +114,7 @@ automatic repairs use only 200. Repairs by hand can use everything.
 
 ### Charging in its window
 
-The window opens on the **Charging** page. Put any mix of materials in the 9 slots and press **Charge**. It uses the most valuable items first, and only
+Both normal and advanced kits open on the **Charging** page. Only the Advanced Repair Kit has a Settings tab. Put any mix of materials in the 9 slots and press **Charge**. It uses the most valuable items first, and only
 whole items that fit. What is left goes back to you when you close the window.
 
 Point at an item to see how much durability one gives, and the whole stack.
@@ -169,15 +169,30 @@ One item is used from each filled slot, so a full grid adds up to 8 items at onc
 | Item | Durability | Block |
 | --- | --- | --- |
 | Copper ingot | 5 | 45 |
+| Nether quartz | 10 | 40 |
 | Iron ingot | 15 | 135 |
+| Amethyst shard | 20 | 80 |
 | Gold ingot | 30 | 270 |
 | Emerald | 50 | 450 |
 | Diamond | 200 | 1,800 |
 | Netherite ingot | 1,000 | 9,000 |
+| Nether Star | 5,000 | No vanilla block |
 
-A Repair Kit stores up to **10,000** durability, a Crude Repair Kit up to **1,000**, an Advanced Repair Kit up to **25,000**. **Nothing is ever wasted:** if the items in the
+A Repair Kit stores up to **15,000** durability, a Crude Repair Kit up to **2,500**, an Advanced Repair Kit up to **50,000**. **Nothing is ever wasted:** if the items in the
 grid are worth more than the room left in the kit, no result appears. Take some out or use smaller items.
-A Crude Repair Kit takes a netherite ingot only while it is empty. Blocks of diamond and netherite never fit in it.
+A Crude Repair Kit can accept diamond blocks and netherite ingots if there is enough room. A Nether Star or netherite block never fits. Existing worlds may need their saved capacity and material values updated in the synced config. Screenshots above show the earlier capacity values.
+
+## Custom charging materials
+
+Operators can add vanilla and modded items as charging materials without editing the config file.
+
+* `/seasonedgear repairkit add minecraft:bone 10` adds bones, worth 10 durability each.
+* `/seasonedgear repairkit set minecraft:bone 25` changes the value.
+* `/seasonedgear repairkit remove minecraft:bone` disables the material.
+* `/seasonedgear repairkit list` shows the current materials and values, including storage blocks.
+* `/seasonedgear repairkit reset` restores the default materials, removing custom entries and overrides.
+
+Use registered item IDs and a positive value up to 1,000,000. Automatic block values follow their material unless overridden by Set. Removing a block disables it even if the material still works. Changes are saved and apply to all three kits; their capacities do not change.
 
 ## Repairing tools
 

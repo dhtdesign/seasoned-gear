@@ -36,6 +36,10 @@ Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
   At the top of a tier you can [upgrade](index.md) them to the next material.
 * **Shields, bows, crossbows and tridents** have no tiers. They level from 0 to 50.
 
+## Weapon Oils
+
+[Weapon Oils](weapon_oils.md) are brewed consumables for melee weapons, independent of enchantments and leveling. Each fully charged primary hit has a chance to trigger the applied oil.
+
 ## Random critical hits
 
 Every hit with a leveling sword, axe, spear or trident has a **3% chance to be a critical hit without jumping**, at any level:
@@ -61,9 +65,11 @@ Some of the XP orbs a mob drops go into the gear you killed it with, and you get
 
 ## Quiver
 
-The [Quiver](quiver.md) holds your arrows and damaging firework rockets, and bows and crossbows shoot straight from it. It doesn't level up.
+The [Quiver](quiver.md) holds your arrows and crossbow ammunition (damaging rockets and specialized bolts), and bows and crossbows shoot straight from it. It doesn't level up.
 
 The [Rocket Pouch](rocket_pouch.md) holds flight rockets for Elytra Rocket Boost.
+
+[Specialized Bolts](special_bolts.md) are ammunition for scoped shots with the Sniper Card.
 
 ## Training Dummy
 

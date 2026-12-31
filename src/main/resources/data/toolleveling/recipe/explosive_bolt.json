@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "toolleveling:sniper_bolt",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "toolleveling:explosive_bolt",
+    "count": 1
+  }
+}

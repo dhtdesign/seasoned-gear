@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:brewing",
+  "input": {
+    "item": "toolleveling:base_weapon_oil"
+  },
+  "reagent": {
+    "item": "minecraft:amethyst_shard"
+  },
+  "output": {
+    "id": "toolleveling:brittleness_oil"
+  }
+}

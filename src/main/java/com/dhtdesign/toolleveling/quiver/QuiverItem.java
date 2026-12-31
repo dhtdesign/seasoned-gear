@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.quiver;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -26,12 +27,12 @@ import org.apache.commons.lang3.math.Fraction;
 
 /**
  * The quiver: a bundle that only takes arrows (anything in the minecraft:arrows item tag, so tipped, spectral and
- * most modded arrows too) and damaging firework rockets. It holds quiverStacks (5) stacks of arrows, and next to them
- * quiverFireworkStacks (5) stacks of rockets. Neither takes room from the other.
+ * most modded arrows too), specialized bolts and damaging fireworks. It holds quiverStacks (5) stacks of arrows and
+ * quiverFireworkStacks (5) shared stacks of crossbow-only ammunition. Neither section takes room from the other.
  *
  * It extends Minecraft's own BundleItem and stores its arrows the same way, in the bundle_contents component.
  * Minecraft's bundle code stops at one stack, so everything that puts arrows IN is done here.
- * The rockets always come after the arrows.
+ * Crossbow ammunition always comes after the ordinary arrows when contents are saved.
  *
  * Shooting from it and picking arrows up into it is in QuiverEvents. The tooltip and scrolling are in client/quiver/QuiverClient.
  */
@@ -42,7 +43,12 @@ public class QuiverItem extends BundleItem {
     }
 
     public static boolean isArrow(ItemStack stack) {
-        return stack.is(ItemTags.ARROWS);
+        return stack.is(ItemTags.ARROWS) || SpecialBoltItem.isBolt(stack);
+    }
+
+    /** Storage classification only: keep actual firework tests and projectile selection separate. */
+    public static boolean isCrossbowAmmo(ItemStack stack) {
+        return isRocket(stack) || SpecialBoltItem.isBolt(stack);
     }
 
     public static boolean isRocket(ItemStack stack) {
@@ -65,7 +71,7 @@ public class QuiverItem extends BundleItem {
         return ToolConfig.isLoaded() ? ToolConfig.QUIVER_STACKS.get() : 5;
     }
 
-    /** How many stacks of firework rockets fit next to the arrows (quiverFireworkStacks in the config). */
+    /** Shared stacks of crossbow ammo. Keep quiverFireworkStacks as the existing config key. */
     public static int maxRocketStacks() {
         return ToolConfig.isLoaded() ? ToolConfig.QUIVER_FIREWORK_STACKS.get() : 5;
     }
@@ -75,7 +81,7 @@ public class QuiverItem extends BundleItem {
         Fraction used = Fraction.ZERO;
         for (ItemStackTemplate item : contents.items()) {
             ItemStack stack = item.create();
-            if (isRocket(stack) == rockets) used = used.add(Fraction.getFraction(stack.getCount(), stack.getMaxStackSize()));
+            if (isCrossbowAmmo(stack) == rockets) used = used.add(Fraction.getFraction(stack.getCount(), stack.getMaxStackSize()));
         }
         return used;
     }
@@ -95,7 +101,7 @@ public class QuiverItem extends BundleItem {
 
     /** How many more of these arrows or rockets fit. */
     private static int quiverSpace(BundleContents contents, ItemStack arrow) {
-        boolean rocket = isRocket(arrow);
+        boolean rocket = isCrossbowAmmo(arrow);
         Fraction free = Fraction.getFraction(rocket ? maxRocketStacks() : maxStacks(), 1).subtract(usedStacks(contents, rocket));
         return Math.max(0, free.multiplyBy(Fraction.getFraction(arrow.getMaxStackSize(), 1)).intValue());
     }
@@ -192,14 +198,14 @@ public class QuiverItem extends BundleItem {
         return new ArrayList<>(contents(quiver).itemCopies().toList());
     }
 
-    /** Saves the arrows, and after them the rockets. */
+    /** Saves the ordinary arrows, and after them the crossbow ammunition. */
     public static void setArrows(ItemStack quiver, List<ItemStack> arrows) {
         List<ItemStackTemplate> items = new ArrayList<>();
         for (ItemStack arrow : arrows) {
-            if (!arrow.isEmpty() && !isRocket(arrow)) items.add(ItemStackTemplate.fromNonEmptyStack(arrow));
+            if (!arrow.isEmpty() && !isCrossbowAmmo(arrow)) items.add(ItemStackTemplate.fromNonEmptyStack(arrow));
         }
         for (ItemStack rocket : arrows) {
-            if (!rocket.isEmpty() && isRocket(rocket)) items.add(ItemStackTemplate.fromNonEmptyStack(rocket));
+            if (!rocket.isEmpty() && isCrossbowAmmo(rocket)) items.add(ItemStackTemplate.fromNonEmptyStack(rocket));
         }
         quiver.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(items));
     }
@@ -240,7 +246,8 @@ public class QuiverItem extends BundleItem {
      * They are remembered separately, so a bow keeps its arrow while the crossbow shoots rockets.
      */
     public static void choose(ItemStack quiver, ItemStack kind) {
-        quiver.set(isRocket(kind) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get(),
+        quiver.set(SpecialBoltItem.isBolt(kind) ? ModComponents.CHOSEN_SNIPER_BOLT.get()
+                        : isRocket(kind) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get(),
                 ItemStackTemplate.fromNonEmptyStack(kind.copyWithCount(1)));
     }
 
@@ -249,9 +256,15 @@ public class QuiverItem extends BundleItem {
         quiver.remove(ModComponents.CHOSEN_ROCKET.get());
     }
 
+    /** Return the active Sniper to ordinary ammunition without forgetting ordinary arrow selection. */
+    public static void stopBolts(ItemStack quiver) {
+        quiver.remove(ModComponents.CHOSEN_SNIPER_BOLT.get());
+    }
+
     /** Is this the kind of arrow or rocket chosen in the radial menu? */
     public static boolean isChosen(ItemStack quiver, ItemStack arrow) {
-        ItemStackTemplate chosen = quiver.get(isRocket(arrow) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get());
+        ItemStackTemplate chosen = quiver.get(SpecialBoltItem.isBolt(arrow) ? ModComponents.CHOSEN_SNIPER_BOLT.get()
+                : isRocket(arrow) ? ModComponents.CHOSEN_ROCKET.get() : ModComponents.CHOSEN_ARROW.get());
         return chosen != null && ItemStack.isSameItemSameComponents(chosen.create(), arrow);
     }
 

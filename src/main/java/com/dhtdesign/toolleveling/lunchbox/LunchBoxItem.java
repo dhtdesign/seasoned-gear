@@ -88,6 +88,7 @@ public class LunchBoxItem extends Item {
     public static final int SWITCH_LOCK = 2;
     public static final int SET_AUTO_EAT = 3;
     public static final int SET_THRESHOLD = 4;
+    public static final int SET_FILL_TO_FULL = 5;
 
     /** Changes one setting. Values that make no sense are ignored: they come from the player's game. */
     public static void change(ItemStack box, int setting, int value) {
@@ -108,6 +109,9 @@ public class LunchBoxItem extends Item {
             }
             case SET_THRESHOLD -> {
                 if (isAdvanced(box) && value >= 1 && value <= 19) setData(box, data.withThreshold(value));
+            }
+            case SET_FILL_TO_FULL -> {
+                if (isAdvanced(box) && (value == 0 || value == 1)) setData(box, data.withFillToFull(value == 1));
             }
             default -> { }
         }

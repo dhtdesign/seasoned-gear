@@ -3,6 +3,8 @@ package com.dhtdesign.toolleveling.quiver;
 import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.registry.ModItems;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBolts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -69,17 +71,24 @@ public class QuiverEvents {
     /** A bow or crossbow looks for an arrow. */
     @SubscribeEvent
     public static void onGetProjectile(LivingGetProjectileEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
         ItemStack weapon = event.getProjectileWeaponItemStack();
+        if (SpecialBoltItem.isBolt(event.getProjectileItemStack()) && !SpecialBolts.canLoad(event.getEntity(), weapon)) {
+            event.setProjectileItemStack(ItemStack.EMPTY);
+        }
+        if (!(event.getEntity() instanceof Player player)) return;
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return;
         boolean server = !player.level().isClientSide();
         if (server) takeUsedArrows(player);
 
         // Arrows (or fireworks for a crossbow) held in a hand were put there on purpose: they go first.
         ItemStack found = event.getProjectileItemStack();
+        if (SpecialBolts.canLoad(player, weapon) && SpecialBoltItem.isBolt(player.getOffhandItem())) {
+            event.setProjectileItemStack(player.getOffhandItem());
+            return;
+        }
         if (!found.isEmpty() && (found == player.getOffhandItem() || found == player.getMainHandItem())) return;
 
-        Next next = nextArrow(player, usable(bow, weapon));
+        Next next = nextArrow(player, usable(player, bow, weapon));
         if (next == null) return;
         ItemStack arrows = next.arrows();
         event.setProjectileItemStack(arrows);
@@ -97,10 +106,12 @@ public class QuiverEvents {
     }
 
     /** What this weapon can shoot from a quiver. */
-    private static Predicate<ItemStack> usable(ProjectileWeaponItem bow, ItemStack weapon) {
+    private static Predicate<ItemStack> usable(Player player, ProjectileWeaponItem bow, ItemStack weapon) {
         Predicate<ItemStack> arrows = bow.getAllSupportedProjectiles(weapon);
         boolean rockets = shootsRockets(weapon);
-        return stack -> QuiverItem.isRocket(stack) ? rockets && QuiverItem.isCombatRocket(stack) : arrows.test(stack);
+        boolean bolts = SpecialBolts.canLoad(player, weapon);
+        return stack -> SpecialBoltItem.isBolt(stack) ? bolts
+                : QuiverItem.isRocket(stack) ? rockets && QuiverItem.isCombatRocket(stack) : arrows.test(stack);
     }
 
     /**
@@ -109,15 +120,21 @@ public class QuiverEvents {
      */
     private static Next nextArrow(Player player, Predicate<ItemStack> usable) {
         List<ItemStack> quivers = findQuivers(player);
+        // Special bolts are never an automatic fallback. They must be explicitly selected.
+        for (ItemStack quiver : quivers) {
+            ItemStack chosen = QuiverItem.firstArrow(quiver, arrow -> SpecialBoltItem.isBolt(arrow)
+                    && usable.test(arrow) && QuiverItem.isChosen(quiver, arrow));
+            if (!chosen.isEmpty()) return new Next(quiver, chosen);
+        }
         for (boolean rockets : new boolean[]{true, false}) {
             for (ItemStack quiver : quivers) {
-                ItemStack chosen = QuiverItem.firstArrow(quiver, arrow -> QuiverItem.isRocket(arrow) == rockets
+                ItemStack chosen = QuiverItem.firstArrow(quiver, arrow -> !SpecialBoltItem.isBolt(arrow) && QuiverItem.isRocket(arrow) == rockets
                         && usable.test(arrow) && QuiverItem.isChosen(quiver, arrow));
                 if (!chosen.isEmpty()) return new Next(quiver, chosen);
             }
         }
         for (ItemStack quiver : quivers) {
-            ItemStack arrows = QuiverItem.firstArrow(quiver, arrow -> !QuiverItem.isRocket(arrow) && usable.test(arrow));
+            ItemStack arrows = QuiverItem.firstArrow(quiver, arrow -> !SpecialBoltItem.isBolt(arrow) && !QuiverItem.isRocket(arrow) && usable.test(arrow));
             if (!arrows.isEmpty()) return new Next(quiver, arrows);
         }
         return null;
@@ -133,7 +150,7 @@ public class QuiverEvents {
         List<ItemStack> kinds = new ArrayList<>();
         ItemStack weapon = player.getMainHandItem();
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return kinds;
-        Predicate<ItemStack> usable = usable(bow, weapon);
+        Predicate<ItemStack> usable = usable(player, bow, weapon);
         for (ItemStack quiver : findQuivers(player)) {
             for (ItemStack arrow : QuiverItem.allArrows(quiver)) {
                 if (!usable.test(arrow)) continue;
@@ -150,7 +167,8 @@ public class QuiverEvents {
 
     /** Is there something to choose? With one kind of arrow there isn't, but one kind of rocket can be turned on and off. */
     public static boolean canChoose(List<ItemStack> choices) {
-        return choices.size() > 1 || isOnlyRocket(choices);
+        return choices.size() > 1 || isOnlyRocket(choices)
+                || (choices.size() == 1 && SpecialBoltItem.isBolt(choices.getFirst()));
     }
 
     /** Only one kind of rocket and no arrows: choosing that rocket again goes back to loose arrows. */
@@ -162,7 +180,7 @@ public class QuiverEvents {
     public static ItemStack nextArrow(Player player) {
         ItemStack weapon = player.getMainHandItem();
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return ItemStack.EMPTY;
-        Next next = nextArrow(player, usable(bow, weapon));
+        Next next = nextArrow(player, usable(player, bow, weapon));
         return next == null ? ItemStack.EMPTY : next.arrows();
     }
 
@@ -172,11 +190,14 @@ public class QuiverEvents {
         for (ItemStack choice : choices) {
             if (!ItemStack.isSameItemSameComponents(choice, kind)) continue;
             boolean rocket = QuiverItem.isRocket(choice);
-            boolean stop = isOnlyRocket(choices) && ItemStack.isSameItemSameComponents(nextArrow(player), choice);
-            // A bow can't choose rockets, so choosing an arrow for it doesn't change what the crossbow shoots.
+            boolean bolt = SpecialBoltItem.isBolt(choice);
+            boolean sameAsNext = ItemStack.isSameItemSameComponents(nextArrow(player), choice);
+            boolean stop = (isOnlyRocket(choices) || bolt) && sameAsNext;
+            boolean sniper = SpecialBolts.canLoad(player, player.getMainHandItem());
             boolean backToArrows = !rocket && shootsRockets(player.getMainHandItem());
             for (ItemStack quiver : findQuivers(player)) {
-                if (stop || backToArrows) QuiverItem.stopRockets(quiver);
+                if (bolt || stop && rocket || backToArrows) QuiverItem.stopRockets(quiver);
+                if (sniper) QuiverItem.stopBolts(quiver);
                 if (!stop) QuiverItem.choose(quiver, choice);
             }
             return;
@@ -294,6 +315,7 @@ public class QuiverEvents {
                 && arrow.pickup == AbstractArrow.Pickup.ALLOWED
                 && arrow.shakeTime <= 0
                 && !arrow.isPushedByFluid() // Minecraft's public way to say "stuck in a block"
+                && !SpecialBoltItem.isBolt(arrow.getPickupItemStackOrigin())
                 && QuiverItem.isArrow(arrow.getPickupItemStackOrigin()); // not tridents
     }
 }

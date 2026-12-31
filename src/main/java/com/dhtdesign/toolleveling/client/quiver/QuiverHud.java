@@ -74,9 +74,9 @@ public class QuiverHud {
         }
     }
 
-    /** Without the firework rockets. */
+    /** Counts ordinary arrows, excluding both kinds of crossbow-only ammunition. */
     private static int countArrows(ItemStack quiver) {
         return quiver.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-                .items().stream().filter(item -> !QuiverItem.isRocket(item.create())).mapToInt(ItemStackTemplate::count).sum();
+                .items().stream().filter(item -> !QuiverItem.isCrossbowAmmo(item.create())).mapToInt(ItemStackTemplate::count).sum();
     }
 }

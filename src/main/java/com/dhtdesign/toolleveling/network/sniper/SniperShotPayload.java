@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * The server checks the crossbow again before it shoots.
  */
 @EventBusSubscriber(modid = "toolleveling")
-public record SniperShotPayload(float yRot, float xRot) implements CustomPacketPayload {
+public record SniperShotPayload(float yRot, float xRot, boolean scoped) implements CustomPacketPayload {
 
     public static final Type<SniperShotPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "sniper_shot"));
@@ -25,6 +25,7 @@ public record SniperShotPayload(float yRot, float xRot) implements CustomPacketP
     public static final StreamCodec<ByteBuf, SniperShotPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT, SniperShotPayload::yRot,
             ByteBufCodecs.FLOAT, SniperShotPayload::xRot,
+            ByteBufCodecs.BOOL, SniperShotPayload::scoped,
             SniperShotPayload::new);
 
     @Override
@@ -34,8 +35,8 @@ public record SniperShotPayload(float yRot, float xRot) implements CustomPacketP
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, STREAM_CODEC, (payload, context) -> {
-            if (context.player() instanceof ServerPlayer player) Sniper.shoot(player, payload.yRot(), payload.xRot());
+        event.registrar("2").playToServer(TYPE, STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) Sniper.shoot(player, payload.yRot(), payload.xRot(), payload.scoped());
         });
     }
 }

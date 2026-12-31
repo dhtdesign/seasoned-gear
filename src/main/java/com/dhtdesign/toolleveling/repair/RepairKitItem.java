@@ -4,16 +4,13 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.SlotAccess;
@@ -28,32 +25,21 @@ import net.minecraft.world.level.Level;
  * The repair kit. It stores durability (toolleveling:stored_durability), shown as a bar under the item.
  * 1 stored durability repairs exactly 1 durability.
  * - Charge it in a crafting grid: kit + ingots/gems (RepairKitChargeRecipe). Durability per item: repairKitMaterials in the config.
- *   Their storage blocks work too and give 9 times as much (STORAGE_BLOCKS).
+ *   Storage blocks give nine times as much, or four times for quartz and amethyst.
  * - Tools (any damaged item): pick up the kit and right-click it onto the item in your inventory, or pick up the
  *   item and right-click it onto the kit. Repairs as much as is stored.
  * - Armor: while the kit is anywhere in your inventory, worn armor that gets low is repaired (RepairKitEvents).
  * - In the accessory slot of a Tool Belt it also auto-repairs held items and items in Curios slots that get low.
  *
  * There are three tiers of the same item class (Tier):
- * - CRUDE holds less (crudeRepairKitCapacity, 1,000) and only works by hand. RepairKitEvents skips it, and it doesn't
+ * - CRUDE holds less (crudeRepairKitCapacity, 2,500) and only works by hand. RepairKitEvents skips it, and it doesn't
  *   fit the Tool Belt, so it never repairs anything by itself.
- * - NORMAL is everything above.
- * - ADVANCED holds more (advancedRepairKitCapacity, 25,000) and has settings for automatic repairs (RepairKitSettings).
- *   Sneak + right-click opens its window (RepairKitMenu), where it can also be charged. So does a right-click on it in the
+ * - NORMAL holds 15,000 and includes a charging-only window.
+ * - ADVANCED holds more (advancedRepairKitCapacity, 50,000) and has settings for automatic repairs (RepairKitSettings).
+ *   For normal and advanced kits, sneak + right-click opens the window (RepairKitMenu), where it can also be charged. So does a right-click on it in the
  *   window of a Tool Belt.
  */
 public class RepairKitItem extends Item {
-
-    /** Storage block -> the item it is made of. A block gives 9 times that item's durability, so this follows the config. */
-    private static final Map<String, String> STORAGE_BLOCKS = Map.of(
-            "minecraft:copper_block", "minecraft:copper_ingot",
-            "minecraft:waxed_copper_block", "minecraft:copper_ingot",
-            "minecraft:iron_block", "minecraft:iron_ingot",
-            "minecraft:gold_block", "minecraft:gold_ingot",
-            "minecraft:emerald_block", "minecraft:emerald",
-            "minecraft:diamond_block", "minecraft:diamond",
-            "minecraft:netherite_block", "minecraft:netherite_ingot");
-    private static final int ITEMS_PER_BLOCK = 9;
 
     /** What one repair point of an old kit is worth. Fixed: it was the default before repair points were removed. */
     private static final int DURABILITY_PER_OLD_POINT = 25;
@@ -106,40 +92,20 @@ public class RepairKitItem extends Item {
         kit.remove(ModComponents.OLD_REPAIR_POINTS.get());
     }
 
-    /** Most durability this kit can be charged to: crude 1,000, normal 10,000, advanced 25,000 (all in the config). */
+    /** Most durability this kit can be charged to: crude 2,500, normal 15,000, advanced 50,000 (all in the config). */
     public static int capacity(ItemStack kit) {
-        if (isAdvanced(kit)) return ToolConfig.isLoaded() ? ToolConfig.ADVANCED_REPAIR_KIT_CAPACITY.get() : 25000;
-        if (isCrude(kit)) return ToolConfig.isLoaded() ? ToolConfig.CRUDE_REPAIR_KIT_CAPACITY.get() : 1000;
-        return ToolConfig.isLoaded() ? ToolConfig.REPAIR_KIT_CAPACITY.get() : 10000;
+        if (isAdvanced(kit)) return ToolConfig.isLoaded() ? ToolConfig.ADVANCED_REPAIR_KIT_CAPACITY.get() : 50000;
+        if (isCrude(kit)) return ToolConfig.isLoaded() ? ToolConfig.CRUDE_REPAIR_KIT_CAPACITY.get() : 2500;
+        return ToolConfig.isLoaded() ? ToolConfig.REPAIR_KIT_CAPACITY.get() : 15000;
     }
 
     /**
-     * Durability one item gives when charging (0 = can't be used). Storage blocks give 9 times their item's durability,
+     * Durability one item gives when charging (0 = can't be used). Storage blocks give 9 times (quartz/amethyst 4 times) their item's durability,
      * unless the block has its own entry in the repairKitMaterials list.
      */
     public static int durabilityFor(ItemStack stack) {
-        if (stack.isEmpty() || !ToolConfig.isLoaded()) return 0;
-        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        String id = key.toString();
-        int durability = configuredDurability(id);
-        if (durability >= 0) return durability;
-        String madeOf = STORAGE_BLOCKS.get(id);
-        return madeOf == null ? 0 : Math.max(0, configuredDurability(madeOf)) * ITEMS_PER_BLOCK;
-    }
-
-    /** Looks an item ID up in the repairKitMaterials list, e.g. "minecraft:diamond=200". Returns -1 if it isn't listed. */
-    private static int configuredDurability(String id) {
-        for (String entry : ToolConfig.REPAIR_KIT_MATERIALS.get()) {
-            int split = entry.lastIndexOf('=');
-            if (split <= 0) continue;
-            if (!entry.substring(0, split).trim().equals(id)) continue;
-            try {
-                return Mth.clamp(Integer.parseInt(entry.substring(split + 1).trim()), 0, ToolConfig.MAX_REPAIR_KIT_CAPACITY);
-            } catch (NumberFormatException e) {
-                return 0;
-            }
-        }
-        return -1;
+        if (stack.isEmpty()) return 0;
+        return RepairKitMaterials.durabilityFor(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     /** Repairs as much of the item's damage as the kits can, 1 stored durability for 1 durability. Returns the durability restored. */
@@ -195,10 +161,15 @@ public class RepairKitItem extends Item {
         return String.valueOf(inToolBelt ? ToolConfig.REPAIR_KIT_CURIOS_CHECK_SECONDS.get() : ToolConfig.REPAIR_KIT_CHECK_SECONDS.get());
     }
 
-    /** Sneak + right-click with the Advanced Repair Kit in the hand opens its window. */
+    /** The normal kit has a charging-only window. Advanced settings remain exclusive to the advanced kit. */
+    public static boolean canOpenWindow(ItemStack kit) {
+        return isAdvanced(kit) || isTier(kit, Tier.NORMAL) && (!ToolConfig.isLoaded() || ToolConfig.REPAIR_KIT_CHARGING_GUI.get());
+    }
+
+    /** Sneak + right-click with a normal or advanced Repair Kit opens its window. */
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (tier != Tier.ADVANCED || !player.isSecondaryUseActive()) return InteractionResult.PASS;
+        if (!canOpenWindow(player.getItemInHand(hand)) || !player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) RepairKitMenu.open(serverPlayer, hand);
         return InteractionResult.SUCCESS;
     }
@@ -300,8 +271,8 @@ public class RepairKitItem extends Item {
                         ? Component.literal(rule.threshold() + "%").withStyle(ChatFormatting.WHITE)
                         : Component.literal("off").withStyle(ChatFormatting.DARK_GRAY)));
             }
-            tooltip.accept(gray("Sneak + right-click to open"));
         }
+        if (canOpenWindow(stack)) tooltip.accept(gray("Sneak + right-click to open"));
         tooltip.accept(gray("Right-click it onto tools or armor in your inventory"));
         if (!isCrude(stack)) {
             boolean beltTools = !ToolConfig.isLoaded() || ToolConfig.TOOL_BELT_REPAIR_STORED.get();

@@ -42,12 +42,15 @@ Empty bowls and bottles go to your inventory, or drop on the ground if it is ful
 
 ![The Picnic Basket window with its side panel](images/lunch_box_window.png)
 
+The current side panel also has a Fill to full switch below the hunger bar.
+
 * **Top right:** how much food is in it, how much fits, and the button that opens and closes the side panel. The button shows the mode. In the Selected mode it is the food you selected.
 * **The light next to that button (Picnic Basket only):** green = auto-eat is on, gray = off.
 * **Food slots:** the food you eat next has a yellow border. An orange padlock = locked by you, a purple one = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
 * **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
 * **Side panel:** click a mode to choose it.
 * **Auto-eat (Picnic Basket only):** the switch turns it on (green line) or off (red circle). Click a shank to choose at how many shanks it starts.
+* **Fill to full (on by default):** once auto-eat starts, it keeps eating until all 10 hunger shanks are full. Turn this off to keep the original behaviour.
 
 ## Modes
 
@@ -72,6 +75,10 @@ Golden apples, enchanted golden apples and chorus fruit are **protected**: they 
 
 Only the Picnic Basket does this. When your hunger is at **7 shanks** or less, it feeds you with the food its mode picks.
 Your hands stay free, and it takes as long as eating normally. Open the basket to turn it on or off, or to choose from 1 to 9 shanks.
+
+With **Fill to full** enabled, the threshold decides when a meal starts, not when it stops. For example, with auto-eat at 5 shanks and food that restores 2 shanks, the basket feeds you at 5, then brings you to 7, 9 and finally 10. When it is disabled, eating stops at 7, because hunger is above 5. Each piece still takes its normal eating time.
+
+The setting is saved separately on each basket. A refill stops when the player is full, the basket is no longer available, auto-eat is disabled, the player starts eating by hand, or the basket has no eligible food. Locked and protected foods are still skipped.
 
 In the Selected mode it stops when the selected slot is empty. Pick another mode to use up everything in the basket.
 

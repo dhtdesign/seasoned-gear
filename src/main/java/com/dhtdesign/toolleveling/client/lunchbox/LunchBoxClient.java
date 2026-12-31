@@ -115,7 +115,10 @@ public class LunchBoxClient {
             lines.add((next < 0 ? text("nothing") : text("next", data.get(next).getHoverName())).withStyle(ChatFormatting.AQUA));
         }
         lines.add(text("mode", data.mode().label()).withStyle(ChatFormatting.GRAY));
-        if (LunchBoxItem.isAdvanced(box)) lines.add(autoEatLine(box).withStyle(ChatFormatting.GRAY));
+        if (LunchBoxItem.isAdvanced(box)) {
+            lines.add(autoEatLine(box).withStyle(ChatFormatting.GRAY));
+            lines.add(fillToFullLine(box).withStyle(ChatFormatting.GRAY));
+        }
         lines.add(text("hint_eat").withStyle(ChatFormatting.DARK_GRAY));
         lines.add(text("hint_open").withStyle(ChatFormatting.DARK_GRAY));
     }
@@ -126,6 +129,10 @@ public class LunchBoxClient {
         if (!LunchBoxItem.data(box).autoEat()) return text("auto_off");
         boolean beltOnly = ModCompat.curiosLoaded() && ToolConfig.isLoaded() && ToolConfig.LUNCH_BOX_AUTO_EAT_REQUIRES_CURIOS.get();
         return text(beltOnly ? "auto_on_belt" : "auto_on", shanks(LunchBoxItem.threshold(box)));
+    }
+
+    static MutableComponent fillToFullLine(ItemStack box) {
+        return text(LunchBoxItem.data(box).fillToFull() ? "fill_to_full_on" : "fill_to_full_off");
     }
 
     static MutableComponent text(String key, Object... values) {

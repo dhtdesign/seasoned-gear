@@ -40,7 +40,7 @@ Doors, chests and other things you can use still open with right-click. In your 
 
 ## Good to know
 
-* Arrows still slow down on the way, so a far shot does less damage. After about 200 blocks, or in water, they start to fall.
+* Normal arrows still slow down on the way, so a far shot does less damage. After about 200 blocks, or in water, they start to fall. [Specialized Bolts](special_bolts.md) keep their launch-speed damage and require a scoped shot.
 * **Fireworks** fly as they always do, but you can zoom in to aim them.
 * With the [Magnet Card](card_magnet.md) the loot of a far kill goes straight into your inventory.
 

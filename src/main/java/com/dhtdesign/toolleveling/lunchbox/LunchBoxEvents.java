@@ -34,12 +34,13 @@ public class LunchBoxEvents {
     /** How often (in ticks) we look whether a player is hungry. */
     private static final int CHECK_INTERVAL = 10;
 
-    /** An automatic meal: the box, the slot, the food (to notice it when it is swapped) and the ticks left. */
-    private record Meal(CarriedBox box, int slot, ItemStack food, int ticksLeft) {
-    }
+    /** A meal in progress or a refill waiting for the next normal hunger check. Neither is saved on the item. */
+    private sealed interface EatingState permits Meal, Refill {}
+    private record Meal(CarriedBox box, int slot, ItemStack food, int ticksLeft) implements EatingState {}
+    private record Refill(CarriedBox box) implements EatingState {}
 
-    /** Server side only. */
-    private static final Map<Player, Meal> MEALS = new WeakHashMap<>();
+    /** One active state per player, server side only. */
+    private static final Map<Player, EatingState> EATING = new WeakHashMap<>();
 
     // ---------------- Finding boxes ----------------
 
@@ -86,15 +87,16 @@ public class LunchBoxEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!player.isAlive() || player.isSpectator() || player.hasInfiniteMaterials() || eatsByHand(player)) {
-            MEALS.remove(player);
+        if (!player.isAlive() || player.isSpectator() || player.hasInfiniteMaterials()
+                || !player.getFoodData().needsFood() || eatsByHand(player)) {
+            EATING.remove(player);
             return;
         }
-        Meal meal = MEALS.get(player);
-        if (meal != null) {
+        EatingState state = EATING.get(player);
+        if (state instanceof Meal meal) {
             continueMeal(player, meal);
-        } else if (player.tickCount % CHECK_INTERVAL == 0 && player.getFoodData().needsFood()) {
-            startMeal(player);
+        } else if (player.tickCount % CHECK_INTERVAL == 0) {
+            startMeal(player, state instanceof Refill refill ? refill.box() : null);
         }
     }
 
@@ -104,17 +106,30 @@ public class LunchBoxEvents {
         return player.isUsingItem() && (used.has(DataComponents.FOOD) || LunchBoxItem.isLunchBox(used));
     }
 
-    private static void startMeal(ServerPlayer player) {
-        for (CarriedBox carried : findAutoBoxes(player)) {
-            ItemStack box = carried.get();
-            if (player.getFoodData().getFoodLevel() > LunchBoxItem.threshold(box)) continue;
-            LunchBoxData data = LunchBoxItem.data(box);
-            int slot = FoodRules.nextSlot(data, player, true);
-            if (slot < 0 || !FoodRules.canEatNow(player, data.get(slot))) continue;
-            ItemStack food = data.get(slot).copyWithCount(1);
-            MEALS.put(player, new Meal(carried, slot, food, food.getUseDuration(player)));
-            return;
+    /** A refill bypasses the threshold only for the same, still eligible basket. */
+    private static void startMeal(ServerPlayer player, CarriedBox refillBox) {
+        EATING.remove(player);
+        List<CarriedBox> available = findAutoBoxes(player);
+        if (refillBox != null) {
+            for (CarriedBox carried : available) {
+                if (refillBox.isSame(carried) && LunchBoxItem.data(carried.get()).fillToFull()
+                        && beginMeal(player, carried)) return;
+            }
         }
+        // No refill in progress: a fresh meal must satisfy the configured threshold.
+        for (CarriedBox carried : available) {
+            if (player.getFoodData().getFoodLevel() <= LunchBoxItem.threshold(carried.get())
+                    && beginMeal(player, carried)) return;
+        }
+    }
+
+    private static boolean beginMeal(ServerPlayer player, CarriedBox carried) {
+        LunchBoxData data = LunchBoxItem.data(carried.get());
+        int slot = FoodRules.nextSlot(data, player, true);
+        if (slot < 0 || !FoodRules.canEatNow(player, data.get(slot))) return false;
+        ItemStack food = data.get(slot).copyWithCount(1);
+        EATING.put(player, new Meal(carried, slot, food, food.getUseDuration(player)));
+        return true;
     }
 
     private static void continueMeal(ServerPlayer player, Meal meal) {
@@ -124,20 +139,25 @@ public class LunchBoxEvents {
         boolean stillThere = findAutoBoxes(player).stream().anyMatch(meal.box()::isSame)
                 && ItemStack.isSameItemSameComponents(data.get(meal.slot()), meal.food())
                 && !data.isLocked(meal.slot())
+                && !FoodRules.isProtected(data.get(meal.slot()))
+                && FoodRules.canStore(data.get(meal.slot()))
                 && FoodRules.canEatNow(player, meal.food());
         if (!stillThere) {
-            MEALS.remove(player);
+            EATING.remove(player);
             return;
         }
         if (meal.ticksLeft() > 0) {
             chew(player, meal);
-            MEALS.put(player, new Meal(meal.box(), meal.slot(), meal.food(), meal.ticksLeft() - 1));
+            EATING.put(player, new Meal(meal.box(), meal.slot(), meal.food(), meal.ticksLeft() - 1));
             return;
         }
-        MEALS.remove(player);
+        EATING.remove(player);
         LunchBoxItem.eat(box, meal.slot(), player.level(), player);
         meal.box().save(box);
         ModAdvancement.BALANCED_DIET.award(player);
+        if (LunchBoxItem.data(box).fillToFull() && player.getFoodData().needsFood()) {
+            EATING.put(player, new Refill(meal.box()));
+        }
     }
 
     /** The eating sound and crumbs. Normally the player's own game makes them, but it doesn't know about this meal. */

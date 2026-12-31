@@ -1,21 +1,145 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:has_component",
-    "component": "minecraft:potion_contents",
-    "on_true": {
-      "type": "minecraft:model",
-      "model": "toolleveling:item/elixir_filled",
-      "tints": [
-        {
-          "type": "minecraft:potion",
-          "default": -13083194
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "toolleveling:flask_oil",
+    "cases": [
+      {
+        "when": "venom",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 5679437
+            }
+          ]
         }
-      ]
-    },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "toolleveling:item/elixir"
+      },
+      {
+        "when": "frostbite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 8836070
+            }
+          ]
+        }
+      },
+      {
+        "when": "paralytic",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 12957258
+            }
+          ]
+        }
+      },
+      {
+        "when": "hemorrhage",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 11746115
+            }
+          ]
+        }
+      },
+      {
+        "when": "disruption",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 10972609
+            }
+          ]
+        }
+      },
+      {
+        "when": "weakening",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 9533019
+            }
+          ]
+        }
+      },
+      {
+        "when": "nullification",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 2652269
+            }
+          ]
+        }
+      },
+      {
+        "when": "withering",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 5919341
+            }
+          ]
+        }
+      },
+      {
+        "when": "brittleness",
+        "model": {
+          "type": "minecraft:model",
+          "model": "toolleveling:item/elixir_filled",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": 13012194
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "minecraft:potion_contents",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "toolleveling:item/elixir_filled",
+        "tints": [
+          {
+            "type": "minecraft:potion",
+            "default": -13083194
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "toolleveling:item/elixir"
+      }
     }
   }
 }

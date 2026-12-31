@@ -23,7 +23,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The open Advanced Repair Kit, on the server and in the player's game. The window itself is client/repair/RepairKitScreen.
+ * The open normal or Advanced Repair Kit, on the server and in the player's game. The window itself is client/repair/RepairKitScreen.
  * Slots: 9 for charging materials, then the player's inventory. Nothing is used up until the player presses Charge, and
  * what is left in the charging slots goes back to the player when the window closes.
  * The kit can be a normal item or in a Tool Belt. While the window is open, that item can't be moved.
@@ -56,6 +56,7 @@ public class RepairKitMenu extends AbstractContainerMenu {
      * For a kit in a Tool Belt this is where the belt is, or -1 if the belt is worn in its Curios slot.
      */
     private final int kitSlot;
+    private final boolean advanced;
     /** Only on the server. */
     private final CarriedKit carried;
     /** The kit in the Tool Belt, sent to the player's game through a hidden slot. Null if the kit is a normal item. */
@@ -77,11 +78,12 @@ public class RepairKitMenu extends AbstractContainerMenu {
 
     private static void open(ServerPlayer player, CarriedKit carried, int kitSlot) {
         ItemStack kit = carried.get();
-        if (!RepairKitItem.isAdvanced(kit) || kit.getCount() != 1) return;
+        if (!RepairKitItem.canOpenWindow(kit) || kit.getCount() != 1) return;
+        boolean advanced = RepairKitItem.isAdvanced(kit);
         player.openMenu(new MenuProvider() {
             @Override
             public AbstractContainerMenu createMenu(int id, Inventory inventory, Player opener) {
-                return new RepairKitMenu(id, inventory, kitSlot, carried, carried.isInBelt() ? new KitInBelt(carried) : null);
+                return new RepairKitMenu(id, inventory, kitSlot, carried, carried.isInBelt() ? new KitInBelt(carried) : null, advanced);
             }
 
             @Override
@@ -97,22 +99,24 @@ public class RepairKitMenu extends AbstractContainerMenu {
         }, buffer -> {
             buffer.writeBoolean(carried.isInBelt());
             buffer.writeVarInt(kitSlot + 1);
+            buffer.writeBoolean(advanced);
         });
     }
 
     /** In the player's game: the server fills the slots. */
     public RepairKitMenu(int id, Inventory inventory, RegistryFriendlyByteBuf buffer) {
-        this(id, inventory, buffer.readBoolean() ? new SimpleContainer(1) : null, buffer.readVarInt() - 1);
+        this(id, inventory, buffer.readBoolean() ? new SimpleContainer(1) : null, buffer.readVarInt() - 1, buffer.readBoolean());
     }
 
-    private RepairKitMenu(int id, Inventory inventory, Container kitInBelt, int kitSlot) {
-        this(id, inventory, kitSlot, null, kitInBelt);
+    private RepairKitMenu(int id, Inventory inventory, Container kitInBelt, int kitSlot, boolean advanced) {
+        this(id, inventory, kitSlot, null, kitInBelt, advanced);
     }
 
-    private RepairKitMenu(int id, Inventory inventory, int kitSlot, CarriedKit carried, Container kitInBelt) {
+    private RepairKitMenu(int id, Inventory inventory, int kitSlot, CarriedKit carried, Container kitInBelt, boolean advanced) {
         super(ModMenus.REPAIR_KIT, id);
         this.inventory = inventory;
         this.kitSlot = kitSlot;
+        this.advanced = advanced;
         this.carried = carried;
         this.kitInBelt = kitInBelt;
 
@@ -141,14 +145,16 @@ public class RepairKitMenu extends AbstractContainerMenu {
         return kitInBelt != null;
     }
 
-    public static boolean chargingAllowed() {
-        return ToolConfig.isLoaded() && ToolConfig.ADVANCED_REPAIR_KIT_CHARGING_GUI.get();
+    public boolean isAdvanced() { return advanced; }
+
+    public boolean chargingAllowed() {
+        return !ToolConfig.isLoaded() || (advanced ? ToolConfig.ADVANCED_REPAIR_KIT_CHARGING_GUI.get() : ToolConfig.REPAIR_KIT_CHARGING_GUI.get());
     }
 
     @Override
     public boolean stillValid(Player player) {
         if (carried == null) return true; // the server decides
-        if (!RepairKitItem.isAdvanced(carried.get())) return false;
+        if (!RepairKitItem.canOpenWindow(carried.get()) || RepairKitItem.isAdvanced(carried.get()) != advanced) return false;
         if (carried.isInBelt()) return ToolBelts.isStillAt(player, carried.belt(), kitSlot);
         return inventory.getItem(kitSlot) == carried.loose();
     }
@@ -161,11 +167,12 @@ public class RepairKitMenu extends AbstractContainerMenu {
      * @param place the place of a category in the list, 0 = the top one. Only for the settings of a category
      */
     public void change(ServerPlayer player, int setting, int place, int value) {
-        if (carried == null) return;
+        if (carried == null || !stillValid(player)) return;
         if (setting == CHARGE) {
             charge(player);
             return;
         }
+        if (!advanced) return; // forged settings packets cannot modify a normal kit
         ItemStack kit = carried.get();
         RepairKitSettings settings = RepairKitItem.settings(kit);
         boolean isPlace = place >= 0 && place < settings.rules().size();
@@ -258,7 +265,7 @@ public class RepairKitMenu extends AbstractContainerMenu {
         return before;
     }
 
-    private static boolean canCharge(ItemStack stack) {
+    private boolean canCharge(ItemStack stack) {
         return chargingAllowed() && RepairKitItem.durabilityFor(stack) > 0;
     }
 

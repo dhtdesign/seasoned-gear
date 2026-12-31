@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#minecraft:spears",
+    "minecraft:trident",
+    "minecraft:mace",
+    {
+      "id": "#c:tools/melee_weapon",
+      "required": false
+    },
+    {
+      "id": "#c:weapons/melee",
+      "required": false
+    },
+    {
+      "id": "#c:tools/daggers",
+      "required": false
+    },
+    {
+      "id": "#c:tools/hammers",
+      "required": false
+    }
+  ]
+}

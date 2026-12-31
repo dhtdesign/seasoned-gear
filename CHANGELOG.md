@@ -26,11 +26,26 @@ Not built yet.
 ## Unreleased
 
 ### New
+* Repair Kit material commands: operators can add, set, remove, list and reset charging materials using vanilla or modded item IDs under `/seasonedgear repairkit` (also `/toolleveling`). Changes are saved in the synced config and shared by all three kit tiers and both charging methods. Automatic storage block values can be overridden or disabled independently.
+* Picnic Basket: a per-basket Fill to full switch (enabled by default) continues automatic eating beyond the selected start threshold until all hunger shanks are filled. Disabling it restores the original threshold-only behavior. Existing eating modes, food locks and eating times are preserved.
+* Normal Repair Kits now have the Advanced Repair Kit's nine-slot charging window without settings tabs, opened from the hand or Tool Belt.
+* Alchemical Vials and Flasks store up to 8 or 16 matching finished weapon oils as well as potions. Each successful oil application consumes one stored bottle and refills weapon charges. Different types cannot be mixed. Vial upgrades preserve the contents; only potions receive the Flask duration bonus.
+* Weapon Oils: Base Weapon Oil brewed from Water Bottles and Slimeballs, nine specialized oils, and Cleaning Cloth. Eight charges per bottle and a 15% chance to activate per fully charged primary melee hit; oils are applied/refilled in inventory and can be removed without affecting levels or enchantments.
+* Weapon Oils work independently of leveling, including tagged and attack-damage-bearing modded weapons that use standard melee attacks. Configurable chance, capacity, effects, and weapon lists; bosses have reduced effects or immunities.
 * Rocket Pouch: six shared stacks of flight rockets, automatic lowest available flight duration, dedicated Curios slot, and the Rocket Boost key and HUD.
 * Hold the existing Quiver menu key while gliding to choose the flight duration. Manual selection lasts until the chosen rockets run out or the pouch is refilled. Automatic fallback is always enabled.
 
+* Specialized Sniper ammunition: Sniper, Armor-Piercing, Incendiary, Explosive, High-Explosive, Fragmentation, Hollow-Point, Cryogenic and Shock Bolts, with recipes, textures and a guide. All retain full launch-speed damage at range and require active Sniper and a scoped shot.
+* Separate remembered bolt selection in the Quiver, one consumed bolt per Survival shot, and configurable bolt effects and matching reinforced shaft textures with colored blunt tips.
+
 ### Changed
-* Quivers retain their arrow and combat rocket capacities but accept only rockets containing firework stars.
+* Base Weapon Oil and all nine finished oils now stack to 3. Each direct application consumes just one bottle, returning a glass bottle while keeping remaining oils; blocked applications and Creative mode consume nothing.
+* Expanded the in-game Weapon Oils guide with descriptions, examples, use cases and boss resistance details for each oil. Updated Picnic Basket instructions and tooltips for Fill to full.
+* Repair Kit default capacities increased to 2,500 (Crude), 15,000 (Normal) and 50,000 (Advanced). Added quartz (10), amethyst (20) and Nether Stars (5,000) as charging materials; quartz and amethyst blocks give four times the individual value. Emeralds retain 50 durability (450 per block). Existing saved config values are not overwritten.
+* Potion Vial and Elixir renamed to Alchemical Vial and Alchemical Flask, with their existing item IDs preserved. Oil bottles now use tinted vanilla potion models, and oil-filled containers display the stored oil's color and application tooltip.
+* Nullification Oil now prevents affected enemies from inflicting harmful status effects on others for 6 seconds by default, rather than removing beneficial effects. Boss immunity and the 15% activation chance remain. Effects require an attributable source.
+* Base Sniper Bolt recipe: Netherite Scrap + Iron Ingot + Feather produces four bolts. Specialized conversion recipes are unchanged.
+* Quivers retain five ordinary arrow stacks and five shared crossbow ammunition stacks (damaging rockets and all specialized bolts). Flight rockets cannot be stored. Existing over-capacity contents are preserved.
 * Existing carried Quivers return non-damaging rockets to the inventory, or drop overflow nearby.
 
 ## 1.3.0

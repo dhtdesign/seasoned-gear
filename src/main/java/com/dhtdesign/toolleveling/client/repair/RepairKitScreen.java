@@ -91,11 +91,12 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
     private static final int GRAY = WindowParts.HEADING_COLOR;
 
     /** The page that is shown. Charging first, unless the server turned it off. */
-    private boolean charging = RepairKitMenu.chargingAllowed();
+    private boolean charging;
     private Button chargeButton;
 
     public RepairKitScreen(RepairKitMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WINDOW_WIDTH, WINDOW_HEIGHT);
+        charging = !menu.isAdvanced() || menu.chargingAllowed();
     }
 
     @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
@@ -125,8 +126,10 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         super.init();
         menu.slotsShown = charging;
         chargeButton = null;
-        addRenderableWidget(new Tab(true));
-        addRenderableWidget(new Tab(false));
+        if (menu.isAdvanced()) {
+            addRenderableWidget(new Tab(true));
+            addRenderableWidget(new Tab(false));
+        } else charging = true;
         if (charging) {
             chargeButton = addRenderableWidget(Button.builder(text("charge"), button -> send(RepairKitMenu.CHARGE, 0, 0))
                     .bounds(leftPos + CHARGE_BUTTON_X, topPos + CHARGE_BUTTON_Y, CHARGE_BUTTON_WIDTH, 18).build());
@@ -156,7 +159,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
 
     @Override
     protected void containerTick() {
-        if (chargeButton != null) chargeButton.active = menu.durabilityToAdd() > 0;
+        if (chargeButton != null) chargeButton.active = menu.chargingAllowed() && menu.durabilityToAdd() > 0;
     }
 
     /** Container windows don't pass the mouse wheel on to their buttons, so do that here. */
@@ -181,7 +184,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         WindowParts.itemBox(graphics, leftPos + LEFT, topPos + LEFT, ITEM_BOX, menu.kit(), 3);
         WindowParts.xpBar(graphics, leftPos + HEADER_X, topPos + BAR_Y, HEADER_WIDTH,
                 RepairKitItem.getStored(menu.kit()) / (float) RepairKitItem.capacity(menu.kit()));
-        WindowParts.slider(graphics, leftPos + HEADER_X, topPos + TABS_Y, HEADER_WIDTH, TAB_HEIGHT);
+        if (menu.isAdvanced()) WindowParts.slider(graphics, leftPos + HEADER_X, topPos + TABS_Y, HEADER_WIDTH, TAB_HEIGHT);
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1,
@@ -298,7 +301,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         Tab(boolean chargingTab) {
             super(HEADER_X + (chargingTab ? 0 : HEADER_WIDTH / 2), TABS_Y, HEADER_WIDTH / 2, TAB_HEIGHT);
             this.chargingTab = chargingTab;
-            active = !chargingTab || RepairKitMenu.chargingAllowed();
+            active = !chargingTab || menu.chargingAllowed();
         }
 
         @Override
