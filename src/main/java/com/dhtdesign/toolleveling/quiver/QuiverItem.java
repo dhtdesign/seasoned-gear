@@ -21,11 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.Fireworks;
 import org.apache.commons.lang3.math.Fraction;
 
 /**
  * The quiver: a bundle that only takes arrows (anything in the minecraft:arrows item tag, so tipped, spectral and
- * most modded arrows too) and firework rockets. It holds quiverStacks (5) stacks of arrows, and next to them
+ * most modded arrows too) and damaging firework rockets. It holds quiverStacks (5) stacks of arrows, and next to them
  * quiverFireworkStacks (5) stacks of rockets. Neither takes room from the other.
  *
  * It extends Minecraft's own BundleItem and stores its arrows the same way, in the bundle_contents component.
@@ -48,8 +49,13 @@ public class QuiverItem extends BundleItem {
         return stack.is(Items.FIREWORK_ROCKET);
     }
 
-    private static boolean fitsInside(ItemStack stack) {
-        return isArrow(stack) || isRocket(stack);
+    public static boolean isCombatRocket(ItemStack stack) {
+        Fireworks fireworks = stack.get(DataComponents.FIREWORKS);
+        return isRocket(stack) && fireworks != null && !fireworks.explosions().isEmpty();
+    }
+
+    protected boolean fitsInside(ItemStack stack) {
+        return isArrow(stack) || isCombatRocket(stack);
     }
 
     // ---------------- Size ----------------
@@ -82,16 +88,20 @@ public class QuiverItem extends BundleItem {
     }
 
     /** For the bar under the item: the arrows, or the rockets if there are no arrows. */
-    private static float barFullness(ItemStack quiver) {
+    protected float barFullness(ItemStack quiver) {
         float arrows = fullness(contents(quiver), false);
         return arrows > 0 ? arrows : fullness(contents(quiver), true);
     }
 
     /** How many more of these arrows or rockets fit. */
-    private static int space(BundleContents contents, ItemStack arrow) {
+    private static int quiverSpace(BundleContents contents, ItemStack arrow) {
         boolean rocket = isRocket(arrow);
         Fraction free = Fraction.getFraction(rocket ? maxRocketStacks() : maxStacks(), 1).subtract(usedStacks(contents, rocket));
         return Math.max(0, free.multiplyBy(Fraction.getFraction(arrow.getMaxStackSize(), 1)).intValue());
+    }
+
+    protected int space(BundleContents contents, ItemStack arrow) {
+        return quiverSpace(contents, arrow);
     }
 
     // ---------------- Clicks in the inventory ----------------
@@ -174,7 +184,7 @@ public class QuiverItem extends BundleItem {
 
     // ---------------- The arrows inside ----------------
 
-    private static BundleContents contents(ItemStack quiver) {
+    protected static BundleContents contents(ItemStack quiver) {
         return quiver.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
     }
 
@@ -183,7 +193,7 @@ public class QuiverItem extends BundleItem {
     }
 
     /** Saves the arrows, and after them the rockets. */
-    private static void setArrows(ItemStack quiver, List<ItemStack> arrows) {
+    public static void setArrows(ItemStack quiver, List<ItemStack> arrows) {
         List<ItemStackTemplate> items = new ArrayList<>();
         for (ItemStack arrow : arrows) {
             if (!arrow.isEmpty() && !isRocket(arrow)) items.add(ItemStackTemplate.fromNonEmptyStack(arrow));
@@ -195,7 +205,7 @@ public class QuiverItem extends BundleItem {
     }
 
     /** Puts arrows at the front, together with the ones of the same kind already inside. Check space() first. */
-    private static void putInFront(ItemStack quiver, ItemStack stack) {
+    protected void putInFront(ItemStack quiver, ItemStack stack) {
         if (stack.isEmpty()) return;
         int total = stack.getCount();
         List<ItemStack> others = new ArrayList<>();
@@ -265,7 +275,7 @@ public class QuiverItem extends BundleItem {
      */
     public static int insert(ItemStack quiver, ItemStack stack) {
         if (quiver.getCount() != 1 || stack.isEmpty() || !isArrow(stack)) return 0;
-        int fits = Math.min(stack.getCount(), space(contents(quiver), stack));
+        int fits = Math.min(stack.getCount(), quiverSpace(contents(quiver), stack));
         if (fits <= 0) return 0;
 
         List<ItemStack> arrows = arrows(quiver);

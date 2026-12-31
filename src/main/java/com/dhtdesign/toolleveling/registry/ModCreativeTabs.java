@@ -39,6 +39,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.UTILITY_TOOLKIT.get());
                         output.accept(fullToolkit()); // handy for testing
                         output.accept(ModItems.QUIVER.get());
+                        output.accept(ModItems.ROCKET_POUCH.get());
                         output.accept(ModItems.LUNCH_BOX.get());
                         output.accept(ModItems.ADVANCED_LUNCH_BOX.get());
                         output.accept(ModItems.POTION_VIAL.get());

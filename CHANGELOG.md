@@ -23,6 +23,16 @@ Dates are written as year-month-day. Versions with `-rc` in their name are test 
 
 Not built yet.
 
+## Unreleased
+
+### New
+* Rocket Pouch: six shared stacks of flight rockets, automatic lowest available flight duration, dedicated Curios slot, and the Rocket Boost key and HUD.
+* Hold the existing Quiver menu key while gliding to choose the flight duration. Manual selection lasts until the chosen rockets run out or the pouch is refilled. Automatic fallback is always enabled.
+
+### Changed
+* Quivers retain their arrow and combat rocket capacities but accept only rockets containing firework stars.
+* Existing carried Quivers return non-damaging rockets to the inventory, or drop overflow nearby.
+
 ## 1.3.0
 
 2026-12-29. The server and all players need the same version.

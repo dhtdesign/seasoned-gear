@@ -61,7 +61,9 @@ Some of the XP orbs a mob drops go into the gear you killed it with, and you get
 
 ## Quiver
 
-The [Quiver](quiver.md) holds your arrows and firework rockets, and bows and crossbows shoot straight from it. It doesn't level up.
+The [Quiver](quiver.md) holds your arrows and damaging firework rockets, and bows and crossbows shoot straight from it. It doesn't level up.
+
+The [Rocket Pouch](rocket_pouch.md) holds flight rockets for Elytra Rocket Boost.
 
 ## Training Dummy
 

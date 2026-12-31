@@ -9,7 +9,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, fishing rods, shears, brushes, swords, spears, tridents, bows and crossbows, shields, and armor.
 - **80 special perks**, from felling whole trees to a second jump in mid-air. You can switch many of them on and off.
 - **15 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station takes them off again.
-- **New items:** repair kits, a tool belt, portable workstations, a quiver, food bags, potion vials and two kinds of tomes.
+- **New items:** repair kits, a tool belt, portable workstations, a quiver, a Rocket Pouch, food bags, potion vials and two kinds of tomes.
 - **A Training Dummy** that shows your damage and DPS, with the armor and health you choose.
 - **A new villager job**, the Gearsmith, who sells cards and gear.
 - **Almost every number can be changed**, in a config file or with a command.
@@ -34,7 +34,7 @@ All numbers in this README are the defaults. A server or modpack can change them
 - **Tools:** [Pickaxe](#pickaxe) · [Axe](#axe) · [Shovel](#shovel) · [Hoe](#hoe) · [Fishing rod](#fishing-rod) · [Shears](#shears) · [Brush](#brush)
 - **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear) · [Training Dummy](#training-dummy)
 - **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Cards on found gear](#cards-on-found-gear)
-- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Potion Vial and Elixir](#potion-vial-and-elixir) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
+- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Potion Vial and Elixir](#potion-vial-and-elixir) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
 - **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft) · [Advancements](#advancements)
 - **Look it up:** [Recipes](#recipes) · [Keys](#keys) · [Tool Settings](#tool-settings) · [Tooltips](#tooltips) · [Common questions](#common-questions)
 - **Servers and modpacks:** [Commands](#commands) · [Config](#config) · [Data packs](#data-packs) · [Optional mods](#optional-mods)
@@ -997,9 +997,9 @@ Opens 9 workstations without placing them: Crafting Table (always there), Stonec
 
 ## Quiver
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_menu.png" alt="The quiver's radial menu with arrows and rockets" width="360"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_tooltip.png" alt="The quiver's tooltip" width="394">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_menu.png" alt="The quiver's radial menu before the flight-rocket separation" width="360"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_tooltip.png" alt="The quiver's tooltip" width="394">
 
-A bundle for arrows and firework rockets. It holds 5 stacks of arrows (320) of any kind, also mixed, and next to them 5 stacks of firework rockets.
+A bundle for arrows and firework rockets. It holds 5 stacks of arrows (320) of any kind, also mixed, and next to them 5 stacks of damaging firework rockets (with firework stars). Flight rockets go in the Rocket Pouch.
 
 - Bows and crossbows shoot from it, anywhere in your inventory. With Curios it also has its own slot.
 - **Choose an arrow:** hold **Shift** with a bow or crossbow in your main hand. The menu opens when there are at least two kinds.
@@ -1010,10 +1010,16 @@ A bundle for arrows and firework rockets. It holds 5 stacks of arrows (320) of a
 
 **Firework rockets** are only in the menu with a crossbow, and only a crossbow shoots them. It never shoots them until you choose them. Choose an arrow to go back, or the same rocket again if there are no arrows. The numbers under each rocket are its flight (white arrow) and its stars (yellow star).
 
-**Rocket Boost:** press **X** while gliding to use a rocket from the quiver, whatever you hold. Hold it to keep going: the next rocket is only used when the last one has burned out.
+## Rocket Pouch
 
-- It only uses rockets without stars, because the others hurt you. The longest flight goes first.
-- While you glide, a rocket above the hotbar shows their flight (left) and how many are left (right). It turns dark and fills up again while a rocket burns.
+A separate bundle for flight rockets. Holds up to **384 rockets (six shared stacks)**, in any mix of Flight Duration 1, 2 and 3. Rockets with stars are rejected. It works from your inventory or its dedicated Curios slot, and cannot be nested in the Tool Belt, Quiver or containers that use Minecraft's nesting restriction.
+
+- **Crafting:** eight flight rockets around an empty bundle. The pouch starts empty.
+- **Filling:** left-click rockets onto the pouch, or the pouch onto them; right-click to remove a stack. Hover and scroll to choose a stack.
+- **Selection:** hold **Shift** while gliding. Three segments show the combined count for each flight duration. The lowest available flight duration is selected automatically. A manual choice is saved until that duration runs out or the pouch is refilled.
+- **Rocket Boost:** press or hold **X** while gliding. It uses the selected duration while available, then switches to the lowest remaining duration. If only one tier is stored, that tier is used automatically.
+- The rocket HUD displays the duration, quantity and cooldown. This works with Elytra and the Elytra Flight Card.
+- On upgrade, flight rockets already inside carried Quivers are returned to the inventory or dropped nearby if there is no room.
 
 ## Lunch Bag and Picnic Basket
 
@@ -1185,6 +1191,7 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Tool Belt | leather, iron, leather | leather, chest, leather | leather, iron, leather |
 | Utility Toolkit | copper, leather, copper | leather, crafting table, leather | copper, leather, copper |
 | Quiver (2 wide) | string, leather | string, leather | string, leather |
+| Rocket Pouch | flight rocket, flight rocket, flight rocket | flight rocket, empty bundle, flight rocket | flight rocket, flight rocket, flight rocket |
 | Lunch Bag | leather, leather, leather | copper, –, copper | copper, copper, copper |
 | Picnic Basket ¹ | iron, iron, iron | iron, Lunch Bag, iron | iron, diamond, iron |
 | Potion Vial | –, diamond, – | glass, glass bottle, glass | –, glass, – |
@@ -1218,7 +1225,8 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 | **H** (with a pickaxe) | Prospector: tells which ores are nearby |
 | **R** (hold) | Opens the Tool Belt menu |
 | **Shift** (hold, with a bow or crossbow) | Opens the quiver menu |
-| **X** (while gliding) | Rocket Boost: uses a rocket without stars from the quiver |
+| **Shift** (hold, while gliding) | Opens the Rocket Pouch flight selection menu |
+| **X** (while gliding) | Rocket Boost: uses a rocket from the Rocket Pouch |
 | **B** | Switches Night Vision on or off on the helmet you wear |
 | **N** | Switches Step Assist on or off on the boots you wear |
 | **Left Alt** (in the air) | Windrunner |
@@ -1331,7 +1339,7 @@ Each world has its own file, created the first time the world loads:
 | `randomCriticals` | The chance of a critical hit without jumping |
 | `swordPerks`, `spear`, `trident` | Their special perks |
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
-| `repairKit`, `quiver`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
+| `repairKit`, `quiver`, `rocketPouch`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
 | `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's price for one |
 | `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level, highest level of stone and leather. Also the chance of an upgrade card on gear in chests |
 | `cardStation` | What it costs to take a card off |
@@ -1462,7 +1470,7 @@ The `datapacks` folder is in the folder of your world. `dummy_lines` and `steve`
 
 With [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) 17.0.2 or newer:
 
-- the Quiver and the Tool Belt each get their own slot,
+- the Quiver, Rocket Pouch and Tool Belt each get their own slot,
 - a Repair Kit in the Tool Belt also repairs items in Curios slots,
 - the Soulbound Card also fits on items for Curios slots from other mods, such as rings and backpacks.
 
@@ -1740,10 +1748,12 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `pick/VeinOutline.java` | Draws the outline around the blocks Vein Miner will mine |
 | `pick/VeinShapeHud.java` | Changing the Vein Miner shape with the mouse wheel, and the panel that shows it |
 | `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
-| `quiver/RocketHud.java` | The rockets left, above the hotbar while you glide |
+| `rocketpouch/RocketHud.java` | The rockets left, above the hotbar while you glide |
+| `rocketpouch/RocketPouchClient.java` | Rocket Boost key and pouch tooltip |
+| `rocketpouch/RocketPouchRadialScreen.java` | Flight duration selection menu |
 | `repair/RepairKitScreen.java` | The window of the Advanced Repair Kit |
 | `repair/RepairKitHud.java` | The durability counter right of the hotbar |
-| `quiver/QuiverClient.java` | The Shift key, the Rocket Boost key, scrolling through the quiver's arrows, and its tooltip lines |
+| `quiver/QuiverClient.java` | The shared Shift key, scrolling through the quiver's arrows, and its tooltip lines |
 | `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
 | `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
 | `shield/ShieldBashClient.java` | Notices the attack button while you block |
@@ -1797,7 +1807,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `pick/ProspectPayload.java` | Tells the server you pressed the Prospecting key |
 | `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
 | `quiver/QuiverPayload.java` | Tells the server which arrow or rocket you picked in the quiver's radial menu |
-| `quiver/RocketBoostPayload.java` | Tells the server you pressed the Rocket Boost key |
+| `rocketpouch/RocketBoostPayload.java` | Tells the server you pressed the Rocket Boost key |
+| `rocketpouch/RocketPouchSelectPayload.java` | Selects a flight duration on carried pouches |
 | `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |
 | `bow/HunterMarkPayload.java` | Tells the archer which mob to outline (Hunter's Mark) |
 | `shield/ShieldBashPayload.java` | Tells the server you used Shield Bash |
@@ -1864,15 +1875,28 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>quiver/</code> (3 files)</summary>
+<summary><code>quiver/</code> (2 files)</summary>
 
 | File | What it does |
 |---|---|
-| `QuiverItem.java` | The quiver: a bundle that only takes arrows and firework rockets |
+| `QuiverItem.java` | The quiver: a bundle that takes arrows and damaging firework rockets |
 | `QuiverEvents.java` | Bows shoot from the quiver, crossbows also its chosen rockets, picked-up arrows go into it |
-| `RocketBoost.java` | The Rocket Boost key: flies with a rocket without stars from the quiver |
+
 
 </details>
+
+<details>
+<summary><code>rocketpouch/</code> (4 files)</summary>
+
+| File | Purpose |
+| --- | --- |
+| `RocketPouchItem.java` | Stores flight rockets and its selected duration |
+| `RocketPouches.java` | Finds carried pouches, groups counts and chooses the active duration |
+| `RocketBoost.java` | Uses the selected flight rockets while gliding |
+| `RocketPouchRecipe.java` | Crafts a pouch from an empty bundle and eight flight rockets |
+
+</details>
+
 
 <details>
 <summary><code>lunchbox/</code> (7 files)</summary>
@@ -2021,7 +2045,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 
 ## Resource files
 
-All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Potion Vial and Elixir have a second model for when they are filled.
+All under `src/main/resources/`. Every item has three files with its name: `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Rocket Pouch, Potion Vial and Elixir have a second model for when they are filled.
 
 Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `advanced_lunch_box` is the Picnic Basket.
 
@@ -2029,7 +2053,8 @@ Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `a
 |---|---|
 | `assets/toolleveling/lang/en_us.json` | Names of items, keys and config values |
 | `assets/toolleveling/textures/gui/sprites/tooltip/` | The 9x9 tooltip icons |
-| `assets/toolleveling/textures/gui/sprites/quiver/` | The 7x7 flight and star icons of the quiver's menu, and the dark rocket for the Rocket Boost cooldown |
+| `assets/toolleveling/textures/gui/sprites/quiver/` | The shared 7x7 flight icon and the Quiver's star icon |
+| `assets/toolleveling/textures/gui/sprites/rocketpouch/` | The dark rocket for the Rocket Boost cooldown |
 | `assets/toolleveling/textures/gui/sprites/card_station/` | The card buttons of the Card Station window, and its small experience orb |
 | `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots and the empty accessory slots of the Tool Belt |
 | `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |

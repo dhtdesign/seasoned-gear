@@ -1,6 +1,6 @@
-package com.dhtdesign.toolleveling.network.quiver;
+package com.dhtdesign.toolleveling.network.rocketpouch;
 
-import com.dhtdesign.toolleveling.quiver.RocketBoost;
+import com.dhtdesign.toolleveling.rocketpouch.RocketBoost;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

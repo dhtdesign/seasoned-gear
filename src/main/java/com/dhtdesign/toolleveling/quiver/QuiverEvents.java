@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Predicate;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.TriState;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,8 +33,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * What the quiver does while you carry it (in its Curios slot if Curios is installed, or anywhere in the inventory):
  * - Bows and crossbows shoot its arrows. Order: arrows in your other hand, then the quiver, then loose arrows.
  *   In the quiver, the kind chosen in the radial menu goes first (client/quiver/QuiverRadialScreen).
- * - Crossbows also shoot its firework rockets, but only after you chose them in that menu. Otherwise the rockets
- *   for your elytra would be shot when the arrows run out.
+ * - Crossbows also shoot its damaging firework rockets, but only after you chose them in that menu.
+ *   Flight rockets are stored separately in the Rocket Pouch.
  * - Arrows you walk over go into the quiver first: dropped arrow items, and arrows stuck in blocks that
  *   Minecraft lets you pick up. What doesn't fit goes to the inventory as normal. Rockets always go to the inventory.
  */
@@ -98,7 +100,7 @@ public class QuiverEvents {
     private static Predicate<ItemStack> usable(ProjectileWeaponItem bow, ItemStack weapon) {
         Predicate<ItemStack> arrows = bow.getAllSupportedProjectiles(weapon);
         boolean rockets = shootsRockets(weapon);
-        return stack -> QuiverItem.isRocket(stack) ? rockets : arrows.test(stack);
+        return stack -> QuiverItem.isRocket(stack) ? rockets && QuiverItem.isCombatRocket(stack) : arrows.test(stack);
     }
 
     /**
@@ -201,7 +203,34 @@ public class QuiverEvents {
     /** Crossbow: loading finishes during the player's tick, so check at the end of it. */
     @SubscribeEvent
     public static void onPlayerTickEnd(PlayerTickEvent.Post event) {
-        if (!event.getEntity().level().isClientSide()) takeUsedArrows(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            takeUsedArrows(player);
+            if (player.isAlive() && player.tickCount % 20 == 0) returnFlightRockets(player);
+        }
+    }
+
+    /** Old quivers may contain flight rockets. Remove them before returning them, never silently delete them. */
+    private static void returnFlightRockets(ServerPlayer player) {
+        for (ItemStack quiver : findQuivers(player)) {
+            List<ItemStack> kept = new ArrayList<>();
+            List<ItemStack> returned = new ArrayList<>();
+            for (ItemStack stack : QuiverItem.allArrows(quiver)) {
+                if (QuiverItem.isRocket(stack) && !QuiverItem.isCombatRocket(stack)) returned.add(stack);
+                else kept.add(stack);
+            }
+            if (returned.isEmpty()) continue;
+            QuiverItem.setArrows(quiver, kept);
+            if (returned.stream().anyMatch(rocket -> QuiverItem.isChosen(quiver, rocket))) QuiverItem.stopRockets(quiver);
+            for (ItemStack rocket : returned) {
+                // In Creative, add() may destroy overflow. Drop instead when no empty slot is available.
+                if (player.getInventory().getFreeSlot() >= 0) player.getInventory().add(rocket);
+                if (!rocket.isEmpty()) {
+                    ItemEntity dropped = player.drop(rocket, false, Prediction.SERVER_ONLY);
+                    if (dropped != null) dropped.setUnlimitedLifetime();
+                }
+            }
+            player.sendSystemMessage(Component.translatable("toolleveling.rocket_pouch.migrated"));
+        }
     }
 
     // ---------------- Picking up ----------------

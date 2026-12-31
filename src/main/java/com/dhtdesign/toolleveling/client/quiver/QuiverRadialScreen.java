@@ -38,9 +38,9 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  */
 public class QuiverRadialScreen extends Screen {
 
-    static final Identifier FLIGHT = Identifier.fromNamespaceAndPath(ToolLeveling.MODID, "quiver/flight");
+    public static final Identifier FLIGHT = Identifier.fromNamespaceAndPath(ToolLeveling.MODID, "quiver/flight");
     private static final Identifier STAR = Identifier.fromNamespaceAndPath(ToolLeveling.MODID, "quiver/star");
-    static final int SMALL_ICON = 7;
+    public static final int SMALL_ICON = 7;
 
     private List<ItemStack> choices = List.of();
     private ItemStack next = ItemStack.EMPTY;
@@ -223,7 +223,7 @@ public class QuiverRadialScreen extends Screen {
     }
 
     /** A small icon with a number right of it. Also used by RocketHud. */
-    static void drawNumber(GuiGraphicsExtractor graphics, Font font, Identifier icon, String number, int x, int y, int color) {
+    public static void drawNumber(GuiGraphicsExtractor graphics, Font font, Identifier icon, String number, int x, int y, int color) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x, y, SMALL_ICON, SMALL_ICON);
         graphics.text(font, number, x + SMALL_ICON + 1, y, color);
     }

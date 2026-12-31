@@ -13,7 +13,7 @@ item_ids:
 <ItemImage id="toolleveling:quiver" scale="2" />
 
 A bundle just for arrows and firework rockets. It holds **5 stacks (320 arrows)**, and you can mix normal, tipped and spectral arrows.
-Next to them it has room for **5 stacks of firework rockets**, for your crossbow and for [flying](quiver.md#rocket-boost).
+Next to them it has room for **5 stacks of damaging firework rockets** for your crossbow. Flight rockets without stars belong in the [Rocket Pouch](rocket_pouch.md).
 [Bows and crossbows](bow.md) shoot straight from it.
 
 <RecipeFor id="toolleveling:quiver" />
@@ -98,25 +98,12 @@ With a **crossbow** in your main hand, the rockets in the quiver are in the menu
 * The crossbow only shoots rockets after you chose them. It never uses them up by itself when the arrows run out.
 * To go back, choose an arrow. If there are only rockets in the quiver, choose the same rocket again.
 * When the chosen rockets run out, the crossbow shoots arrows again.
-* The numbers under a rocket help you tell them apart: the white arrow is how far it flies, and the yellow star is how many stars it has. Without a yellow star it does no damage.
+* The numbers under a rocket help you tell them apart: the white arrow is how far it flies, and the yellow star is how many stars it has. Only rockets with stars fit in the Quiver.
 * Your bow keeps its own chosen arrow.
 
 </Column>
 
 </Row>
-
-## Rocket Boost
-
-Press <KeyBind id="key.toolleveling.rocket_boost" /> while you glide to use a rocket from the quiver. It gives the same boost as a rocket in your hand, and your hands can hold anything.
-Hold the key to keep going: the next rocket is only used when the last one has burned out.
-
-* It only uses rockets **without stars**. Rockets with stars hurt you when they go off, so it never uses them.
-* The rockets with the longest flight go first.
-* While you glide, a rocket above the hotbar shows their flight (white arrow, left) and how many of them are left (right). That number turns red at 5 or fewer. The rocket turns dark when one is used and fills up again until the next one is ready.
-* It doesn't matter which rocket you chose for the crossbow, and flying never changes that choice.
-* If only rockets with stars are left, you see "No safe rockets in the quiver".
-
-It works with an elytra and with the [Elytra Flight Card](card_elytra_flight.md).
 
 ## Curios quiver slot
 

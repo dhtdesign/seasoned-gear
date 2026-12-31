@@ -1,0 +1,7 @@
+{
+  "order": 191,
+  "icon": "toolleveling:slot/empty_rocket_pouch_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

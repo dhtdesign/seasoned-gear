@@ -48,6 +48,13 @@ public class CuriosCompat {
                 .orElse(List.of());
     }
 
+    /** Rocket Pouches in the player's Curios slots. */
+    public static List<ItemStack> findRocketPouches(Player player) {
+        return CuriosApi.getCuriosInventory(player)
+                .map(handler -> handler.findCurios(stack -> stack.is(ModItems.ROCKET_POUCH.get())).stream()
+                        .map(SlotResult::stack).toList()).orElse(List.of());
+    }
+
     /** Tool Belts in the player's Curios slots. */
     public static List<ItemStack> findToolBelts(Player player) {
         return CuriosApi.getCuriosInventory(player)

@@ -4,10 +4,10 @@ import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.sniper.SniperZoom;
 import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltClient;
 import com.dhtdesign.toolleveling.compat.ModCompat;
-import com.dhtdesign.toolleveling.network.quiver.RocketBoostPayload;
+import com.dhtdesign.toolleveling.client.rocketpouch.RocketPouchRadialScreen;
+import com.dhtdesign.toolleveling.rocketpouch.RocketPouches;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
-import com.dhtdesign.toolleveling.quiver.RocketBoost;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -35,19 +35,18 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
- * Client side of the quiver: the keys for the radial menu and Rocket Boost, scrolling through the arrows while hovering over it (like a bundle), and its tooltip.
+ * Client side of the quiver: the shared key for the Quiver and Rocket Pouch radial menus, scrolling through the arrows while hovering over it (like a bundle), and its tooltip.
  * Minecraft only does the scrolling for items in the minecraft:bundles tag. The quiver can't be in that tag, because
  * then dyeing it would turn it into a normal bundle. So we call Minecraft's own bundle scrolling from here.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class QuiverClient {
 
-    /** Hold it with a bow or crossbow in your main hand for the radial menu. Default key: Left Shift, the same as Sneak. */
+    /** Hold it with a bow or crossbow for the Quiver, or while gliding for the Rocket Pouch. Default key: Left Shift, the same as Sneak. */
     public static final KeyMapping QUIVER_KEY = new KeyMapping(
             "key.toolleveling.quiver",
             KeyConflictContext.IN_GAME,
@@ -55,21 +54,12 @@ public class QuiverClient {
             InputConstants.KEY_LSHIFT,
             ClientEvents.CATEGORY);
 
-    /** Uses a rocket without stars from the quiver while you glide (see RocketBoost). */
-    public static final KeyMapping BOOST_KEY = new KeyMapping(
-            "key.toolleveling.rocket_boost",
-            KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_X,
-            ClientEvents.CATEGORY);
-
     /** True when the menu has just closed: it must not open again while the key is still held. */
-    static boolean waitForRelease;
+    public static boolean waitForRelease;
 
     @SubscribeEvent
     public static void registerKey(RegisterKeyMappingsEvent event) {
         event.register(QUIVER_KEY);
-        event.register(BOOST_KEY);
     }
 
     /**
@@ -85,23 +75,12 @@ public class QuiverClient {
         waitForRelease = false;
         if (!pressed || mc.player == null || mc.player.isSpectator() || mc.gui.screen() != null) return;
         if (SniperZoom.isZooming()) return; // you can sneak while aiming
+        if (mc.player.isFallFlying() && !RocketPouches.carried(mc.player).isEmpty()) {
+            mc.gui.setScreen(new RocketPouchRadialScreen());
+            return;
+        }
         if (mc.player.isUsingItem() || !QuiverEvents.canChoose(QuiverEvents.choices(mc.player))) return;
         mc.gui.setScreen(new QuiverRadialScreen());
-    }
-
-    private static boolean boostWasHeld;
-
-    /** When you press the key, and every 4 ticks while you hold it, like holding right-click. The server waits for the last rocket. */
-    @SubscribeEvent
-    public static void onBoostKey(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        boolean pressed = false;
-        while (BOOST_KEY.consumeClick()) pressed = true; // also true again and again while the key is held
-        boolean held = BOOST_KEY.isDown();
-        boolean send = pressed && !boostWasHeld || held && ClientEvents.ticks() % 4 == 0;
-        boostWasHeld = held;
-        if (!send || mc.player == null || !mc.player.isFallFlying()) return;
-        ClientPacketDistributor.sendToServer(new RocketBoostPayload());
     }
 
     private static BundleMouseActions bundleScrolling;
@@ -109,15 +88,15 @@ public class QuiverClient {
     /** The quiver slot we scrolled in, to clear the selection when the mouse leaves it. */
     private static Slot scrolledSlot;
 
-    private static boolean isQuiver(Slot slot) {
-        return slot != null && slot.getItem().is(ModItems.QUIVER.get());
+    private static boolean isAmmoContainer(Slot slot) {
+        return slot != null && (slot.getItem().is(ModItems.QUIVER.get()) || slot.getItem().is(ModItems.ROCKET_POUCH.get()));
     }
 
     @SubscribeEvent
     public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
         Slot slot = screen.getHoveredSlot();
-        if (!isQuiver(slot)) return;
+        if (!isAmmoContainer(slot)) return;
         if (bundleScrolling == null) bundleScrolling = new BundleMouseActions(Minecraft.getInstance());
         if (bundleScrolling.onMouseScrolled(event.getScrollDeltaX(), event.getScrollDeltaY(), slot.index, slot.getItem())) {
             scrolledSlot = slot;
@@ -129,7 +108,7 @@ public class QuiverClient {
     public static void onRender(ScreenEvent.Render.Post event) {
         if (scrolledSlot == null || !(event.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
         if (screen.getHoveredSlot() == scrolledSlot) return;
-        if (isQuiver(scrolledSlot) && screen.getMenu().slots.contains(scrolledSlot)) {
+        if (isAmmoContainer(scrolledSlot) && screen.getMenu().slots.contains(scrolledSlot)) {
             bundleScrolling.onStopHovering(scrolledSlot);
         }
         scrolledSlot = null;
@@ -142,10 +121,6 @@ public class QuiverClient {
                 ? "item.toolleveling.quiver.hint_curios" : "item.toolleveling.quiver.hint").withStyle(ChatFormatting.GRAY));
         event.getToolTip().add(Component.translatable("item.toolleveling.quiver.hint_key", QUIVER_KEY.getTranslatedKeyMessage())
                 .withStyle(ChatFormatting.DARK_GRAY));
-        if (QuiverItem.allArrows(event.getItemStack()).stream().anyMatch(RocketBoost::isSafe)) {
-            event.getToolTip().add(Component.translatable("item.toolleveling.quiver.hint_boost", BOOST_KEY.getTranslatedKeyMessage())
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
     }
 
     // ---------------- The picture in the tooltip ----------------

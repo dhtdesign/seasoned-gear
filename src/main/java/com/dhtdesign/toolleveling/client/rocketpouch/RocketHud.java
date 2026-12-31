@@ -1,7 +1,9 @@
-package com.dhtdesign.toolleveling.client.quiver;
+package com.dhtdesign.toolleveling.client.rocketpouch;
+
+import com.dhtdesign.toolleveling.client.quiver.QuiverRadialScreen;
 
 import com.dhtdesign.toolleveling.client.ClientEvents;
-import com.dhtdesign.toolleveling.quiver.RocketBoost;
+import com.dhtdesign.toolleveling.rocketpouch.RocketBoost;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * Above the hotbar while you glide: a rocket in the center, its flight on the left, and how many are left on the right.
  * These are the rockets the Rocket Boost key uses next.
- * Only shows if there are rockets without stars in your quivers. The number is red when they are almost used up.
+ * Only shows if there are rockets without stars in your Rocket Pouches. The number is red when they are almost used up.
  */
 @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
 public class RocketHud {
@@ -35,7 +37,7 @@ public class RocketHud {
     private static final int ROCKET_TOP = 2;
     private static final int ROCKET_HEIGHT = 13;
     /** The dark shape of the rocket, drawn over it during the cooldown. */
-    private static final Identifier DARK_ROCKET = Identifier.fromNamespaceAndPath("toolleveling", "quiver/rocket_cooldown");
+    private static final Identifier DARK_ROCKET = Identifier.fromNamespaceAndPath("toolleveling", "rocketpouch/rocket_cooldown");
     /** Between the rocket and the numbers, the same on both sides. */
     private static final int GAP = 8;
 
@@ -69,7 +71,7 @@ public class RocketHud {
         }
         if (rockets.isEmpty()) return;
 
-        // Just above the place where Minecraft shows messages such as "No safe rockets in the quiver".
+        // Just above the place where Minecraft shows messages such as "No safe rockets in the Rocket Pouch".
         int message = Math.max(Math.max(mc.gui.hud.leftHeight, mc.gui.hud.rightHeight) + 9, 68);
         int textY = graphics.guiHeight() - message - 16;
         int left = graphics.guiWidth() / 2 - ROCKET_WIDTH / 2;

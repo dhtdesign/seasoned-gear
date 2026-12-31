@@ -27,7 +27,7 @@ The recipe uses up the **elytra**. In an **End City** the card can also already 
 ## Flying
 
 * **Jump while falling** to glide, like with an elytra.
-* **Fireworks** boost you, also [straight from the quiver](quiver.md#rocket-boost).
+* **Fireworks** boost you, also [straight from the Rocket Pouch](rocket_pouch.md#rocket-boost).
 * Gliding costs the chestplate **1 durability per second**.
 * A leveling chestplate stops gliding just before it would break, so flying never costs you your armor. Repair it before you take off.
 

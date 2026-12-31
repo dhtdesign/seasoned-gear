@@ -1,0 +1,38 @@
+---
+navigation:
+  title: Rocket Pouch
+  icon: toolleveling:rocket_pouch
+  parent: combat.md
+  position: 66
+item_ids:
+  - toolleveling:rocket_pouch
+---
+
+# Rocket Pouch
+
+<ItemImage id="toolleveling:rocket_pouch" scale="2" />
+
+Carries up to **384 firework rockets**, six shared stacks, for flight. Mix Flight Duration 1, 2 and 3 freely. Rockets with firework stars go in the [Quiver](quiver.md) instead.
+
+<RecipeFor id="toolleveling:rocket_pouch" />
+
+The recipe needs an empty bundle. The eight rockets must be flight rockets without stars.
+
+## Filling and choosing
+
+* Left-click rockets onto the pouch, or the pouch onto rockets, to fill it.
+* Right-click to take a stack out. Scroll over the pouch to choose a stack to remove.
+* The tooltip shows combined counts per duration, the selected duration and total capacity.
+* While gliding, hold <KeyBind id="key.toolleveling.quiver" /> and choose which duration to use. The lowest available flight duration is used by default. A manual choice stays on the pouch until that duration runs out or the pouch is refilled.
+
+## Rocket Boost
+
+While gliding, press or hold <KeyBind id="key.toolleveling.rocket_boost" /> to boost with the selected flight duration. A rocket above the hotbar shows the flight, count and cooldown.
+
+No rockets of that duration left? The pouch automatically switches to the lowest remaining duration. If you have only one tier, it uses that tier. Adding rockets returns the pouch to automatic selection.
+
+It works with an Elytra and the [Elytra Flight Card](card_elytra_flight.md).
+
+## Carrying it
+
+It works anywhere in your inventory, or in its own Rocket Pouch Curios slot. It does not go inside the Tool Belt, Quiver or another pouch.

@@ -110,7 +110,7 @@ Tools:
 * [Shield](shield.md): <Color color="#B98CFF">Quick Guard</Color> (level 10), <Color color="#B98CFF">Unshaken</Color> (20), <Color color="#B98CFF">Thorns</Color> (30), <Color color="#B98CFF">Shield Bash</Color> (40) and <Color color="#B98CFF">Deflection</Color> (50)
 * [Bow and Crossbow](bow.md): faster draw and stronger arrows. Bows also get <Color color="#B98CFF">Steady Aim</Color> (level 5), <Color color="#B98CFF">Mobile Archer</Color> (15), <Color color="#B98CFF">Longshot</Color> (25), <Color color="#B98CFF">Hunter's Mark</Color> (35), <Color color="#B98CFF">Quick Nock</Color> (45) and <Color color="#B98CFF">Ricochet</Color> (50)
 
-Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
+Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep your gear fixed on the go with a [Repair Kit](repair_kit.md), carry your food in a [Lunch Bag](lunch_box.md), your workstations in a [Utility Toolkit](utility_toolkit.md), your arrows in a [Quiver](quiver.md), flight rockets in a [Rocket Pouch](rocket_pouch.md) and your potions in a [Potion Vial or Elixir](potion_vial.md), and add extra abilities with [Upgrade Cards](upgrades.md).
 
 Test your weapons on a [Training Dummy](training_dummy.md): it shows your damage and DPS.
 

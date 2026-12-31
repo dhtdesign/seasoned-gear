@@ -6,6 +6,8 @@ import com.dhtdesign.toolleveling.potion.ElixirUpgradeRecipe;
 import com.dhtdesign.toolleveling.potion.PotionChargeRecipe;
 import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
+import com.dhtdesign.toolleveling.rocketpouch.RocketPouchItem;
+import com.dhtdesign.toolleveling.rocketpouch.RocketPouchRecipe;
 import com.dhtdesign.toolleveling.repair.RepairKitChargeRecipe;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.repair.RepairKitUpgradeRecipe;
@@ -68,6 +70,13 @@ public class ModItems {
     public static final DeferredItem<QuiverItem> QUIVER =
             ITEMS.registerItem("quiver", QuiverItem::new, properties -> properties.stacksTo(1)
                     .component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
+
+    /** Flight rockets, separate from the Quiver's combat ammunition. */
+    public static final DeferredItem<RocketPouchItem> ROCKET_POUCH =
+            ITEMS.registerItem("rocket_pouch", RocketPouchItem::new, properties -> properties.stacksTo(1)
+                    .component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
+    public static final Supplier<RecipeSerializer<ShapedRecipe>> ROCKET_POUCH_RECIPE =
+            RECIPE_SERIALIZERS.register("rocket_pouch", () -> RocketPouchRecipe.SERIALIZER);
 
     /** toolleveling:lunch_box, carries 3 stacks of food you can eat straight from it. */
     public static final DeferredItem<LunchBoxItem> LUNCH_BOX =

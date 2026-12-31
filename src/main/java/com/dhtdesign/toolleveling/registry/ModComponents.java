@@ -99,6 +99,11 @@ public class ModComponents {
                     .persistent(ItemStackTemplate.CODEC)
                     .networkSynchronized(ItemStackTemplate.STREAM_CODEC));
 
+    /** Manually selected flight duration in a Rocket Pouch. Missing = automatic lowest available. */
+    public static final Supplier<DataComponentType<Integer>> ROCKET_POUCH_FLIGHT =
+            COMPONENTS.registerComponentType("rocket_pouch_flight", builder -> builder
+                    .persistent(Codec.intRange(1, 3)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Lunch Boxes: the food inside, the locks and the settings. */
     public static final Supplier<DataComponentType<LunchBoxData>> LUNCH_BOX =
             COMPONENTS.registerComponentType("lunch_box", builder -> builder

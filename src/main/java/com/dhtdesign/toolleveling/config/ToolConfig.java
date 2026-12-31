@@ -1551,10 +1551,17 @@ public class ToolConfig {
             .defineInRange("quiverStacks", 5, 1, 64);
 
     public static final ModConfigSpec.IntValue QUIVER_FIREWORK_STACKS = BUILDER
-            .comment("How many stacks of firework rockets a quiver holds, next to its arrows. For crossbows and the Rocket Boost key. 0 = no rockets.",
+            .comment("How many stacks of firework rockets a quiver holds, next to its arrows. For crossbows only. 0 = no rockets.",
                     "If you lower it, fuller quivers keep their rockets but take no new ones until there is room.")
             .defineInRange("quiverFireworkStacks", 5, 0, 64);
 
+    static { BUILDER.pop(); }
+
+    // ---------------- Rocket Pouch ----------------
+    static { BUILDER.comment("Rocket Pouch: flight rockets for Rocket Boost.").push("rocketPouch"); }
+    public static final ModConfigSpec.IntValue ROCKET_POUCH_STACKS = BUILDER
+            .comment("Shared stacks of flight rockets. Lowering this does not remove existing rockets.")
+            .defineInRange("rocketPouchStacks", 6, 1, 64);
     static { BUILDER.pop(); }
 
     // ---------------- Lunch Box ----------------
