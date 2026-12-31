@@ -9,7 +9,9 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 - **13 kinds of gear level up:** pickaxes, axes, shovels, hoes, fishing rods, shears, brushes, swords, spears, tridents, bows and crossbows, shields, and armor.
 - **80 special perks**, from felling whole trees to a second jump in mid-air. You can switch many of them on and off.
 - **15 upgrade cards** add abilities such as 3x3 mining, automatic smelting and flight. A Card Station removes cards and installs permanent utility upgrades.
-- **New items:** repair kits, a tool belt, portable workstations, a quiver, a Rocket Pouch, food bags, potion vials and two kinds of tomes.
+- **New items:** repair kits, a Tool Belt, portable workstations, a Quiver, a Rocket Pouch, food bags, alchemical containers and two kinds of tomes.
+- **New combat supplies:** nine specialized Sniper bolts, nine weapon oils with concentrated variants, and a Cleaning Cloth.
+- **Utility upgrades:** increase storage capacity and automatically restock supplies from your inventory.
 - **A Training Dummy** that shows your damage and DPS, with the armor and health you choose.
 - **A new villager job**, the Gearsmith, who sells cards and gear.
 - **Almost every number can be changed**, in a config file or with a command.
@@ -21,20 +23,23 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 | Needed on | Both the client and the server |
 | Optional mods | [Curios](#curios), [GuideME](#guideme), a [recipe viewer](#recipe-viewer) |
 | Mod ID | `toolleveling` |
+| Latest test build | [1.3.1-rc1](CHANGELOG.md#131-rc1) |
 
 > **AI disclosure:** this mod was made with the assistance of AI (Claude by Anthropic), which helped with the code, icons, guide and this README. The ideas, design choices and in-game testing are by DHT.
 
 <p align="center"><img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/tool_settings.png" alt="The Tool Settings window of a level 47 pickaxe, with its perks and upgrade cards" width="448"></p>
 
-All numbers in this README are the defaults. A server or modpack can change them.
+All numbers in this README are the defaults. A server or modpack can change them. Older screenshots may show previous layouts or capacities.
+
+For the complete history of every update, see the [full changelog](CHANGELOG.md).
 
 ## Contents
 
 - **Start here:** [Installing](#installing) · [Quick start](#quick-start) · [How leveling works](#how-leveling-works) · [All gear at a glance](#all-gear-at-a-glance)
 - **Tools:** [Pickaxe](#pickaxe) · [Axe](#axe) · [Shovel](#shovel) · [Hoe](#hoe) · [Fishing rod](#fishing-rod) · [Shears](#shears) · [Brush](#brush)
 - **Combat:** [Sword](#sword) · [Spear](#spear) · [Trident](#trident) · [Bow and crossbow](#bow-and-crossbow) · [Shield](#shield) · [Armor](#armor) · [Other gear](#other-gear) · [Training Dummy](#training-dummy)
-- **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Cards on found gear](#cards-on-found-gear)
-- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Alchemical Vial and Flask](#alchemical-vial-and-flask) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
+- **Upgrade cards:** [How cards work](#upgrade-cards) · [Each card](#each-card) · [Card Station](#card-station) · [Permanent utility upgrades](#permanent-utility-upgrades) · [Cards on found gear](#cards-on-found-gear)
+- **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Specialized crossbow bolts](#specialized-crossbow-bolts) · [Weapon Oils](#weapon-oils) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Alchemical Vial and Flask](#alchemical-vial-and-flask) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
 - **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft) · [Advancements](#advancements)
 - **Look it up:** [Recipes](#recipes) · [Keys](#keys) · [Tool Settings](#tool-settings) · [Tooltips](#tooltips) · [Common questions](#common-questions)
 - **Servers and modpacks:** [Commands](#commands) · [Config](#config) · [Data packs](#data-packs) · [Optional mods](#optional-mods)
@@ -746,6 +751,8 @@ Example: `/seasonedgear config set trainingDummyMobBlacklist minecraft:giant,min
 
 A card gives an item a new ability. In a smithing table, put the **Upgrade Smithing Template** in the first slot, the item in the middle and the card in the last slot. The item keeps its level, perks and enchantments. An item can hold several different cards, but only one of each.
 
+The optional [recipe viewer](#recipe-viewer) shows which gear each card and Toolkit unlock fits, rather than grouping unrelated inputs together.
+
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/smithing_upgrade.png" alt="Putting an upgrade card on a pickaxe in the smithing table" width="364">
 
 ### The template
@@ -893,11 +900,14 @@ The Cards tab takes cards off again. Put the gear in the left slot and click a c
 
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/card_station_window.png" alt="The original Cards tab layout (before the utility upgrade tabs)" width="540">
 
+*Older screenshot showing the card removal workflow. The current Card Station has Cards and Upgrades tabs above these slots.*
+
 - It costs **5 experience levels** per card (`cardRemovalCost`). You get the card back, and the gear keeps its level, perks, enchantments and other cards.
 - The card's settings are lost, such as the items in a Void Filter.
 - The 5x5 card comes back as the 5x5 card. The 3x3 card it replaced doesn't come back. Advanced Crash Guard works the same way.
 - Creative Flight comes off before Elytra Flight.
-- Workstations in a Utility Toolkit can't be taken out.
+- Workstations in a Utility Toolkit and permanent utility upgrades can't be taken out.
+- With JEI or EMI, the [Card Removal](#recipe-viewer) category shows recoverable cards, compatible gear, the configured XP cost and both returned items.
 
 ### Permanent utility upgrades
 
@@ -910,9 +920,9 @@ The **Upgrades** tab installs a crafted upgrade on a compatible utility. Put the
 | Picnic Basket | 18 food slots (1,152 items at 64 per stack) | Yes |
 | Alchemical Vial / Flask | No | Yes |
 
-Reinforced Storage doubles the configured capacity by default. There is no Supply Protection upgrade. Restocking checks the main inventory every 20 ticks; it consumes real compatible items, not other containers. It does not change manual ammo/flight choices. Settings: on/off, All compatible, Previously stored (default), Selected only, Keep 0–64 of each exact type in inventory, and Reset remembered. Previously stored types remain remembered even when depleted. Existing food restrictions still apply. Alchemical containers remember the last matching potion or oil variant and never mix contents.
+Reinforced Storage doubles the configured capacity by default. Restocking checks the main inventory every 20 ticks; it consumes real compatible items, not other containers. It does not change manual ammo/flight choices. Settings: on/off, All compatible, Previously stored (default), Selected only, Keep 0–64 of each exact type in inventory, and Reset remembered. Previously stored types remain remembered even when depleted. Existing food restrictions still apply. Alchemical containers remember the last matching potion or oil variant and never mix contents.
 
-Hold an upgraded utility and press the Tool Settings key (V by default), or edit it in the Card Station. The Picnic Basket also has a Restocking page in its side panel. Settings are per item. Lowered storage config retains overflow; remove/eat/shoot contents to make room. Restocking pauses in other open container menus.
+Hold an upgraded utility and press the Tool Settings key (V by default), or edit it in the Card Station. The Picnic Basket also has a Restocking page in its side panel. Settings are per item. With JEI or EMI, look up the Card Station or either utility upgrade to see its compatible installation recipes and upgraded item previews. Lowered storage config retains overflow; remove/eat/shoot contents to make room. Restocking pauses in other open container menus.
 
 A villager without a job becomes a [Gearsmith](#gearsmith-villager) at this block.
 
@@ -1088,7 +1098,7 @@ Brew Weapon Oils in a normal Brewing Stand. A Water Bottle and a Slimeball make 
 | Brittleness | Amethyst Shard | Next successful melee or projectile hit deals 25% more damage within 8 seconds |
 
 * Right-click a finished oil onto a weapon in the inventory, or the weapon onto the oil. Applying returns an empty bottle in the same slot/cursor. The same oil refills to the configured capacity (8 normal, 16 concentrated by default); a different oil is rejected until the old one is removed.
-* **Concentrated oils:** brew any finished oil with a Wind Charge (up to three bottles per reagent). Doubles weapon charges, not the 15% chance, duration or strength. Normal and concentrated variants stack separately to 3; already concentrated oil cannot be concentrated again. A normal bottle never reduces existing charges.
+* **Concentrated oils:** brew any finished oil with a Wind Charge (up to three bottles per reagent). Doubles weapon charges, not the 15% chance, duration or strength. Concentrated oils have Rare (aqua) names, like a Nether Star. Normal and concentrated variants stack separately to 3; already concentrated oil cannot be concentrated again. A normal bottle never reduces existing charges.
 * **Cleaning Cloth:** 1 wool (any color) + 1 string makes 4. Use it the same way to remove oil and discard its remaining charges. It does not change any other item data.
 * An independent 15% chance per fully charged primary melee hit. Successful activations consume exactly one charge, not misses or failed rolls. Immune targets do not waste a charge when no effect is applied. Weapon data persists, with no expiry.
 * Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Add individual item or mod IDs to the synced config lists for compatibility. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
@@ -1400,6 +1410,11 @@ These need cheats or operator rights. `/seasonedgear` and `/toolleveling` do the
 | `/seasonedgear config get <name>` | Shows one value, its default and its description |
 | `/seasonedgear config set <name> <value>` | Changes it, for example `config set veinMinerSizes 4,8,16,24,32,40,48,56,64` |
 | `/seasonedgear config reset <name>` | Puts it back to the default |
+| `/seasonedgear repairkit add <item> <value>` | Adds a new charging material with a durability value per item |
+| `/seasonedgear repairkit set <item> <value>` | Changes an accepted charging material's value |
+| `/seasonedgear repairkit remove <item>` | Disables an accepted charging material |
+| `/seasonedgear repairkit list` | Lists all charging materials and their values |
+| `/seasonedgear repairkit reset` | Restores the default charging material list |
 
 To get an Ancient Tome: `/give @s toolleveling:ancient_tome[stored_enchantments={"minecraft:fortune":4}]`
 
@@ -1433,7 +1448,7 @@ Each world has its own file, created the first time the world loads:
 | `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
 | `repairKit`, `quiver`, `rocketPouch`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
 | `utilityUpgrades` | Enable storage/restocking, storage multiplier (2), scan interval (20 ticks), template requirement (true) |
-| `weaponOils.concentratedOilMultiplier` | Charge multiplier (2) |
+| `weaponOils` | Oil activation chance, charges, concentration multiplier (2), eligibility, strength and duration |
 | `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's price for one |
 | `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level, highest level of stone and leather. Also the chance of an upgrade card on gear in chests |
 | `cardStation` | What it costs to take a card off |
@@ -1441,7 +1456,7 @@ Each world has its own file, created the first time the world loads:
 | `gearsmith` | The Gearsmith's prices, and the level of its gear |
 | `advancements` | Whether completed goals and challenges are announced in chat |
 | `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, the mob blacklist, and whether the dummy of the mod's author talks (`trainingDummyAuthorLines`) |
-| `specialPerks` | On/off switches for special perks and cards, and a few card values |
+| `specialPerks` | On/off switches for special perks and cards, card values, and specialized Sniper bolt effects |
 
 ### Switching things off
 
@@ -1577,7 +1592,17 @@ With [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme) 26.3.7-alph
 
 ### Recipe viewer
 
-[JEI](https://www.curseforge.com/minecraft/mc-mods/jei) or [EMI - Port Forward](https://www.curseforge.com/minecraft/mc-mods/pf-emi) is recommended, to look up crafting recipes and uses in the game.
+[JEI](https://www.curseforge.com/minecraft/mc-mods/jei) or [EMI - Port Forward](https://www.curseforge.com/minecraft/mc-mods/pf-emi) is recommended for looking up recipes and item uses. Both are optional: Seasoned Gear does not require either of them on the client or server.
+
+In addition to ordinary crafting and brewing recipes, the viewers show:
+
+| Category | What you can look up |
+|---|---|
+| Utility Upgrades (Card Station) | Each compatible utility, the upgrade item, the Upgrade Smithing Template and the actual upgraded item. Install these in the Upgrades tab. |
+| Card Removal (Card Station) | One example per recoverable card, cycling through compatible gear with the installed card. Shows the configured XP cost (5 levels by default), the returned gear and recovered card. Use the Cards tab. |
+| Upgrade Smithing (Smithing Table) | Separate recipes for every upgrade card or Toolkit unlock, showing only compatible base gear and its matching upgraded result. |
+
+Look up usages on a Card Station, Smithing Table, Upgrade Smithing Template, card or utility upgrade to find the relevant previews. Upgrade Smithing replaces the old universal smithing preview in the recipe viewers only. The real Smithing Table recipe and Card Station behavior are unchanged. Permanent utility upgrades and installed Toolkit workstations are not removable.
 
 # For developers
 
@@ -1597,17 +1622,18 @@ For testing:
 
 ### Libraries
 
-Curios and GuideME are for the optional mods. The others are only for the test game: a recipe viewer, and Building Wands with the library it needs. None of them are packed into the mod.
+Curios, GuideME, JEI and EMI are optional integrations. JEI and EMI are compile-only dependencies for their recipe viewer plugins; the development game also includes EMI for testing. Building Wands and Cloth Config are test-game dependencies. None of these external mods are bundled in the Seasoned Gear jar.
 
 | Library in `build.gradle` | Version |
 |---|---|
 | `top.theillusivec4.curios:curios-neoforge` | 17.0.2+26.3 |
 | `org.appliedenergistics:guideme` | 26.3.7-alpha |
+| `maven.modrinth:jei` | 31.25.0.136 (Modrinth version ID `h0ChCCm1`, compile only) |
 | `maven.modrinth:pf-emi` | 2.0.2+26.3+neoforge |
 | `maven.modrinth:building-wands` | 3.3.4_release_neoforge_26.3 |
 | `maven.modrinth:cloth-config` | 26.3.159+neoforge |
 
-Remove a `runtimeOnly` line to test without that mod. Curios and GuideME are listed as optional in `src/main/templates/META-INF/neoforge.mods.toml`.
+Remove a `runtimeOnly` line to test without that mod. Keep the recipe viewers' `compileOnly` dependencies so their plugin classes can compile. To test JEI instead of EMI, use a matching JEI development runtime. Curios and GuideME are listed as optional in `src/main/templates/META-INF/neoforge.mods.toml`. JEI and EMI discover their own plugin entry points when installed; common mod code does not depend on these entry points at runtime.
 
 ## Code layout
 
@@ -1627,6 +1653,8 @@ The Java code is in `src/main/java/com/dhtdesign/toolleveling/`, one folder per 
 | A switch in Tool Settings | `client/ToolSettingsScreen.java` and `network/ToolSettingPayload.java` |
 | A command | `command/ModCommands.java`, for every name in `ModCommands.NAMES` |
 | A guide page | A `.md` file in the `guide/` folder. Update the pages when you change a default number |
+| A permanent utility upgrade | `utilityupgrade/UtilityUpgrades.java`, the item and recipe registrations, the Card Station and the shared `compat/recipeviewer/CardStationRecipes.java` previews |
+| Recipe viewer compatibility | Shared display data in `compat/recipeviewer/`, with separate JEI and EMI plugin classes. Keep viewer APIs out of common gameplay code. |
 
 If you remove or rename a recipe type, delete its old `.json` recipe too. A leftover one stops worlds from loading.
 
@@ -1650,10 +1678,18 @@ Click a folder to see what each file does.
 </details>
 
 <details>
-<summary><code>mixin/</code> (14 files)</summary>
+<summary><code>mixin/</code> (19 files)</summary>
 
 | File | What it does |
 |---|---|
+| `AbstractArrowMixin.java` | Retains launch-speed damage for authorized specialized Sniper bolts |
+| `ProjectileWeaponItemMixin.java` | Ensures a special bolt is a single consumed shot without changing ordinary ammunition |
+| `OilPlayerAttackMixin.java` | Hooks standard player melee attacks for weapon oils |
+| `OilPiercingWeaponMixin.java` | Hooks piercing weapon attacks for primary-hit oil effects |
+| `OilKineticWeaponMixin.java` | Hooks charging weapon attacks for oil effects |
+| `HumanoidModelMixin.java` | Applies player-decoration poses to Training Dummy models |
+| `ItemInHandLayerMixin.java` | Adjusts held-item rendering for Training Dummy poses |
+| `ServerLevelAccessor.java` | Gives dragon-shaped Training Dummies access to the dimension's dragon-part lookup |
 | `ItemStackMixin.java` | Other gear stops wearing at its broken point, and weapons don't wear on a Training Dummy |
 | `EntityTypePredicateMixin.java` | Enchantments such as Smite see the mob that a Training Dummy stands in for |
 | `ComparatorBlockMixin.java` | Lets comparators read the signal of a Training Dummy |
@@ -1773,7 +1809,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>upgrade/</code> (27 files)</summary>
+<summary><code>upgrade/</code> (29 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1797,6 +1833,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `ocean/OceanCard.java` | Ocean Card: breath, underwater mining and swimming speed |
 | `sniper/Sniper.java` | Sniper card: straight arrows, the Sniper / Multishot switch, which items it fits |
 | `sniper/SniperLoot.java` | Puts the Sniper card in Ancient City chests |
+| `sniper/SpecialBoltItem.java` | Specialized bolt item types, kept separate from ordinary arrows |
+| `sniper/SpecialBolts.java` | Server-side authorization of scoped Sniper shots, projectile data and specialized bolt effects |
 | `soulbound/Soulbound.java` | Soulbound card: keeps items on death, which items it fits, tooltip |
 | `soulbound/SoulboundLoot.java` | Puts the Soulbound card in Ancient City chests |
 | `stepassist/StepAssist.java` | Step Assist card: step height and the on/off switch |
@@ -1808,7 +1846,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>client/</code> (73 files)</summary>
+<summary><code>client/</code> (76 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1852,7 +1890,8 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
 | `shield/ShieldBashClient.java` | Notices the attack button while you block |
 | `shield/ShieldPosition.java` | Holds the offhand shield lower while you don't block |
-| `cardstation/CardStationScreen.java` | The window of the Card Station: the card buttons, and the panel about the selected card |
+| `cardstation/CardStationScreen.java` | The Card Station Cards and Upgrades tabs, card selection, installation and restocking settings |
+| `utilityupgrade/RestockSettingsScreen.java` | The portable restocking settings panel opened with the Tool Settings key |
 | `sniper/SniperZoom.java` | Sniper card: the mouse buttons, zoom, round view, slower mouse and sounds |
 | `tome/AncientTomeClient.java` | The Ancient Tome's tooltip |
 | `tome/MasteryTomeClient.java` | The tomes' tooltips, in the enchanting and smithing table too |
@@ -1875,7 +1914,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `trainingdummy/DummyPaperPage.java` | The page that saves a pose on paper |
 | `trainingdummy/DummyPoseModel.java` | Puts the player's model in its pose |
 | `trainingdummy/DummyTooltip.java` | The tooltip of a dummy you set up before, with a picture that turns |
-| `trainingdummy/DummyBend.java`, `BendablePart.java` | Draw arms and legs with an elbow or a knee |
+| `trainingdummy/DummyBend.java`, `trainingdummy/BendablePart.java` | Draw arms and legs with an elbow or a knee |
 | `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
 | `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
 | `trainingdummy/DummyPlayer.java` | The player it draws, with the skin that belongs to the name |
@@ -1890,7 +1929,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>network/</code> (25 files)</summary>
+<summary><code>network/</code> (27 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1920,11 +1959,12 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `trainingdummy/DummyPosePayload.java` | Tells the server which pose you chose, and which item goes in which hand |
 | `trainingdummy/DummyPaperPayload.java` | Tells the server to save the pose on a paper |
 | `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
+| `utilityupgrade/RestockSettingsPayload.java` | Sends changes from the held utility restocking settings panel to the server |
 
 </details>
 
 <details>
-<summary><code>repair/</code> (7 files)</summary>
+<summary><code>repair/</code> (8 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -1981,7 +2021,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>rocketpouch/</code> (4 files)</summary>
+<summary><code>rocketpouch/</code> (5 files)</summary>
 
 | File | Purpose |
 | --- | --- |
@@ -1989,6 +2029,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | `RocketPouches.java` | Finds carried pouches, groups counts and chooses the active duration |
 | `RocketBoost.java` | Uses the selected flight rockets while gliding |
 | `RocketPouchRecipe.java` | Crafts a pouch from an empty bundle and eight flight rockets |
+| `RocketFlightSelection.java` | Shared rule for manual flight selection and automatic lowest-duration fallback |
 
 </details>
 
@@ -2046,7 +2087,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 | File | What it does |
 |---|---|
 | `CardStationBlock.java` | The Card Station block: opens the window |
-| `CardStationMenu.java` | Its slots and buttons: select a card on the gear, take it off, and the cost |
+| `CardStationMenu.java` | Server-side slots, tab switching, card removal, permanent upgrade installation and restocking settings |
 
 </details>
 
@@ -2118,7 +2159,7 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>command/</code> (2 files)</summary>
+<summary><code>command/</code> (3 files)</summary>
 
 | File | What it does |
 |---|---|
@@ -2129,13 +2170,43 @@ These are the only changes inside Minecraft's own code. They are listed in `tool
 </details>
 
 <details>
-<summary><code>compat/</code> (3 files)</summary>
+<summary><code>compat/</code> (10 files)</summary>
 
 | File | What it does |
 |---|---|
 | `ModCompat.java` | Checks if optional mods (Curios) are installed |
-| `CuriosCompat.java` | Finds quivers, Tool Belts and damaged items in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
+| `CuriosCompat.java` | Finds Quivers, Rocket Pouches, Tool Belts and damaged items in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
 | `BeltSlotMigration.java` | Gives back Repair Kits and Picnic Baskets from the old Curios belt slots |
+| `recipeviewer/CardStationRecipes.java` | Shared utility upgrade installation previews |
+| `recipeviewer/CardRemovalRecipes.java` | Shared examples of recoverable cards, returned gear and configured XP cost |
+| `recipeviewer/CardSmithingRecipes.java` | Shared compatible input/output pairs for upgrade cards and Toolkit unlocks |
+| `recipeviewer/CardStationJeiPlugin.java` | JEI categories for utility upgrades and card removal |
+| `recipeviewer/CardStationEmiPlugin.java` | EMI categories for utility upgrades and card removal |
+| `recipeviewer/CardSmithingJeiPlugin.java` | JEI per-card smithing previews, hiding the universal preview |
+| `recipeviewer/CardSmithingEmiPlugin.java` | EMI per-card smithing previews, hiding the universal preview |
+
+</details>
+
+<details>
+<summary><code>oil/</code> (4 files)</summary>
+
+| File | What it does |
+|---|---|
+| `OilData.java` | Saved weapon oil type, charges and concentration |
+| `OilType.java` | Definitions of the nine oil types |
+| `WeaponOilItem.java` | Applying, refilling and removing oils in the inventory, and consuming bottles |
+| `WeaponOils.java` | Server-side melee activation, eligibility, effect handling and boss resistance |
+
+</details>
+
+<details>
+<summary><code>utilityupgrade/</code> (3 files)</summary>
+
+| File | What it does |
+|---|---|
+| `UtilityUpgrades.java` | Permanent upgrades, compatibility and capacity modifiers |
+| `RestockSettings.java` | Saved restocking mode, reserve and remembered item types |
+| `Restocking.java` | Periodic transfer of compatible items from the player's main inventory |
 
 </details>
 

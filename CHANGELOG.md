@@ -6,7 +6,7 @@ Dates are written as year-month-day. Versions with `-rc` in their name are test 
 
 | Version | Date | In short |
 |---|---|---|
-| [Next version](#next-version) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
+| [1.3.1-rc1](#131-rc1) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
 | [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
 | [1.3.0-rc5](#130-rc5) | 2026-12-29 | Custom poses for the Training Dummy, poses on paper, pictures in the tooltip |
 | [1.3.0-rc4](#130-rc4) | 2026-12-29 | Advancements, 29 poses, talking Training Dummies |
@@ -19,7 +19,9 @@ Dates are written as year-month-day. Versions with `-rc` in their name are test 
 | [1.1.0](#110) | 2026-12-25 | Break mode for Hedge Trimmer |
 | [1.0.0](#100) | 2026-12-25 | First public version |
 
-## Next version
+## 1.3.1-rc1
+
+2026-12-31, test build. The server and all players need the same version.
 
 ### New
 * Repair Kit material commands: operators can add, set, remove, list and reset charging materials using vanilla or modded item IDs under `/seasonedgear repairkit` (also `/toolleveling`). Changes are saved in the synced config and shared by all three kit tiers and both charging methods. Automatic storage block values can be overridden or disabled independently.
