@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.magnet;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
@@ -166,6 +167,12 @@ public class Magnet {
     public static void onDeath(LivingDeathEvent event) {
         if (event.isCanceled() || event.getEntity().level().isClientSide()) return;
         lastKill = killOf(event.getEntity(), event.getSource());
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        lastKill = null;
     }
 
     // Lowest priority: gear takes its share of the XP first.

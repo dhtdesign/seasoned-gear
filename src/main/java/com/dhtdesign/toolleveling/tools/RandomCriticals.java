@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.sword.SwordEvents;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
@@ -110,6 +111,12 @@ public class RandomCriticals {
         }
         event.setAmount(event.getAmount() + own * (MULTIPLIER - 1));
         spearTarget = target;
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        spearTarget = null;
     }
 
     /** The critical spear hit did damage (it wasn't blocked): show Minecraft's stars and play its sound. */

@@ -6,7 +6,7 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 
 | Version | Date | In short |
 |---|---|---|
-| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide, protected areas, config warnings, fixes for bleeding, bolt blasts and Lifesteal |
+| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide, protected areas, config warnings, better Training Dummy statistics, fixes for bleeding, bolt blasts and Lifesteal |
 | [1.4.0-beta.1](#140-beta1) | 2027-01-02 | Card Station salvage, Mastery Tomes, balance changes, Training Dummy, fletching and Torch bows |
 | [1.3.1-rc1](#131-rc1) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
 | [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
@@ -40,6 +40,7 @@ Rebuilt all four tabs. Recipes, fragment costs and salvage rewards are unchanged
 
 - The window is slightly taller (215 pixels instead of 192) and the inventory stays in the same place on every tab.
 - Gear that also fits on the Cards, Upgrades or **Use a tome** page you switch to stays in its slot. Everything else returns to your inventory. Closing the window returns everything.
+- The four tabs now have their own symbols instead of items: a card moving out, an arrow out of a box, recycle arrows and a rank badge.
 
 **Cards tab**
 
@@ -93,6 +94,8 @@ The tab now has two pages, **Make** and **Use a tome**. Make uses the items in y
 
 Rebuilt the Craft and Modify tabs. Recipes and output amounts are unchanged. The window is taller (194 pixels instead of 166) to make room for the new controls.
 
+- The Craft and Modify tabs now have their own symbols (a hammer, and fire, ice and shock) instead of arrows.
+
 **Craft tab**
 
 - Added a **Send to quiver** switch. While it is on, arrows and bolts you take from the result slot go straight into your quiver.
@@ -104,15 +107,16 @@ Rebuilt the Craft and Modify tabs. Recipes and output amounts are unchanged. The
 
 **Modify tab**
 
-- The modifier buttons are now larger colored boxes. Each box shows the finished bolt or arrow instead of the ingredient. Potions keep their own picture.
+- The modifier buttons are now one steel bar, as long as its choices. Each picture shows the finished bolt or arrow instead of the ingredient. Tipped Arrows show the potion.
 
-| Box color | Meaning |
+| On the bar | Meaning |
 |---|---|
-| Green | The modifier you chose |
-| Blue | You have the ingredient. Click to insert it or swap it with the current one |
-| Red | The ingredient is missing |
+| Light button | The modifier you chose |
+| Normal picture | You have the ingredient. Click to insert it or swap it with the current one |
+| Faint picture | The ingredient is missing |
 
-- The name, effect and ingredient are shown under the boxes, for the box under the mouse or else the chosen one. A missing ingredient is named in red.
+- Under the bar you see the name and a **Needs** line with the ingredient's picture and name, for the one under the mouse or else the chosen one. It is green when you have the ingredient and red when you don't. The effect is no longer shown there. Hold Shift to see it in the tooltip.
+- The potion picture is now the potion in the slot, or else the one a click takes from your inventory. It is gray when you have none. Before, it was always Poison.
 - Hold Shift over a bolt to see its full tooltip. Potions show theirs without Shift.
 - The window now says when ammunition has no modifiers.
 
@@ -134,6 +138,11 @@ The settings window, the Picnic Basket and the Card Station now use the same con
 - Hover over a mode to see what it does.
 - The windows now show how many kinds the item remembers. **Forget** drops every kind that is not in the item at that moment. It is gray when there is nothing to forget.
 - A Picnic Basket with the Restocking Upgrade has two tabs on its side panel: **Eat** for the eating modes and **Refill** for restocking. They replace the button at the bottom of the panel.
+
+### Reinforced Storage and Restocking Upgrades
+
+- The Reinforced Storage Upgrade now needs 4 Mastery Crystals instead of 4 iron ingots. The 4 shulker shells and the diamond stay. Upgrades you already made or installed keep working.
+- New icons for both: a chest on a steel plate and a hopper on a copper plate.
 
 ### Special bolts
 
@@ -182,6 +191,27 @@ Bleeding counted as a melee hit by the player. It now has its own damage type, `
 - The bleed damage itself is unchanged: 1 health point per second per stack for 5 seconds, up to 3 stacks. It still ignores armor.
 - You still get credit for the kill. Magnet and Void Filter Cards still work on the drops.
 
+### Training Dummy statistics
+
+The Effects tab is new. It had 19 rows, and most of them were empty.
+
+- It only shows what happened in this session or the one before it, in three groups: damage from effects with its total, oils, and bonus damage.
+- Each oil has one row with how often it worked and how often it was tried. Hover over it for the percentage, and for how often the target was immune.
+- New: the bonus damage of Brittleness Oil, Hollow-Point Bolts and Armor-Piercing Bolts. The Damage tab shows it for each hit as Oil share and Bolt share.
+- Explosions are only on the Ranged tab now, and the Before numbers are under their heading.
+
+| What you do | Before | Now |
+|---|---|---|
+| Use weapon oils on a Wither or Ender Dragon dummy | They worked as on a normal mob. One bleeding stack did 5 damage in total | They work as on the real boss. One bleeding stack does 1 damage in total |
+| Hit it with an explosive bolt | The blast was a second hit, and a critical one if the bolt was | Same hit, with the damage of both |
+| Stand it next to the target of a Fragmentation Bolt | The splash counted as a direct shot | Counts as a blast |
+| Let it burn, bleed or suffer after your last hit | Stopped counting after 5 seconds, and made the average DPS too high | Counts for 10 seconds in Total Damage, and never in the average DPS |
+| Start a new session on a dummy with Simulated Health | It still missed the health from the last one, so **Time to Kill** was too short and Executioner started too early | It starts with full health, unless another player is still fighting it |
+| Call lightning on it, such as with Channeling | No damage | Counts as your hit, called Lightning in the History |
+| Use a mod with its own bleeding or burning | Not counted, or counted as hits | Counts as an effect, if the modpack adds it to a tag |
+
+- On a real mob, Channeling lightning mostly adds nothing right after a strong trident hit, because weaker damage is ignored for half a second. The dummy does the same. The Ender Dragon ignores lightning, so its dummy does too.
+
 ### Protected areas
 
 Minecraft checks spawn protection only for the block a player clicks or mines. Perks that change more blocks now check every extra block too.
@@ -219,7 +249,12 @@ The numbers are health points. One heart is 2 health points.
 - A shot now never adds uses. It takes what it really costs after Unbreaking, and still can't wear the bow or crossbow past its broken point.
 - Fixed Hemorrhage Oil bleeding counting as a melee hit, special bolt blasts growing with the crossbow's level and Lifesteal counting damage beyond the mob's last health. See the sections above.
 - Fixed Hemorrhage Oil bleeding doing almost no damage while you keep attacking, and weakening your next hit.
+- Fixed the text on steel buttons you can't click, such as **Salvage** and **Install**, being almost invisible. These buttons are now dark with light text. The selected choice in Training Dummy settings that you can't change is easier to read too.
 - Fixed perks that change several blocks reaching into spawn protection, and Lumberjack removing leaves inside land claims.
+- Fixed `/seasonedgear xp add` with a huge amount, such as `2147483647`, on gear that already has XP. The XP went below zero (about minus 2.1 billion), so the gear could no longer level up by playing. It now levels up to its maximum. Gear that already has this problem goes back to 0 XP the next time it earns XP, and then levels up normally.
+- Fixed data from the last world staying in memory after you leave it: the last mob killed with a bow, trident, Magnet Card or Thorns, the last Hedge Trimmer cut, the last critical hit with a spear, and the outlines of Hunter's Mark. On servers, the last target of a player who left could also stay in memory. This doesn't change how anything plays.
+- Fixed a rare problem in single-player where the Rocket Boost cooldown could count as ready too early, the first time it was checked after starting the game.
+- Fixed the Quiver menu cutting "Armor-Piercing Bolt" in the middle of a word. It now shows "Armor-" and "Piercing Bolt". The same goes for other long words with a hyphen.
 
 ### Guide and documentation
 
@@ -251,6 +286,7 @@ The numbers are health points. One heart is 2 health points.
 - Repair Kit materials of mods that aren't installed give no warning.
 - Added the damage type `toolleveling:bleed` (`damage_type/bleed.json`). Datapacks that protect against or change Hemorrhage Oil bleeding should use it instead of `minecraft:indirect_magic`.
 - The new damage type is in these tags: `minecraft:no_knockback`, `minecraft:bypasses_armor`, `minecraft:bypasses_wolf_armor`, `minecraft:avoids_guardian_thorns`, `minecraft:panic_causes`, `minecraft:witch_resistant_to` and `neoforge:is_magic`.
+- Added the damage type tag `toolleveling:training_dummy_lasting_damage`. The Training Dummy counts damage in it as an effect, not as a hit. Add the bleeding or burning of other mods there.
 
 ## 1.4.0-beta.1
 

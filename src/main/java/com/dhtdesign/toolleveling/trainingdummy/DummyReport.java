@@ -8,23 +8,37 @@ import net.minecraft.world.item.ItemStack;
 /** Per-session counters. Only compact item identities are retained in the history. */
 public final class DummyReport {
     public static final int LIMIT = 100;
-    public record Hit(ItemStack weapon, ItemStack ammo, boolean critical, boolean ranged, boolean blast,
+
+    /** What kind of attack it was. BLAST is an explosion, or the splash of a Fragmentation Bolt. */
+    public enum Kind { HIT, SHOT, BLAST, LIGHTNING }
+
+    /** What an oil or a special bolt can add to a hit. */
+    public enum Bonus {
+        BRITTLENESS, HOLLOW_POINT, ARMOR_PIERCING;
+
+        boolean isOil() { return this == BRITTLENESS; }
+    }
+
+    /**
+     * @param oil  the part of damage that a weapon oil added
+     * @param bolt the part of damage that a special bolt added
+     */
+    public record Hit(ItemStack weapon, ItemStack ammo, boolean critical, Kind kind,
                       float distance, float seconds, float launch, float impact, float incoming, float armor,
-                      float protection, float resistance, float shield, float perk, float damage) {
+                      float protection, float resistance, float shield, float perk, float oil, float bolt, float damage) {
         void write(RegistryFriendlyByteBuf buf) {
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, weapon);
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, ammo);
             buf.writeBoolean(critical);
-            buf.writeBoolean(ranged);
-            buf.writeBoolean(blast);
-            for (float v : new float[]{distance, seconds, launch, impact, incoming, armor, protection, resistance, shield, perk, damage})
+            buf.writeEnum(kind);
+            for (float v : new float[]{distance, seconds, launch, impact, incoming, armor, protection, resistance, shield, perk, oil, bolt, damage})
                 buf.writeFloat(v);
         }
 
         static Hit read(RegistryFriendlyByteBuf b) {
             return new Hit(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), ItemStack.OPTIONAL_STREAM_CODEC.decode(b),
-                    b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readFloat(), b.readFloat(), b.readFloat(),
-                    b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat());
+                    b.readBoolean(), b.readEnum(Kind.class), b.readFloat(), b.readFloat(), b.readFloat(),
+                    b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat());
         }
     }
 
@@ -54,10 +68,14 @@ public final class DummyReport {
         if (limit > 0) boundaries.set(limit - 1);
     }
 
-    public int shots, measured, eligible, activated, resisted;
-    public float distanceSum, longest, direct, highest, explosion, fire, magic, wither, bleed;
+    public int shots, measured;
+    public float distanceSum, longest, direct, highest, explosion, fire, magic, wither, bleed, other;
     public Hit lastShot;
-    public final int[] oilActivations = new int[com.dhtdesign.toolleveling.oil.OilType.values().length];
+    private static final int OILS = com.dhtdesign.toolleveling.oil.OilType.values().length;
+    /** By the place of the oil in OilType. Resisted = it would have worked, but not on this target. */
+    public final int[] oilAttempts = new int[OILS], oilActivations = new int[OILS], oilResisted = new int[OILS];
+    /** All the damage that each Bonus added. */
+    public final float[] bonuses = new float[Bonus.values().length];
 
     public int size() { return history.size(); }
     public Hit hit(int index) { return index >= 0 && index < size() ? history.get(index) : null; }
@@ -69,8 +87,8 @@ public final class DummyReport {
         boundaries.set(0, firstHit || history.isEmpty());
         firstHit = false;
         history.addFirst(hit);
-        if (hit.blast()) explosion += hit.damage();
-        if (!hit.ranged()) return;
+        if (hit.kind() == Kind.BLAST) explosion += hit.damage();
+        if (hit.kind() != Kind.SHOT) return;
         shots++;
         lastShot = hit;
         direct += hit.damage();
@@ -83,7 +101,8 @@ public final class DummyReport {
     }
 
     public void write(RegistryFriendlyByteBuf b) {
-        for (int count : oilActivations) b.writeInt(count);
+        for (int[] counts : new int[][]{oilAttempts, oilActivations, oilResisted}) for (int count : counts) b.writeInt(count);
+        for (float bonus : bonuses) b.writeFloat(bonus);
         b.writeByte(size());
         for (int i = 0; i < size(); i++) {
             b.writeBoolean(boundaries.get(i));
@@ -91,13 +110,14 @@ public final class DummyReport {
         }
         b.writeBoolean(lastShot != null);
         if (lastShot != null) lastShot.write(b);
-        for (int v : new int[]{shots, measured, eligible, activated, resisted}) b.writeInt(v);
-        for (float v : new float[]{distanceSum, longest, direct, highest, explosion, fire, magic, wither, bleed}) b.writeFloat(v);
+        for (int v : new int[]{shots, measured}) b.writeInt(v);
+        for (float v : new float[]{distanceSum, longest, direct, highest, explosion, fire, magic, wither, bleed, other}) b.writeFloat(v);
     }
 
     public static DummyReport read(RegistryFriendlyByteBuf b) {
         DummyReport r = new DummyReport();
-        for (int i = 0; i < r.oilActivations.length; i++) r.oilActivations[i] = b.readInt();
+        for (int[] counts : new int[][]{r.oilAttempts, r.oilActivations, r.oilResisted}) for (int i = 0; i < counts.length; i++) counts[i] = b.readInt();
+        for (int i = 0; i < r.bonuses.length; i++) r.bonuses[i] = b.readFloat();
         int count = b.readUnsignedByte();
         if (count > LIMIT) throw new IllegalArgumentException("Invalid dummy history size");
         for (int i = 0; i < count; i++) {
@@ -108,9 +128,6 @@ public final class DummyReport {
         if (b.readBoolean()) r.lastShot = Hit.read(b);
         r.shots = b.readInt();
         r.measured = b.readInt();
-        r.eligible = b.readInt();
-        r.activated = b.readInt();
-        r.resisted = b.readInt();
         r.distanceSum = b.readFloat();
         r.longest = b.readFloat();
         r.direct = b.readFloat();
@@ -120,6 +137,7 @@ public final class DummyReport {
         r.magic = b.readFloat();
         r.wither = b.readFloat();
         r.bleed = b.readFloat();
+        r.other = b.readFloat();
         return r;
     }
 }

@@ -81,7 +81,9 @@ A session starts with your first hit. After 5 seconds without a hit it is over, 
 * **Reset Statistics** forgets both.
 
 * Each player has their own statistics.
-* **Fire, poison and Wither** count as damage, but not as hits.
+* **Fire, poison, Wither and bleeding** count as damage, but not as hits. What is left of them after your last hit still counts in Total Damage, up to 10 seconds after it. **Average DPS** leaves that part out.
+* **The blast** of a special bolt that hits the dummy belongs to the same hit. It is damage, but not a second hit, and never a critical one.
+* **Lightning** that you call, such as with Channeling, counts as your hit. Right after a trident hit it mostly adds nothing, like on a real mob: for half a second, weaker damage is ignored.
 * **Perk Damage** is what your special perks added in total.
 * **Time to Kill, Hits to Kill** and **Kills** need Simulated Health.
 
@@ -101,7 +103,7 @@ Click a tab above the numbers to choose a report. The pictures compare a bow (**
 
 <Column gap="0">
 
-**Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
+**Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. So are Oil share and Bolt share, which you only see when a weapon oil or special bolt made the hit stronger. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
 
 </Column>
 
@@ -119,7 +121,11 @@ Click a tab above the numbers to choose a report. The pictures compare a bow (**
 
 </Row>
 
-**Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
+**Effects** shows only what happened in this session or the one before it:
+
+* **Damage from effects:** bleeding, fire, poison, Wither and the like, with their total. Poison shares a damage type with magic. Explosions are on the Ranged tab.
+* **Oils:** how often each oil worked and how often it was tried. Hover over an oil for the percentage, and for how often the target was immune.
+* **Bonus damage:** what Brittleness Oil, Hollow-Point Bolts and Armor-Piercing Bolts added to your hits.
 
 <Row gap="0">
 
@@ -168,7 +174,7 @@ Choose what you want to test against. A change counts from the next hit.
 A zombie has 2 armor of its own, which is included here. A player doesn't: 15, 20, 20 and 25.
 
 **Unlimited Health** never goes down, which is best for testing DPS.
-**Simulated Health** (10 to 1000) goes down like on a real mob. At zero the dummy falls over and stands up again after 3 seconds.
+**Simulated Health** (10 to 1000) goes down like on a real mob. At zero the dummy falls over and stands up again after 3 seconds. It is also back to full health when a new session starts, which is your first hit after a short break (5 seconds by default). If another player is still fighting it, it keeps its health.
 
 **<Color color="#55FF55">Tip:</Color>** <Color color="#B98CFF">Executioner</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Battle Frenzy</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Finishing Blow</Color><Color color="#55FF55">, </Color><Color color="#B98CFF">Quick Nock</Color><Color color="#55FF55"> and </Color><Color color="#B98CFF">Relentless Charge</Color><Color color="#55FF55"> need low health or a kill, so test them with Simulated Health.</Color>
 
@@ -268,7 +274,9 @@ These mobs have special rules, and the dummy follows them:
 |---|---|
 | Wither | Heals 1 health per second. Below half health, arrows and thrown tridents do nothing |
 | Ender Dragon | Full damage only on the head and neck. The rest takes about a quarter. No critical hits with melee weapons |
+| Ender Dragon | Lightning does nothing |
 | Enderman | Arrows and thrown tridents do nothing |
+| Wither and Ender Dragon | [Weapon oils](weapon_oils.md) work as on the real bosses: some do nothing, the others are weaker and shorter |
 | Breeze | Sends arrows and thrown tridents back |
 | Witch | Magic, such as Harming, does only 15% |
 
@@ -340,7 +348,7 @@ Every hit gives a redstone signal for 1 second. It goes 2 blocks down into the g
 * **A harder hit** gives a stronger signal, from 1 to 15. Set the damage for 15 in the settings, from 5 to 200. It is 30 at first, so 10 damage gives 5.
 * The damage after armor counts, the same number you see beside the dummy.
 * If you hit again within the second, the signal stays on and changes to the strength of the new hit.
-* Fire, poison and Wither give no signal, and neither does a decoration.
+* Fire, poison, Wither and bleeding give no signal, and neither does a decoration.
 * If the block is a barrel, a composter or something else that a comparator can read, the comparator shows that instead.
 
 ## Decoration

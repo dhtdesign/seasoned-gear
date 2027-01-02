@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.tools.sword;
 
+import java.lang.ref.WeakReference;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.oil.WeaponOils;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -112,8 +114,8 @@ public class SwordEvents {
         }
     }
 
-    /** The mob each player is attacking: sweep hits on other mobs don't heal (see lifestealMainTargetOnly). */
-    private static final Map<Player, Entity> MAIN_TARGETS = new WeakHashMap<>();
+    /** The mob each player is attacking: sweep hits on other mobs don't heal (see lifestealMainTargetOnly). A weak reference, or the mob could keep a player who left in memory. */
+    private static final Map<Player, WeakReference<Entity>> MAIN_TARGETS = new WeakHashMap<>();
     /** The mob that just died from a player's Thorns. Its XP orbs drop right after its death. */
     private static LivingEntity killedByThorns;
 
@@ -121,7 +123,18 @@ public class SwordEvents {
     public static void onAttackTarget(AttackEntityEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Entity target = event.getTarget();
-        MAIN_TARGETS.put(player, target instanceof PartEntity<?> part ? part.getParent() : target); // the Ender Dragon has many parts
+        MAIN_TARGETS.put(player, new WeakReference<>(target instanceof PartEntity<?> part ? part.getParent() : target)); // the Ender Dragon has many parts
+    }
+
+    private static boolean isMainTarget(Player player, Entity mob) {
+        WeakReference<Entity> target = MAIN_TARGETS.get(player);
+        return target != null && target.get() == mob;
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        killedByThorns = null;
     }
 
     /** Health of each target just before a player's melee hit: Lifesteal doesn't count damage beyond it. */
@@ -152,7 +165,7 @@ public class SwordEvents {
 
         // Lifesteal: netherite swords heal the player for part of the health the mob really lost. The event also counts damage beyond its last health.
         if (SwordPerk.LIFESTEAL.isOn(held)
-                && (!ToolConfig.LIFESTEAL_MAIN_TARGET_ONLY.get() || event.getEntity() == MAIN_TARGETS.get(player))) {
+                && (!ToolConfig.LIFESTEAL_MAIN_TARGET_ONLY.get() || isMainTarget(player, event.getEntity()))) {
             float lost = healthBefore == null ? event.getHealthDamage() : Math.min(event.getHealthDamage(), healthBefore);
             float heal = (float) (lost * ToolConfig.SWORD_LIFESTEAL.get());
             if (heal > 0) player.heal(heal);

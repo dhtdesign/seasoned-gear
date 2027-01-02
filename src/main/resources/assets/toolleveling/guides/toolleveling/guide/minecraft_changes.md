@@ -70,7 +70,7 @@ Right-click a Fletching Table to open it. Fletchers still use it as their job si
 
 **Send to quiver** is a switch on the Craft tab. While it is on, what you take from the result slot goes straight into your quiver. Without a quiver, or when it is full, you take it as usual.
 
-**Modify** takes ammunition and a modifier. The boxes show what you can make. Blue means you have the ingredient, red means you don't, and green is the one you chose. Click a blue one to put its ingredient in or swap it. Under the boxes you see the name, what it does and what it needs. Hold Shift over a bolt to see its full tooltip.
+**Modify** takes ammunition and a modifier. The steel bar shows what you can make. The light button is the one you chose, and faint pictures are missing their ingredient. Click one to put its ingredient in or swap it. Under the bar you see its name and what it needs: green when you have it, red when you don't. Hold Shift over a bolt to see its full tooltip and what it does.
 
 The table makes twice as many regular and spectral arrows by default. Use eight arrows and one lingering potion to make eight tipped arrows.
 

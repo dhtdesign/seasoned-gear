@@ -47,6 +47,11 @@ public final class WindowParts {
     private WindowParts() {
     }
 
+    /** The 16x16 symbol on a side tab: textures/gui/sprites/tab/NAME.png. */
+    public static Identifier tabIcon(String name) {
+        return Identifier.fromNamespaceAndPath("toolleveling", "tab/" + name);
+    }
+
     /** The normal Minecraft window in any size, made from the pieces of the chest window. */
     public static void window(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         int bottomEdge = y + height - EDGE_BOTTOM;

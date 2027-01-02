@@ -36,15 +36,19 @@ public class RocketBoost {
      * It has its own name, so a rocket in your hand works as always. This stack is only used to look that name up.
      */
     private static final Identifier COOLDOWN = Identifier.fromNamespaceAndPath("toolleveling", "rocket_boost");
-    private static ItemStack cooldownKey;
+
+    /** In a class of its own, so Java makes it only once and finishes it first: in singleplayer the screen and the server can ask at the same time. */
+    private static class CooldownKey {
+        private static final ItemStack STACK = new ItemStack(Items.FIREWORK_ROCKET);
+
+        static {
+            STACK.set(DataComponents.USE_COOLDOWN, new UseCooldown(1f, Optional.of(COOLDOWN)));
+        }
+    }
 
     /** How much of the cooldown is left: 1 = just used a rocket, 0 = ready. */
     public static float cooldown(Player player, float partialTick) {
-        if (cooldownKey == null) {
-            cooldownKey = new ItemStack(Items.FIREWORK_ROCKET);
-            cooldownKey.set(DataComponents.USE_COOLDOWN, new UseCooldown(1f, Optional.of(COOLDOWN)));
-        }
-        return player.getCooldowns().getCooldownPercent(cooldownKey, partialTick);
+        return player.getCooldowns().getCooldownPercent(CooldownKey.STACK, partialTick);
     }
 
     /** How long a rocket burns, in ticks. Minecraft adds 0 to 11 ticks at random, so take the middle: 2.3 seconds for flight 3. */

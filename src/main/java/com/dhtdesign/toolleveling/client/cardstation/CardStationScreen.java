@@ -171,10 +171,10 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         // The main window stays in the same place on every tab. Only on a very narrow screen it moves left, or the panel would not fit.
         leftPos = Math.min((width - MAIN_WIDTH) / 2, width - imageWidth);
         tabs.clear();
-        addTab("cards_tab", CardStationMenu.CARDS, new ItemStack(ModItems.AREA_MINING_CARD.get()));
-        addTab("upgrades_tab", CardStationMenu.UPGRADES, new ItemStack(ModItems.REINFORCED_STORAGE_UPGRADE.get()));
-        addTab("salvage_tab", CardStationMenu.SALVAGE, new ItemStack(ModItems.MASTERY_FRAGMENT.get()));
-        addTab("mastery_tab", CardStationMenu.MASTERY, new ItemStack(ModItems.MASTERY_TOME.get()));
+        addTab("cards_tab", CardStationMenu.CARDS, "cards");
+        addTab("upgrades_tab", CardStationMenu.UPGRADES, "upgrades");
+        addTab("salvage_tab", CardStationMenu.SALVAGE, "salvage");
+        addTab("mastery_tab", CardStationMenu.MASTERY, "mastery");
 
         restockWidgets.clear();
         makeRows.clear();
@@ -281,21 +281,21 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         return menu.requestedUpgrade() == null && UtilityUpgrades.settings(menu.gear()) != null;
     }
 
-    private void addTab(String key, int action, ItemStack icon) {
+    private void addTab(String key, int action, String icon) {
         tabs.add(addRenderableWidget(new ModeTab(tabs.size(), key, action, icon)));
     }
 
     private class ModeTab extends AbstractButton {
         private final int action;
-        private final ItemStack icon;
+        private final Identifier icon;
         private final Identifier normal;
         private final Identifier selected;
 
-        ModeTab(int position, String key, int action, ItemStack icon) {
+        ModeTab(int position, String key, int action, String icon) {
             super(Math.max(0, leftPos), topPos + position * TAB_HEIGHT,
                     TAB_WIDTH + Math.min(0, leftPos), TAB_HEIGHT, text(key));
             this.action = action;
-            this.icon = icon;
+            this.icon = WindowParts.tabIcon(icon);
             String sprite = "advancements/tab_left_" + (position == 0 ? "top" : "middle");
             normal = Identifier.withDefaultNamespace(sprite);
             selected = Identifier.withDefaultNamespace(sprite + "_selected");
@@ -325,7 +325,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
             if (isHovered() || isFocused() && minecraft.getLastInputType().isKeyboard()) {
                 graphics.fill(iconX - 1, iconY - 1, iconX + 17, iconY + 17, 0x55FFFFFF);
             }
-            graphics.item(icon, iconX, iconY);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, iconX, iconY, 16, 16);
         }
 
         @Override

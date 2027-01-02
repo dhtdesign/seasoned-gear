@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shears;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -354,6 +355,13 @@ public class HedgeTrimmer {
                 cut.accept(pos);
             }
         });
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        currentCut = null;
+        waiting = null;
     }
 
     /** The first block is gone: now the vines above it. */

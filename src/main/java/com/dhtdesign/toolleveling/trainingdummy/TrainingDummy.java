@@ -9,9 +9,12 @@ import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModEntities;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tools.bow.BowPerkEvents;
+import com.dhtdesign.toolleveling.tools.bow.RicochetArrow;
 import com.dhtdesign.toolleveling.tools.spear.SpearEvents;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBolts;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,10 +38,12 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -48,6 +53,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -100,6 +106,9 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private static final double UNLIMITED_HEALTH = 1024;
     /** Fire and poison count for the last player who hit the dummy, for this many ticks after the hit. */
     private static final int OVER_TIME_TICKS = 200;
+    /** Damage over time: it counts for the last attacker, but not as a hit. Modpacks can add the damage types of other mods. */
+    private static final TagKey<DamageType> LASTING_DAMAGE =
+            TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_lasting_damage"));
     /** While someone is hitting, this often they get new numbers (the current DPS drops when you stop). */
     private static final int UPDATE_TICKS = 10;
     /** A pushed dummy goes back to its place this long after the last push. */
@@ -198,11 +207,18 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private ServerPlayer hitter;
     private boolean overTime;
     private double perkFactor;
+    /** Like perkFactor, for each DummyReport.Bonus. */
+    private final double[] bonusFactors = new double[DummyReport.Bonus.values().length];
     private boolean wholeHitFromPerk;
     /** What an energy shield of another mod took of it. */
     private float shieldDamage;
     private float incoming, armorLoss, protectionLoss, resistanceLoss;
     private boolean bleeding;
+    /** Whose lightning bolt is striking it. Minecraft's damage doesn't say. */
+    private ServerPlayer lightningBy;
+    /** The last projectile that hit the dummy itself, and when: its blast belongs to the same hit. */
+    private UUID lastProjectile;
+    private long lastProjectileTime;
 
     public void bleed(ServerLevel level, ServerPlayer player, float amount) {
         if (!settings.enabled(DummySettings.OILS) || !settings.enabled(DummySettings.STATUS)) return;
@@ -218,28 +234,52 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         DummySession session = sessions.get(player.getUUID());
         if (session == null) return;
         DummyReport report = session.report();
-        report.eligible++;
-        if (applied) {
-            report.activated++;
-            report.oilActivations[oil.ordinal()]++;
-        }
-        else if (rolled) report.resisted++;
+        report.oilAttempts[oil.ordinal()]++;
+        if (applied) report.oilActivations[oil.ordinal()]++;
+        else if (rolled) report.oilResisted[oil.ordinal()]++;
     }
 
     private void recordAttack(DummyReport report, DamageSource source, float damage, float shield, float perk, boolean crit) {
-        boolean blast = source.is(DamageTypeTags.IS_EXPLOSION);
+        boolean blast = isBlast(source);
         Projectile shot = !blast && source.getDirectEntity() instanceof Projectile p ? p : null;
+        DummyReport.Kind kind = blast ? DummyReport.Kind.BLAST : shot != null ? DummyReport.Kind.SHOT
+                : source.is(DamageTypeTags.IS_LIGHTNING) ? DummyReport.Kind.LIGHTNING : DummyReport.Kind.HIT;
+        float oil = 0;
+        float bolt = 0;
+        for (DummyReport.Bonus bonus : DummyReport.Bonus.values()) {
+            // A bounce has its own fixed damage, whatever was added before
+            float part = source.getDirectEntity() instanceof RicochetArrow ? 0 : (float) ((damage - shield) * (1 - 1 / bonusFactors[bonus.ordinal()]));
+            report.bonuses[bonus.ordinal()] += part;
+            if (bonus.isOil()) oil += part;
+            else bolt += part;
+        }
         DummyFlight flight = shot == null ? null : DummyFlight.of(shot);
-        ItemStack ammo = shot instanceof AbstractArrow arrow ? arrow.getPickupItemStackOrigin()
+        ItemStack ammo = source.getDirectEntity() instanceof AbstractArrow arrow ? arrow.getPickupItemStackOrigin()
                 : shot instanceof ItemSupplier item ? item.getItem() : ItemStack.EMPTY;
         ItemStack weapon = weaponOf(source);
         // Keep history bounded even for modded gear with large inventories.
         report.add(new DummyReport.Hit(weapon.isEmpty() ? ItemStack.EMPTY : new ItemStack(weapon.getItem()),
-                ammo.isEmpty() ? ItemStack.EMPTY : new ItemStack(ammo.getItem()), crit, shot != null, blast,
+                ammo.isEmpty() ? ItemStack.EMPTY : new ItemStack(ammo.getItem()), crit, kind,
                 flight != null ? (float) flight.origin().distanceTo(position()) : shot == null ? hitter.distanceTo(this) : -1,
                 flight == null ? -1 : (level().getGameTime() - flight.tick()) / 20f,
                 flight == null ? -1 : flight.speed(), shot == null ? -1 : (float) shot.getDeltaMovement().length() * 20,
-                incoming, armorLoss, protectionLoss, resistanceLoss, shield, perk, damage));
+                incoming, armorLoss, protectionLoss, resistanceLoss, shield, perk, oil, bolt, damage));
+    }
+
+    /** Any explosion, and the splash of a Fragmentation Bolt. */
+    private static boolean isBlast(DamageSource source) {
+        return source.is(DamageTypeTags.IS_EXPLOSION) || SpecialBolts.isAreaDamage(source);
+    }
+
+    /** Lightning that a player called, such as with Channeling, counts for that player. */
+    @Override
+    public void thunderHit(ServerLevel level, LightningBolt bolt) {
+        lightningBy = bolt.getCause();
+        try {
+            super.thunderHit(level, bolt);
+        } finally {
+            lightningBy = null;
+        }
     }
 
     // Client: the animation
@@ -441,26 +481,38 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         }
         if (isDown() || settings.decoration()) return false;
         if (source.is(DamageTypeTags.IS_FIRE) && !settings.enabled(DummySettings.FIRE)) return false;
-        if (!settings.enabled(DummySettings.STATUS) && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.WITHER))) return false;
+        if (!settings.enabled(DummySettings.STATUS) && source.is(LASTING_DAMAGE) && !source.is(DamageTypeTags.IS_FIRE)) return false;
         if (!settings.enabled(DummySettings.AMMO) && source.is(DamageTypeTags.IS_EXPLOSION)
                 && source.getDirectEntity() instanceof AbstractArrow arrow
                 && com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem.isBolt(arrow.getPickupItemStackOrigin())) return false;
         incoming = damage;
         armorLoss = protectionLoss = resistanceLoss = 0;
-        overTime = !(source.getEntity() instanceof ServerPlayer);
-        hitter = overTime ? lastAttackerFor(level, source) : (ServerPlayer) source.getEntity();
-        if (hitter == null) return false;
-        overTime |= bleeding;
+        hitter = source.getEntity() instanceof ServerPlayer player ? player : lightningBy;
+        if (hitter == null) {
+            overTime = true;
+            hitter = lastAttackerFor(level, source);
+            if (hitter == null) return false;
+        } else {
+            // Other mods can name the player for every tick of it. Without a hit before, the first one counts as the hit.
+            overTime = bleeding || source.is(LASTING_DAMAGE) && hitter.getUUID().equals(lastAttacker) && level.getGameTime() - lastAttack <= OVER_TIME_TICKS;
+        }
+        // A new session is a new test: without the damage of the last one, unless somebody else is still fighting it.
+        if (!overTime && settings.simulated() && !isFighting()) setHealth(getMaxHealth());
         if (blocksArrows(source)) {
             hitter.sendSystemMessage(Component.translatable("toolleveling.training_dummy.no_arrows" + (isLike(EntityTypes.WITHER) ? "_wither" : ""), mob.type().getDescription()), true);
             hitter = null;
             return false;
         }
+        if (isLike(EntityTypes.ENDER_DRAGON) && source.is(DamageTypeTags.IS_LIGHTNING)) { // the real one ignores it
+            hitter = null;
+            return false;
+        }
         if (isLike(EntityTypes.ENDER_DRAGON) && !(isDragon() ? hitPart != null && hitPart.takesFullDamage() : hitsHead(source))) damage = damage / 4 + Math.min(damage, 1); // Minecraft's own rule
         perkFactor = 1;
+        Arrays.fill(bonusFactors, 1);
         wholeHitFromPerk = false;
         // Every test starts with fresh copies: an energy shield of another mod, for example, is full again.
-        if (!settings.worn().isEmpty() && sessions.values().stream().noneMatch(session -> session.isActive(clock()))) dress(level);
+        if (!settings.worn().isEmpty() && !isFighting()) dress(level);
         try {
             float left = throughShield(level, source, damage);
             boolean hurt = left >= 0 && super.hurtServer(level, source, left);
@@ -486,10 +538,10 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         return result.passed();
     }
 
-    /** Whose fire, poison or wither this is. Null for anything else that hurts the dummy: that doesn't count. */
+    /** Whose fire, poison, wither or other lasting damage this is. Null for anything else that hurts the dummy: that doesn't count. */
     private ServerPlayer lastAttackerFor(ServerLevel level, DamageSource source) {
         if (lastAttacker == null || level.getGameTime() - lastAttack > OVER_TIME_TICKS) return null;
-        if (!source.is(DamageTypes.ON_FIRE) && !source.is(DamageTypes.MAGIC) && !source.is(DamageTypes.WITHER)) return null;
+        if (!source.is(LASTING_DAMAGE)) return null;
         return level.getServer().getPlayerList().getPlayer(lastAttacker);
     }
 
@@ -516,21 +568,31 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         boolean newSession = false;
         boolean newWeapon = false;
         if (overTime) {
-            session.overTime(now, damage);
-            if (session.isActive(now)) {
+            if (session.overTime(now, damage)) {
                 DummyReport report = session.report();
                 if (bleeding) report.bleed += damage;
-                else if (source.is(DamageTypes.ON_FIRE)) report.fire += damage;
+                else if (source.is(DamageTypeTags.IS_FIRE)) report.fire += damage;
                 else if (source.is(DamageTypes.WITHER)) report.wither += damage;
-                else report.magic += damage;
+                else if (source.is(DamageTypes.MAGIC)) report.magic += damage;
+                else report.other += damage;
             }
         } else {
             perkPart = wholeHitFromPerk ? healthDamage : (float) (healthDamage * (1 - 1 / perkFactor));
-            critical = !wholeHitFromPerk && isCritical(source);
-            newSession = session.hit(now, damage, perkPart, critical);
+            boolean blast = isBlast(source);
+            Entity direct = source.getDirectEntity();
+            long time = level().getGameTime();
+            // A bolt that hit the dummy and then exploded is one hit
+            boolean sameHit = blast && direct != null && direct.getUUID().equals(lastProjectile) && time == lastProjectileTime && session.isActive(now);
+            if (!blast && direct instanceof Projectile) {
+                lastProjectile = direct.getUUID();
+                lastProjectileTime = time;
+            }
+            critical = !wholeHitFromPerk && !blast && isCritical(source);
+            if (sameHit) session.blast(now, damage, perkPart);
+            else newSession = session.hit(now, damage, perkPart, critical);
             recordAttack(session.report(), source, damage, shield, perkPart, critical);
-            if (newSession || !wholeHitFromPerk) newWeapon = session.usedWeapon(weaponOf(source));
-            if (level() instanceof ServerLevel level) DummySignal.send(level, home == null ? position() : home, DummySignal.strength(damage, settings.fullSignal()));
+            if (newSession || !wholeHitFromPerk && !source.is(DamageTypeTags.IS_LIGHTNING)) newWeapon = session.usedWeapon(weaponOf(source));
+            if (!sameHit && level() instanceof ServerLevel level) DummySignal.send(level, home == null ? position() : home, DummySignal.strength(damage, settings.fullSignal()));
             lastAttacker = hitter.getUUID();
             lastAttack = level().getGameTime();
             entityData.set(LAST_DAMAGE, damage);
@@ -969,6 +1031,11 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         if (of(target) instanceof TrainingDummy dummy && factor > 1 && Double.isFinite(factor)) dummy.perkFactor *= factor;
     }
 
+    /** An oil or a special bolt just made the hit on this target `factor` times as strong. Does nothing for anything but a dummy. */
+    public static void bonus(Entity target, DummyReport.Bonus bonus, double factor) {
+        if (of(target) instanceof TrainingDummy dummy && factor > 1 && Double.isFinite(factor)) dummy.bonusFactors[bonus.ordinal()] *= factor;
+    }
+
     /** This whole hit exists only because of a perk. */
     public static void perkHit(Entity target) {
         if (of(target) instanceof TrainingDummy dummy) dummy.wholeHitFromPerk = true;
@@ -1078,8 +1145,13 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     /** A shield recharges between hits. After the session the next hit gets a new one anyway. */
     private void tickShield() {
         if (standIn == null || isDown()) return;
-        if (sessions.values().stream().anyMatch(session -> session.isActive(clock()))) standIn.tickArmor();
+        if (isFighting()) standIn.tickArmor();
         else standIn = null;
+    }
+
+    /** Whether anybody's session is still going on. */
+    private boolean isFighting() {
+        return sessions.values().stream().anyMatch(session -> session.isActive(clock()));
     }
 
     /** Once more after a session has ended, so its player sees that it's over. */

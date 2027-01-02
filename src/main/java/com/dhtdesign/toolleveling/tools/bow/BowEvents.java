@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.bow;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.shield.Deflection;
@@ -263,6 +264,13 @@ public class BowEvents {
         killedWith = bow;
         int xp = chanceRound(player, ToolProgression.killXp(event.getEntity(), ToolConfig.BOW_XP_PER_KILL_HEALTH.get()));
         if (xp > 0) ToolProgression.addXp(player, bow, xp);
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        killedMob = null;
+        killedWith = ItemStack.EMPTY;
     }
 
     /** ...and a share of its XP orbs. */

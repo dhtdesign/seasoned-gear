@@ -94,6 +94,10 @@ public record DummyMob(EntityType<?> type, int health, float armor, float toughn
         return type == other;
     }
 
+    public boolean is(TagKey<EntityType<?>> tag) {
+        return is(type, tag);
+    }
+
     /** An animal or a player, not a monster. Some perks only work on monsters. */
     public boolean isAnimal() {
         return type.getCategory().isFriendly();

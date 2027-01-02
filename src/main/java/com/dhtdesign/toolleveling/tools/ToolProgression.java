@@ -639,7 +639,8 @@ public class ToolProgression {
         if (level >= maxLevel) return; // tier full: waiting for the player to upgrade
         rememberOwnDurability(stack);
 
-        int xp = progress.xp() + amount;
+        // A huge amount from the command must not go past the highest int, or the XP becomes negative. Gear that already has negative XP is repaired.
+        int xp = Math.clamp((long) progress.xp() + amount, 0, Integer.MAX_VALUE);
         int oldLevel = level;
         int durabilityPerks = progress.durabilityPerks();
         int speedPerks = progress.speedPerks();

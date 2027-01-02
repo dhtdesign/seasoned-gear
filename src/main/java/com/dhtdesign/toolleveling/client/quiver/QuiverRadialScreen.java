@@ -249,9 +249,23 @@ public class QuiverRadialScreen extends Screen {
         return lines.isEmpty() ? null : lines.getFirst();
     }
 
+    /** Minecraft only starts a new line at a space and cuts a word that is too wide, such as "Armor-Piercin". This starts it after the hyphen. */
+    private Component breakAtHyphens(Component text) {
+        String[] words = text.getString().split(" ");
+        boolean changed = false;
+        for (int i = 0; i < words.length; i++) {
+            if (font.width(words[i]) <= MIDDLE_TEXT_WIDTH) continue;
+            int end = font.plainSubstrByWidth(words[i], MIDDLE_TEXT_WIDTH).lastIndexOf('-') + 1;
+            if (end == 0) continue;
+            words[i] = words[i].substring(0, end) + "\n" + words[i].substring(end);
+            changed = true;
+        }
+        return changed ? Component.literal(String.join(" ", words)).withStyle(text.getStyle()) : text;
+    }
+
     /** Centered text on at most two lines. Returns the height below it. */
     private int drawLines(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
-        List<FormattedCharSequence> lines = font.split(text, MIDDLE_TEXT_WIDTH);
+        List<FormattedCharSequence> lines = font.split(breakAtHyphens(text), MIDDLE_TEXT_WIDTH);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
             graphics.centeredText(font, lines.get(i), x, y, color);
             y += 10;

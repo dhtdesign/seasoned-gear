@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import com.dhtdesign.toolleveling.trainingdummy.DummyReport;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import net.minecraft.world.entity.Entity;
@@ -120,9 +121,15 @@ public class SpecialBolts {
         SpecialBoltItem.Kind kind = activeKind(arrow);
         if (kind == SpecialBoltItem.Kind.ARMOR_PIERCING) {
             float kept = (float) (1 - ToolConfig.SNIPER_BOLT_ARMOR_IGNORE.get());
-            event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> reduction * kept);
+            event.addReductionModifier(DamageContainer.Reduction.ARMOR, (container, reduction) -> {
+                float damage = container.getNewDamage(); // before armor
+                TrainingDummy.bonus(event.getEntity(), DummyReport.Bonus.ARMOR_PIERCING, (damage - reduction * kept) / (damage - reduction));
+                return reduction * kept;
+            });
         } else if (kind == SpecialBoltItem.Kind.HOLLOW_POINT && event.getEntity().getArmorValue() == 0) {
-            event.setAmount(event.getAmount() * (1f + ToolConfig.SNIPER_BOLT_HOLLOW_BONUS.get().floatValue()));
+            float bonus = 1f + ToolConfig.SNIPER_BOLT_HOLLOW_BONUS.get().floatValue();
+            event.setAmount(event.getAmount() * bonus);
+            TrainingDummy.bonus(event.getEntity(), DummyReport.Bonus.HOLLOW_POINT, bonus);
         }
     }
 

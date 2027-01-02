@@ -171,6 +171,7 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `tags/item/oil_weapons.json` | Additional weapons eligible for oils |
 | `tags/entity_type/oil_bosses.json` | Boss resistance and immunity to oil effects |
 | `damage_type/bleed.json` | The bleeding of Hemorrhage Oil, `toolleveling:bleed`. Add it to damage type tags to change what resists it. |
+| `tags/damage_type/training_dummy_lasting_damage.json` | Damage that the Training Dummy counts as an effect, not as a hit, such as the bleeding or burning of other mods. Has Minecraft's `on_fire`, `magic` and `wither`. Hemorrhage Oil always counts. |
 | `loot_modifiers/*.json` | Which chests can hold a card or template. The chances are in the config |
 | `trade_set/gearsmith/level_1.json` to `level_5.json` | Don't exist by default. Add them for extra Gearsmith trades, in the same format as Minecraft's own |
 | `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |

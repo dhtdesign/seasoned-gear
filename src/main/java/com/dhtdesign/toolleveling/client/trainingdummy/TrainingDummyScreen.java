@@ -8,6 +8,7 @@ import com.dhtdesign.toolleveling.network.trainingdummy.DummyChangePayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyPaperPayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyPosePayload;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyStatePayload;
+import com.dhtdesign.toolleveling.oil.OilType;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
@@ -23,6 +24,7 @@ import com.dhtdesign.toolleveling.trainingdummy.DummyWeapons;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -664,6 +666,7 @@ public class TrainingDummyScreen extends Screen {
 
     private void drawStatistics(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Steel.box(graphics, left + X, top + 40, WIDTH, 167);
+        effects = effectLines();
         scroll = Math.min(scroll, maxScroll());
         int header = hasIcons() ? 59 : 43;
         Steel.rect(graphics, left + X + 1, top + 41, WIDTH - 2, rowsY() - 43, Steel.SLOT_LOW);
@@ -680,6 +683,10 @@ public class TrainingDummyScreen extends Screen {
         if (!reviewingOlder()) right(graphics, text("before"), BEFORE, header, Steel.GRAY);
         equipment(graphics, hit, weapons.now(), NOW, mouseX, mouseY);
         if (!reviewingOlder()) equipment(graphics, old, weapons.before(), BEFORE, mouseX, mouseY);
+        if (page == Page.EFFECTS) {
+            effects(graphics, mouseX, mouseY);
+            return;
+        }
         if (page != Page.GENERAL) {
             details(graphics, hit, old);
             return;
@@ -727,7 +734,8 @@ public class TrainingDummyScreen extends Screen {
     private int maxScroll() {
         int count = switch (page) {
             case GENERAL -> 14;
-            case EFFECTS -> 10 + com.dhtdesign.toolleveling.oil.OilType.values().length;
+            case EFFECTS -> effects.size();
+            case DAMAGE -> damageRows().length;
             case HISTORY -> current.size();
             default -> 0;
         };
@@ -790,42 +798,147 @@ public class TrainingDummyScreen extends Screen {
             }
             right(g, Component.literal(shorten(h.damage())), X + 100, y + 4, Steel.GREEN);
             right(g, Component.literal(h.distance() < 0 ? "-" : shorten(h.distance()) + " m"), X + 152, y + 4, Steel.WHITE);
-            right(g, text("report." + (h.blast() ? "blast" : h.critical() ? "crit" : h.ranged() ? "shot" : "hit")),
+            right(g, text("report." + switch (h.kind()) {
+                        case BLAST -> "blast";
+                        case LIGHTNING -> "lightning";
+                        case SHOT -> h.critical() ? "crit" : "shot";
+                        case HIT -> h.critical() ? "crit" : "hit";
+                    }),
                     X + 206, y + 4, h.critical() ? GOLD : Steel.PALE);
         }
     }
 
+    private static final String[] DAMAGE_ROWS = {"range","incoming","armor","protection","resistance","other","shield","health","perk","oil","bolt","critical","final"};
+    private static final String[] RANGED_ROWS = {"range","average","longest","travel","launch","impact","speedLoss","direct","blast","shots","mean","highest"};
+
+    /** Most hits have nothing from an oil or a bolt, so those rows are only there when they say something. */
+    private String[] damageRows() {
+        Hit now = current.hit(selectedHit);
+        Hit old = reviewingOlder() ? null : past.hit(selectedHit);
+        boolean oil = now != null && now.oil() > 0 || old != null && old.oil() > 0;
+        boolean bolt = now != null && now.bolt() > 0 || old != null && old.bolt() > 0;
+        return Arrays.stream(DAMAGE_ROWS).filter(key -> !(key.equals("oil") && !oil || key.equals("bolt") && !bolt)).toArray(String[]::new);
+    }
+
     private void details(GuiGraphicsExtractor g, Hit hit, Hit old) {
-        String[] keys = switch (page) {
-            case DAMAGE -> new String[]{"range","incoming","armor","protection","resistance","other","shield","health","perk","critical","final"};
-            case RANGED -> new String[]{"range","average","longest","travel","launch","impact","speedLoss","direct","blast","shots","mean","highest"};
-            default -> new String[]{"eligible","applied","rate","blocked","fireDamage","magic","wither","bleed","blast","total"};
-        };
-        for (int i = 0; i < keys.length; i++) {
-            if (i < scroll) continue;
+        String[] keys = page == Page.DAMAGE ? damageRows() : RANGED_ROWS;
+        for (int i = scroll; i < Math.min(keys.length, scroll + visibleRows()); i++) {
             int y = rowsY() + (i - scroll) * 11;
             String key = keys[i];
             int color = switch (key) {
                 case "armor", "protection", "resistance" -> Steel.RED;
                 case "perk" -> PURPLE;
-                case "critical", "rate", "applied" -> GOLD;
-                case "final", "total" -> Steel.GREEN;
+                case "critical" -> GOLD;
+                case "final" -> Steel.GREEN;
                 case "direct", "blast" -> 0xFF55FFFF;
                 default -> Steel.WHITE;
             };
-            if (i > 0) Steel.rect(g, left + X + 5, top + y - 2, WIDTH - 16, 1, Steel.LINE);
+            if (i > scroll) Steel.rect(g, left + X + 5, top + y - 2, WIDTH - 16, 1, Steel.LINE);
             write(g, text("report." + key), X + 5, y, Steel.GRAY);
             value(g, key, current, hit, X + 153, y, color);
             if (!reviewingOlder()) value(g, key, past, old, X + 206, y, Steel.GRAY);
         }
-        if (page != Page.EFFECTS) return;
-        for (var oil : com.dhtdesign.toolleveling.oil.OilType.values()) {
-            int line = keys.length + oil.ordinal() - scroll;
-            if (line < 0 || line >= visibleRows()) continue;
-            int y = rowsY() + line * 11;
-            write(g, oil.title(), X + 5, y, Steel.GRAY);
-            right(g, Component.literal(Integer.toString(current.oilActivations[oil.ordinal()])), X + 153, y, GOLD);
-            right(g, Component.literal(past.size() == 0 ? "-" : Integer.toString(past.oilActivations[oil.ordinal()])), X + 206, y, Steel.GRAY);
+    }
+
+    /**
+     * A line on the Effects tab. A heading has no numbers.
+     *
+     * @param hover what you see when you point at it, or empty
+     */
+    private record EffectLine(Component name, String now, String before, int color, List<Component> hover) {
+        static EffectLine heading(Component name) {
+            return new EffectLine(name, null, null, Steel.PALE, List.of());
+        }
+
+        boolean isHeading() {
+            return now == null;
+        }
+    }
+
+    /** Set again each time the statistics are drawn. */
+    private List<EffectLine> effects = List.of();
+
+    /** Only what happened in this session or the one before it. */
+    private List<EffectLine> effectLines() {
+        if (page != Page.EFFECTS) return List.of();
+        List<EffectLine> lines = new ArrayList<>();
+        amounts(lines, "damage_effects", List.of(text("report.bleed"), text("report.fireDamage"), text("report.magic"), text("report.wither"), text("report.otherEffect")),
+                new float[]{current.bleed, current.fire, current.magic, current.wither, current.other},
+                new float[]{past.bleed, past.fire, past.magic, past.wither, past.other}, Steel.WHITE, true);
+
+        boolean first = true;
+        for (OilType oil : OilType.values()) {
+            int i = oil.ordinal();
+            if (current.oilAttempts[i] + past.oilAttempts[i] == 0) continue;
+            if (first) lines.add(EffectLine.heading(text("report.oil_uses")));
+            first = false;
+            lines.add(new EffectLine(oil.title(), uses(current, i), uses(past, i), GOLD, oilHover(oil)));
+        }
+
+        amounts(lines, "bonuses", List.of(OilType.BRITTLENESS.title(), text("report.hollow_point"), text("report.armor_piercing")),
+                current.bonuses, past.bonuses, Steel.WHITE, false);
+        return lines;
+    }
+
+    /** A heading and its rows, or nothing at all. */
+    private void amounts(List<EffectLine> lines, String heading, List<Component> names, float[] now, float[] old, int color, boolean total) {
+        int rows = 0;
+        float sumNow = 0;
+        float sumOld = 0;
+        for (int i = 0; i < now.length; i++) {
+            if (now[i] <= 0 && old[i] <= 0) continue;
+            if (rows++ == 0) lines.add(new EffectLine(text("report." + heading), null, null, Steel.PALE, List.of(text("report." + heading + ".hover"))));
+            lines.add(new EffectLine(names.get(i), amount(now[i]), amount(old[i]), color, List.of()));
+            sumNow += now[i];
+            sumOld += old[i];
+        }
+        if (total && rows > 1) lines.add(new EffectLine(text("report.total"), amount(sumNow), amount(sumOld), Steel.GREEN, List.of()));
+    }
+
+    private String amount(float damage) {
+        if (damage <= 0) return "-";
+        String number = DummyClient.number(damage);
+        return font.width(number) > BEFORE_WIDTH ? shorten(Math.floor(damage / 1000)) + "k" : number;
+    }
+
+    private static String uses(DummyReport report, int oil) {
+        return report.oilAttempts[oil] == 0 ? "-" : report.oilActivations[oil] + "/" + report.oilAttempts[oil];
+    }
+
+    private List<Component> oilHover(OilType oil) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(oil.title());
+        DummyReport report = current.oilAttempts[oil.ordinal()] > 0 ? current : past;
+        if (report == past) lines.add(text("before").withStyle(ChatFormatting.GRAY));
+        int tries = report.oilAttempts[oil.ordinal()];
+        lines.add(text("report.oil_rate", DummyClient.number(100.0 * report.oilActivations[oil.ordinal()] / tries)).withStyle(ChatFormatting.GRAY));
+        if (report.oilResisted[oil.ordinal()] > 0) lines.add(text("report.oil_resisted", report.oilResisted[oil.ordinal()]).withStyle(ChatFormatting.GRAY));
+        return lines;
+    }
+
+    private void effects(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (effects.isEmpty()) {
+            int y = top + rowsY() + 4;
+            for (var line : font.split(text("report.no_effects"), WIDTH - 12)) {
+                g.text(font, line, left + X + 6, y, Steel.GRAY, false);
+                y += 11;
+            }
+            return;
+        }
+        for (int i = scroll; i < Math.min(effects.size(), scroll + visibleRows()); i++) {
+            EffectLine line = effects.get(i);
+            int y = rowsY() + (i - scroll) * 11;
+            boolean afterHeading = i > 0 && effects.get(i - 1).isHeading();
+            if (i > scroll && !line.isHeading() && !afterHeading) Steel.rect(g, left + X + 5, top + y - 2, WIDTH - 16, 1, Steel.LINE);
+            if (line.isHeading()) Steel.rect(g, left + X + 1, top + y - 2, maxScroll() > 0 ? WIDTH - 11 : WIDTH - 2, 11, Steel.SLOT_LOW);
+            write(g, line.name(), X + 6, y, line.isHeading() ? line.color() : Steel.GRAY);
+            if (!line.isHeading()) {
+                right(g, Component.literal(line.now()), NOW, y, line.color());
+                right(g, Component.literal(line.before()), BEFORE, y, Steel.GRAY);
+            }
+            if (!line.hover().isEmpty() && mouseX >= left + X && mouseX < left + BAR_X && mouseY >= top + y - 2 && mouseY < top + y + 9) {
+                g.setComponentTooltipForNextFrame(font, line.hover(), mouseX, mouseY);
+            }
         }
     }
 
@@ -842,6 +955,8 @@ public class TrainingDummyScreen extends Screen {
                 case "shield" -> h.shield();
                 case "health" -> h.damage() - h.shield();
                 case "perk" -> h.perk();
+                case "oil" -> h.oil();
+                case "bolt" -> h.bolt();
                 case "critical" -> h.critical() ? 1 : 0;
                 case "final" -> h.damage();
                 case "average" -> r.measured == 0 ? -1 : r.distanceSum / r.measured;
@@ -855,15 +970,6 @@ public class TrainingDummyScreen extends Screen {
                 case "shots" -> r.shots;
                 case "mean" -> r.shots == 0 ? -1 : r.direct / r.shots;
                 case "highest" -> r.shots == 0 ? -1 : r.highest;
-                case "eligible" -> r.eligible;
-                case "applied" -> r.activated;
-                case "rate" -> r.eligible == 0 ? -1 : 100.0 * r.activated / r.eligible;
-                case "blocked" -> r.resisted;
-                case "fireDamage" -> r.fire;
-                case "magic" -> r.magic;
-                case "wither" -> r.wither;
-                case "bleed" -> r.bleed;
-                case "total" -> r.fire + r.magic + r.wither + r.bleed + r.explosion;
                 default -> -1;
             };
             if (Double.isFinite(v) && (v >= 0 || key.equals("other") || key.equals("speedLoss"))) {
@@ -871,7 +977,7 @@ public class TrainingDummyScreen extends Screen {
                     case "range", "average", "longest" -> " m";
                     case "travel" -> " s";
                     case "impact", "launch" -> " m/s";
-                    case "rate", "speedLoss" -> "%";
+                    case "speedLoss" -> "%";
                     default -> "";
                 };
                 if (key.equals("critical")) result = text(v > 0 ? "report.yes" : "report.no").getString();
@@ -1133,9 +1239,10 @@ public class TrainingDummyScreen extends Screen {
             if (selected) Steel.knob(graphics, getX(), getY(), getWidth(), getHeight(), active, opens && active && isHoveredOrFocused());
             else if (hovered) Steel.rect(graphics, getX() + 1, getY() + 2, getWidth() - 2, getHeight() - 4, Steel.RIDGE);
             if (line) Steel.rect(graphics, getX(), getY() + 4, 1, getHeight() - 8, Steel.DARK);
-            int color = selected ? active ? Steel.INK : Steel.INK_OFF : hovered ? Steel.WHITE : active ? Steel.PALE : Steel.GRAY;
+            int color = selected ? active ? Steel.INK : Steel.DARK : hovered ? Steel.WHITE : active ? Steel.PALE : Steel.GRAY;
             int textY = getY() + (getHeight() - 8) / 2 - (bar >= 0 ? 3 : 0);
-            graphics.text(font, getMessage(), getX() + (getWidth() - font.width(getMessage()) + 1) / 2, textY, color, !selected);
+            // Not getMessage(): that has Minecraft's own gray on a choice that can't be clicked.
+            graphics.text(font, message, getX() + (getWidth() - font.width(message) + 1) / 2, textY, color, !selected);
             if (bar >= 0) {
                 Steel.rect(graphics, getX() + 7, getBottom() - 6, getWidth() - 14, 3, Steel.DARK);
                 Steel.rect(graphics, getX() + 7, getBottom() - 6, (int) ((getWidth() - 14) * bar), 3, barColor);

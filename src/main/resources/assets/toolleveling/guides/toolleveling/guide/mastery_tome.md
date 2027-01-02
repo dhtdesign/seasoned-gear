@@ -53,6 +53,6 @@ Armor also recovers 10% of its durability for each level gained. If the item is 
 
 <ItemImage id="toolleveling:mastery_crystal" scale="2" />
 
-Craft four Mastery Fragments into one Mastery Crystal, in a crafting grid or in the **Mastery** tab of a Card Station. Crystals are used in advanced upgrade card recipes.
+Craft four Mastery Fragments into one Mastery Crystal, in a crafting grid or in the **Mastery** tab of a Card Station. Crystals are used in advanced upgrade card recipes and the [Reinforced Storage Upgrade](upgrades.md).
 
 <RecipeFor id="toolleveling:mastery_crystal" />

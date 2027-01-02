@@ -18,6 +18,7 @@ public final class Steel {
     public static final int WHITE = 0xFFFFFFFF;
     /** Text on steel. */
     public static final int INK = 0xFF2B2E3A;
+    /** Less important text on steel. */
     public static final int INK_OFF = 0xFF5D6172;
     /** Text on dark. */
     public static final int PALE = 0xFFE6E8F2;
@@ -76,6 +77,15 @@ public final class Steel {
         rect(graphics, x + 1, y + 1, width - 2, 1, active ? WHITE : 0xFFB9BDCC);
     }
 
+    /** A button that can't be clicked now: dark steel, so that its light text is easy to read. */
+    private static void darkKnob(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        int low = Math.max(3, height / 4);
+        rect(graphics, x, y, width, height, OUTLINE);
+        rect(graphics, x + 1, y + 1, width - 2, height - 2, SLOT);
+        rect(graphics, x + 1, y + height - 1 - low, width - 2, low, SLOT_LOW);
+        rect(graphics, x + 1, y + 1, width - 2, 1, DARK);
+    }
+
     /** The groove that a handle slides in. */
     static void slot(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         rect(graphics, x, y, width, height, OUTLINE);
@@ -114,10 +124,12 @@ public final class Steel {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            knob(graphics, getX(), getY(), getWidth(), getHeight(), active, active && isHoveredOrFocused());
+            if (active) knob(graphics, getX(), getY(), getWidth(), getHeight(), true, isHoveredOrFocused());
+            else darkKnob(graphics, getX(), getY(), getWidth(), getHeight());
             Font font = Minecraft.getInstance().font;
-            Component text = getMessage();
-            graphics.text(font, text, getX() + (getWidth() - font.width(text) + 1) / 2, getY() + (getHeight() - 8) / 2, active ? INK : INK_OFF, false);
+            // Not getMessage(): on an inactive button that has Minecraft's own gray, which wins over the color below.
+            Component text = active ? message : message.copy().withColor(PALE & 0xFFFFFF);
+            graphics.text(font, text, getX() + (getWidth() - font.width(text) + 1) / 2, getY() + (getHeight() - 8) / 2, active ? INK : PALE, !active);
         }
 
         @Override

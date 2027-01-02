@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.mixin.LivingEntityAccessor;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.dhtdesign.toolleveling.trainingdummy.DummyReport;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import java.util.List;
 import java.util.UUID;
@@ -130,7 +131,10 @@ public class WeaponOils {
         return directMelee(source) || source.getEntity() instanceof LivingEntity && source.is(DamageTypeTags.IS_PROJECTILE);
     }
 
-    private static boolean boss(LivingEntity target) { return target.is(BOSSES); }
+    /** A Training Dummy that stands in for a boss counts as one. */
+    private static boolean boss(LivingEntity target) {
+        return target instanceof TrainingDummy dummy && dummy.mob() != null ? dummy.mob().is(BOSSES) : target.is(BOSSES);
+    }
     private static long now(LivingEntity target) { return target.level().getGameTime(); }
     private static boolean active(LivingEntity target, String key) {
         return target.getPersistentData().getLongOr(key, 0) > now(target);
@@ -157,7 +161,9 @@ public class WeaponOils {
         }
         // A brittle mark is spent only after a genuine positive-damage hit (not on blocked or invulnerable hits).
         if (attackDamage(source) && active(target, BRITTLE) && event.getAmount() > 0) {
-            event.setAmount(event.getAmount() * (float)(1 + ToolConfig.OIL_BRITTLE_AMOUNT.get() * (boss(target) ? 0.5 : 1)));
+            double bonus = 1 + ToolConfig.OIL_BRITTLE_AMOUNT.get() * (boss(target) ? 0.5 : 1);
+            event.setAmount(event.getAmount() * (float) bonus);
+            TrainingDummy.bonus(target, DummyReport.Bonus.BRITTLENESS, bonus);
             target.getPersistentData().putLong(BRITTLE_PENDING, now(target) + 1);
         }
     }
@@ -295,16 +301,17 @@ public class WeaponOils {
     /**
      * For half a second after damage, Minecraft ignores weaker damage and only counts the difference of stronger damage.
      * Bleeding stays out of that in both directions: a hit doesn't swallow it, and it doesn't weaken the next hit.
+     * That half second is damageCooldownTime. Entity.invulnerableTime is something else and has nothing to do with it.
      */
     private static void hurtByBleeding(LivingEntity target, Runnable hurt) {
         LivingEntityAccessor lastHit = (LivingEntityAccessor) target;
-        int protectedTicks = target.getInvulnerableTime();
+        int cooldown = target.damageCooldownTime;
         float lastDamage = lastHit.toolleveling$getLastHurt();
-        target.setInvulnerableTime(0);
+        target.damageCooldownTime = 0;
         try {
             hurt.run();
         } finally {
-            target.setInvulnerableTime(protectedTicks);
+            target.damageCooldownTime = cooldown;
             lastHit.toolleveling$setLastHurt(lastDamage);
         }
     }

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.trident;
 
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -344,6 +345,13 @@ public class TridentEvents {
         killedWith = trident;
         int xp = chanceRound(player, ToolProgression.killXp(event.getEntity(), ToolConfig.SWORD_XP_PER_KILL_HEALTH.get()));
         if (xp > 0) ToolProgression.addXp(player, trident, xp);
+    }
+
+    /** The world is closed: don't keep parts of it in memory. */
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        killedMob = null;
+        killedWith = ItemStack.EMPTY;
     }
 
     /** Was this mob, whose XP orbs are dropping right now, killed with a trident? Then the weapon in the hand gets none of them. */

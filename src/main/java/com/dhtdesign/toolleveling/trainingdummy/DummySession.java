@@ -48,6 +48,8 @@ public class DummySession {
     private int fightHits;
 
     private double total;
+    /** The part of total that came after the last hit, from fire, bleeding and so on. The average DPS leaves it out. */
+    private double afterwards;
     private double perk;
     private float last;
     private float highest;
@@ -77,7 +79,7 @@ public class DummySession {
         started = false;
         fightStart = -1;
         fightHits = 0;
-        total = perk = hitDamage = highestDps = lastDps = 0;
+        total = afterwards = perk = hitDamage = highestDps = lastDps = 0;
         last = highest = 0;
         hits = crits = kills = killHits = 0;
         killTicks = -1;
@@ -109,6 +111,7 @@ public class DummySession {
         highest = Math.max(highest, damage);
         hitDamage += damage;
         perk += perkPart;
+        afterwards = 0; // the fight went on, so it was in the middle of it
         add(now, damage);
         return first;
     }
@@ -124,9 +127,25 @@ public class DummySession {
         return weapons;
     }
 
-    /** Fire, poison and wither: damage, but not a hit. It doesn't keep a session going either. */
-    public void overTime(long now, float damage) {
-        if (isActive(now)) add(now, damage);
+    /** The blast of a bolt that hit the dummy itself: more damage from the same hit, not another one. */
+    public void blast(long now, float damage, float perkPart) {
+        perk += perkPart;
+        add(now, damage);
+    }
+
+    /**
+     * Fire, poison, wither and bleeding: damage, but not a hit. It doesn't keep a session going either, but what still burns when the
+     * session is over belongs to it.
+     *
+     * @return false if there is no session it can belong to
+     */
+    public boolean overTime(long now, float damage) {
+        if (!started) return false;
+        if (now >= start + Math.max(SHORTEST, foughtTicks())) afterwards += damage;
+        double dps = lastDps;
+        add(now, damage);
+        if (!isActive(now)) lastDps = dps; // the one from the fight
+        return true;
     }
 
     private void add(long now, float damage) {
@@ -184,7 +203,7 @@ public class DummySession {
 
     private DummyStats stats(boolean active, double currentDps) {
         int ticks = (int) (lastHitTime - start);
-        return new DummyStats(active, (float) currentDps, (float) highestDps, (float) (total * 20 / Math.max(SHORTEST, foughtTicks())),
+        return new DummyStats(active, (float) currentDps, (float) highestDps, (float) ((total - afterwards) * 20 / Math.max(SHORTEST, foughtTicks())),
                 last, highest, hits == 0 ? 0 : (float) (hitDamage / hits), (float) total, (float) perk, hits, crits, ticks, killTicks, killHits, kills);
     }
 }

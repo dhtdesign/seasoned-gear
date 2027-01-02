@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.bow;
 
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,13 @@ public class HunterMarkOutline {
         long now = level.getGameTime();
         MARKS.values().removeIf(end -> end <= now);
         MARKS.put(entityId, now + ticks);
+    }
+
+    /** The marks are no use after you leave, and they would keep the world in memory. */
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        MARKS.clear();
+        markedIn = null;
     }
 
     @SubscribeEvent

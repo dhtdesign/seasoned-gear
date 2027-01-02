@@ -696,9 +696,9 @@ See [gear exclusions](ADMIN_GUIDE.md#exclusions) for modpack compatibility.
 ### Training Dummy reports
 
 * **General** compares this session with the previous one. Scroll to reach the last rows.
-* **Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
+* **Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. So are Oil share and Bolt share, which only show when a weapon oil or special bolt made the hit stronger. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
 * **Ranged** tracks distance from the launch point to the dummy, flight time and speed in blocks per second. Speed loss alone cannot tell you how much damage a projectile lost. Sniper bolts retain their launch-speed damage. Missing launch data appears as a dash.
-* **Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
+* **Effects** shows only what happened in this session or the one before it: the damage from bleeding, fire, poison, Wither and the like with its total, how often each oil worked and was tried, and the bonus damage of Brittleness Oil, Hollow-Point Bolts and Armor-Piercing Bolts. Hover over an oil for its percentage. Poison shares a damage type with magic. Explosions are on the Ranged tab.
 * **History** keeps the latest 20 hits across combat sessions per player and dummy. A line separates sessions. Scroll with the mouse wheel or drag the steel scrollbar. Click a hit to inspect its damage. Earlier sessions show a single saved hit. Click Damage to return to the newest hit. Reset Statistics clears both sessions and history. The synced setting `trainingDummyHistoryLimit` accepts 1 to 100. History is kept in memory while the dummy is loaded.
 
 In **Settings > Simulation**, choose whether to simulate combat perks, weapon oils, special bolt effects, fire damage and harmful status effects. Oil tests require both oils and status effects to be enabled. Oil charges and equipment durability are preserved by default. Survival ammunition is still consumed. A passive dummy can show activations of offensive debuffs even when it never attacks back.
@@ -711,8 +711,8 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 
 - **Place it** like an armor stand. **Right-click** opens its window, and **sneak + right-click** with an empty hand picks it up with its settings.
 - **Numbers** beside it show the damage after armor. Left: white for normal hits, gold for critical hits, blue for what an energy shield on custom armor took. Right: purple for the part a special perk added. The label above it shows your DPS of the last 5 seconds. Everyone sees only their own. Dummies that stand close together show smaller texts, with the damage numbers in front of them.
-- **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Above each column is a picture of the weapon you hit it with last; hover over it to see its level and enchantments. Reset Statistics forgets both. Fire, poison and Wither count as damage, but not as hits.
-- **Unlimited Health** never goes down. **Simulated Health** (10 to 1000) does: at zero the dummy falls over, stands up again after 3 seconds, and you see the time and hits it took. Perks that need low health or a kill only work with this one.
+- **Statistics:** a session ends after 5 seconds without a hit, and the next hit starts a new one. The table shows this session next to the one before it, with green arrows for better and red ones for worse. Above each column is a picture of the weapon you hit it with last; hover over it to see its level and enchantments. Reset Statistics forgets both. Fire, poison, Wither and bleeding count as damage, but not as hits. Up to 10 seconds of them after your last hit still count in Total Damage, but not in Average DPS. The blast of a special bolt that hits the dummy belongs to the same hit. Lightning that you call, such as with Channeling, counts as your hit.
+- **Unlimited Health** never goes down. **Simulated Health** (10 to 1000) does: at zero the dummy falls over, stands up again after 3 seconds, and you see the time and hits it took. Perks that need low health or a kill only work with this one. A new session starts at full health again, unless another player is still fighting the dummy.
 
 | Setting | What you can choose |
 |---|---|
@@ -738,12 +738,13 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 | Full redstone signal at | 5 to 200 damage, 30 by default: a hit this hard gives a signal of 15, see below |
 | Who can change it | Only the player who placed it (default), or everyone. The same goes for picking it up |
 
-**Redstone:** every hit gives a signal for 1 second, and a harder hit gives a stronger one (1 to 15, by the damage after armor). A comparator reads it from the solid block below the dummy or the one below that, so it can be hidden under the floor. Nothing but comparators notices it. If you hit again within the second, the signal stays on and changes to the strength of the new hit. Fire, poison, Wither and a dummy in Decoration mode give no signal, and a block that a comparator reads anyway, such as a barrel, keeps its own.
+**Redstone:** every hit gives a signal for 1 second, and a harder hit gives a stronger one (1 to 15, by the damage after armor). A comparator reads it from the solid block below the dummy or the one below that, so it can be hidden under the floor. Nothing but comparators notices it. If you hit again within the second, the signal stays on and changes to the strength of the new hit. Fire, poison, Wither, bleeding and a dummy in Decoration mode give no signal, and a block that a comparator reads anyway, such as a barrel, keeps its own.
 
 **Mobs** with special rules keep them:
 
 - **Wither:** heals 1 health per second, and below half health arrows and thrown tridents do nothing.
-- **Ender Dragon:** full damage only on the head and neck. The body, wings and tail take about a quarter, like on the real one. If the dummy keeps its own look, its head counts as the dragon's head. No critical hits with melee weapons.
+- **Ender Dragon:** full damage only on the head and neck. The body, wings and tail take about a quarter, like on the real one. If the dummy keeps its own look, its head counts as the dragon's head. No critical hits with melee weapons, and lightning does nothing.
+- **Bosses:** weapon oils work on a Wither or Ender Dragon dummy as on the real one. Some do nothing, the others are weaker and shorter.
 - **Enderman, Breeze:** arrows and thrown tridents don't hurt them. **Witch:** magic does only 15%.
 - **Other mods:** their mobs have the right armor, health and mob type, but not the special rules their mod made for them.
 - **Animals:** perks that only work on hostile mobs (Battle Frenzy, Finishing Blow, Quick Nock, Hunter's Mark, Ricochet) don't work on them. Horses, donkeys, mules and llamas have 30 health (real ones 15 to 30). Villagers and golems are not in the list.
@@ -1105,7 +1106,7 @@ Shift-click ingredients in any order to fill compatible slots. Faded icons show 
 
 * **Craft** takes a tip, shaft and tail in that order. Each slot only accepts items that an arrow or bolt recipe uses there. Flint, stick and feather give 8 arrows by default. Netherite scrap, iron ingot and feather give 8 Sniper Bolts.
 * **Send to quiver** is a switch on the Craft tab. While it is on, what you take from the result slot goes straight into your quiver. Without a quiver, or when it is full, you take it as usual.
-* **Modify** takes ammunition and a modifier. The boxes show what you can make. Blue means you have the ingredient, red means it is missing and green is the chosen one. Click a blue one to insert its ingredient or swap it with the current one. The name, effect and ingredient are under the boxes. Hold Shift over a bolt to see its full tooltip. Shift-click the result to craft as many batches as fit.
+* **Modify** takes ammunition and a modifier. The steel bar shows what you can make. The light button is the chosen one, and faint pictures are missing their ingredient. Click one to insert its ingredient or swap it with the current one. The name and the needed ingredient are under the bar, green when you have it and red when it is missing. Hold Shift over a bolt to see its full tooltip and effect. Shift-click the result to craft as many batches as fit.
 * **Spectral** uses one arrow and four glowstone dust for four spectral arrows by default.
 * **Tipped** uses eight arrows and one lingering potion for eight tipped arrows. Other bottles and Alchemical containers are optional. A container spends one potion charge without the Elixir duration bonus. Oils are excluded.
 * **Toolkit** unlocks this table with the Upgrade Smithing Template, Utility Toolkit and Fletching Table at a smithing table.
@@ -1203,7 +1204,7 @@ An Alchemical Vial holds 8 drinks or oil applications, and an Alchemical Flask h
 
 ## Mastery Tome
 
-Four Mastery Fragments in a 2×2 crafting grid make one **Mastery Crystal**, used in advanced card recipes.
+Four Mastery Fragments in a 2×2 crafting grid make one **Mastery Crystal**, used in advanced card recipes and the Reinforced Storage Upgrade.
 
 Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. Crystals and blank tomes can also be made in the **Mastery** tab of a Card Station for the same price. A Master Gearsmith also sells one for an echo shard.
 
@@ -1349,7 +1350,7 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | Crude Repair Kit | –, leather, – | iron, copper, iron | iron, iron, iron |
 | Repair Kit ¹ | diamond, gold, diamond | iron, Crude Repair Kit, iron | diamond, gold, diamond |
 | Advanced Repair Kit ¹ | shulker shell, echo shard, shulker shell | netherite, Repair Kit, netherite | shulker shell, echo shard, shulker shell |
-| Reinforced Storage Upgrade | iron, shulker shell, iron | shulker shell, diamond, shulker shell | iron, shulker shell, iron |
+| Reinforced Storage Upgrade | Mastery Crystal, shulker shell, Mastery Crystal | shulker shell, diamond, shulker shell | Mastery Crystal, shulker shell, Mastery Crystal |
 | Restocking Upgrade | copper, redstone, copper | redstone, hopper, redstone | copper, redstone, copper |
 | Tool Belt | leather, iron, leather | leather, chest, leather | leather, iron, leather |
 | Utility Toolkit | copper, leather, copper | leather, crafting table, leather | copper, leather, copper |

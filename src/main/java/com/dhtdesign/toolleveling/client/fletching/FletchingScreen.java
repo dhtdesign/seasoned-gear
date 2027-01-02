@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.client.fletching;
 
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.WindowParts;
+import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.client.utilityupgrade.RestockControls;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.fletching.FletchingMenu;
@@ -12,6 +13,7 @@ import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.registry.ModMenus;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -20,11 +22,13 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -40,13 +44,20 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
     private static final int INNER = 160;
     private static final int GRAY = 0xFF505050;
     private static final int RED = 0xFF9C1C1C;
+    private static final int GREEN = 0xFF1F7A2C;
     private static final int BIG_SLOT = 26;
-    // The modifiers: colored boxes, and under them the name and the effect of the chosen one or the one under the mouse
+    // The modifiers: a steel bar, and under it the name and the ingredient of the chosen one or the one under the mouse
     private static final int TILES = 7;
     private static final int TILE_Y = 54;
     private static final int TILE = 22;
-    private static final int NAME_Y = 82;
+    private static final int BAR_Y = TILE_Y + 1;
+    private static final int BAR_HEIGHT = TILE - 2;
+    private static final int BAR_HOVER = 0xFF8D92A3;
+    private static final int FADED = 0x8C000000; // how much of the bar covers an item you don't have
+    private static final int NAME_Y = 83;
+    private static final int NEEDS_Y = NAME_Y + 14;
     private static final int QUIVER_Y = 78;
+    private static final PotionContents NO_POTION = new PotionContents(Optional.empty(), Optional.of(0xA0A4B0), List.of(), Optional.empty());
     private final Inventory inventory;
     private final ItemStack quiver = new ItemStack(ModItems.QUIVER.get());
     private final Choice[] modifiers = new Choice[TILES];
@@ -102,8 +113,8 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
 
     @Override protected void init() {
         super.init();
-        addRenderableWidget(new ModeTab(0, label("craft"), new ItemStack(Items.ARROW)));
-        addRenderableWidget(new ModeTab(1, label("modify"), new ItemStack(Items.SPECTRAL_ARROW)));
+        addRenderableWidget(new ModeTab(0, label("craft"), "craft"));
+        addRenderableWidget(new ModeTab(1, label("modify"), "modify"));
         for (int i = 0; i < modifiers.length; i++) {
             modifiers[i] = addRenderableWidget(new Choice(i + 2, LEFT + (TILE + 1) * i, TILE_Y, TILE, Component.empty()));
         }
@@ -133,14 +144,33 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
 
     private static boolean tipped(FletchingOptions option) { return option.result().is(Items.TIPPED_ARROW); }
 
-    /** The picture in a box: what it makes. All potions make a Tipped Arrow, so those boxes show the potion. */
-    private static ItemStack picture(FletchingOptions option) { return tipped(option) ? option.part() : option.result(); }
+    /** The picture on the bar: what it makes. All potions make a Tipped Arrow, so those show the potion. */
+    private ItemStack picture(FletchingOptions option) { return tipped(option) ? ingredientItem(option) : option.result(); }
+
+    /**
+     * The ingredient as you would use it. The example potion is always Poison, so a potion is the one in the slot,
+     * or else the one that a click takes from the inventory. Without any potion it is a gray one.
+     */
+    private ItemStack ingredientItem(FletchingOptions option) {
+        if (!tipped(option)) return option.part();
+        if (option == chosen()) return input(1);
+        int source = option.source(inventory);
+        if (source >= 0) return inventory.getItem(source);
+        ItemStack empty = new ItemStack(option.part().getItem());
+        if (empty.has(DataComponents.POTION_CONTENTS)) empty.set(DataComponents.POTION_CONTENTS, NO_POTION);
+        return empty;
+    }
+
+    /** Enough of the ingredient in the slot or in the inventory. */
+    private boolean present(FletchingOptions option) {
+        return option.source(inventory) >= 0 || option == chosen() && input(1).getCount() >= option.part().getCount();
+    }
 
     private static Component resultName(FletchingOptions option) {
         return tipped(option) ? label("tipped") : option.result().getHoverName();
     }
 
-    /** "You need Iron Bars" or "Uses Iron Bars", with the number if it is more than one. */
+    /** "You need Iron Bars" or "Uses Iron Bars" for the tooltip, with the number if it is more than one. */
     private static Component ingredient(FletchingOptions option, String key) {
         Component part = Component.translatable(option.part().getItem().getDescriptionId());
         int count = option.part().getCount();
@@ -179,13 +209,12 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
 
     private class ModeTab extends AbstractButton {
         final int action;
-        final ItemStack icon;
-        final Identifier normal, selected;
+        final Identifier icon, normal, selected;
 
-        ModeTab(int action, Component title, ItemStack icon) {
+        ModeTab(int action, Component title, String icon) {
             super(Math.max(0, leftPos), topPos + action * 28, BODY_X + 4 + Math.min(0, leftPos), 28, title);
             this.action = action;
-            this.icon = icon;
+            this.icon = WindowParts.tabIcon(icon);
             String id = "advancements/tab_left_" + (action == 0 ? "top" : "middle");
             normal = Identifier.withDefaultNamespace(id);
             selected = Identifier.withDefaultNamespace(id + "_selected");
@@ -200,7 +229,7 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
             int iconX = Math.min(getX() + (getWidth() - 16) / 2 + 2, leftPos + BODY_X - 17);
             if (isHovered() || isFocused() && minecraft.getLastInputType().isKeyboard())
                 g.fill(iconX - 1, getY()+4, iconX+17, getY()+22, 0x55FFFFFF);
-            g.item(icon, iconX, getY()+5);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, icon, iconX, getY()+5, 16, 16);
         }
         @Override protected void updateWidgetNarration(NarrationElementOutput output) {
             defaultButtonNarrationText(output);
@@ -227,10 +256,16 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
             if (action - 2 >= options.size()) return;
             var option = options.get(action - 2);
             boolean chosen = option == chosen();
-            boolean present = option.source(inventory) >= 0;
-            WindowParts.box(g, getX(), getY(), TILE, TILE, chosen ? WindowParts.GREEN_BOX : present ? WindowParts.BLUE_BOX : WindowParts.RED_BOX,
-                    marked());
-            g.item(picture(option), getX() + 3, getY() + 3);
+            if (chosen) Steel.knob(g, getX() - 1, getY() - 1, TILE + 2, TILE + 2, true, marked());
+            else if (marked()) g.fill(getX() + 1, getY() + 2, getX() + TILE - 1, getY() + TILE - 2, BAR_HOVER);
+            int itemX = getX() + 3, itemY = getY() + 3;
+            g.item(picture(option), itemX, itemY);
+            if (chosen || marked() || present(option)) return;
+            // Half covered with the colors of the bar behind it, so only the item gets fainter
+            int low = topPos + BAR_Y + BAR_HEIGHT / 2 + 1;
+            g.fill(itemX, itemY, itemX + 16, itemY + 1, FADED | Steel.DARK & 0xFFFFFF);
+            g.fill(itemX, itemY + 1, itemX + 16, low, FADED | Steel.SLOT & 0xFFFFFF);
+            g.fill(itemX, low, itemX + 16, itemY + 16, FADED | Steel.SLOT_LOW & 0xFFFFFF);
         }
     }
 
@@ -248,6 +283,10 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         RestockControls.inset(g, x, y, BIG_SLOT, BIG_SLOT, 0xFF8B8B8B);
         drawArrow(g, x - 25, y + 6);
         if (!menu.modify()) g.item(quiver, leftPos + LEFT, topPos + QUIVER_Y);
+        else if (!options.isEmpty()) {
+            int choices = Math.min(options.size(), TILES);
+            WindowParts.slider(g, leftPos + LEFT, topPos + BAR_Y, choices * (TILE + 1) - 1, BAR_HEIGHT);
+        }
         if (!hints.isEmpty()) {
             var hint = hints.get((ticks / 40) % hints.size());
             ghost(g, 0, hint.base());
@@ -287,9 +326,9 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         g.text(font, label(quiverSwitch.active ? "to_quiver" : "no_quiver"), LEFT + 20, QUIVER_Y + 5, quiverSwitch.active ? INK : GRAY, false);
     }
 
-    /** What the modifier under the mouse makes, or else the one in the slot. */
+    /** What the modifier under the mouse makes and needs, or else the one in the slot. */
     private void drawModifierText(GuiGraphicsExtractor g) {
-        FletchingOptions chosen = chosen(), option = chosen;
+        FletchingOptions option = chosen();
         for (int i = 0; i < options.size() && i < modifiers.length; i++) {
             if (!modifiers[i].visible || !modifiers[i].marked()) continue;
             option = options.get(i);
@@ -300,17 +339,15 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
             return;
         }
         g.text(font, resultName(option), LEFT, NAME_Y, INK, false);
-        if (!tipped(option)) {
-            g.item(option.part(), LEFT + INNER - 16, NAME_Y - 5);
-            g.itemDecorations(font, option.part(), LEFT + INNER - 16, NAME_Y - 5);
-        }
-        if (option != chosen && option.source(inventory) < 0) {
-            drawLines(g, ingredient(option, "need"), NAME_Y + 11, RED);
-            return;
-        }
-        Component effect = tipped(option) ? label("tipped.effect") : option.result().is(Items.SPECTRAL_ARROW) ? label("spectral.effect")
-                : Component.translatable(option.result().getItem().getDescriptionId() + ".effect");
-        drawLines(g, effect, NAME_Y + 11, GRAY);
+        int color = present(option) ? GREEN : RED;
+        Component needs = label("needs");
+        g.text(font, needs, LEFT, NEEDS_Y, color, false);
+        int itemX = LEFT + font.width(needs) + 4;
+        g.item(ingredientItem(option), itemX, NEEDS_Y - 5);
+        Component part = Component.translatable(option.part().getItem().getDescriptionId());
+        int count = option.part().getCount();
+        if (count > 1) part = Component.translatable("toolleveling.fletching.needs_count", count, part);
+        g.text(font, part, itemX + 20, NEEDS_Y, color, false);
     }
 
     private void drawLines(GuiGraphicsExtractor g, Component text, int y, int color) {
@@ -342,10 +379,10 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
                 var option = options.get(i);
                 int source = option.source(inventory);
                 if (tipped(option)) {
-                    g.setTooltipForNextFrame(font, source < 0 ? option.part() : inventory.getItem(source), x, y);
+                    g.setTooltipForNextFrame(font, ingredientItem(option), x, y);
                     continue;
                 }
-                // The text under the boxes already says what matters, so the full tooltip only shows with Shift.
+                // The text under the bar already says what matters, so the full tooltip only shows with Shift.
                 if (!minecraft.hasShiftDown()) continue;
                 boolean missing = source < 0 && option != chosen();
                 List<Component> lines = new ArrayList<>(getTooltipFromItem(minecraft, option.result()));
