@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.armor.boots.Boots;
@@ -92,11 +93,11 @@ import net.neoforged.neoforge.event.GatherSkippedAttributeTooltipsEvent;
  *   Torch and Soulbound. Icon only, no number.
  * Numbers include our level bonuses. The icons are our own 9x9 sprites in textures/gui/sprites/tooltip/.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class StatsTooltip {
 
     private static Identifier icon(String name) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "tooltip/" + name);
+        return ToolLeveling.id("tooltip/" + name);
     }
 
     /** One icon with its number (empty text = just the icon). */

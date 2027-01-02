@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shears;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
 import net.minecraft.core.BlockPos;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * one that is NOT in this list is natural and gives XP. A vine that grew from a placed one is natural too.
  * (Leaves don't need this: Minecraft itself marks placed leaves as "persistent".)
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class PlacedVines {
 
     private static boolean isTracked(BlockState state) {

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.torch;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class TorchShot {
     private static final String MARK = "toolleveling:torch_shot";
     private TorchShot() {}

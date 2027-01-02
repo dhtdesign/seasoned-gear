@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.guideme;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingSync;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.compat.recipeviewer.CardStationRecipes;
@@ -46,7 +47,7 @@ public final class GuidePanels {
                 // Collapse only our bundled dye variants. Keep custom datapack recipes visible.
                 var rows = UnravelingSync.examples().stream().filter(row -> {
                     var keyId = row.id();
-                    return !"toolleveling".equals(keyId.getNamespace())
+                    return !ToolLeveling.MODID.equals(keyId.getNamespace())
                             || !keyId.getPath().matches("unraveling/(orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)_(banner|bed|carpet)");
                 }).toList();
                 for (var row : rows) {

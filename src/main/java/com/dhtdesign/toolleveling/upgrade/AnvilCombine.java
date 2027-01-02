@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
  * - an enchantment that is switched out on either of them stays too.
  * The enchantments, the repair and the price stay Minecraft's own.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AnvilCombine {
 
     /** Cards that are one piece of data, with their settings in it. The others are in takeCards. */

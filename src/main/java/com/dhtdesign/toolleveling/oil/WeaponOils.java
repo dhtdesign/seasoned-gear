@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.oil;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.mixin.LivingEntityAccessor;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -14,7 +15,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,12 +49,12 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /** Weapon oils are independent of Seasoned Gear's leveling and perk systems. All effects are server-authoritative. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class WeaponOils {
-    private static final TagKey<Item> WEAPONS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "oil_weapons"));
-    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "oil_bosses"));
+    private static final TagKey<Item> WEAPONS = TagKey.create(Registries.ITEM, ToolLeveling.id("oil_weapons"));
+    private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, ToolLeveling.id("oil_bosses"));
     /** Hemorrhage's bleeding, see data/toolleveling/damage_type/bleed.json. Like Minecraft's indirect magic, but it never pushes the mob. */
-    public static final ResourceKey<DamageType> BLEED = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "bleed"));
+    public static final ResourceKey<DamageType> BLEED = ResourceKey.create(Registries.DAMAGE_TYPE, ToolLeveling.id("bleed"));
     private static final String PREFIX = "toolleveling.oil.";
     private static final String PARALYSIS = PREFIX + "paralysis";
     private static final String DISRUPTION = PREFIX + "disruption";

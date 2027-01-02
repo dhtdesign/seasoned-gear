@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.sniper;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import net.minecraft.ChatFormatting;
@@ -36,7 +37,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * Arrows still slow down like normal ones. Once an arrow is slow (after about 200 blocks, in water, after hitting something)
  * it falls again, or it would hang in the air forever.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Sniper {
 
     /** Marks our arrows. Saved with the arrow, so it also works after the world was closed while one was flying. */

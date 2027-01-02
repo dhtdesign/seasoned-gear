@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
  * Built on the 26.3 SmithingRecipe interface (checked in the game jar).
  * Replaces PickaxeUpgradeRecipe (delete it).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class UpgradeSmithingRecipe implements SmithingRecipe {
 
     public static final UpgradeSmithingRecipe INSTANCE = new UpgradeSmithingRecipe();

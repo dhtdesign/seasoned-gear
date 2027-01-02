@@ -1,11 +1,11 @@
 package com.dhtdesign.toolleveling.network.boots;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.boots.BootsMoves;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,11 +14,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Tells the server that the player used one of the boots moves: dash = true for Windrunner, false for Air Step.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record BootsMovePayload(boolean dash) implements CustomPacketPayload {
 
     public static final Type<BootsMovePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "boots_move"));
+            new Type<>(ToolLeveling.id("boots_move"));
 
     public static final StreamCodec<ByteBuf, BootsMovePayload> STREAM_CODEC =
             ByteBufCodecs.BOOL.map(BootsMovePayload::new, BootsMovePayload::dash);

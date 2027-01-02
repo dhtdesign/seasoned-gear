@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.advancement.AdvancementEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.mixin.ServerLevelAccessor;
@@ -108,7 +109,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private static final int OVER_TIME_TICKS = 200;
     /** Damage over time: it counts for the last attacker, but not as a hit. Modpacks can add the damage types of other mods. */
     private static final TagKey<DamageType> LASTING_DAMAGE =
-            TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_lasting_damage"));
+            TagKey.create(Registries.DAMAGE_TYPE, ToolLeveling.id("training_dummy_lasting_damage"));
     /** While someone is hitting, this often they get new numbers (the current DPS drops when you stop). */
     private static final int UPDATE_TICKS = 10;
     /** A pushed dummy goes back to its place this long after the last push. */

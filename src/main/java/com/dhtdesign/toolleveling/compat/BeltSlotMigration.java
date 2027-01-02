@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * transaction and never closes it. The next item then crashes the game, and with a full inventory the item is lost.
  * So we take the items out first: Curios loads a player's slots in OnDatapackSyncEvent, and we listen with a higher priority.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BeltSlotMigration {
 
     /** What each joining player got back, between the two events below. Both happen in the same tick. */

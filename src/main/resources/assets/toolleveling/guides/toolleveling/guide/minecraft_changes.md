@@ -28,7 +28,7 @@ Everything the mod changes in the normal game, apart from the new items it adds 
 
 ## Gear
 
-* **Almost all tools, weapons and armor level up**, also wood, gold, chainmail and gear from other mods. See [Seasoned Gear](index.md) and [Other Gear](other_gear.md).
+* **Almost all tools, weapons and armor level up**, also wood, gold, chainmail and gear from other mods. See [Seasoned Gear](index.md) and [Other gear](tools.md#other-gear).
 * **Leveling gear never breaks and disappears.** It stops working when it is nearly used up, until you repair it.
 * **New ways to upgrade:** at its top level, stone, leather, copper, iron and diamond gear can become the next material in your hands, without a smithing table.
 
@@ -81,6 +81,8 @@ The table makes twice as many regular and spectral arrows by default. Use eight 
 <Recipe id="toolleveling:guide/ammo/spectral_arrow" fallbackText="" />
 
 <Recipe id="toolleveling:guide/ammo/tipped_arrow" fallbackText="" />
+
+**With JEI or EMI**, look up a recipe while the table is open and click its "+" button. It moves the ingredients from your inventory into the slots and opens the right tab. Shift + click puts in as many as fit. Other items in the slots go back to your inventory first. If something is missing, the button is gray and says what. Click the gray arrow before the result to see all recipes of this table, including arrows from other mods.
 
 Hover over the result to see its effects. Shift-click the result to craft in bulk. See [Specialized Bolts](special_bolts.md#recipes) for all eight bolt conversions.
 

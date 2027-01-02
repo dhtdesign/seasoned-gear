@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.bow;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -39,7 +40,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  * - Broken at a few uses left: it can't be drawn until repaired. Every shot at 10% durability or less shows a warning.
  * The special perks of bows (not crossbows) are in BowPerk and BowPerkEvents.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BowEvents {
 
     /**

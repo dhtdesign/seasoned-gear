@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.stepassist;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -22,11 +23,11 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
  * Uses Minecraft's own step height attribute, so it's smooth and works the same on client and server.
  * Switch it on/off with the Step Assist key (N by default) while wearing the boots; the setting is stored on them.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class StepAssist {
 
     /** The id of our step height bonus (StatsTooltip hides its text line, the icon shows it instead). */
-    public static final Identifier MODIFIER_ID = Identifier.fromNamespaceAndPath("toolleveling", "step_assist");
+    public static final Identifier MODIFIER_ID = ToolLeveling.id("step_assist");
 
     /** Every item Minecraft or a mod counts as boots. */
     public static boolean fits(ItemStack stack) {

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.cardstation;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -11,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -23,7 +23,7 @@ public final class StationRules {
     private StationRules() {}
 
     private static final TagKey<Block> TABLES = TagKey.create(Registries.BLOCK,
-            Identifier.fromNamespaceAndPath("toolleveling", "mastery_enchanting_tables"));
+            ToolLeveling.id("mastery_enchanting_tables"));
 
     public static boolean nearby(Level world, BlockPos center) {
         if (!ToolConfig.TOME_REQUIRE_TABLE.get()) return true;

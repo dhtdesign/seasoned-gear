@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.bow;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.ArrayList;
@@ -19,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * Crossbows don't get these. What they do is in BowPerkEvents (faster draw of Quick Nock: BowEvents, walking speed of
  * Mobile Archer: client/bow/MobileArcher).
  */
-public enum BowPerk {
+public enum BowPerk implements PerkSwitch {
     STEADY_AIM("Steady Aim", "steady_aim"),
     MOBILE_ARCHER("Mobile Archer", "mobile_archer"),
     LONGSHOT("Longshot", "longshot"),
@@ -85,6 +86,7 @@ public enum BowPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held bow. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

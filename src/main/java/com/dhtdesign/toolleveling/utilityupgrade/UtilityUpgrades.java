@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.utilityupgrade;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
@@ -16,7 +17,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** The permanent modifications, independent of removable upgrade cards. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class UtilityUpgrades {
     private UtilityUpgrades() {}
 

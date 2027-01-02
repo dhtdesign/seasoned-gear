@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.tools.fishingrod;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
+import com.dhtdesign.toolleveling.mixin.FishingHookAccessor;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 
 import java.lang.reflect.Field;
@@ -29,19 +31,16 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * - Deep Angler: the bobber sinks below the surface and stays there.
  * The movement runs on both the server and the client, like Minecraft's own bobber code, so it looks smooth.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class FishingBobber {
 
-    // Minecraft's private fields on the bobber. Check the names again after a Minecraft update.
-    /** Ticks until a fish shows up. */
-    private static final Field WAIT = field("timeUntilLured");
-    /** Ticks until the fish that showed up bites. */
-    private static final Field APPROACH = field("timeUntilHooked");
-    /** FLYING, HOOKED_IN_ENTITY or BOBBING. */
-    private static final Field STATE = field("currentState");
-    private static final Field BITING = field("biting");
-    /** Treasure is only possible while this is true. */
-    private static final Field OPEN_WATER = field("openWater");
+    /**
+     * FLYING, HOOKED_IN_ENTITY or BOBBING. Still found by name, because this type is private in Minecraft: FishingBobberTest checks
+     * the names. (The bobber's other fields are in FishingHookAccessor.)
+     */
+    private static final Field STATE = ObfuscationReflectionHelper.findField(FishingHook.class, "currentState");
+    static final String FLYING = "FLYING";
+    static final String BOBBING = "BOBBING";
 
     /** How high the bobber floats in the top water block. */
     private static final double FLOAT_HEIGHT = 0.888;
@@ -63,10 +62,6 @@ public class FishingBobber {
     private static final Map<FishingHook, Dive> SERVER_DIVES = new WeakHashMap<>();
     private static final Map<FishingHook, Dive> CLIENT_DIVES = new WeakHashMap<>();
 
-    private static Field field(String name) {
-        return ObfuscationReflectionHelper.findField(FishingHook.class, name);
-    }
-
     @SubscribeEvent
     public static void onBobberTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof FishingHook hook) || hook.isRemoved()) return;
@@ -74,13 +69,9 @@ public class FishingBobber {
         if (player == null) return;
         ItemStack rod = FishingEvents.heldRod(player);
         if (rod.isEmpty()) return;
-        try {
-            if (!hook.level().isClientSide()) speedUpBites(hook, rod);
-            flyFaster(hook, rod);
-            if (!hook.isRemoved()) stayDeep(hook, rod);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Can't read or change the fishing bobber", e);
-        }
+        if (!hook.level().isClientSide()) speedUpBites(hook, rod);
+        flyFaster(hook, rod);
+        if (!hook.isRemoved()) stayDeep(hook, rod);
     }
 
     // ---------------- Faster bites ----------------
@@ -89,13 +80,14 @@ public class FishingBobber {
      * The timer only counts down, so if it went up, Minecraft just picked a new waiting time (Lure already taken off).
      * Shorten it once: 20% faster = divided by 1.2.
      */
-    private static void speedUpBites(FishingHook hook, ItemStack rod) throws IllegalAccessException {
+    private static void speedUpBites(FishingHook hook, ItemStack rod) {
         float multiplier = ToolProgression.biteSpeedMultiplier(rod);
         if (multiplier <= 1.0f) return;
-        int wait = WAIT.getInt(hook);
+        FishingHookAccessor timers = (FishingHookAccessor) hook;
+        int wait = timers.toolleveling$getWait();
         if (wait > LAST_WAIT.getOrDefault(hook, 0)) {
             wait = Math.max(1, Math.round(wait / multiplier));
-            WAIT.setInt(hook, wait);
+            timers.toolleveling$setWait(wait);
         }
         LAST_WAIT.put(hook, wait);
     }
@@ -106,26 +98,30 @@ public class FishingBobber {
      * Gives the flying bobber extra ticks: same path and same landing spot, only sooner.
      * 25% less time = 1.33 ticks per tick, so one extra tick every third tick.
      */
-    private static void flyFaster(FishingHook hook, ItemStack rod) throws IllegalAccessException {
+    private static void flyFaster(FishingHook hook, ItemStack rod) {
         double reduction = Math.min(0.9, FishingPerk.QUICK_CAST.valueFor(rod));
         if (reduction <= 0) return;
         double extraPerTick = 1 / (1 - reduction) - 1;
         int extra = (int) (Math.floor(hook.tickCount * extraPerTick) - Math.floor((hook.tickCount - 1) * extraPerTick));
-        for (int i = 0; i < extra && isInState(hook, "FLYING") && !hook.isRemoved(); i++) {
+        for (int i = 0; i < extra && isInState(hook, FLYING) && !hook.isRemoved(); i++) {
             hook.tick();
         }
     }
 
-    private static boolean isInState(FishingHook hook, String state) throws IllegalAccessException {
-        return ((Enum<?>) STATE.get(hook)).name().equals(state);
+    private static boolean isInState(FishingHook hook, String state) {
+        try {
+            return ((Enum<?>) STATE.get(hook)).name().equals(state);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Can't read the state of the fishing bobber", e);
+        }
     }
 
     // ---------------- Deep Angler ----------------
 
     /** Minecraft makes the bobber float up. This puts it at its depth again, after Minecraft moved it. */
-    private static void stayDeep(FishingHook hook, ItemStack rod) throws IllegalAccessException {
+    private static void stayDeep(FishingHook hook, ItemStack rod) {
         int maxDepth = (int) FishingPerk.DEEP_ANGLER.valueFor(rod);
-        if (maxDepth <= 0 || !isInState(hook, "BOBBING")) return;
+        if (maxDepth <= 0 || !isInState(hook, BOBBING)) return;
         Level level = hook.level();
         BlockPos pos = hook.blockPosition();
         if (!isWater(level, pos)) return;
@@ -145,7 +141,7 @@ public class FishingBobber {
         }
         if (dive.blocks() == 0) return; // too shallow: normal fishing
 
-        boolean biting = BITING.getBoolean(hook);
+        boolean biting = ((FishingHookAccessor) hook).toolleveling$isBiting();
         double target = top.getY() + FLOAT_HEIGHT - dive.blocks() - (biting ? BITE_DIP : 0);
         double speed = biting ? DIP_PER_TICK : SINK_PER_TICK;
         double y = hook.yo + Mth.clamp(target - hook.yo, -speed, speed); // yo = the height before this tick
@@ -154,7 +150,7 @@ public class FishingBobber {
 
         if (level instanceof ServerLevel serverLevel && pos.getY() < top.getY()) {
             // Under water Minecraft can't see a roof or land above the surface, so the check at the surface counts too.
-            if (!dive.openWater()) OPEN_WATER.setBoolean(hook, false);
+            if (!dive.openWater()) ((FishingHookAccessor) hook).toolleveling$setOpenWater(false);
             keepSurfaceSpeed(hook, serverLevel, pos, top);
             if (biting) {
                 serverLevel.sendParticles(ParticleTypes.SPLASH, hook.getX(), top.getY() + 1.0, hook.getZ(), 3, 0.15, 0, 0.15, 0);
@@ -208,15 +204,19 @@ public class FishingBobber {
      * Fish come slower without a view of the sky, and faster in rain. Under water Minecraft always sees "no sky".
      * This gives back what the bobber would have had at the surface, so depth never makes fishing slower.
      */
-    private static void keepSurfaceSpeed(FishingHook hook, ServerLevel level, BlockPos pos, BlockPos top) throws IllegalAccessException {
+    private static void keepSurfaceSpeed(FishingHook hook, ServerLevel level, BlockPos pos, BlockPos top) {
         BlockPos aboveWater = top.above();
         if (!level.canSeeSky(aboveWater) || level.canSeeSky(pos.above())) return;
         int extra = 0;
         if (level.getRandom().nextFloat() < 0.5f) extra++;
         if (level.getRandom().nextFloat() < 0.25f && level.isRainingAt(aboveWater)) extra++;
         // Never below 1: Minecraft itself has to do the last step.
-        Field timer = APPROACH.getInt(hook) > 0 ? APPROACH : WAIT;
-        int left = timer.getInt(hook);
-        if (extra > 0 && left > 1) timer.setInt(hook, Math.max(1, left - extra));
+        FishingHookAccessor timers = (FishingHookAccessor) hook;
+        boolean approaching = timers.toolleveling$getApproach() > 0;
+        int left = approaching ? timers.toolleveling$getApproach() : timers.toolleveling$getWait();
+        if (extra <= 0 || left <= 1) return;
+        int shorter = Math.max(1, left - extra);
+        if (approaching) timers.toolleveling$setApproach(shorter);
+        else timers.toolleveling$setWait(shorter);
     }
 }

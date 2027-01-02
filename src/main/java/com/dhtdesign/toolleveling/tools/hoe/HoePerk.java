@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.hoe;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.List;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * - Mass Planting, Cultivator and Soil Keeper: FieldWork
  * The two older hoe perks, Area Harvest and Green Thumb, are not in this list: see HoeEvents and ToolProgression.
  */
-public enum HoePerk {
+public enum HoePerk implements PerkSwitch {
     SEED_SAVER("Seed Saver", "seed_saver"),
     MASS_PLANTING("Mass Planting", "mass_planting", ModComponents.MASS_PLANTING),
     SOIL_KEEPER("Soil Keeper", "soil_keeper"),
@@ -83,6 +84,7 @@ public enum HoePerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held hoe. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

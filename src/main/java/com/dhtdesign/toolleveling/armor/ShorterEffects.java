@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.armor.leggings.Leggings;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
  * Bad effects that end sooner: Purity (chestplate) for Poison and Wither, Quick Recovery (leggings) for Slowness and Weakness.
  * It counts at the moment you get the effect. Putting the armor on later doesn't change an effect you already have.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ShorterEffects {
 
     /** Effects of 2 seconds or less stay as they are. Blocks like the wither rose give one again and again while you touch them. */

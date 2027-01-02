@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.helmet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.helmet.Helmet;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.bow.HunterMarkOutline;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * Danger Sense: while you sneak, hostile mobs near you get the outline of the Glowing effect, also behind blocks.
  * The mobs don't really glow: only your own game draws it, so other players see nothing.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class DangerSense {
 
     /** Red, so you can tell it from the orange of Hunter's Mark and the white of spectral arrows. */

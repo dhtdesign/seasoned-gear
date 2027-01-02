@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.fishingrod;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
@@ -52,11 +53,11 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *   cost no durability, give no experience orbs, go through the Void Filter and never start another perk.
  * - Broken at a few uses left: it can't be cast until repaired.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class FishingEvents {
 
     /** Name of our luck bonus on the rod (the tooltip hides its text line, because the luck icon shows it). */
-    public static final Identifier LUCK_ID = Identifier.fromNamespaceAndPath("toolleveling", "fishing_luck");
+    public static final Identifier LUCK_ID = ToolLeveling.id("fishing_luck");
 
     /** Most durability one reel-in can cost (pulling a mob or boat). */
     private static final int MAX_REEL_COST = 5;
@@ -73,7 +74,7 @@ public class FishingEvents {
 
     /** Every fish that Bountiful Catch can double. A data pack can add more. */
     private static final TagKey<Item> BOUNTIFUL_FISH =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "bountiful_catch_fish"));
+            TagKey.create(Registries.ITEM, ToolLeveling.id("bountiful_catch_fish"));
 
     /** Something was caught. (Pulling in a mob or an empty line doesn't count.) Lowest priority: other mods may cancel the catch. */
     @SubscribeEvent(priority = EventPriority.LOWEST)

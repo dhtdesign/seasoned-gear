@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.author.AuthorLines;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -23,7 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 /** What your own game knows about the Training Dummies you hit: your statistics, and the damage numbers in the air. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class DummyClient {
 
     static final int NORMAL = 0xFFFFFF;

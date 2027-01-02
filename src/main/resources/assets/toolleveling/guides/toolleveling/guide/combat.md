@@ -36,6 +36,10 @@ Every one of them also gets **+25% durability** at levels 5, 15, 25 and so on.
   At the top of a tier you can [upgrade](index.md) them to the next material.
 * **Shields, bows, crossbows and tridents** have no tiers. They level from 0 to 50.
 
+## Maces, elytra and gear from other mods
+
+Maces, elytra, turtle helmets, wood, gold, chainmail and gear from other mods level up too, without special perks. See [Other gear](tools.md#other-gear).
+
 ## Weapon Oils
 
 [Weapon Oils](weapon_oils.md) are brewed consumables for melee weapons, independent of enchantments and leveling. Each fully charged primary hit has a chance to trigger the applied oil.

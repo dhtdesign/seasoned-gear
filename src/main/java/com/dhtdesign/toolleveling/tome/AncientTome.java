@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tome;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.upgrade.EnchantSwitch;
@@ -11,7 +12,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -32,11 +32,11 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
  * - Found only by brushing suspicious blocks, see tools/brush/BrushEvents.
  * - Used in an anvil: item + tome. The item doesn't need to have the enchantment yet.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AncientTome {
 
     private static final TagKey<Enchantment> NO_TOME = TagKey.create(Registries.ENCHANTMENT,
-            Identifier.fromNamespaceAndPath("toolleveling", "no_ancient_tome"));
+            ToolLeveling.id("no_ancient_tome"));
 
     // ---------------- Making tomes ----------------
 

@@ -1,11 +1,12 @@
 package com.dhtdesign.toolleveling.tools.sword;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.mixin.LivingEntityAccessor;
 import com.dhtdesign.toolleveling.network.sword.SwordRechargePayload;
 import com.dhtdesign.toolleveling.tools.RandomCriticals;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
-import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -33,7 +34,6 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -51,10 +51,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * - Battle Frenzy: kills make you attack faster for a while. Putting the sword away ends it.
  * - Finishing Blow: a kill with a fully charged attack recharges the sword at once.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SwordPerkEvents {
 
-    private static final Identifier FRENZY_ID = Identifier.fromNamespaceAndPath("toolleveling", "battle_frenzy");
+    private static final Identifier FRENZY_ID = ToolLeveling.id("battle_frenzy");
     /** Minecraft calls an attack fully charged (strong hit, sweep, critical) above this share of the cooldown. */
     private static final float FULL_CHARGE = 0.9F;
     /** More ticks than any weapon needs to recharge. */
@@ -242,21 +242,13 @@ public class SwordPerkEvents {
 
     // ---------------- Finishing Blow ----------------
 
-    /** Minecraft's protected "ticks since the last attack" counter. Looked up on first use. */
-    private static Field cooldownField;
-
     /** Fills the attack cooldown. Also called on the player's own game, for the attack indicator and the sword's position. */
     public static void recharge(Player player) {
         setCooldown(player, RECHARGED);
     }
 
     private static void setCooldown(Player player, int ticks) {
-        try {
-            if (cooldownField == null) cooldownField = ObfuscationReflectionHelper.findField(LivingEntity.class, "attackStrengthTicker");
-            cooldownField.setInt(player, ticks);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Can't recharge the sword", e);
-        }
+        ((LivingEntityAccessor) player).toolleveling$setAttackCooldown(ticks);
     }
 
     /** A new attack uses up the recharged cooldown, so don't fill it again after this one. */

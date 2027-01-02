@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.repair;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.HotbarCounter;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -9,7 +10,6 @@ import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * The counter of the Advanced Repair Kit right of the hotbar: how much durability is stored in the kit in your Tool Belt.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class RepairKitHud {
 
     private static final int GREEN = 0xFF55FF55;
@@ -39,7 +39,7 @@ public class RepairKitHud {
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
-                Identifier.fromNamespaceAndPath("toolleveling", "repair_kit_durability"), RepairKitHud::draw);
+                ToolLeveling.id("repair_kit_durability"), RepairKitHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

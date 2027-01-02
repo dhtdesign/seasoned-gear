@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.areamining;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -17,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
  * The 5x5 Mining card adds a bigger pattern with the same rules. On a wall it sits one block higher than centered, so the
  * floor of a tunnel stays flat when you mine at eye level. AreaMiningMode says which pattern a tool uses.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AreaMiner {
 
     /** Extra blocks may be at most this many times harder than the block you mined. */
@@ -58,7 +58,7 @@ public class AreaMiner {
 
     /** Blocks the 3x3 and 5x5 leave alone: data/toolleveling/tags/block/area_mining_skips.json. */
     private static final TagKey<Block> SKIPPED =
-            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("toolleveling", "area_mining_skips"));
+            TagKey.create(Registries.BLOCK, ToolLeveling.id("area_mining_skips"));
 
     /**
      * Never broken as an extra block: the ones in the tag (budding amethyst, rails), and every block that holds something, like

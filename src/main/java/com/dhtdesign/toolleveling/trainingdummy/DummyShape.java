@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummyJoint.Kind;
 import com.dhtdesign.toolleveling.trainingdummy.DummyJoint.Limb;
 import com.mojang.serialization.Codec;
@@ -11,7 +12,6 @@ import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.phys.Vec3;
@@ -46,11 +46,11 @@ public record DummyShape(List<Integer> values) {
 
     static final EntityDataSerializer<DummyShape> SERIALIZER = EntityDataSerializer.forValueType(STREAM_CODEC);
 
-    @EventBusSubscriber(modid = "toolleveling")
+    @EventBusSubscriber(modid = ToolLeveling.MODID)
     public static class Registration {
         @SubscribeEvent
         public static void register(RegisterEvent event) {
-            event.register(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, Identifier.fromNamespaceAndPath("toolleveling", "dummy_shape"), () -> SERIALIZER);
+            event.register(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, ToolLeveling.id("dummy_shape"), () -> SERIALIZER);
         }
     }
 

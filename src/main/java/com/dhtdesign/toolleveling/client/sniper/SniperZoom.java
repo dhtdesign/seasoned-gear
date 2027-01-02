@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.sniper;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -12,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * Minecraft's own spyglass only zooms while the item is being "used", and using a loaded crossbow shoots it.
  * So the parts of the spyglass (zoom, slower mouse, round view, hidden hands, sounds) are done here.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class SniperZoom {
 
     /** Was the zoom on last tick? For the sounds. */
@@ -199,7 +199,7 @@ public class SniperZoom {
     public static void registerLayer(RegisterGuiLayersEvent event) {
         // Right above Minecraft's own spyglass view, so the crosshair and hotbar are drawn over it.
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS,
-                Identifier.fromNamespaceAndPath("toolleveling", "sniper_scope"), SniperZoom::drawScope);
+                ToolLeveling.id("sniper_scope"), SniperZoom::drawScope);
     }
 
     /** The same picture and size as Minecraft's spyglass (Hud.extractSpyglassOverlay), with black around it. */

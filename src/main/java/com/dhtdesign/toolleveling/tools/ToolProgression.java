@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -67,7 +68,7 @@ import net.minecraft.world.item.Items;
  */
 public class ToolProgression {
     private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> XP_BOSSES =
-            net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "weapon_xp_bosses"));
+            net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, ToolLeveling.id("weapon_xp_bosses"));
 
     public static double killXp(LivingEntity victim, double rate) {
         return victim.getMaxHealth() * rate * (victim.is(XP_BOSSES) ? ToolConfig.BOSS_KILL_XP.get() : 1.0);
@@ -257,7 +258,7 @@ public class ToolProgression {
     /** Bows/crossbows: how much faster they draw (1.0 = normal), from the perks at levels ending in 0. */
     public static float drawSpeedMultiplier(ItemStack stack) {
         if (!isBow(stack)) return 1.0f;
-        return 1.0f + ToolConfig.BOW_DRAW_SPEED_BONUS.get().floatValue() * getProgress(stack).speedPerks();
+        return 1.0f + ToolConfig.BOW_DRAW_SPEED_BONUS.get().floatValue() * getProgress(stack).milestones();
     }
 
     /** The same for this player or mob, but a crossbow never loads in fewer ticks than crossbowMinLoadTicks, also with Quick Charge IV. */
@@ -271,7 +272,7 @@ public class ToolProgression {
     /** Bows/crossbows: arrow damage multiplier. +15% per milestone, each on top of the last (1.15, 1.32, 1.52 ...). */
     public static double arrowDamageMultiplier(ItemStack stack) {
         if (!isBow(stack)) return 1.0;
-        return Math.pow(1.0 + ToolConfig.BOW_DAMAGE_BONUS.get(), getProgress(stack).speedPerks());
+        return Math.pow(1.0 + ToolConfig.BOW_DAMAGE_BONUS.get(), getProgress(stack).milestones());
     }
 
     /** An arrow's own damage before its flying speed and enchantments, same as in vanilla. */
@@ -295,13 +296,13 @@ public class ToolProgression {
     /** Fishing rods: how much faster fish bite (1.0 = normal), from the perks at levels ending in 0. */
     public static float biteSpeedMultiplier(ItemStack stack) {
         if (!isFishingRod(stack)) return 1.0f;
-        return 1.0f + ToolConfig.FISHING_BITE_SPEED_BONUS.get().floatValue() * getProgress(stack).speedPerks();
+        return 1.0f + ToolConfig.FISHING_BITE_SPEED_BONUS.get().floatValue() * getProgress(stack).milestones();
     }
 
     /** Fishing rods: extra luck from the same perks. +1 = one level of Luck of the Sea. */
     public static double fishingLuck(ItemStack stack) {
         if (!isFishingRod(stack)) return 0;
-        return ToolConfig.FISHING_LUCK_BONUS.get() * getProgress(stack).speedPerks();
+        return ToolConfig.FISHING_LUCK_BONUS.get() * getProgress(stack).milestones();
     }
 
     /** 0.01 -> "1%", 0.005 -> "0.5%", 0.0005 -> "0.05%". Below 1% it shows two decimals. */
@@ -324,7 +325,7 @@ public class ToolProgression {
 
     /** Brushes: how much faster they brush (1.0 = normal), from the perks at levels ending in 0. */
     public static float brushSpeedMultiplier(ItemStack stack) {
-        return isBrush(stack) ? 1.0f + speedBonus() * getProgress(stack).speedPerks() : 1.0f;
+        return isBrush(stack) ? 1.0f + speedBonus() * getProgress(stack).milestones() : 1.0f;
     }
 
     public static boolean isPickaxe(ItemStack stack) {
@@ -395,7 +396,7 @@ public class ToolProgression {
     /** Mining speed multiplier (1.0 = normal). Swords and spears get swing speed instead (see SwordEvents), hoes get no speed at all. */
     public static float speedMultiplier(ItemStack stack) {
         if (!isPickaxe(stack) && !isAxe(stack) && !isShovel(stack) && !isShears(stack)) return 1.0f;
-        return 1.0f + speedBonus() * getProgress(stack).speedPerks();
+        return 1.0f + speedBonus() * getProgress(stack).milestones();
     }
 
     /** How many blocks Vein Miner mines at once at this pickaxe level, with the one you hit (1 = not unlocked). */
@@ -643,7 +644,7 @@ public class ToolProgression {
         int xp = Math.clamp((long) progress.xp() + amount, 0, Integer.MAX_VALUE);
         int oldLevel = level;
         int durabilityPerks = progress.durabilityPerks();
-        int speedPerks = progress.speedPerks();
+        int milestones = progress.milestones();
         boolean gotDurability = false;
         boolean gotSpeed = false;
 
@@ -651,12 +652,12 @@ public class ToolProgression {
             xp -= xpForNextLevel(stack, level);
             level++;
             if (level % 10 == 5) { durabilityPerks++; gotDurability = true; }
-            if (level % 10 == 0) { speedPerks++; gotSpeed = true; }
+            if (level % 10 == 0) { milestones++; gotSpeed = true; }
         }
         if (level >= maxLevel) xp = 0;
 
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(xp, level, durabilityPerks, speedPerks, progress.abilityOff()));
+                new ToolProgress(xp, level, durabilityPerks, milestones, progress.abilityOff()));
         if (level == oldLevel) return;
 
         applyDurabilityPerk(stack);
@@ -730,8 +731,8 @@ public class ToolProgression {
      * Swaps the tool for the next tier, keeping its level, perks, enchantments and name.
      */
     public static void tryUpgrade(ServerPlayer player, ItemStack oldStack) {
+        if (!canUpgrade(oldStack)) return;
         Item next = nextTier(oldStack.getItem());
-        if (next == null) return;
 
         int nextIndex = tierIndex(next);
         Item material = upgradeMaterial(nextIndex);
@@ -773,13 +774,13 @@ public class ToolProgression {
         int level = Math.max(0, Math.min(wantedLevel, tierMaxLevel(stack.getItem())));
         rememberOwnDurability(stack);
 
-        int durabilityPerks = 0, speedPerks = 0;
+        int durabilityPerks = 0, milestones = 0;
         for (int l = 1; l <= level; l++) {
             if (l % 10 == 5) durabilityPerks++;
-            if (l % 10 == 0) speedPerks++;
+            if (l % 10 == 0) milestones++;
         }
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(0, level, durabilityPerks, speedPerks, getProgress(stack).abilityOff()));
+                new ToolProgress(0, level, durabilityPerks, milestones, getProgress(stack).abilityOff()));
         applyDurabilityPerk(stack);
         return level;
     }
@@ -795,13 +796,13 @@ public class ToolProgression {
         int level = Math.min(oldLevel + amount, maxLevel);
         rememberOwnDurability(stack);
 
-        int durabilityPerks = old.durabilityPerks(), speedPerks = old.speedPerks();
+        int durabilityPerks = old.durabilityPerks(), milestones = old.milestones();
         for (int l = oldLevel + 1; l <= level; l++) {
             if (l % 10 == 5) durabilityPerks++;
-            if (l % 10 == 0) speedPerks++;
+            if (l % 10 == 0) milestones++;
         }
         stack.set(ModComponents.TOOL_PROGRESS.get(),
-                new ToolProgress(level >= maxLevel ? 0 : old.xp(), level, durabilityPerks, speedPerks, old.abilityOff()));
+                new ToolProgress(level >= maxLevel ? 0 : old.xp(), level, durabilityPerks, milestones, old.abilityOff()));
         applyDurabilityPerk(stack);
         repairOnLevelUp(stack, level - oldLevel);
         return level - oldLevel;
@@ -933,27 +934,27 @@ public class ToolProgression {
         }
         if (OtherGear.isOtherGear(stack) && !(OtherGear.isArmor(stack) && OtherGear.hasArmorPoints(stack))) {
             // Other tools, and an elytra: levels ending in 0 give them nothing.
-        } else if (progress.speedPerks() > 0 && (isArmor(stack) || OtherGear.isArmor(stack))) {
-            perks.add(Component.literal("+" + Math.round(ToolConfig.ARMOR_POINTS_BONUS.get() * 100 * progress.speedPerks()) + "% armor, +"
-                            + Math.round(ToolConfig.ARMOR_TOUGHNESS_BONUS.get() * 100 * progress.speedPerks()) + "% toughness")
+        } else if (progress.milestones() > 0 && (isArmor(stack) || OtherGear.isArmor(stack))) {
+            perks.add(Component.literal("+" + Math.round(ToolConfig.ARMOR_POINTS_BONUS.get() * 100 * progress.milestones()) + "% armor, +"
+                            + Math.round(ToolConfig.ARMOR_TOUGHNESS_BONUS.get() * 100 * progress.milestones()) + "% toughness")
                     .withStyle(ChatFormatting.GREEN));
-        } else if (progress.speedPerks() > 0 && isMeleeWeapon(stack)) {
-            perks.add(Component.literal("+" + Math.round(ToolConfig.SWORD_DAMAGE_BONUS.get() * 100 * progress.speedPerks()) + "% damage, +"
-                            + Math.round(ToolConfig.SWORD_SWING_SPEED_BONUS.get() * 100 * progress.speedPerks()) + "% swing speed")
+        } else if (progress.milestones() > 0 && isMeleeWeapon(stack)) {
+            perks.add(Component.literal("+" + Math.round(ToolConfig.SWORD_DAMAGE_BONUS.get() * 100 * progress.milestones()) + "% damage, +"
+                            + Math.round(ToolConfig.SWORD_SWING_SPEED_BONUS.get() * 100 * progress.milestones()) + "% swing speed")
                     .withStyle(ChatFormatting.GREEN));
-        } else if (progress.speedPerks() > 0 && isTrident(stack)) {
-            perks.add(Component.literal("+" + Math.round(ToolConfig.SWORD_DAMAGE_BONUS.get() * 100 * progress.speedPerks()) + "% damage")
+        } else if (progress.milestones() > 0 && isTrident(stack)) {
+            perks.add(Component.literal("+" + Math.round(ToolConfig.SWORD_DAMAGE_BONUS.get() * 100 * progress.milestones()) + "% damage")
                     .withStyle(ChatFormatting.GREEN));
-        } else if (progress.speedPerks() > 0 && isBow(stack)) {
-            perks.add(Component.literal("+" + Math.round(ToolConfig.BOW_DRAW_SPEED_BONUS.get() * 100 * progress.speedPerks()) + "% draw speed, +"
+        } else if (progress.milestones() > 0 && isBow(stack)) {
+            perks.add(Component.literal("+" + Math.round(ToolConfig.BOW_DRAW_SPEED_BONUS.get() * 100 * progress.milestones()) + "% draw speed, +"
                             + Math.round((arrowDamageMultiplier(stack) - 1) * 100) + "% base arrow damage")
                     .withStyle(ChatFormatting.GREEN));
-        } else if (progress.speedPerks() > 0 && isFishingRod(stack)) {
+        } else if (progress.milestones() > 0 && isFishingRod(stack)) {
             perks.add(Component.literal("+" + Math.round((biteSpeedMultiplier(stack) - 1) * 100) + "% bite speed, +"
                             + Math.round(fishingLuck(stack) * 10) / 10.0 + " luck (more treasure, less junk)")
                     .withStyle(ChatFormatting.GREEN));
-        } else if (progress.speedPerks() > 0 && !isShield(stack) && !isHoe(stack)) {
-            perks.add(Component.literal("+" + Math.round(speedBonus() * 100 * progress.speedPerks()) + (isShears(stack) ? "% cutting speed" : isBrush(stack) ? "% brushing speed" : "% mining speed"))
+        } else if (progress.milestones() > 0 && !isShield(stack) && !isHoe(stack)) {
+            perks.add(Component.literal("+" + Math.round(speedBonus() * 100 * progress.milestones()) + (isShears(stack) ? "% cutting speed" : isBrush(stack) ? "% brushing speed" : "% mining speed"))
                     .withStyle(ChatFormatting.GREEN));
         }
         for (FishingPerk perk : FishingPerk.values()) {

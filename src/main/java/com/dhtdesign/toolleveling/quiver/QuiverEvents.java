@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.quiver;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchShot;
 import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
@@ -41,7 +42,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - Arrows you walk over go into the quiver first: dropped arrow items, and arrows stuck in blocks that
  *   Minecraft lets you pick up. What doesn't fit goes to the inventory as normal. Rockets always go to the inventory.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class QuiverEvents {
 
     /** All quivers the player carries: the Curios slot first, then the inventory. */

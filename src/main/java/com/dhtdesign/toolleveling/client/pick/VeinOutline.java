@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.BlockOutline;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
  * isn't known here. Ore veins can be seen through stone (veinOutlineThroughBlocks), of other blocks only the visible parts.
  * BlockOutline draws the lines.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class VeinOutline {
 
     private static final BlockOutline OUTLINE = new BlockOutline();

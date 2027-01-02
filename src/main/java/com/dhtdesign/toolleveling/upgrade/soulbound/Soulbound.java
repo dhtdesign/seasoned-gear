@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.soulbound;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -40,7 +41,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * Items in Curios slots are kept by Curios itself (see CuriosCompat.registerSoulbound).
  * Curse of Vanishing still wins: a cursed item is destroyed, soulbound or not.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Soulbound {
 
     /** Player ID -> the slot each soulbound item was in when they died. Only used between steps 1 and 2. */

@@ -156,12 +156,14 @@ public class Lumberjack {
         ArrayDeque<BlockPos> leafQueue = new ArrayDeque<>(tree.leaves());
         Map<BlockPos, Integer> leafSteps = new HashMap<>();
         for (BlockPos leaf : tree.leaves()) leafSteps.put(leaf, 0);
+        // A log that still stands close to a leaf belongs to another tree, so that leaf stays.
+        StandingLogs otherLogs = new StandingLogs(pos -> level.getBlockState(pos).is(BlockTags.LOGS), ToolConfig.LEAF_LOG_RADIUS.get());
         int removed = 0;
         while (!leafQueue.isEmpty() && removed < ToolConfig.MAX_LEAVES.get()) {
             BlockPos pos = leafQueue.poll();
             int steps = leafSteps.get(pos);
             BlockState leaf = level.getBlockState(pos);
-            if (!isNaturalLeaf(leaf) || hasLogNearby(level, pos)) continue;
+            if (!isNaturalLeaf(leaf) || otherLogs.isNear(pos)) continue;
             if (!ExtraBlocks.mayBreak(player, pos)) continue; // spawn protection or someone's claim
 
             // Drops from the leaves' normal loot table (saplings, sticks, apples), as if broken with this axe. So Fortune counts,
@@ -178,14 +180,5 @@ public class Lumberjack {
                 }
             }
         }
-    }
-
-    /** Is any log still standing close to this leaf? Then it belongs to another tree: leave it alone. */
-    private static boolean hasLogNearby(ServerLevel level, BlockPos leaf) {
-        int r = ToolConfig.LEAF_LOG_RADIUS.get();
-        for (BlockPos pos : BlockPos.betweenClosed(leaf.offset(-r, -r, -r), leaf.offset(r, r, r))) {
-            if (level.getBlockState(pos).is(BlockTags.LOGS)) return true;
-        }
-        return false;
     }
 }

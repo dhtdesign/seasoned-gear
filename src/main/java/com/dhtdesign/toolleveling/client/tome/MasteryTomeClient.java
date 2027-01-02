@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.tome;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tome.MasteryTomeRecipe;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * Mastery Tome texts: how to use the tomes, the Card Station cost, and what a tome
  * will do to the item in the smithing table.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class MasteryTomeClient {
 
     @SubscribeEvent

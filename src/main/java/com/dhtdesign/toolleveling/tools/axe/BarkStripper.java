@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.axe;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -47,7 +48,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
  * axe can strip them. Placed logs count too, and it gives no tool XP.
  * The outline around those logs is drawn by client/axe/BarkStripperOutline, with the same logsToStrip search.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BarkStripper {
 
     // All the numbers (levels, amounts, durability) are in config/ToolConfig.java, section "barkStripper".

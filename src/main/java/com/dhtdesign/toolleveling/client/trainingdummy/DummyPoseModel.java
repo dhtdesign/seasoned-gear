@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummyJoint;
 import com.dhtdesign.toolleveling.trainingdummy.DummyJoint.Limb;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
@@ -11,7 +12,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.HumanoidArm;
@@ -24,10 +24,10 @@ import org.joml.Vector3f;
  */
 public final class DummyPoseModel {
 
-    private static final ContextKey<DummyPose> POSE = new ContextKey<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_pose"));
+    private static final ContextKey<DummyPose> POSE = new ContextKey<>(ToolLeveling.id("training_dummy_pose"));
 
     /** The numbers of a custom pose. */
-    private static final ContextKey<DummyShape> SHAPE = new ContextKey<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_shape"));
+    private static final ContextKey<DummyShape> SHAPE = new ContextKey<>(ToolLeveling.id("training_dummy_shape"));
 
     private static final float PIXEL = DummyShape.PIXEL;
     private static final float HEIGHT = 32 * PIXEL;

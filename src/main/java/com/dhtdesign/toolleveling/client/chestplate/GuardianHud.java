@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.chestplate;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * It has four states, so you see at a glance how much of the barrier is left:
  * gold rim = full, silver rim = used, but more than a third left, dim = a third or less left, dark = empty, it is recharging.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class GuardianHud {
 
     /** hud/guardian_shield_0 (empty) to hud/guardian_shield_3 (full). */
@@ -34,14 +35,14 @@ public class GuardianHud {
     private static final int ITEM_NAME_HEIGHT = BOTTOM + HEIGHT + 11;
 
     private static Identifier state(int number) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "hud/guardian_shield_" + number);
+        return ToolLeveling.id("hud/guardian_shield_" + number);
     }
 
     /** Above the XP level = after the hearts, armor, food and air bars, and before the name of the selected item. */
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL,
-                Identifier.fromNamespaceAndPath("toolleveling", "guardian_barrier"), GuardianHud::draw);
+                ToolLeveling.id("guardian_barrier"), GuardianHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

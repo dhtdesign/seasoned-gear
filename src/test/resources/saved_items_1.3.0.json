@@ -1,0 +1,1078 @@
+{
+  "plain repair_kit": {
+    "id": "toolleveling:repair_kit",
+    "count": 1
+  },
+  "plain crude_repair_kit": {
+    "id": "toolleveling:crude_repair_kit",
+    "count": 1
+  },
+  "plain advanced_repair_kit": {
+    "id": "toolleveling:advanced_repair_kit",
+    "count": 1
+  },
+  "plain quiver": {
+    "id": "toolleveling:quiver",
+    "count": 1
+  },
+  "plain lunch_box": {
+    "id": "toolleveling:lunch_box",
+    "count": 1
+  },
+  "plain advanced_lunch_box": {
+    "id": "toolleveling:advanced_lunch_box",
+    "count": 1
+  },
+  "plain tool_belt": {
+    "id": "toolleveling:tool_belt",
+    "count": 1
+  },
+  "plain utility_toolkit": {
+    "id": "toolleveling:utility_toolkit",
+    "count": 1
+  },
+  "plain potion_vial": {
+    "id": "toolleveling:potion_vial",
+    "count": 1
+  },
+  "plain elixir": {
+    "id": "toolleveling:elixir",
+    "count": 1
+  },
+  "plain upgrade_template": {
+    "id": "toolleveling:upgrade_template",
+    "count": 1
+  },
+  "plain training_dummy": {
+    "id": "toolleveling:training_dummy",
+    "count": 1
+  },
+  "plain card_station": {
+    "id": "toolleveling:card_station",
+    "count": 1
+  },
+  "plain area_mining_card": {
+    "id": "toolleveling:area_mining_card",
+    "count": 1
+  },
+  "plain area_mining_5x5_card": {
+    "id": "toolleveling:area_mining_5x5_card",
+    "count": 1
+  },
+  "plain flight_card": {
+    "id": "toolleveling:flight_card",
+    "count": 1
+  },
+  "plain skybound_core": {
+    "id": "toolleveling:skybound_core",
+    "count": 1
+  },
+  "plain creative_flight_card": {
+    "id": "toolleveling:creative_flight_card",
+    "count": 1
+  },
+  "plain crash_guard_card": {
+    "id": "toolleveling:crash_guard_card",
+    "count": 1
+  },
+  "plain advanced_crash_guard_card": {
+    "id": "toolleveling:advanced_crash_guard_card",
+    "count": 1
+  },
+  "plain ocean_card": {
+    "id": "toolleveling:ocean_card",
+    "count": 1
+  },
+  "plain divers_lens": {
+    "id": "toolleveling:divers_lens",
+    "count": 1
+  },
+  "plain magnet_card": {
+    "id": "toolleveling:magnet_card",
+    "count": 1
+  },
+  "plain torch_card": {
+    "id": "toolleveling:torch_card",
+    "count": 1
+  },
+  "plain auto_smelt_card": {
+    "id": "toolleveling:auto_smelt_card",
+    "count": 1
+  },
+  "plain void_filter_card": {
+    "id": "toolleveling:void_filter_card",
+    "count": 1
+  },
+  "plain step_assist_card": {
+    "id": "toolleveling:step_assist_card",
+    "count": 1
+  },
+  "plain sniper_card": {
+    "id": "toolleveling:sniper_card",
+    "count": 1
+  },
+  "plain soulbound_card": {
+    "id": "toolleveling:soulbound_card",
+    "count": 1
+  },
+  "plain blank_mastery_tome": {
+    "id": "toolleveling:blank_mastery_tome",
+    "count": 1
+  },
+  "plain mastery_tome": {
+    "id": "toolleveling:mastery_tome",
+    "count": 1
+  },
+  "plain ancient_tome": {
+    "id": "toolleveling:ancient_tome",
+    "count": 1
+  },
+  "leveled stone_pickaxe": {
+    "id": "minecraft:stone_pickaxe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 5,
+        "durability_perks": 1
+      },
+      "minecraft:max_damage": 164,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:torch_placing": {},
+      "toolleveling:auto_smelt": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_pickaxe": {
+    "id": "minecraft:diamond_pickaxe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:area_mining_5x5": true,
+      "toolleveling:torch_placing": {},
+      "toolleveling:auto_smelt": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled netherite_pickaxe": {
+    "id": "minecraft:netherite_pickaxe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 3554,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:area_mining_5x5": true,
+      "toolleveling:torch_placing": {},
+      "toolleveling:auto_smelt": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled iron_axe": {
+    "id": "minecraft:iron_axe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 20,
+        "durability_perks": 2,
+        "speed_perks": 2
+      },
+      "minecraft:max_damage": 375,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_axe": {
+    "id": "minecraft:diamond_axe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3,
+        "ability_off": true
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_shovel": {
+    "id": "minecraft:diamond_shovel",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:area_mining_5x5": true,
+      "toolleveling:auto_smelt": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_hoe": {
+    "id": "minecraft:diamond_hoe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:area_mining_5x5": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_sword": {
+    "id": "minecraft:diamond_sword",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_spear": {
+    "id": "minecraft:diamond_spear",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 2732,
+      "minecraft:damage": 50,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled bow": {
+    "id": "minecraft:bow",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 672,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled crossbow": {
+    "id": "minecraft:crossbow",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 814,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:sniper": {},
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled trident": {
+    "id": "minecraft:trident",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 438,
+      "minecraft:damage": 50,
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled shield": {
+    "id": "minecraft:shield",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 588,
+      "minecraft:damage": 50,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled fishing_rod": {
+    "id": "minecraft:fishing_rod",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 160,
+      "minecraft:damage": 50,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled shears": {
+    "id": "minecraft:shears",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 595,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:area_mining_5x5": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled brush": {
+    "id": "minecraft:brush",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 160,
+      "minecraft:damage": 50,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_helmet": {
+    "id": "minecraft:diamond_helmet",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 635,
+      "minecraft:damage": 50,
+      "toolleveling:advanced_crash_guard": {},
+      "toolleveling:ocean": {},
+      "toolleveling:divers_lens": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled netherite_chestplate": {
+    "id": "minecraft:netherite_chestplate",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 1036,
+      "minecraft:damage": 50,
+      "toolleveling:creative_flight": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_leggings": {
+    "id": "minecraft:diamond_leggings",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 866,
+      "minecraft:damage": 50,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled diamond_boots": {
+    "id": "minecraft:diamond_boots",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 751,
+      "minecraft:damage": 50,
+      "toolleveling:step_assist": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled leather_boots": {
+    "id": "minecraft:leather_boots",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 5,
+        "durability_perks": 1
+      },
+      "minecraft:max_damage": 81,
+      "minecraft:damage": 50,
+      "toolleveling:step_assist": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled golden_pickaxe": {
+    "id": "minecraft:golden_pickaxe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 56,
+      "minecraft:damage": 50,
+      "toolleveling:area_mining": true,
+      "toolleveling:torch_placing": {},
+      "toolleveling:auto_smelt": true,
+      "toolleveling:void_filter": {
+        "on": false,
+        "items": []
+      },
+      "toolleveling:magnet": true,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "leveled elytra": {
+    "id": "minecraft:elytra",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 37,
+        "level": 30,
+        "durability_perks": 3,
+        "speed_perks": 3
+      },
+      "minecraft:max_damage": 756,
+      "minecraft:damage": 50,
+      "toolleveling:soulbound": {},
+      "minecraft:enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    }
+  },
+  "every switch": {
+    "id": "minecraft:diamond_pickaxe",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": "Every switch",
+      "toolleveling:step_assist": false,
+      "toolleveling:step_progress": {},
+      "toolleveling:area_mining": false,
+      "toolleveling:area_mining_5x5": false,
+      "toolleveling:shovel_vein_miner": false,
+      "toolleveling:bark_stripper": false,
+      "toolleveling:mass_shearing": false,
+      "toolleveling:hedge_trimmer": false,
+      "toolleveling:gentle_harvest": false,
+      "toolleveling:hedge_trimmer_void": false,
+      "toolleveling:hedge_trimmer_break": false,
+      "toolleveling:master_shearer": false,
+      "toolleveling:magnet": false,
+      "toolleveling:extended_reach": false,
+      "toolleveling:impale": false,
+      "toolleveling:armor_piercer": false,
+      "toolleveling:relentless_charge": false,
+      "toolleveling:tidal_thrust": false,
+      "toolleveling:storm_channel": false,
+      "toolleveling:swift_return": false,
+      "toolleveling:trident_aqua_affinity": false,
+      "toolleveling:riptide_mastery": false,
+      "toolleveling:steady_aim": false,
+      "toolleveling:mobile_archer": false,
+      "toolleveling:longshot": false,
+      "toolleveling:hunters_mark": false,
+      "toolleveling:quick_nock": false,
+      "toolleveling:ricochet": false,
+      "toolleveling:timber_saver": false,
+      "toolleveling:seed_collector": false,
+      "toolleveling:reforestation": false,
+      "toolleveling:timber_master": false,
+      "toolleveling:stone_saver": false,
+      "toolleveling:prospector": false,
+      "toolleveling:mineral_recovery": false,
+      "toolleveling:deep_miner": false,
+      "toolleveling:motherlode": false,
+      "toolleveling:mass_planting": false,
+      "toolleveling:cultivator": false,
+      "toolleveling:bountiful_harvest": false,
+      "toolleveling:careful_excavation": false,
+      "toolleveling:archaeologists_eye": false,
+      "toolleveling:hidden_relics": false,
+      "toolleveling:artifact_hunter": false,
+      "toolleveling:ancient_discovery": false,
+      "toolleveling:quick_cast": false,
+      "toolleveling:bountiful_catch": false,
+      "toolleveling:lure_master": false,
+      "toolleveling:deep_angler": false,
+      "toolleveling:treasure_sense": false,
+      "toolleveling:shipwreck_treasure": false,
+      "toolleveling:wide_sweep": false,
+      "toolleveling:executioner": false,
+      "toolleveling:battle_frenzy": false,
+      "toolleveling:finishing_blow": false,
+      "toolleveling:lifesteal": false,
+      "toolleveling:environmental_protection": false,
+      "toolleveling:guardian": false,
+      "toolleveling:last_stand": false,
+      "toolleveling:quiet_steps": false,
+      "toolleveling:shockwave": false,
+      "toolleveling:danger_sense": false,
+      "toolleveling:swift_stride": false,
+      "toolleveling:shield_bash": false,
+      "toolleveling:deflection": false,
+      "toolleveling:soft_landing": false,
+      "toolleveling:lightfoot": false,
+      "toolleveling:steady_footing": false,
+      "toolleveling:air_step": false,
+      "toolleveling:windrunner": false,
+      "toolleveling:flight_off": {},
+      "toolleveling:creative_flight": false,
+      "toolleveling:torch_placing": {},
+      "toolleveling:auto_smelt": false,
+      "toolleveling:sniper": {},
+      "toolleveling:multishot_chosen": {},
+      "toolleveling:soulbound": {},
+      "toolleveling:crash_guard": {},
+      "toolleveling:advanced_crash_guard": {},
+      "toolleveling:ocean": {},
+      "toolleveling:divers_lens": false
+    }
+  },
+  "special data": {
+    "id": "minecraft:netherite_pickaxe",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_progress": {
+        "xp": 0,
+        "level": 50,
+        "durability_perks": 5,
+        "speed_perks": 5
+      },
+      "minecraft:max_damage": 4570,
+      "toolleveling:vein_shape": "3x3",
+      "toolleveling:base_durability": 777,
+      "toolleveling:tool_belt_slot": 3,
+      "toolleveling:tool_belt_id": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "toolleveling:void_filter": {
+        "on": true,
+        "items": [
+          "minecraft:cobblestone",
+          "minecraft:dirt"
+        ]
+      },
+      "toolleveling:spare_enchant": {
+        "minecraft:silk_touch": 1
+      }
+    }
+  },
+  "filled crude_repair_kit": {
+    "id": "toolleveling:crude_repair_kit",
+    "count": 1,
+    "components": {
+      "toolleveling:stored_durability": 900
+    }
+  },
+  "filled repair_kit": {
+    "id": "toolleveling:repair_kit",
+    "count": 1,
+    "components": {
+      "toolleveling:stored_durability": 900
+    }
+  },
+  "filled advanced_repair_kit": {
+    "id": "toolleveling:advanced_repair_kit",
+    "count": 1,
+    "components": {
+      "toolleveling:stored_durability": 900,
+      "toolleveling:repair_kit_settings": {
+        "auto": false,
+        "mode": "maintenance",
+        "reserve": 500,
+        "counter": false,
+        "messages": "all",
+        "rules": [
+          {
+            "category": "armor",
+            "threshold": 10
+          },
+          {
+            "category": "held",
+            "threshold": 10
+          },
+          {
+            "category": "tool_belt",
+            "threshold": 10
+          }
+        ]
+      }
+    }
+  },
+  "repair kit with old points": {
+    "id": "toolleveling:repair_kit",
+    "count": 1,
+    "components": {
+      "toolleveling:repair_points": 100
+    }
+  },
+  "filled quiver": {
+    "id": "toolleveling:quiver",
+    "count": 1,
+    "components": {
+      "minecraft:bundle_contents": [
+        {
+          "id": "minecraft:arrow",
+          "count": 64
+        },
+        {
+          "id": "minecraft:arrow",
+          "count": 40
+        },
+        {
+          "id": "minecraft:tipped_arrow",
+          "count": 16,
+          "components": {
+            "minecraft:potion_contents": {
+              "potion": "minecraft:poison"
+            }
+          }
+        },
+        {
+          "id": "minecraft:firework_rocket",
+          "count": 20,
+          "components": {
+            "minecraft:fireworks": {
+              "flight_duration": 2,
+              "explosions": [
+                {
+                  "shape": "burst",
+                  "colors": [
+                    16711680
+                  ],
+                  "has_trail": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "toolleveling:chosen_arrow": {
+        "id": "minecraft:tipped_arrow",
+        "components": {
+          "minecraft:potion_contents": {
+            "potion": "minecraft:poison"
+          }
+        }
+      },
+      "toolleveling:chosen_rocket": {
+        "id": "minecraft:firework_rocket",
+        "components": {
+          "minecraft:fireworks": {
+            "flight_duration": 2,
+            "explosions": [
+              {
+                "shape": "burst",
+                "colors": [
+                  16711680
+                ],
+                "has_trail": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "filled potion_vial": {
+    "id": "toolleveling:potion_vial",
+    "count": 1,
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:healing"
+      },
+      "toolleveling:potion_charges": 2
+    }
+  },
+  "filled elixir": {
+    "id": "toolleveling:elixir",
+    "count": 1,
+    "components": {
+      "minecraft:potion_contents": {
+        "potion": "minecraft:healing"
+      },
+      "toolleveling:potion_charges": 2
+    }
+  },
+  "filled basket": {
+    "id": "toolleveling:advanced_lunch_box",
+    "count": 1,
+    "components": {
+      "toolleveling:lunch_box": {
+        "food": [
+          {
+            "slot": 0,
+            "item": {
+              "id": "minecraft:bread",
+              "count": 12
+            }
+          },
+          {
+            "slot": 2,
+            "item": {
+              "id": "minecraft:cooked_beef",
+              "count": 30
+            }
+          }
+        ],
+        "selected": 2,
+        "mode": "sequential",
+        "locks": 5,
+        "auto_eat": false,
+        "threshold": 6,
+        "last_eaten": "minecraft:bread"
+      }
+    }
+  },
+  "filled tool belt": {
+    "id": "toolleveling:tool_belt",
+    "count": 1,
+    "components": {
+      "toolleveling:tool_belt": {
+        "tools": [
+          {
+            "slot": 0,
+            "item": {
+              "id": "minecraft:diamond_pickaxe",
+              "components": {
+                "toolleveling:tool_progress": {
+                  "xp": 0,
+                  "level": 12,
+                  "durability_perks": 1,
+                  "speed_perks": 1
+                },
+                "minecraft:max_damage": 1951
+              }
+            }
+          },
+          {
+            "slot": 2,
+            "item": {
+              "id": "minecraft:iron_axe"
+            }
+          }
+        ],
+        "accessories": [
+          {
+            "slot": 0,
+            "item": {
+              "id": "toolleveling:repair_kit"
+            }
+          },
+          {
+            "slot": 1,
+            "item": {
+              "id": "toolleveling:advanced_lunch_box",
+              "components": {
+                "toolleveling:lunch_box": {
+                  "food": [
+                    {
+                      "slot": 0,
+                      "item": {
+                        "id": "minecraft:bread",
+                        "count": 12
+                      }
+                    },
+                    {
+                      "slot": 2,
+                      "item": {
+                        "id": "minecraft:cooked_beef",
+                        "count": 30
+                      }
+                    }
+                  ],
+                  "selected": 2,
+                  "mode": "sequential",
+                  "locks": 5,
+                  "auto_eat": false,
+                  "threshold": 6,
+                  "last_eaten": "minecraft:bread"
+                }
+              }
+            }
+          },
+          {
+            "slot": 2,
+            "item": {
+              "id": "minecraft:totem_of_undying"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "filled toolkit": {
+    "id": "toolleveling:utility_toolkit",
+    "count": 1,
+    "components": {
+      "toolleveling:utility_toolkit": {
+        "installed": [
+          "crafting_table",
+          "stonecutter",
+          "loom",
+          "cartography_table",
+          "smithing_table",
+          "grindstone",
+          "anvil",
+          "ender_chest",
+          "trash_can"
+        ],
+        "selected": "loom",
+        "anvil_damage": 2,
+        "id": [
+          0,
+          3,
+          0,
+          4
+        ],
+        "protect_gear": false,
+        "templates": [
+          {
+            "id": "minecraft:netherite_upgrade_smithing_template",
+            "count": 5
+          }
+        ]
+      }
+    }
+  },
+  "pose paper": {
+    "id": "minecraft:paper",
+    "count": 1,
+    "components": {
+      "toolleveling:dummy_pose": {
+        "pose": "swimming",
+        "held": {
+          "id": "minecraft:iron_sword",
+          "count": 1
+        }
+      }
+    }
+  },
+  "custom training dummy": {
+    "id": "toolleveling:training_dummy",
+    "count": 1,
+    "components": {
+      "toolleveling:training_dummy": {
+        "armor": 12.0,
+        "toughness": 4.0,
+        "protection": 6,
+        "resistance": 1,
+        "simulated_health": true,
+        "health": 200,
+        "knockback": true,
+        "perks": false,
+        "durability": true,
+        "everyone": true,
+        "decoration": true,
+        "size": 150,
+        "mob": "minecraft:player",
+        "player": "Steve",
+        "posture": {
+          "pose": "swimming",
+          "held": {
+            "id": "minecraft:iron_sword",
+            "count": 1
+          }
+        },
+        "cape": true,
+        "full_signal": 60
+      }
+    }
+  }
+}

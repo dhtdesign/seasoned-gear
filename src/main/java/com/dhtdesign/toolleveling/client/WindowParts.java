@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,7 +50,7 @@ public final class WindowParts {
 
     /** The 16x16 symbol on a side tab: textures/gui/sprites/tab/NAME.png. */
     public static Identifier tabIcon(String name) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "tab/" + name);
+        return ToolLeveling.id("tab/" + name);
     }
 
     /** The normal Minecraft window in any size, made from the pieces of the chest window. */

@@ -2,7 +2,8 @@
 navigation:
   title: Ancient Tome
   icon: toolleveling:ancient_tome
-  position: 76
+  parent: gear_upgrades.md
+  position: 30
 item_ids:
   - toolleveling:ancient_tome
 ---

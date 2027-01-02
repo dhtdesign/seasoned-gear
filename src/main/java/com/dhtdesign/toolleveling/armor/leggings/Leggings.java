@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.leggings;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -40,14 +41,14 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - Level 40: Quick Recovery, Slowness and Weakness end sooner (see ShorterEffects).
  * - Level 50: cobwebs, soul sand, honey, sweet berry bushes and powder snow slow you less.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Leggings extends ArmorPiece {
 
     public static final Leggings INSTANCE = new Leggings();
 
     /** The ids of our attribute bonuses (StatsTooltip hides their text lines, the Ctrl text explains them). */
-    public static final Identifier SPEED_ID = Identifier.fromNamespaceAndPath("toolleveling", "leggings_speed");
-    public static final Identifier SLOWDOWN_ID = Identifier.fromNamespaceAndPath("toolleveling", "leggings_slowdown");
+    public static final Identifier SPEED_ID = ToolLeveling.id("leggings_speed");
+    public static final Identifier SLOWDOWN_ID = ToolLeveling.id("leggings_slowdown");
 
     /** Its icon has no "_on" in the name: it is older than the switch. */
     public static final SwitchPerk SWIFT_STRIDE = new SwitchPerk("Swift Stride", "leggings_speed", ModComponents.SWIFT_STRIDE,

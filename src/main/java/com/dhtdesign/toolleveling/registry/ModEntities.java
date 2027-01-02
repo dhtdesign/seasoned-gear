@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import java.util.EnumMap;
@@ -19,10 +20,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * The Training Dummy has one entity type for each mob type. The tags in data/minecraft/tags/entity_type make them undead, arthropod
  * and aquatic for Smite, Bane of Arthropods and Impaling. Their drawing is in client/trainingdummy/TrainingDummyRenderer.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ModEntities {
 
-    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities("toolleveling");
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(ToolLeveling.MODID);
 
     private static final Map<MobType, DeferredHolder<EntityType<?>, EntityType<TrainingDummy>>> TRAINING_DUMMIES = new EnumMap<>(MobType.class);
 

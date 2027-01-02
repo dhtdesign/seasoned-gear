@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.CraftingLoss;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * upgrade cards that the result doesn't get. Works in every window with a normal crafting grid and result slot: the crafting table,
  * the inventory, the Utility Toolkit, the Crafter, and windows of other mods that use Minecraft's own grid.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class CraftingWarning {
 
     /** With more than this, the rest goes on the next line, so the tooltip doesn't get too wide. */

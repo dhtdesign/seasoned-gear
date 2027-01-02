@@ -2,6 +2,7 @@
 navigation:
   title: Pickaxe
   icon: minecraft:diamond_pickaxe
+  parent: tools.md
   position: 10
 item_ids:
   - minecraft:stone_pickaxe

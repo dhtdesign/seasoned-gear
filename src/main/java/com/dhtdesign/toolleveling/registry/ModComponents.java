@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.utilityupgrade.RestockSettings;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxData;
 import com.dhtdesign.toolleveling.oil.OilData;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModComponents {
 
     public static final DeferredRegister.DataComponents COMPONENTS =
-            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "toolleveling");
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ToolLeveling.MODID);
 
     public static final Supplier<DataComponentType<ToolProgress>> TOOL_PROGRESS =
             COMPONENTS.registerComponentType("tool_progress", builder -> builder

@@ -1,8 +1,11 @@
 package com.dhtdesign.toolleveling.fletching;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.registry.ModMenus;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiPredicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -20,7 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class FletchingMenu extends AbstractContainerMenu {
     public static final int BODY_X = 28;
     // Each tab has its own places for the slots, but they are the same items.
@@ -211,6 +214,42 @@ public final class FletchingMenu extends AbstractContainerMenu {
         inventory.setItem(source, inputs.getItem(1));
         inventory.setChanged();
         inputs.setItem(1, replacement);
+        return true;
+    }
+
+    /** Everything the "+" button of JEI and EMI can use: the slots and the inventory. */
+    public List<ItemStack> fillSources() {
+        List<ItemStack> sources = new ArrayList<>(inputs.getItems());
+        sources.addAll(inventory.getNonEquipmentItems());
+        return sources;
+    }
+
+    /** What the "+" button of JEI and EMI would do now. Nothing moves, so the player's game can ask this too. */
+    public FletchingFill.Plan planFill(FletchingEntry entry, boolean max) {
+        return FletchingFill.plan(entry, inputs.getItems(), inventory.getNonEquipmentItems(), max);
+    }
+
+    /**
+     * The "+" button: puts the ingredients of this recipe in the slots, on the right tab, and everything else that was
+     * there in the inventory. All of it or nothing. Only on the server, which has made the entry itself.
+     */
+    public boolean fill(Player player, FletchingEntry entry, boolean max) {
+        if (!(player.level() instanceof ServerLevel level) || !stillValid(player)) return false;
+        var plan = planFill(entry, max);
+        if (!plan.possible()) return false;
+        var made = FletchingRecipes.find(level, entry.modify(), plan.inputs().get(0), plan.inputs().get(1), plan.inputs().get(2));
+        if (made == null || !ItemStack.isSameItemSameComponents(made.result(), entry.result())) return false;
+        updating = true;
+        try {
+            for (int i = 0; i < plan.inputs().size(); i++) inputs.setItem(i, plan.inputs().get(i));
+            for (int i = 0; i < plan.inventory().size(); i++) inventory.setItem(i, plan.inventory().get(i));
+        } finally {
+            updating = false;
+        }
+        mode.set(entry.modify() ? 1 : 0);
+        inventory.setChanged();
+        refresh();
+        broadcastChanges();
         return true;
     }
 

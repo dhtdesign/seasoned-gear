@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.advancement;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.author.Author;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * The others happen at one moment and are given there: ToolProgression.tryUpgrade (Moving Up), Lumberjack (Timber!),
  * Soulbound (Never Letting Go), LunchBoxEvents (Balanced Diet) and TrainingDummy (Stop Hitting Yourself, One Punch).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AdvancementEvents {
 
     private static final int CHECK_INTERVAL = 40; // ticks

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * The tooltip of a Training Dummy that was set up before: who it looks like, whether it is a decoration, its pose, and a picture that turns.
  * A new dummy has nothing of this. A paper with a pose on it has the same picture, of yourself in that pose.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public final class DummyTooltip {
 
     private static final int WIDTH = 70;

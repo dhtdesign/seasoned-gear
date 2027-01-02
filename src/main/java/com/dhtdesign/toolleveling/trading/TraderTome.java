@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trading;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  *
  * The trade is added just before a player opens the trades for the first time, and the game saves it with the trader.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class TraderTome {
 
     @SubscribeEvent

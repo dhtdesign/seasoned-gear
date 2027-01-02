@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.FoodRules;
@@ -35,7 +36,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import org.joml.Vector2i;
 
 /** Client side of the Lunch Box: its window, scrolling over it to choose a food, and its tooltip. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class LunchBoxClient {
 
     private static final ScrollWheelHandler SCROLLING = new ScrollWheelHandler();

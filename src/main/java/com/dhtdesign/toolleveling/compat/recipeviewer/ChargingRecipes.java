@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.recipeviewer;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingSync;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.oil.WeaponOilItem;
@@ -39,7 +40,7 @@ final class ChargingRecipes {
     }
 
     private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("toolleveling", path);
+        return ToolLeveling.id(path);
     }
 
     private static Identifier key(Identifier category, ItemStack stack, String suffix) {

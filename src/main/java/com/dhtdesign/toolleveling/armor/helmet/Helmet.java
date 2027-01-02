@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.helmet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -41,13 +42,13 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - Level 40: Danger Sense, sneaking shows hostile mobs near you (drawn in client/helmet/DangerSense), with a switch.
  * - Level 50: immune to Blindness and Darkness.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Helmet extends ArmorPiece {
 
     public static final Helmet INSTANCE = new Helmet();
 
     /** The id of the breath bonus (StatsTooltip hides its text line, the Ctrl text explains it). */
-    public static final Identifier BREATH_ID = Identifier.fromNamespaceAndPath("toolleveling", "helmet_breath");
+    public static final Identifier BREATH_ID = ToolLeveling.id("helmet_breath");
 
     public static final SwitchPerk DANGER_SENSE = new SwitchPerk("Danger Sense", "danger_sense", ModComponents.DANGER_SENSE,
             ToolConfig.DANGER_SENSE_LEVEL, ToolConfig.DANGER_SENSE_ENABLED,

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.toolbelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -7,7 +8,6 @@ import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
@@ -41,7 +41,7 @@ public class ToolBeltItem extends Item {
 
     /** Extra items that fit in the belt although they have no durability: data/toolleveling/tags/item/tool_belt_items.json. */
     private static final TagKey<Item> EXTRA_ITEMS =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt_items"));
+            TagKey.create(Registries.ITEM, ToolLeveling.id("tool_belt_items"));
 
     public ToolBeltItem(Properties properties) {
         super(properties);

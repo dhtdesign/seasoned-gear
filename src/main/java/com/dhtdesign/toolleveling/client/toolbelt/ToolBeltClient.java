@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.toolbelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.network.toolbelt.ToolBeltPayload;
 import com.dhtdesign.toolleveling.registry.ModMenus;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Client side of the Tool Belt: the key for the radial menu, its window, and its tooltip. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class ToolBeltClient {
 
     /** Hold it for the radial menu, let go to select. Default key: R. */

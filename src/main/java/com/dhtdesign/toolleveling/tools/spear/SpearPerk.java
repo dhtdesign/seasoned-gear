@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.spear;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.List;
 import java.util.function.Supplier;
@@ -15,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
  * The four special perks of spears. Each one has its own unlock level, its own switch in Tool Settings and its own icon.
  * What they do is in SpearEvents.
  */
-public enum SpearPerk {
+public enum SpearPerk implements PerkSwitch {
     EXTENDED_REACH("Extended Reach", "extended_reach", ModComponents.EXTENDED_REACH),
     IMPALE("Impale", "impale", ModComponents.IMPALE),
     ARMOR_PIERCER("Armor Piercer", "armor_piercer", ModComponents.ARMOR_PIERCER),
@@ -64,6 +65,7 @@ public enum SpearPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held spear. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!isUnlocked(stack)) return;

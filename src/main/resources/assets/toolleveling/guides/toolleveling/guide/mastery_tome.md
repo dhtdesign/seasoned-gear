@@ -2,7 +2,8 @@
 navigation:
   title: Mastery Tome
   icon: toolleveling:mastery_tome
-  position: 77
+  parent: gear_upgrades.md
+  position: 20
 item_ids:
   - toolleveling:blank_mastery_tome
   - toolleveling:mastery_tome

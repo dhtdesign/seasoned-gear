@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.toolkit;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
 import com.dhtdesign.toolleveling.network.toolkit.UtilityToolkitPayload;
 import com.dhtdesign.toolleveling.registry.ModMenus;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.joml.Vector2i;
 
 /** Client side of the Utility Toolkit: opening the selection window, scrolling over it to select, and its tooltip. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class UtilityToolkitClient {
 
     private static final ScrollWheelHandler SCROLLING = new ScrollWheelHandler();

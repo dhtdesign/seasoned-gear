@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.enchanting;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.mojang.serialization.Codec;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * The window itself is LapisEnchantmentMenu. Turn it off with enchantingTableKeepsLapis in ToolConfig: then the table opens
  * the original menu after any remaining lapis has been returned.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record StoredLapis(Map<BlockPos, ItemStack> tables) {
 
     public static final StoredLapis EMPTY = new StoredLapis(Map.of());

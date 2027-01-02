@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.sword;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.function.Supplier;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * Each one has its own switch in Tool Settings and its own icon. Spears don't get these (they have SpearPerk).
  * What they do is in SwordPerkEvents (Lifesteal: SwordEvents).
  */
-public enum SwordPerk {
+public enum SwordPerk implements PerkSwitch {
     WIDE_SWEEP("Wide Sweep", "wide_sweep", ModComponents.WIDE_SWEEP),
     EXECUTIONER("Executioner", "executioner", ModComponents.EXECUTIONER),
     BATTLE_FRENZY("Battle Frenzy", "battle_frenzy", ModComponents.BATTLE_FRENZY),
@@ -68,6 +69,7 @@ public enum SwordPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held sword. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!isUnlocked(stack)) return;

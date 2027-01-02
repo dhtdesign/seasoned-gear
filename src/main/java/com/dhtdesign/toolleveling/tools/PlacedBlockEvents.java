@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.pick.PlacedOres;
 import com.dhtdesign.toolleveling.tools.pick.StoneMining;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.event.level.PistonEvent;
  * - A piston moves a placed block: it stays "placed" at its new position.
  * - A tree grows where a placed log once burned or blew up: those old positions are forgotten, so the new tree is natural.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class PlacedBlockEvents {
 
     /** A piston moves at most 12 blocks in a row, and slime or honey can hold them sideways. */

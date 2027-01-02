@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 /** Server-only launch snapshots. Reloaded projectiles have unknown launch data. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyFlight(Vec3 origin, long tick, float speed) {
     private static final Map<Projectile, DummyFlight> FLIGHTS = new WeakHashMap<>();
 

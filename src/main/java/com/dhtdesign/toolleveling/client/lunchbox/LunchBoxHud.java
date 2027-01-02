@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.HotbarCounter;
 import com.dhtdesign.toolleveling.client.quiver.QuiverHud;
@@ -13,7 +14,6 @@ import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * A green dot means automatic eating is on. It sits above the quiver's arrow counter if you carry both.
  * The side panel of the Tool Belt window switches it on and off for the basket in the belt.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class LunchBoxHud {
 
     private static final int WHITE = 0xFFFFFFFF;
@@ -45,7 +45,7 @@ public class LunchBoxHud {
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
-                Identifier.fromNamespaceAndPath("toolleveling", "lunch_box_food"), LunchBoxHud::draw);
+                ToolLeveling.id("lunch_box_food"), LunchBoxHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

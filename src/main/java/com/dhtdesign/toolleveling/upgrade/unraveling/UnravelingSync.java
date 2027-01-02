@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.unraveling;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -18,10 +19,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Special recipes have no vanilla recipe book display. Send the actual loaded definitions on login and reload. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record UnravelingSync(List<RecipeHolder<?>> recipes) implements CustomPacketPayload {
     private static final Type<UnravelingSync> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "unraveling_recipes"));
+            new Type<>(ToolLeveling.id("unraveling_recipes"));
     private static final StreamCodec<RegistryFriendlyByteBuf, UnravelingSync> CODEC =
             RecipeHolder.STREAM_CODEC.apply(ByteBufCodecs.list()).map(UnravelingSync::new, UnravelingSync::recipes);
     private static volatile List<RecipeHolder<?>> clientRecipes = List.of();

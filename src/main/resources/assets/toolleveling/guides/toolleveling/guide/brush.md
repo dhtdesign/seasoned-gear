@@ -2,7 +2,8 @@
 navigation:
   title: Brush
   icon: minecraft:brush
-  position: 29
+  parent: tools.md
+  position: 60
 item_ids:
   - minecraft:brush
 ---

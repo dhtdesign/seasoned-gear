@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -28,7 +29,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * It works from the accessory slot of the Tool Belt. Loose in the inventory it only works without Curios, or with
  * lunchBoxAutoEatRequiresCurios turned off.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class LunchBoxEvents {
 
     /** How often (in ticks) we look whether a player is hungry. */

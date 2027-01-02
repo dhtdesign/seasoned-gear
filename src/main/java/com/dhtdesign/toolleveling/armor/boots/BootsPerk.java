@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.armor.boots;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.List;
 import java.util.function.Supplier;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * The first three grow at more than one level (see steps). They are attributes, see Boots.
  * Air Step and Windrunner are moves: client/boots/BootsMovement does the moving, BootsMoves is the server's part.
  */
-public enum BootsPerk {
+public enum BootsPerk implements PerkSwitch {
     SOFT_LANDING("Soft Landing", "soft_landing"),
     LIGHTFOOT("Lightfoot", "lightfoot", ModComponents.LIGHTFOOT),
     STEADY_FOOTING("Steady Footing", "steady_footing"),
@@ -127,6 +128,7 @@ public enum BootsPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the boots in your hand, or on the worn ones when that hand is empty. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         ItemStack stack = held.isEmpty() ? player.getItemBySlot(EquipmentSlot.FEET) : held;

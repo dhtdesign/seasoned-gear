@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.boots;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -27,7 +28,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *
  * It also checks the one jump and the cooldown again, so a changed game can't flood the server with wind and sounds.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BootsMoves {
 
     /** Messages can arrive a bit early or late, so allow this many ticks of difference. */

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplateTimers;
 import com.dhtdesign.toolleveling.enchanting.StoredLapis;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public class ModAttachments {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, "toolleveling");
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, ToolLeveling.MODID);
 
     public static final Supplier<AttachmentType<PlacedBlocks>> PLACED_LOGS = ATTACHMENTS.register("placed_logs",
             () -> AttachmentType.builder(() -> new PlacedBlocks())

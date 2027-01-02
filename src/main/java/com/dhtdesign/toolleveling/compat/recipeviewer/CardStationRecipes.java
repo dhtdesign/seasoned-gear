@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.recipeviewer;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Display-only recipes shared by JEI and EMI. Installation remains in CardStationMenu. */
 public final class CardStationRecipes {
-    public static final Identifier CATEGORY = Identifier.fromNamespaceAndPath("toolleveling", "card_station");
+    public static final Identifier CATEGORY = ToolLeveling.id("card_station");
 
     private CardStationRecipes() {}
 
@@ -43,7 +44,7 @@ public final class CardStationRecipes {
 
     public static Entry mastery() {
         int count = ToolConfig.isLoaded() ? ToolConfig.TOME_FRAGMENT_COST.get() : ToolConfig.TOME_FRAGMENT_COST.getDefault();
-        return new Entry(Identifier.fromNamespaceAndPath("toolleveling", "card_station/mastery"),
+        return new Entry(ToolLeveling.id("card_station/mastery"),
                 new ItemStack(ModItems.BLANK_MASTERY_TOME.get()), StationRules.fragments(count), ItemStack.EMPTY,
                 new ItemStack(ModItems.MASTERY_TOME.get()));
     }
@@ -66,7 +67,7 @@ public final class CardStationRecipes {
                 }
                 gear.set(ModComponents.TOOL_PROGRESS.get(), new ToolProgress(0, level, (level+5)/10, level/10, false));
                 if (ToolConfig.isLoaded() && !StationRules.rejection(gear).isEmpty()) continue;
-                entries.add(new Entry(Identifier.fromNamespaceAndPath("toolleveling", "card_station/salvage_" + level),
+                entries.add(new Entry(ToolLeveling.id("card_station/salvage_" + level),
                         gear, ItemStack.EMPTY, ItemStack.EMPTY, StationRules.fragments(amount)));
                 break;
             }

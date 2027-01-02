@@ -2,7 +2,8 @@
 navigation:
   title: Gearsmith
   icon: toolleveling:card_station
-  position: 79
+  parent: gear_upgrades.md
+  position: 40
 ---
 
 # Gearsmith

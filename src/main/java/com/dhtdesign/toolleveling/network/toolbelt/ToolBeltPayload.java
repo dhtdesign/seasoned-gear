@@ -1,12 +1,12 @@
 package com.dhtdesign.toolleveling.network.toolbelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.toolbelt.ToolBeltMenu;
 import com.dhtdesign.toolleveling.toolbelt.ToolBelts;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  *
  * @param choice a belt slot (0-8), ToolBelts.EMPTY_HAND, OPEN_BELT, OPEN_BASKET or OPEN_KIT
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record ToolBeltPayload(int choice) implements CustomPacketPayload {
 
     /** Open the belt's window. */
@@ -32,7 +32,7 @@ public record ToolBeltPayload(int choice) implements CustomPacketPayload {
     public static final int SWITCH_KIT_COUNTER = -5;
 
     public static final Type<ToolBeltPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"));
+            new Type<>(ToolLeveling.id("tool_belt"));
 
     public static final StreamCodec<ByteBuf, ToolBeltPayload> STREAM_CODEC =
             ByteBufCodecs.INT.map(ToolBeltPayload::new, ToolBeltPayload::choice);

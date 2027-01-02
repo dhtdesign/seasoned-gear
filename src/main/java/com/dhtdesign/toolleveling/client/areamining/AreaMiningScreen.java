@@ -133,7 +133,7 @@ public class AreaMiningScreen extends Screen {
 
         @Override
         public void onPress(InputWithModifiers input) {
-            ClientPacketDistributor.sendToServer(new ToolSettingPayload(ToolSettingPayload.areaMiningMode(mode)));
+            ClientPacketDistributor.sendToServer(new ToolSettingPayload(ToolSettingPayload.numberOf(mode)));
         }
 
         @Override

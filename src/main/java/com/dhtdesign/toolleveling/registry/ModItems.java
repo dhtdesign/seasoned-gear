@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.oil.OilType;
@@ -46,10 +47,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public class ModItems {
 
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("toolleveling");
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ToolLeveling.MODID);
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
-            DeferredRegister.create(Registries.RECIPE_SERIALIZER, "toolleveling");
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, ToolLeveling.MODID);
 
     /** toolleveling:repair_kit, one per slot. */
     public static final DeferredItem<RepairKitItem> REPAIR_KIT =

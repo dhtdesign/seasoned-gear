@@ -2,7 +2,8 @@
 navigation:
   title: Lunch Bag
   icon: toolleveling:lunch_box
-  position: 72
+  parent: utility.md
+  position: 40
 item_ids:
   - toolleveling:lunch_box
   - toolleveling:advanced_lunch_box
@@ -40,13 +41,13 @@ Empty bowls and bottles go to your inventory, or drop on the ground if it is ful
 
 ## The window
 
-![The Picnic Basket window with its side panel](images/lunch_box_window.png)
+![The Picnic Basket window with the Eat and Refill tabs on its side panel](images/lunch_box_window.png)
 
 * **Top right:** how much food is in it, how much fits, and the button that opens and closes the side panel. The button shows the mode. In the Selected mode it is the food you selected.
 * **The light next to that button (Picnic Basket only):** green = auto-eat is on, gray = off.
 * **Food slots:** the food you eat next has a yellow border. An orange padlock = locked by you, a purple one = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
 * **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
-* **Side panel:** click a mode to choose it. With the [Restocking Upgrade](upgrades.md#permanent-utility-upgrades) it has two tabs: **Eat** for the modes and auto-eat, and **Refill** for the restocking settings.
+* **Side panel:** click a mode to choose it. With the [Restocking Upgrade](upgrades.md#permanent-utility-upgrades) it has two tabs: **Eat** for the modes and auto-eat, and **Refill** for the restocking settings, as in the picture.
 * **Auto-eat (Picnic Basket only):** the switch turns it on (green line) or off (red circle). Click a shank to choose at how many shanks it starts.
 * **Fill to full (on by default):** once auto-eat starts, it keeps eating until all 10 hunger shanks are full. Turn this off to keep the original behaviour.
 

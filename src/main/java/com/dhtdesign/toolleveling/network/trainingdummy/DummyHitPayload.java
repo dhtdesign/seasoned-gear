@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyClient;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
 import com.dhtdesign.toolleveling.trainingdummy.DummyWeapons;
@@ -8,7 +9,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -23,12 +23,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param before     the session before this one, only with the first hit of a new session
  * @param weapons    only when they changed
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyHitPayload(int entityId, float damage, float perkDamage, float shieldDamage, boolean critical, boolean lucky, DummyStats stats,
                               Optional<DummyStats> before, Optional<DummyWeapons> weapons) implements CustomPacketPayload {
 
     public static final Type<DummyHitPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_hit"));
+            new Type<>(ToolLeveling.id("training_dummy_hit"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, DummyHitPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyHitPayload::entityId,

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.boots;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import java.util.List;
@@ -29,9 +30,9 @@ public class Boots extends ArmorPiece {
     public static final Boots INSTANCE = new Boots();
 
     /** The ids of our attribute bonuses (StatsTooltip hides their text lines, the Ctrl text explains them). */
-    public static final Identifier FALL_DAMAGE_ID = Identifier.fromNamespaceAndPath("toolleveling", "boots_fall_damage");
-    public static final Identifier JUMP_ID = Identifier.fromNamespaceAndPath("toolleveling", "boots_jump");
-    public static final Identifier KNOCKBACK_ID = Identifier.fromNamespaceAndPath("toolleveling", "boots_knockback");
+    public static final Identifier FALL_DAMAGE_ID = ToolLeveling.id("boots_fall_damage");
+    public static final Identifier JUMP_ID = ToolLeveling.id("boots_jump");
+    public static final Identifier KNOCKBACK_ID = ToolLeveling.id("boots_knockback");
 
     private static final List<Item> TIERS = List.of(
             Items.LEATHER_BOOTS, Items.COPPER_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS);

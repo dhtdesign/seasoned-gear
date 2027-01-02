@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.rocketpouch;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.quiver.QuiverItem;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public class RocketBoost {
      * The cooldown while a rocket burns, in Minecraft's own list of item cooldowns, which also sends it to the player's screen.
      * It has its own name, so a rocket in your hand works as always. This stack is only used to look that name up.
      */
-    private static final Identifier COOLDOWN = Identifier.fromNamespaceAndPath("toolleveling", "rocket_boost");
+    private static final Identifier COOLDOWN = ToolLeveling.id("rocket_boost");
 
     /** In a class of its own, so Java makes it only once and finishes it first: in singleplayer the screen and the server can ask at the same time. */
     private static class CooldownKey {

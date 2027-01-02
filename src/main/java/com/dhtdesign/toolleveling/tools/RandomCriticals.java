@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.sword.SwordEvents;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
  * - A random critical hit still sweeps. Otherwise a lucky hit would spare the mobs around the target.
  * - Minecraft has no critical melee hits on the Ender Dragon, and neither do we.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class RandomCriticals {
 
     /** Minecraft's own critical hit damage. */
@@ -104,7 +105,7 @@ public class RandomCriticals {
         float own; // without the enchantments
         if (SwordEvents.isCharging(player)) {
             // A charge's damage comes from your speed. SwordEvents raised all of it, the enchantment part too.
-            double levelBonus = 1 + ToolConfig.SWORD_DAMAGE_BONUS.get() * ToolProgression.getProgress(spear).speedPerks();
+            double levelBonus = 1 + ToolConfig.SWORD_DAMAGE_BONUS.get() * ToolProgression.getProgress(spear).milestones();
             own = (float) Math.max(0, event.getAmount() - (enchanted - base) * levelBonus);
         } else {
             own = enchanted > 0 ? event.getAmount() * Math.min(1, base / enchanted) : event.getAmount();

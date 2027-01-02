@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shovel;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * The list is also sent to players' game clients, so both sides agree on how long a column takes to dig (see PlacedBlocks).
  * Sand and gravel fall, so a placed block that falls is still remembered as placed where it lands.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class PlacedSoil {
 
     /** Put on a falling block that a player placed, so we know it when it lands. */

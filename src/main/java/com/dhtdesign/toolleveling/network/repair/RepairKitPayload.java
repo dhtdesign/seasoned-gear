@@ -1,11 +1,11 @@
 package com.dhtdesign.toolleveling.network.repair;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.repair.RepairKitMenu;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,11 +19,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param place   for the settings of a category: its place in the list, 0 = the top one
  * @param value   the new value
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record RepairKitPayload(int setting, int place, int value) implements CustomPacketPayload {
 
     public static final Type<RepairKitPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "repair_kit"));
+            new Type<>(ToolLeveling.id("repair_kit"));
 
     public static final StreamCodec<ByteBuf, RepairKitPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, RepairKitPayload::setting,

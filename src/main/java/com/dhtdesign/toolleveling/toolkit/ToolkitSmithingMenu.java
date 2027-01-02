@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.toolkit;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.registry.ModMenus;
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ public class ToolkitSmithingMenu extends SmithingMenu {
 
     private static final int MAX_STACK = 64;
     private static final Identifier[] RESERVED_ICONS = {Identifier.withDefaultNamespace("container/slot/smithing_template_netherite_upgrade"),
-            Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_upgrade_template_slot")};
+            ToolLeveling.id("slot/empty_upgrade_template_slot")};
     private static final Identifier FREE_SLOT_ICON = Identifier.withDefaultNamespace("container/slot/smithing_template_armor_trim");
 
     /** Which Toolkit this window belongs to. Null in the player's game: only the server saves. */

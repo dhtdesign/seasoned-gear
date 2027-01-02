@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.hoe;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * Mass Planting and Cultivator start in HoeEvents.onUseOnBlock, cost 1 durability per click and give no XP.
  * They work from the middle outward, so with too few seeds or bone meal the crops you clicked next to come first.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class FieldWork {
 
     /** Every position of the square around this one, on the same height, nearest first. */

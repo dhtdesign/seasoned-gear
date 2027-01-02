@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.cardstation.CardStationMenu;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import com.dhtdesign.toolleveling.repair.RepairKitMenu;
@@ -8,7 +9,6 @@ import com.dhtdesign.toolleveling.toolkit.ToolkitAnvilMenu;
 import com.dhtdesign.toolleveling.toolkit.ToolkitSmithingMenu;
 import com.dhtdesign.toolleveling.toolkit.TrashCanMenu;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * client/toolkit/TrashCanScreen, client/toolkit/ToolkitSmithingScreen, client/toolkit/ToolkitAnvilScreen,
  * client/repair/RepairKitScreen and client/cardstation/CardStationScreen.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ModMenus {
     public static final MenuType<com.dhtdesign.toolleveling.fletching.FletchingMenu> FLETCHING = new MenuType<>(com.dhtdesign.toolleveling.fletching.FletchingMenu::new, FeatureFlags.DEFAULT_FLAGS);
 
@@ -51,13 +51,13 @@ public class ModMenus {
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "fletching"), () -> FLETCHING);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "lunch_box"), () -> LUNCH_BOX);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"), () -> TOOL_BELT);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "trash_can"), () -> TRASH_CAN);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "toolkit_smithing"), () -> TOOLKIT_SMITHING);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "toolkit_anvil"), () -> TOOLKIT_ANVIL);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "repair_kit"), () -> REPAIR_KIT);
-        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "card_station"), () -> CARD_STATION);
+        event.register(Registries.MENU, ToolLeveling.id("fletching"), () -> FLETCHING);
+        event.register(Registries.MENU, ToolLeveling.id("lunch_box"), () -> LUNCH_BOX);
+        event.register(Registries.MENU, ToolLeveling.id("tool_belt"), () -> TOOL_BELT);
+        event.register(Registries.MENU, ToolLeveling.id("trash_can"), () -> TRASH_CAN);
+        event.register(Registries.MENU, ToolLeveling.id("toolkit_smithing"), () -> TOOLKIT_SMITHING);
+        event.register(Registries.MENU, ToolLeveling.id("toolkit_anvil"), () -> TOOLKIT_ANVIL);
+        event.register(Registries.MENU, ToolLeveling.id("repair_kit"), () -> REPAIR_KIT);
+        event.register(Registries.MENU, ToolLeveling.id("card_station"), () -> CARD_STATION);
     }
 }

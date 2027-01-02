@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.chestplate;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
@@ -31,7 +32,7 @@ public class Chestplate extends ArmorPiece {
     public static final Chestplate INSTANCE = new Chestplate();
 
     /** The id of the shorter burning (StatsTooltip hides its text line, the Ctrl text explains it). */
-    public static final Identifier BURN_TIME_ID = Identifier.fromNamespaceAndPath("toolleveling", "chestplate_burn_time");
+    public static final Identifier BURN_TIME_ID = ToolLeveling.id("chestplate_burn_time");
 
     private static final List<Item> TIERS = List.of(
             Items.LEATHER_CHESTPLATE, Items.COPPER_CHESTPLATE, Items.IRON_CHESTPLATE, Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE);

@@ -138,7 +138,7 @@ Example: `/seasonedgear config set trainingDummyMobBlacklist minecraft:giant,min
 
 ## Fletching Table
 
-The server checks loaded vertical three-ingredient crafting recipes, including compatible modded ingredients. Add arrow types to `toolleveling:fletching_bonus_ammunition` to opt into the ordinary arrow bonus. The optional JEI and EMI categories show built-in examples.
+The server checks loaded vertical three-ingredient crafting recipes, including compatible modded ingredients. Add arrow types to `toolleveling:fletching_bonus_ammunition` to opt into the ordinary arrow bonus. The optional JEI and EMI categories show every recipe the table can make. The server sends that list when a player joins and after `/reload`, so use `/reload` after you change one of the settings below to update their recipe pages.
 
 In `[fletchingTable]`, set `enableFletchingTable = false` to restore crafting grid bolt recipes. When enabled, the Fletching Table is the only station for all nine bolts, including conversions. Set `arrowOutputMultiplier` and `spectralArrowOutputMultiplier` to 1 for normal yields. Use `fletchingImportArrowRecipes`, `fletchingImportModdedRecipes` and `fletchingRecipeBlacklist` to control imports. Optional tipping switches are `fletchingAllowRegularPotions`, `fletchingAllowSplashPotions` and `fletchingAllowFlasks`.
 

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.ocean;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
  * - You move oceanCardSwimBonus (20%) faster in water.
  * All three use Minecraft's and NeoForge's own attributes, so they work the same on client and server.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class OceanCard {
 
     private static final Identifier BREATH_ID = id("ocean_card_breath");
@@ -38,7 +39,7 @@ public class OceanCard {
     public static final List<Identifier> MODIFIER_IDS = List.of(BREATH_ID, BREATH_TOTAL_ID, MINING_ID, SWIMMING_ID);
 
     private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("toolleveling", path);
+        return ToolLeveling.id(path);
     }
 
     /** Every item Minecraft or a mod counts as a helmet. */

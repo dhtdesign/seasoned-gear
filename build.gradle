@@ -106,6 +106,18 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Lets the tests in src/test use the game's items, recipes and tags. They start no window and no world.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+}
+
+// Run the tests with: gradlew test. A normal gradlew build runs them too.
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging { exceptionFormat = 'full' }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -114,6 +126,11 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    // The tests only need the game, this mod and Curios, not the mods we play with.
+    testRuntimeClasspath {
+        exclude group: 'maven.modrinth'
+        exclude group: 'org.appliedenergistics'
+    }
 }
 
 dependencies {
@@ -141,6 +158,12 @@ dependencies {
     runtimeOnly "maven.modrinth:building-wands:3.3.4_release_neoforge_26.3"
     runtimeOnly "maven.modrinth:cloth-config:26.3.159+neoforge"
 
+
+    // For the tests in src/test
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
+    testImplementation "net.neoforged:testframework:${neo_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Example mod dependency using a file as dependency
     // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")

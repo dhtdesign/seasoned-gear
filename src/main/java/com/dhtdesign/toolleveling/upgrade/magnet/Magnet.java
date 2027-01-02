@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.magnet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.quiver.QuiverEvents;
@@ -51,7 +52,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * The Void Filter card also starts from the two drop events here, so it always goes first (see VoidFilter).
  * Costs no durability or hunger. Switch it on/off in Tool Settings.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Magnet {
 
     public static boolean hasUpgrade(ItemStack stack) {

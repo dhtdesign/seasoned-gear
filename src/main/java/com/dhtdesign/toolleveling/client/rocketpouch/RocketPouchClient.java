@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.rocketpouch;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.quiver.QuiverClient;
 import com.dhtdesign.toolleveling.network.rocketpouch.RocketBoostPayload;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Rocket Boost and the pouch tooltip. The Quiver client shares its scrolling and radial-menu key. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class RocketPouchClient {
     public static final KeyMapping BOOST_KEY = new KeyMapping("key.toolleveling.rocket_boost",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYBOARD, InputConstants.KEY_X, ClientEvents.CATEGORY);

@@ -2,7 +2,8 @@
 navigation:
   title: Tool Belt
   icon: toolleveling:tool_belt
-  position: 71
+  parent: utility.md
+  position: 20
 item_ids:
   - toolleveling:tool_belt
 ---

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.SmithingMenu;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
  * The copied max durability would still be the diamond value, so when the smithing result
  * appears we recalculate it for the new tool (netherite durability + earned durability perks).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SmithingFix {
 
     // Slot numbers in the smithing table: 0 = template, 1 = base (the tool), 2 = material, 3 = result.

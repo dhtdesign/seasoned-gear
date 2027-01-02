@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.areamining;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import java.util.List;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Only a picture in your own game: other players see the cracks on the block you hit, as always.
  * Minecraft keeps one crack per "breaker" (normally a player's id), so every extra block gets a made-up id of its own.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class AreaMiningCracks {
 
     /** Real ids count up from 0, so these are never in use. */

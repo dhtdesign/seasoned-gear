@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.repair;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Both also repair the tools inside that belt (toolBeltRepairStored). Broken items go first, then the ones that are low.
  * Other tools are repaired by hand (see RepairKitItem).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class RepairKitEvents {
 
     @SubscribeEvent

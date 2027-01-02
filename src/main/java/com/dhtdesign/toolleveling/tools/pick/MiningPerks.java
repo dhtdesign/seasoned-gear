@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.autosmelt.AutoSmelt;
@@ -7,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +44,7 @@ public class MiningPerks {
     private static final DustParticleOptions GOLD_DUST = new DustParticleOptions(0xFFC83C, 1.2f);
 
     private static ResourceKey<LootTable> lootTable(String path) {
-        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("toolleveling", path));
+        return ResourceKey.create(Registries.LOOT_TABLE, ToolLeveling.id(path));
     }
 
     // ---------------- Stone Saver ----------------

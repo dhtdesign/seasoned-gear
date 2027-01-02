@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.advancement;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import java.util.Locale;
 import net.minecraft.advancements.AdvancementHolder;
@@ -25,7 +26,7 @@ public enum ModAdvancement {
     /** The criterion of an advancement with only one. */
     private static final String DONE = "done";
 
-    private final Identifier id = Identifier.fromNamespaceAndPath("toolleveling", name().toLowerCase(Locale.ROOT));
+    private final Identifier id = ToolLeveling.id(name().toLowerCase(Locale.ROOT));
 
     public Identifier id() {
         return id;

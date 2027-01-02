@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import io.netty.buffer.ByteBuf;
@@ -10,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,13 +22,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Sent to the server to write the pose of a Training Dummy on one of my papers. Another dummy takes the pose when I right-click it with that paper. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyPaperPayload(int entityId, String name) implements CustomPacketPayload {
 
     public static final int LONGEST_NAME = 30;
 
     public static final Type<DummyPaperPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_paper"));
+            new Type<>(ToolLeveling.id("training_dummy_paper"));
 
     public static final StreamCodec<ByteBuf, DummyPaperPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyPaperPayload::entityId,

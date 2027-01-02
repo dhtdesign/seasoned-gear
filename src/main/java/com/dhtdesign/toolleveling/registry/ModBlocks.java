@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.cardstation.CardStationBlock;
 import com.dhtdesign.toolleveling.upgrade.magma.CrustedLavaBlock;
 import net.minecraft.world.level.material.PushReaction;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public class ModBlocks {
 
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("toolleveling");
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ToolLeveling.MODID);
 
     /** Temporary lava crust, intentionally has no obtainable item. */
     public static final DeferredBlock<CrustedLavaBlock> CRUSTED_LAVA =

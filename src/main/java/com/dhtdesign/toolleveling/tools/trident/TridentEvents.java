@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.trident;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
@@ -60,11 +61,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *
  * A thrown trident carries its own item, so XP for its kills goes to that item and comes back with it.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class TridentEvents {
 
-    private static final Identifier SWIM_SPEED_ID = Identifier.fromNamespaceAndPath("toolleveling", "tidal_thrust");
-    private static final Identifier ATTACK_SPEED_ID = Identifier.fromNamespaceAndPath("toolleveling", "trident_aqua_affinity");
+    private static final Identifier SWIM_SPEED_ID = ToolLeveling.id("tidal_thrust");
+    private static final Identifier ATTACK_SPEED_ID = ToolLeveling.id("trident_aqua_affinity");
 
     /** Same as Minecraft: hold right-click this many ticks, or letting go does nothing. */
     private static final int MIN_HOLD_TICKS = TridentItem.THROW_THRESHOLD_TIME;
@@ -101,7 +102,7 @@ public class TridentEvents {
 
     /** 1.2 at level 10, 1.4 at level 20 ... Swords and spears use the same config value. */
     private static double levelDamage(ItemStack trident) {
-        return 1.0 + ToolConfig.SWORD_DAMAGE_BONUS.get() * ToolProgression.getProgress(trident).speedPerks(); // one per level ending in 0
+        return 1.0 + ToolConfig.SWORD_DAMAGE_BONUS.get() * ToolProgression.getProgress(trident).milestones(); // one per level ending in 0
     }
 
     /** Puts the level bonus into the trident's own melee damage, so the tooltip shows one combined number. */

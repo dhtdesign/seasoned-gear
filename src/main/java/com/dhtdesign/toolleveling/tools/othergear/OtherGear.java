@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.othergear;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.ArmorEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -68,7 +69,7 @@ public class OtherGear {
 
     private static Kind findKind(Item item) {
         if (ToolProgression.tierIndex(item) >= 0) return Kind.NONE; // has its own leveling
-        if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("toolleveling")) return Kind.NONE;
+        if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(ToolLeveling.MODID)) return Kind.NONE;
 
         ItemStack stack = item.getDefaultInstance();
         if (!stack.isDamageableItem()) return Kind.NONE; // nothing to gain without durability

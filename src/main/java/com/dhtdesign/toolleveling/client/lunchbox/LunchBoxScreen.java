@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
@@ -462,7 +463,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         } else if (mode == LunchBoxData.Mode.HUNGER) {
             drawShank(graphics, x + 2, y + 1, 2);
         } else {
-            Identifier icon = Identifier.fromNamespaceAndPath("toolleveling", "lunch_box/mode_" + mode.getSerializedName());
+            Identifier icon = ToolLeveling.id("lunch_box/mode_" + mode.getSerializedName());
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 1, y, 11, 11);
         }
     }

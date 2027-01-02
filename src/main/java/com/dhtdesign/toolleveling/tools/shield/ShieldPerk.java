@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.shield;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.function.Supplier;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
  * - Shield Bash: ShieldBash
  * - Deflection: Deflection
  */
-public enum ShieldPerk {
+public enum ShieldPerk implements PerkSwitch {
     QUICK_GUARD("Quick Guard", "quick_guard"),
     UNSHAKEN("Unshaken", "unshaken"),
     THORNS("Thorns", "thorns"),
@@ -92,6 +93,7 @@ public enum ShieldPerk {
     }
 
     /** Called from the Gear Settings screen: the shield in the main hand, or the offhand one when that hand is empty. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         ItemStack stack = held.isEmpty() ? player.getOffhandItem() : held;

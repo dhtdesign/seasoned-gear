@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.shears;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.BlockOutline;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
  * While you hold the Vein Miner key (Sneak) and look at a leaf, vine, cobweb or small plant: outlines every block that Hedge Trimmer would cut.
  * Uses the same search as the cutting itself (HedgeTrimmer.blocksToCut) and the same lines as the Vein Miner (BlockOutline).
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class HedgeTrimmerOutline {
 
     private static final BlockOutline OUTLINE = new BlockOutline();

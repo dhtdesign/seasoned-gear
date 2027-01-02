@@ -2,7 +2,8 @@
 navigation:
   title: Shears
   icon: minecraft:shears
-  position: 28
+  parent: tools.md
+  position: 50
 item_ids:
   - minecraft:shears
 ---

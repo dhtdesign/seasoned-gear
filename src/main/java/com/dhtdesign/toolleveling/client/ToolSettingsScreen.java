@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
@@ -290,7 +291,7 @@ public class ToolSettingsScreen extends Screen {
         if (ToolProgression.isPickaxe(stack)) {
             for (PickaxePerk perk : PickaxePerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.pickaxePerk(perk),
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk),
                         perk == PickaxePerk.PROSPECTOR ? ClientEvents.PROSPECTING_KEY : null);
             }
             int unlock = ToolConfig.VEIN_MINER_UNLOCK_LEVEL.get();
@@ -302,7 +303,7 @@ public class ToolSettingsScreen extends Screen {
         } else if (ToolProgression.isAxe(stack)) {
             for (AxePerk perk : AxePerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.axePerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
             addPerk("Bark Stripper", "bark_stripper", ToolProgression.barkStripperLevel(), ToolConfig.BARK_STRIPPER_ENABLED.get(), true,
                     ToolProgression.barkStripperActive(stack), "sneak + right-click strips "
@@ -320,24 +321,24 @@ public class ToolSettingsScreen extends Screen {
                     ToolProgression.percent(ToolConfig.GREEN_THUMB_CHANCE.get()) + " chance per harvested crop to make a nearby crop grow"));
             for (HoePerk perk : HoePerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.hoePerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isShears(stack)) {
             for (ShearsPerk perk : ShearsPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(stack, shownLevel(level, perk.unlockLevel())), ToolSettingPayload.shearsPerk(perk), null);
+                        perk.description(stack, shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isSword(stack)) {
             for (SwordPerk perk : SwordPerk.values()) {
                 boolean needsNetherite = perk == SwordPerk.LIFESTEAL; // no level, only a netherite sword
                 perks.add(perkBox(perk.displayName, perk.displayName, perk.icon, needsNetherite ? -1 : perk.unlockLevel(), needsNetherite ? "Netherite" : null,
                         perk.isUnlocked(stack), perk.allowed(), true, perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), perk.lockedHint(), ToolSettingPayload.swordPerk(perk), null));
+                        perk.description(shownLevel(level, perk.unlockLevel())), perk.lockedHint(), ToolSettingPayload.numberOf(perk), null));
             }
         } else if (ToolProgression.isSpear(stack)) {
             for (SpearPerk perk : SpearPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), true, perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.spearPerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isTrident(stack)) {
             for (TridentPerk perk : TridentPerk.values()) {
@@ -355,22 +356,22 @@ public class ToolSettingsScreen extends Screen {
         } else if (ToolProgression.isNormalBow(stack)) {
             for (BowPerk perk : BowPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.bowPerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isFishingRod(stack)) {
             for (FishingPerk perk : FishingPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(stack, shownLevel(level, perk.unlockLevel())), ToolSettingPayload.fishingPerk(perk), null);
+                        perk.description(stack, shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isBrush(stack)) {
             for (BrushPerk perk : BrushPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.brushPerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ToolProgression.isShield(stack)) {
             for (ShieldPerk perk : ShieldPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(), ToolSettingPayload.shieldPerk(perk), null);
+                        perk.description(), ToolSettingPayload.numberOf(perk), null);
             }
         } else if (ChestplatePerk.isChestplate(stack)) {
             for (ChestplatePerk perk : ChestplatePerk.values()) {
@@ -378,12 +379,12 @@ public class ToolSettingsScreen extends Screen {
                 String extra = perk.extraDescription(shown);
                 perks.add(perkBox(perk.shortName, perk.displayName, perk.icon, perk.unlockLevel(), null, perk.isUnlocked(stack), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
                         perk.description(shown) + (extra.isEmpty() ? "" : ". " + extra), "Unlocks at level " + perk.unlockLevel() + ".",
-                        ToolSettingPayload.chestplatePerk(perk), null));
+                        ToolSettingPayload.numberOf(perk), null));
             }
         } else if (BootsPerk.isBoots(stack)) {
             for (BootsPerk perk : BootsPerk.values()) {
                 addPerk(perk.displayName, perk.icon, perk.unlockLevel(), perk.allowed(), perk.canSwitch(), perk.isOn(stack),
-                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.bootsPerk(perk), null);
+                        perk.description(shownLevel(level, perk.unlockLevel())), ToolSettingPayload.numberOf(perk), null);
             }
         }
 
@@ -392,7 +393,7 @@ public class ToolSettingsScreen extends Screen {
             for (ArmorPiece.PassivePerk perk : piece.passivePerks()) addPassivePerk(stack, perk);
             for (ArmorPiece.SwitchPerk perk : piece.switchPerks()) {
                 addPerk(perk.name(), perk.icon(), perk.level().get(), perk.allowed().get(), true, piece.isOn(stack, perk), perk.description().get(),
-                        perk == Helmet.DANGER_SENSE ? ToolSettingPayload.DANGER_SENSE : ToolSettingPayload.SWIFT_STRIDE, null);
+                        ToolSettingPayload.numberOf(perk), null);
             }
         }
         if (piece == Helmet.INSTANCE) {
@@ -1037,7 +1038,7 @@ public class ToolSettingsScreen extends Screen {
         @Override
         void drawIcon(GuiGraphicsExtractor graphics, int x, int middleY) {
             boolean oneIcon = ONE_ICON.contains(icon);
-            Identifier sprite = Identifier.fromNamespaceAndPath("toolleveling", "tooltip/" + icon + (!colored ? "_off" : oneIcon ? "" : "_on"));
+            Identifier sprite = ToolLeveling.id("tooltip/" + icon + (!colored ? "_off" : oneIcon ? "" : "_on"));
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, middleY - ICON_SIZE / 2, ICON_SIZE, ICON_SIZE);
         }
     }
@@ -1066,7 +1067,7 @@ public class ToolSettingsScreen extends Screen {
             if (icon == null || state == State.ENABLED || state == State.ALWAYS_ON || state == State.SWAP) {
                 graphics.item(item, x + 1, top);
             } else {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath("toolleveling", "card/" + icon + "_off"),
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ToolLeveling.id("card/" + icon + "_off"),
                         x + 1, top, CARD_ICON_SIZE, CARD_ICON_SIZE);
             }
         }

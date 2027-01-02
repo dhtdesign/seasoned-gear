@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shield;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.Map;
@@ -47,7 +48,7 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
  * Fireballs, skulls and wind charges explode or disappear when they hit a shield, so we step in just before the hit. The shield still
  * blocks it in the normal way first (Minecraft's applyItemBlocking): angle, durability, XP and Thorns are the same as without this perk.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Deflection {
 
     /** Shots that were sent back, by whom and when. */

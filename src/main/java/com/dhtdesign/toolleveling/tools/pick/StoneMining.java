@@ -1,12 +1,12 @@
 package com.dhtdesign.toolleveling.tools.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -28,16 +28,16 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * with the block you are digging next.
  * The stone perks (see MiningPerks) use the same lists.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class StoneMining {
 
     /** The blocks that count as stone. */
     public static final TagKey<Block> STONE =
-            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("toolleveling", "pickaxe_xp_stone"));
+            TagKey.create(Registries.BLOCK, ToolLeveling.id("pickaxe_xp_stone"));
 
     /** The blocks that can hold a Motherlode treasure. */
     public static final TagKey<Block> MOTHERLODE_BLOCKS =
-            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("toolleveling", "motherlode_blocks"));
+            TagKey.create(Registries.BLOCK, ToolLeveling.id("motherlode_blocks"));
 
     /** The blocks that are remembered when something places them. */
     public static boolean isTracked(BlockState state) {

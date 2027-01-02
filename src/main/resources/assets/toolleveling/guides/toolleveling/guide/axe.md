@@ -2,6 +2,7 @@
 navigation:
   title: Axe
   icon: minecraft:diamond_axe
+  parent: tools.md
   position: 20
 item_ids:
   - minecraft:stone_axe

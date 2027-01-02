@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.fishingrod;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.List;
@@ -21,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
  * - Lure Master: LureMasterLoot
  * - Treasure Sense: SpecialFishingLoot
  */
-public enum FishingPerk {
+public enum FishingPerk implements PerkSwitch {
     QUICK_CAST("Quick Cast", "quick_cast"),
     BOUNTIFUL_CATCH("Bountiful Catch", "bountiful_catch"),
     LURE_MASTER("Lure Master", "lure_master"),
@@ -101,6 +102,7 @@ public enum FishingPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held rod. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

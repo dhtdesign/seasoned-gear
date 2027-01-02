@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.repair;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import io.netty.buffer.ByteBuf;
 import java.util.Collections;
 import java.util.HashMap;
@@ -9,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -23,10 +23,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Share verified conversions so remote charging previews agree with the server. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record RepairBlocksPayload(List<String> pairs) implements CustomPacketPayload {
     private static final Type<RepairBlocksPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "repair_blocks"));
+            new Type<>(ToolLeveling.id("repair_blocks"));
     private static final StreamCodec<ByteBuf, RepairBlocksPayload> CODEC =
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(RepairBlocksPayload::new, RepairBlocksPayload::pairs);
     private static volatile Map<String,String> blocks = Map.of();

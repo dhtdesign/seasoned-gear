@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPose;
 import com.dhtdesign.toolleveling.trainingdummy.DummyPosture;
 import com.dhtdesign.toolleveling.trainingdummy.DummyShape;
@@ -9,7 +10,6 @@ import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param slot    the slot of my inventory with the item to hold, or one of those below
  * @param offhand which hand that is for. Only the custom pose has something in its left hand
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyPosePayload(int entityId, DummyPose pose, Optional<DummyShape> shape, int slot, boolean offhand) implements CustomPacketPayload {
 
     /** It holds what it held. */
@@ -33,7 +33,7 @@ public record DummyPosePayload(int entityId, DummyPose pose, Optional<DummyShape
     public static final int SWAP_HANDS = -3;
 
     public static final Type<DummyPosePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_pose"));
+            new Type<>(ToolLeveling.id("training_dummy_pose"));
 
     public static final StreamCodec<ByteBuf, DummyPosePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyPosePayload::entityId,

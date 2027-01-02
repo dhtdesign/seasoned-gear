@@ -1,8 +1,10 @@
 package com.dhtdesign.toolleveling.fletching;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
 import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -25,7 +27,7 @@ public final class FletchingRecipes {
 
     /** Only the original grid IDs. Fletching previews use a separate path. */
     public static boolean isBoltGridRecipe(Identifier id) {
-        if (id == null || !id.getNamespace().equals("toolleveling")) return false;
+        if (id == null || !id.getNamespace().equals(ToolLeveling.MODID)) return false;
         return switch (id.getPath()) {
             case "armor_piercing_bolt", "cryogenic_bolt", "explosive_bolt",
                  "fragmentation_bolt", "high_explosive_bolt", "hollow_point_bolt",
@@ -36,7 +38,7 @@ public final class FletchingRecipes {
 
     public static boolean allowed(Identifier id) {
         return enabled() && !ToolConfig.FLETCHING_RECIPE_BLACKLIST.get().contains(id.toString())
-                && (id.getNamespace().equals("toolleveling") ||
+                && (id.getNamespace().equals(ToolLeveling.MODID) ||
                     ToolConfig.FLETCHING_IMPORT_ARROW_RECIPES.get() &&
                     (id.getNamespace().equals("minecraft") || ToolConfig.FLETCHING_IMPORT_MODDED_RECIPES.get()));
     }
@@ -57,6 +59,26 @@ public final class FletchingRecipes {
         if (result.is(Items.SPECTRAL_ARROW)) return ToolConfig.SPECTRAL_ARROW_OUTPUT_MULTIPLIER.get();
         return result.is(Items.ARROW) || result.tags().anyMatch(t -> t.location().toString().equals("toolleveling:fletching_bonus_ammunition"))
                 ? ToolConfig.ARROW_OUTPUT_MULTIPLIER.get() : 1;
+    }
+
+    // The recipes that can make ammunition, for the recipes that are loaded now. After a reload the game has a new RecipeMap.
+    private static WeakReference<RecipeMap> listedFrom = new WeakReference<>(null);
+    private static List<RecipeHolder<CraftingRecipe>> ammoRecipes = List.of();
+
+    /** Every crafting recipe that could make an arrow or bolt, in the game's order. Only on the server. */
+    static List<RecipeHolder<CraftingRecipe>> ammoRecipes(ServerLevel level) {
+        RecipeMap recipes = level.recipeAccess().recipeMap();
+        if (listedFrom.get() != recipes) {
+            ammoRecipes = recipes.byType(RecipeType.CRAFTING).stream().filter(holder -> canMakeAmmo(holder.value())).toList();
+            listedFrom = new WeakReference<>(recipes);
+        }
+        return ammoRecipes;
+    }
+
+    /** Only Minecraft's two normal kinds always have the same result. All others stay in the list, because their result depends on the items. */
+    private static boolean canMakeAmmo(CraftingRecipe recipe) {
+        if (recipe.getClass() != ShapedRecipe.class && recipe.getClass() != ShapelessRecipe.class) return true;
+        return ammo(recipe.assemble(CraftingInput.EMPTY));
     }
 
     public record Batch(ItemStack result, int first, int second, int third, List<ItemStack> returns) {}
@@ -86,7 +108,7 @@ public final class FletchingRecipes {
             input = modify ? CraftingInput.of(1, 2, List.of(unit, part))
                     : CraftingInput.of(1, 3, List.of(unit, part, c.copyWithCount(1)));
         }
-        for (var holder : level.recipeAccess().recipeMap().byType(RecipeType.CRAFTING)) {
+        for (var holder : ammoRecipes(level)) {
             CraftingRecipe recipe = holder.value();
             if (recipe instanceof BoltRecipe base) {
                 if (modify || !base.matchesStation(input, level)) continue;

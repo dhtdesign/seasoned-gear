@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.shield;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.network.shield.ShieldBashPayload;
 import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import net.minecraft.client.Minecraft;
@@ -12,7 +13,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 /**
  * Shield Bash: notices the attack button while you block. Minecraft throws those clicks away, so we look at them just before it does.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class ShieldBashClient {
 
     @SubscribeEvent

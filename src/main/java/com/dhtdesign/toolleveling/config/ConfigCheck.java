@@ -20,7 +20,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * It only warns: the values stay as they are, and so does what they do.
  * New pair of lists (levels, and what each level gives)? Add it to check.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class ConfigCheck {
 
     /** What was already reported, so changing another value doesn't repeat it. */

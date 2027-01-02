@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.boots;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -28,7 +29,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
  * - Elytra (also the Elytra Flight card): the press after that opens it. When Air Step is off or used up, the first press does.
  * - Creative flight: two quick presses still switch it on or off. Air Step ignores a press that comes that quickly.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class BootsMovement {
 
     /** Minecraft's own limit: a second jump press within this many ticks switches creative flight. */

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.command;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.repair.RepairKitMaterials;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -19,7 +20,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** Operator commands for the shared charging material list. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class RepairKitCommands {
 
     @SubscribeEvent

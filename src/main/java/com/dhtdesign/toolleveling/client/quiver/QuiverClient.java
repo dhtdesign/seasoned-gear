@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.quiver;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.sniper.SniperZoom;
 import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltClient;
@@ -44,7 +45,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * Minecraft only does the scrolling for items in the minecraft:bundles tag. The quiver can't be in that tag, because
  * then dyeing it would turn it into a normal bundle. So we call Minecraft's own bundle scrolling from here.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class QuiverClient {
 
     /** Hold it with a bow or crossbow for the Quiver, or while gliding for the Rocket Pouch. Default key: Left Shift, the same as Sneak. */

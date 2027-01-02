@@ -1111,7 +1111,9 @@ Shift-click ingredients in any order to fill compatible slots. Faded icons show 
 * **Tipped** uses eight arrows and one lingering potion for eight tipped arrows. Other bottles and Alchemical containers are optional. A container spends one potion charge without the Elixir duration bonus. Oils are excluded.
 * **Toolkit** unlocks this table with the Upgrade Smithing Template, Utility Toolkit and Fletching Table at a smithing table.
 
-Compatible modded arrow recipes also work. See [Fletching Table settings](ADMIN_GUIDE.md#fletching-table) for recipe imports and output multipliers.
+**With JEI or EMI**, look up a Fletching Table recipe while the table is open and click its "+" button. It moves the ingredients from your inventory into the slots and opens the right tab. Shift + click puts in as many as fit. Other items in the slots go back to your inventory first. If something is missing, the button is gray and says what. The gray arrow before the result opens all Fletching Table recipes.
+
+Compatible modded arrow recipes also work and are on the same JEI and EMI page. See [Fletching Table settings](ADMIN_GUIDE.md#fletching-table) for recipe imports and output multipliers.
 
 ## Specialized crossbow bolts
 
@@ -1170,7 +1172,7 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 
 ## Lunch Bag and Picnic Basket
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The Picnic Basket window with its side panel" width="582">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The Picnic Basket window with the Eat and Refill tabs on its side panel" width="582">
 
 | | Lunch Bag | Picnic Basket |
 |---|---|---|
@@ -1491,7 +1493,7 @@ In addition to ordinary crafting and brewing recipes, the viewers show:
 | Unraveling | Shears, compatible materials, slots required, output and durability cost |
 | Repair Kit Charging | Materials, durability gained and kit capacity |
 | Alchemical Filling | Matching potions or oils and the resulting filled Vial or Flask |
-| Fletching Table | Ammunition recipes and modifications |
+| Fletching Table | Ammunition recipes and modifications, including arrows of other mods, with a "+" button that fills the table |
 | Card Station | Compatible utility upgrades, salvage rewards by gear level, and the fragments, XP and nearby table needed to charge a Blank Mastery Tome. |
 | Card Removal (Card Station) | One example per recoverable card, cycling through compatible gear with the installed card. Shows the fragment cost (2 by default), the returned gear and recovered card. Use the Cards tab. |
 | Upgrade Smithing (Smithing Table) | Separate recipes for every upgrade card or Toolkit unlock, showing only compatible base gear and its matching upgraded result. |

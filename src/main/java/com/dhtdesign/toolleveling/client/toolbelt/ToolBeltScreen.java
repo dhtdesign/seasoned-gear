@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.toolbelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
@@ -68,7 +69,7 @@ public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltMenu> {
     private static final int EDGE_BOTTOM = 7;
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
 
-    private static final Identifier OPTIONS_SPRITE = Identifier.fromNamespaceAndPath("toolleveling", "tool_belt/options");
+    private static final Identifier OPTIONS_SPRITE = ToolLeveling.id("tool_belt/options");
 
     private static final int TEXT_COLOR = 0xFF404040;
     private static final int GRAY = 0xFF707070;

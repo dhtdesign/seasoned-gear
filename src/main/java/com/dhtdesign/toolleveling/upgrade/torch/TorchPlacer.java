@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.torch;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.potion.PotionFlaskItem;
@@ -38,7 +39,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
  * - something else in your offhand with its own right-click, such as a shield, food or a bucket. Sneak to place a torch anyway;
  * - upgrading the pickaxe (sneak + right-click with the upgrade material in your offhand).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class TorchPlacer {
 
     public static boolean hasUpgrade(ItemStack stack) {

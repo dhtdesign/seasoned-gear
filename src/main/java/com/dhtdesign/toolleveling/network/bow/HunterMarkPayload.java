@@ -1,11 +1,11 @@
 package com.dhtdesign.toolleveling.network.bow;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.bow.HunterMarkOutline;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -13,11 +13,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Sent from the server to the archer only: outline this mob for `ticks` ticks (Hunter's Mark). A new one restarts the time.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record HunterMarkPayload(int entityId, int ticks) implements CustomPacketPayload {
 
     public static final Type<HunterMarkPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "hunter_mark"));
+            new Type<>(ToolLeveling.id("hunter_mark"));
 
     public static final StreamCodec<ByteBuf, HunterMarkPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, HunterMarkPayload::entityId,

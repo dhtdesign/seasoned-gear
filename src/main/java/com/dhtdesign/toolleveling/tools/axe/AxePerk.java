@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.axe;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.List;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * - Reforestation: Reforestation
  * The two older axe perks, Bark Stripper and Lumberjack, are not in this list: see BarkStripper, Lumberjack and ToolProgression.
  */
-public enum AxePerk {
+public enum AxePerk implements PerkSwitch {
     TIMBER_SAVER("Timber Saver", "timber_saver"),
     SEED_COLLECTOR("Seed Collector", "seed_collector"),
     REFORESTATION("Reforestation", "reforestation", ModComponents.REFORESTATION),
@@ -80,6 +81,7 @@ public enum AxePerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held axe. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

@@ -1,12 +1,12 @@
 package com.dhtdesign.toolleveling.tools.fishingrod;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +34,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * total (1 - p) x bonus x p / (1 - p) = bonus x p extra treasure: exactly the bonus.
  * Used for the table in data/toolleveling/loot_modifiers/lure_master.json.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class LureMasterLoot extends LootModifier {
 
     public static final MapCodec<LureMasterLoot> CODEC =
@@ -54,7 +54,7 @@ public class LureMasterLoot extends LootModifier {
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
-                Identifier.fromNamespaceAndPath("toolleveling", "lure_master"), () -> CODEC);
+                ToolLeveling.id("lure_master"), () -> CODEC);
     }
 
     @Override

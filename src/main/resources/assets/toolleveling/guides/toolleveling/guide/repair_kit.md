@@ -2,7 +2,8 @@
 navigation:
   title: Repair Kit
   icon: toolleveling:repair_kit
-  position: 70
+  parent: utility.md
+  position: 10
 item_ids:
   - toolleveling:repair_kit
   - toolleveling:crude_repair_kit

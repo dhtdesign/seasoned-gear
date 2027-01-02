@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.voidfilter;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.shears.HedgeTrimmer;
@@ -47,7 +48,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
  * Tool XP and experience orbs stay the same.
  * Not craftable: it's found in stronghold and End City chests (see VoidFilterLoot).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class VoidFilter {
 
     /** Purple, for its name in the tooltip. */

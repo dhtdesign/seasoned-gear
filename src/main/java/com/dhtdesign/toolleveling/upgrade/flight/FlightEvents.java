@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.flight;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
@@ -33,11 +34,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * CREATIVE_FLIGHT remembers the choice. In creative mode the glider component is off, so double-tapping jump never starts a glide,
  * and the chestplate has NeoForge's creative_flight attribute, which does the flying. It costs no durability.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class FlightEvents {
 
     /** The id of the creative flight attribute (StatsTooltip hides its text line, the Ctrl text explains it). */
-    public static final Identifier CREATIVE_FLIGHT_ID = Identifier.fromNamespaceAndPath("toolleveling", "creative_flight");
+    public static final Identifier CREATIVE_FLIGHT_ID = ToolLeveling.id("creative_flight");
 
     /** Has the Elytra Flight card, switched on or off. */
     public static boolean hasFlight(ItemStack stack) {

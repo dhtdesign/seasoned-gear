@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.recipeviewer;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -39,7 +40,7 @@ public final class ChargingEmiPlugin implements EmiPlugin {
         private final Component gain, hint;
 
         Recipe(EmiRecipeCategory category, ChargingRecipes.Entry row) {
-            super(category, Identifier.fromNamespaceAndPath("toolleveling", "/" + row.id().getPath()),
+            super(category, ToolLeveling.id("/" + row.id().getPath()),
                     ChargingRecipes.WIDTH, ChargingRecipes.HEIGHT);
             materials = row.materials().stream().map(stack -> EmiStack.of(stack)).toList();
             results = row.results().stream().map(stack -> EmiStack.of(stack)).toList();

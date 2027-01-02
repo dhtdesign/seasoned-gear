@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.potion;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -12,7 +13,7 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
  * Minecraft handles the rest: drinking one from a stack uses one potion and gives one empty bottle,
  * into the inventory or on the ground if it is full. Brewing stands still hold one potion per slot.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class StackablePotions {
 
     /**

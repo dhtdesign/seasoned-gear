@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.pick;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.List;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * - Prospector: Prospector
  * The older pickaxe perk, Vein Miner, is not in this list: see VeinMiner and ToolProgression.
  */
-public enum PickaxePerk {
+public enum PickaxePerk implements PerkSwitch {
     STONE_SAVER("Stone Saver", "stone_saver"),
     PROSPECTOR("Prospector", "prospector", ModComponents.PROSPECTOR),
     MINERAL_RECOVERY("Mineral Recovery", "mineral_recovery", ModComponents.MINERAL_RECOVERY),
@@ -83,6 +84,7 @@ public enum PickaxePerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held pickaxe. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

@@ -9,7 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
@@ -31,7 +30,7 @@ final class FletchingTransfer {
         }
 
         int count = modify ? 2 : 3;
-        for (var holder : level.recipeAccess().recipeMap().byType(RecipeType.CRAFTING)) {
+        for (var holder : FletchingRecipes.ammoRecipes(level)) {
             var recipe = holder.value();
             if (recipe instanceof ShapedRecipe shaped) {
                 if (shaped.getWidth() != 1 || shaped.getHeight() != count) continue;
@@ -66,7 +65,7 @@ final class FletchingTransfer {
     /** Whether any arrow or bolt recipe uses this item in this place of the Craft tab, whatever is in the other places. */
     static boolean accepts(ServerLevel level, int slot, ItemStack stack) {
         Container none = new SimpleContainer(3);
-        for (var holder : level.recipeAccess().recipeMap().byType(RecipeType.CRAFTING)) {
+        for (var holder : FletchingRecipes.ammoRecipes(level)) {
             var recipe = holder.value();
             boolean shapeless = recipe instanceof ShapelessRecipe;
             if (!shapeless && !(recipe instanceof ShapedRecipe shaped && shaped.getWidth() == 1 && shaped.getHeight() == 3)) continue;

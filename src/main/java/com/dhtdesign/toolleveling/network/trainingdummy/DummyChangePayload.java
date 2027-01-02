@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import io.netty.buffer.ByteBuf;
@@ -7,7 +8,6 @@ import java.util.Optional;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,14 +19,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param settings the new settings without their custom armor and pose, or empty = reset my statistics
  * @param keepsArmor whether the custom armor stays on. Which armor that is, the server knows best
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyChangePayload(int entityId, Optional<DummySettings> settings, boolean keepsArmor) implements CustomPacketPayload {
 
     /** The window stays open while you walk a bit away, but not for another dummy across the world. */
     private static final double MOST_DISTANCE = 32;
 
     public static final Type<DummyChangePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_change"));
+            new Type<>(ToolLeveling.id("training_dummy_change"));
 
     public static final StreamCodec<ByteBuf, DummyChangePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyChangePayload::entityId,

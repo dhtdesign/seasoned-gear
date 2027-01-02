@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.sword;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.lang.ref.WeakReference;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -47,7 +48,7 @@ import java.util.WeakHashMap;
  * Tools and weapons without tiers (see OtherGear) get the same XP for kills, but not the damage and speed.
  * The sword's own perks are in SwordPerkEvents, the spear's in SpearEvents.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SwordEvents {
 
     /** The item the player is fighting with: a spear that is being charged or a trident used for Riptide (they can be in either hand), otherwise the main hand. */
@@ -88,7 +89,7 @@ public class SwordEvents {
 
         if (OtherGear.isSpear(stack)) return; // no damage or speed perk
 
-        int milestones = ToolProgression.getProgress(stack).speedPerks(); // one per level ending in 0
+        int milestones = ToolProgression.getProgress(stack).milestones(); // one per level ending in 0
         if (milestones <= 0) return;
 
         // The weapon's normal values, as shown in its tooltip ("6 Attack Damage", "1.6 Attack Speed"):
@@ -241,7 +242,7 @@ public class SwordEvents {
 
         // Minecraft works out charge damage from your speed, without the spear's attack damage, so add the damage perk here.
         if (isCharging(player)) {
-            int milestones = ToolProgression.getProgress(spear).speedPerks();
+            int milestones = ToolProgression.getProgress(spear).milestones();
             event.setAmount((float) (event.getAmount() * (1.0 + ToolConfig.SWORD_DAMAGE_BONUS.get() * milestones)));
         }
 

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shears;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.axe.Lumberjack;
@@ -61,7 +62,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
  * - Broken at a few uses left: they can't be used until repaired.
  * All the numbers are in config/ToolConfig.java, section "shears".
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ShearsEvents {
 
     /** True while Mass Shearing asks other mods about each extra sheep, so that doesn't start another round. */

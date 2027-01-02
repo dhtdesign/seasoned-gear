@@ -1,12 +1,12 @@
 package com.dhtdesign.toolleveling.network.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param setting one of the settings in LunchBoxItem, like LunchBoxItem.SET_MODE
  * @param value   the new value
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record LunchBoxPayload(int place, int slot, int setting, int value) implements CustomPacketPayload {
 
     /** The box whose window is open. */
@@ -34,7 +34,7 @@ public record LunchBoxPayload(int place, int slot, int setting, int value) imple
     public static final int MENU_SLOT = 2;
 
     public static final Type<LunchBoxPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "lunch_box"));
+            new Type<>(ToolLeveling.id("lunch_box"));
 
     public static final StreamCodec<ByteBuf, LunchBoxPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, LunchBoxPayload::place,

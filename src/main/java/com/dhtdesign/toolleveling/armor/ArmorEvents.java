@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -46,7 +47,7 @@ import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
  *   and its enchantments stop working too.
  * Armor without tiers (see OtherGear), like gold, chainmail and armor from other mods, does all of this too, but has no hearts and no perks.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ArmorEvents {
 
     /** Leveling armor pieces the player is wearing that can still gain XP. */
@@ -127,7 +128,7 @@ public class ArmorEvents {
         }
 
         ToolProgress progress = ToolProgression.getProgress(stack);
-        int milestones = progress.speedPerks(); // one per level ending in 0
+        int milestones = progress.milestones(); // one per level ending in 0
         if (milestones > 0) {
             // Grow the piece's own armor and toughness values in place, so the tooltip shows one
             // combined number ("+6 Armor") instead of the normal value and our bonus separately.
@@ -198,7 +199,7 @@ public class ArmorEvents {
     }
 
     private static Identifier id(ArmorPiece piece, String what) {
-        return Identifier.fromNamespaceAndPath("toolleveling", piece.name() + "_" + what);
+        return ToolLeveling.id(piece.name() + "_" + what);
     }
 
     /** Rounds by chance: 0.4 gives 1 forty percent of the time. */

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.othergear;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.hoe.HoeEvents;
@@ -35,7 +36,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
  *   same as for the leveling pickaxe, axe, shovel, hoe and shears, and placed blocks give nothing.
  * - XP from kills is in SwordEvents. Mining and hitting with a broken tool is stopped in ToolEvents, with all the other tools.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class OtherGearEvents {
 
     @SubscribeEvent

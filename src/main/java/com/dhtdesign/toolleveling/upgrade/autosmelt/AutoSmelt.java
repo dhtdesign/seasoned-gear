@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.autosmelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -44,7 +45,7 @@ import com.dhtdesign.toolleveling.tools.shovel.PlacedSoil;
  * - You get the experience a furnace would have given (autoSmeltGivesXp in the config), for natural ores and shovel blocks.
  * Not craftable: it's found in bastion chests (see AutoSmeltLoot). Switch it on/off in Tool Settings.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AutoSmelt {
 
     /** Finds furnace recipes, and remembers the last one so mining the same block again is fast. */

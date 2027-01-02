@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.cardstation;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModBlocks;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -415,8 +416,7 @@ public class CardStationMenu extends AbstractContainerMenu {
     }
 
     private static ItemStack craft(ServerLevel level, int kind) {
-        var id = ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath("toolleveling",
-                kind == CRYSTAL ? "mastery_crystal" : "blank_mastery_tome"));
+        var id = ResourceKey.create(Registries.RECIPE, ToolLeveling.id(kind == CRYSTAL ? "mastery_crystal" : "blank_mastery_tome"));
         CraftingInput grid = grid(kind);
         return level.recipeAccess().byKey(id).map(holder -> holder.value() instanceof CraftingRecipe recipe && recipe.matches(grid, level)
                 ? recipe.assemble(grid) : ItemStack.EMPTY).orElse(ItemStack.EMPTY);

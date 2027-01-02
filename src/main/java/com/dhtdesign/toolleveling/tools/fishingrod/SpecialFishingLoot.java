@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.fishingrod;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.loot.LootCards;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
  * (chance 0 switches a source off). They load with the world and with /reload.
  * Shipwreck Treasure is not here: it's a perk of its own, with its chance in the config.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SpecialFishingLoot extends SimpleJsonResourceReloadListener<SpecialFishingLoot.Source> {
 
     public record Source(String name, ResourceKey<LootTable> lootTable, double chance) {
@@ -51,7 +52,7 @@ public class SpecialFishingLoot extends SimpleJsonResourceReloadListener<Special
 
     @SubscribeEvent
     public static void register(AddServerReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath("toolleveling", "fishing_special_loot"), new SpecialFishingLoot());
+        event.addListener(ToolLeveling.id("fishing_special_loot"), new SpecialFishingLoot());
     }
 
     @Override

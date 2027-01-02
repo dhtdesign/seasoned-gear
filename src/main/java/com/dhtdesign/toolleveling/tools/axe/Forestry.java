@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.axe;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
  * - Seed Collector: when natural leaves drop a sapling, sometimes a second one comes with it.
  * ToolEvents calls the first two, because they must happen before Lumberjack goes on with the rest of the tree.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Forestry {
 
     // ---------------- Timber Saver ----------------

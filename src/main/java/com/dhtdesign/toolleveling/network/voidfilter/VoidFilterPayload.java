@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.voidfilter;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,11 +16,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * Sent from the Void Filter screen to the server: put this item in the filter (add = true) or take it out.
  * The server checks the held tool again before changing anything.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record VoidFilterPayload(Identifier item, boolean add) implements CustomPacketPayload {
 
     public static final Type<VoidFilterPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "void_filter"));
+            new Type<>(ToolLeveling.id("void_filter"));
 
     public static final StreamCodec<ByteBuf, VoidFilterPayload> STREAM_CODEC =
             StreamCodec.composite(

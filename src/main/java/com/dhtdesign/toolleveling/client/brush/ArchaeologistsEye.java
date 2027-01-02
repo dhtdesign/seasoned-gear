@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.brush;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.BlockOutline;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.brush.BrushPerk;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Suspicious blocks are "block entities", and every chunk keeps a short list of those. So this only looks through the lists of the
  * chunks around you, not at thousands of blocks. Lines drawn during a client tick stay on the screen until the next one.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class ArchaeologistsEye {
 
     /** Bright teal, the color of the perk's icon. (alpha, red, green, blue) */

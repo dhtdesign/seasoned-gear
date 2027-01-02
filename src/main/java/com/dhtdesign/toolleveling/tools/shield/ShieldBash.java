@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shield;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.MobPush;
 import java.util.HashMap;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * Shield perk: attack while you block to knock the mobs in front of you back. It does no damage and costs no durability.
  * The click is noticed in the player's own game (client/shield/ShieldBashClient). The server checks everything again and does the push.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ShieldBash {
 
     /** Mobs up to 60 degrees left or right of where you look are in front of you: this is the cosine of that angle. */

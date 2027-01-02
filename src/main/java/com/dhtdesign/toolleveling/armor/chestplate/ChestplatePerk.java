@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.armor.chestplate;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.upgrade.flight.FlightEvents;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * The five special perks of chestplates, in the order they unlock. Only Shockwave has a switch in Gear Settings.
  * What they do is in ChestplateEvents, except Purity: that is in ShorterEffects.
  */
-public enum ChestplatePerk {
+public enum ChestplatePerk implements PerkSwitch {
     /** Has two stages, see environmentalStage. The short name is for the Tool Settings row, where the full name doesn't fit. */
     ENVIRONMENTAL_PROTECTION("Environmental Protection", "Env. Protection", "environmental_protection"),
     PURITY("Purity", "Purity", "purity"),
@@ -118,6 +119,7 @@ public enum ChestplatePerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = settingsItem(player);
         if (!canSwitch() || !isUnlocked(stack)) return;

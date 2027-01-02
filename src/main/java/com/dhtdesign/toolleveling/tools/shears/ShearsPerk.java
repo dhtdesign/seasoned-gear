@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.shears;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.List;
 import java.util.function.Supplier;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * The ones you may want to turn off have a switch in Tool Settings, the others are always active.
  * What they do is in ShearsEvents (sheep and beehives) and HedgeTrimmer (leaves, vines, cobwebs and small plants).
  */
-public enum ShearsPerk {
+public enum ShearsPerk implements PerkSwitch {
     MASS_SHEARING("Mass Shearing", "mass_shearing", ModComponents.MASS_SHEARING),
     HEDGE_TRIMMER("Hedge Trimmer", "hedge_trimmer", ModComponents.HEDGE_TRIMMER),
     GENTLE_HARVEST("Gentle Harvest", "gentle_harvest", ModComponents.GENTLE_HARVEST),
@@ -76,6 +77,7 @@ public enum ShearsPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held shears. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

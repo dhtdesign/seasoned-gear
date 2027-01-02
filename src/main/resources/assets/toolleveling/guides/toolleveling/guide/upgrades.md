@@ -2,7 +2,8 @@
 navigation:
   title: Upgrade Cards
   icon: toolleveling:upgrade_template
-  position: 80
+  parent: gear_upgrades.md
+  position: 10
 item_ids:
   - toolleveling:upgrade_template
   - toolleveling:card_station
@@ -17,7 +18,9 @@ item_ids:
 
 <Row gap="0">
 
-![An upgrade card in the smithing table](images/smithing_upgrade.png)
+<Recipe id="toolleveling:guide/card/torch_card/pickaxe" fallbackText="" />
+
+![ ](images/spacer.png)
 
 <Column gap="0">
 
@@ -30,8 +33,6 @@ The template also installs workstations in a [Utility Toolkit](utility_toolkit.m
 </Column>
 
 </Row>
-
-<Recipe id="toolleveling:guide/card/torch_card/pickaxe" fallbackText="" />
 
 ## All cards
 
@@ -121,7 +122,7 @@ The list shows what each piece gives. A red slot means that piece gives nothing.
 
 Click **Salvage** and the window asks first. **Destroy removes the gear, its enchantments and all installed cards for good.** To keep a card, take it off in the Cards tab first. Salvaging gives no player XP.
 
-In this picture a level 50 crossbow with two cards gives 24 + 4 = **28 fragments**.
+In this picture a level 50 crossbow with two cards gives 24 + 4 = 28 fragments. The level 32 pickaxe adds 10 and the level 12 sword adds 3, so together **41 fragments**. The axe is red because its level is too low.
 
 </Column>
 
@@ -141,11 +142,27 @@ In this picture a level 50 crossbow with two cards gives 24 + 4 = **28 fragments
 
 ## Mastery
 
+<Row gap="0">
+
+![The Mastery tab of the Card Station](images/card_station_mastery.png)
+
+<Column gap="0">
+
 Use fragments to make crystals, blank tomes and Mastery Tomes here, or use a tome on your gear. See [Mastery Tome](mastery_tome.md) for the recipe and level bonuses.
+
+**Make** lists what you can make, with the price in green. **Use a tome** gives your gear its levels.
+
+</Column>
+
+</Row>
 
 ## Permanent utility upgrades
 
 Switch to **Upgrades** in the Card Station. Put the item, upgrade and Upgrade Smithing Template in their slots and click Install. The upgrade and template are consumed; the utility keeps all existing data. The Smithing Table still installs cards, and the Cards tab still removes them.
+
+![The Upgrades tab of the Card Station with a Restocking Upgrade for a Quiver](images/card_station_upgrades.png)
+
+The panel on the right tells what the upgrade does and whether it is ready to install.
 
 <ItemImage id="toolleveling:reinforced_storage_upgrade" scale="2" /> **Reinforced Storage Upgrade**
 

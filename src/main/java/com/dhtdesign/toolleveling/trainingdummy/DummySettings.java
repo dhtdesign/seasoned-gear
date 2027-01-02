@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -60,13 +61,7 @@ public record DummySettings(float armor, float toughness, int protection, int re
     public static final int NORMAL_SIGNAL = 30;
     public static final int MAX_SIGNAL = 200;
 
-    public static final DummySettings DEFAULT = new DummySettings(0, 0, 0, 0, MobType.NORMAL, false, 100, false, true, false, false, true, false, 100, Optional.empty(), Optional.empty(), DummyArmor.EMPTY);
-
-    public DummySettings(float armor, float toughness, int protection, int resistance, MobType mobType, boolean simulated, int health,
-                         boolean knockback, boolean perks, boolean durability, boolean everyone, boolean lookLikeMob, boolean decoration, int size,
-                         Optional<Identifier> mob, Optional<String> player, DummyArmor worn) {
-        this(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, false, DummyPosture.DEFAULT, false, NORMAL_SIGNAL, DEFAULT_SIMULATION);
-    }
+    public static final DummySettings DEFAULT = new Values().build();
 
     /** Minecraft decides by the kind of mob what Smite, Bane of Arthropods and Impaling hurt more, so each of these is an entity type of its own. */
     public enum MobType implements StringRepresentable {
@@ -138,8 +133,27 @@ public record DummySettings(float armor, float toughness, int protection, int re
             Codec.INT.optionalFieldOf("size", DEFAULT.size).forGetter(DummySettings::size),
             Identifier.CODEC.optionalFieldOf("mob").forGetter(DummySettings::mob),
             Codec.STRING.optionalFieldOf("player").forGetter(DummySettings::player)
-    ).apply(instance, (armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player) ->
-            new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, DummyArmor.EMPTY)));
+    ).apply(instance, (armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player) -> {
+        // These names are in the same order as the lines above.
+        Values values = new Values();
+        values.armor = armor;
+        values.toughness = toughness;
+        values.protection = protection;
+        values.resistance = resistance;
+        values.mobType = mobType;
+        values.simulated = simulated;
+        values.health = health;
+        values.knockback = knockback;
+        values.perks = perks;
+        values.durability = durability;
+        values.everyone = everyone;
+        values.lookLikeMob = lookLikeMob;
+        values.decoration = decoration;
+        values.size = size;
+        values.mob = mob;
+        values.player = player;
+        return values.build();
+    }));
 
     public static final Codec<DummySettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             NUMBERS.forGetter(settings -> settings),
@@ -222,6 +236,81 @@ public record DummySettings(float armor, float toughness, int protection, int re
 
     // ---------------- A copy with one thing changed ----------------
 
+    /**
+     * All settings as loose values with names, to make new settings with. Nobody has to list 22 values in the right order, where two
+     * true/false values could be swapped without an error. Only build() does. A new setting needs a line in all three places here.
+     */
+    private static final class Values {
+        private float armor;
+        private float toughness;
+        private int protection;
+        private int resistance;
+        private MobType mobType = MobType.NORMAL;
+        private boolean simulated;
+        private int health = 100;
+        private boolean knockback;
+        private boolean perks = true;
+        private boolean durability;
+        private boolean everyone;
+        private boolean lookLikeMob = true;
+        private boolean decoration;
+        private int size = 100;
+        private Optional<Identifier> mob = Optional.empty();
+        private Optional<String> player = Optional.empty();
+        private DummyArmor worn = DummyArmor.EMPTY;
+        private boolean defaultPlayer;
+        private DummyPosture posture = DummyPosture.DEFAULT;
+        private boolean cape;
+        private int fullSignal = NORMAL_SIGNAL;
+        private int simulation = DEFAULT_SIMULATION;
+
+        /** The normal dummy. */
+        private Values() {
+        }
+
+        private Values(DummySettings from) {
+            armor = from.armor;
+            toughness = from.toughness;
+            protection = from.protection;
+            resistance = from.resistance;
+            mobType = from.mobType;
+            simulated = from.simulated;
+            health = from.health;
+            knockback = from.knockback;
+            perks = from.perks;
+            durability = from.durability;
+            everyone = from.everyone;
+            lookLikeMob = from.lookLikeMob;
+            decoration = from.decoration;
+            size = from.size;
+            mob = from.mob;
+            player = from.player;
+            worn = from.worn;
+            defaultPlayer = from.defaultPlayer;
+            posture = from.posture;
+            cape = from.cape;
+            fullSignal = from.fullSignal;
+            simulation = from.simulation;
+        }
+
+        private DummySettings build() {
+            return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health,
+                    knockback, perks, durability, everyone, lookLikeMob, decoration, size,
+                    mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        }
+
+        /** Another armor or mob type: it no longer stands in for its mob. A player can wear any armor. */
+        private void leaveMob() {
+            if (player.isEmpty()) mob = Optional.empty();
+        }
+    }
+
+    private DummySettings with(Consumer<Values> change) {
+        Values values = new Values(this);
+        change.accept(values);
+        return values.build();
+    }
+
     /** A player puts it on. Otherwise it's a zombie with its real health, or the normal dummy. Protection and Resistance stay, so you can add them to a set. */
     public DummySettings withPreset(Preset preset) {
         if (!worn.isEmpty()) return (defaultPlayer ? withoutMob() : this).withWorn(DummyArmor.EMPTY).withPreset(preset);
@@ -233,85 +322,124 @@ public record DummySettings(float armor, float toughness, int protection, int re
 
     /** Everything about the target becomes like this mob, with its real health. */
     public DummySettings withMob(DummyMob mob) {
-        return new DummySettings(mob.armor(), mob.toughness(), 0, 0, mob.mobType(), true, mob.health(), knockback, perks, durability, everyone, lookLikeMob, decoration, size, Optional.of(mob.id()), Optional.empty(), DummyArmor.EMPTY).withCape(cape).withFullSignal(fullSignal).withSimulation(simulation);
+        return with(values -> {
+            values.armor = mob.armor();
+            values.toughness = mob.toughness();
+            values.protection = 0;
+            values.resistance = 0;
+            values.mobType = mob.mobType();
+            values.simulated = true;
+            values.health = mob.health();
+            values.mob = Optional.of(mob.id());
+            values.player = Optional.empty();
+            values.worn = DummyArmor.EMPTY;
+            values.defaultPlayer = false;
+            values.posture = DummyPosture.DEFAULT;
+        });
     }
 
     /** A real player with this name's skin. If it is a player already, only the skin changes. */
     public DummySettings withPlayer(String name) {
         DummyMob like = DummyMob.player();
         DummySettings from = player.isPresent() ? this : withMob(like).withWorn(worn);
-        return new DummySettings(from.armor, from.toughness, from.protection, from.resistance, from.mobType, from.simulated, from.health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, Optional.of(like.id()), Optional.of(name), from.worn, false, from.posture, cape, fullSignal, simulation);
+        return from.with(values -> {
+            values.mob = Optional.of(like.id());
+            values.player = Optional.of(name);
+            values.defaultPlayer = false;
+        });
     }
 
     /** The same numbers, but it doesn't stand in for a mob or a player any more. */
     public DummySettings withoutMob() {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, Optional.empty(), Optional.empty(), worn).withCape(cape).withFullSignal(fullSignal).withSimulation(simulation);
+        return with(values -> {
+            values.mob = Optional.empty();
+            values.player = Optional.empty();
+            values.defaultPlayer = false;
+            values.posture = DummyPosture.DEFAULT;
+        });
     }
 
     public DummySettings withArmor(float armor, float toughness) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, player.isPresent() ? mob : Optional.empty(), player, DummyArmor.EMPTY, false, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.armor = armor;
+            values.toughness = toughness;
+            values.worn = DummyArmor.EMPTY;
+            values.defaultPlayer = false;
+            values.leaveMob();
+        });
     }
 
     public DummySettings withProtection(int protection) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, player.isPresent() ? mob : Optional.empty(), player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.protection = protection;
+            values.leaveMob();
+        });
     }
 
     public DummySettings withResistance(int resistance) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, player.isPresent() ? mob : Optional.empty(), player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.resistance = resistance;
+            values.leaveMob();
+        });
     }
 
     public DummySettings withMobType(MobType mobType) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, player.isPresent() ? mob : Optional.empty(), player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.mobType = mobType;
+            values.leaveMob();
+        });
     }
 
     public DummySettings withHealth(boolean simulated, int health) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.simulated = simulated;
+            values.health = health;
+        });
     }
 
     public DummySettings withKnockback(boolean knockback) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.knockback = knockback);
     }
 
     public DummySettings withPerks(boolean perks) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.perks = perks);
     }
 
     public DummySettings withDurability(boolean durability) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.durability = durability);
     }
 
     public DummySettings withEveryone(boolean everyone) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.everyone = everyone);
     }
 
     public DummySettings withLookLikeMob(boolean lookLikeMob) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.lookLikeMob = lookLikeMob);
     }
 
     public DummySettings withDecoration(boolean decoration) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.decoration = decoration);
     }
 
     public DummySettings withSize(int size) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.size = size);
     }
 
     /** How it stands, and what is in its hand. */
     public DummySettings withPosture(DummyPosture posture) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.posture = posture);
     }
 
     public DummySettings withCape(boolean cape) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.cape = cape);
     }
 
     public DummySettings withSimulation(int simulation) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks,
-                durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.simulation = simulation);
     }
 
     public DummySettings withFullSignal(int fullSignal) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> values.fullSignal = fullSignal);
     }
 
     /** Only the pieces themselves change. To put on custom armor or take it off, use withCustomArmor. */
@@ -320,7 +448,10 @@ public record DummySettings(float armor, float toughness, int protection, int re
     }
 
     DummySettings withWorn(DummyArmor worn, boolean defaultPlayer) {
-        return new DummySettings(armor, toughness, protection, resistance, mobType, simulated, health, knockback, perks, durability, everyone, lookLikeMob, decoration, size, mob, player, worn, defaultPlayer, posture, cape, fullSignal, simulation);
+        return with(values -> {
+            values.worn = worn;
+            values.defaultPlayer = defaultPlayer;
+        });
     }
 
     /** Copies of real armor. Like the armor buttons: the player puts them on, or else it becomes a zombie. Without any piece it is Standard again. */

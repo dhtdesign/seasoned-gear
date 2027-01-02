@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Changes are saved to the active synced config file and sent to every connected player.
  * /seasonedgear does the same as /toolleveling.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ConfigCommands {
 
     private static final DateTimeFormatter BACKUP_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSSSSSSSS");

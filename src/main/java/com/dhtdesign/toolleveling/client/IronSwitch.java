@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -24,7 +25,7 @@ public final class IronSwitch {
     }
 
     private static Identifier sprite(String name) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "switch/" + name);
+        return ToolLeveling.id("switch/" + name);
     }
 
     /** A switch that can't be used (active = false) is gray with a padlock. */

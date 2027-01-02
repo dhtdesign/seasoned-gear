@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.rocketpouch;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.quiver.QuiverRadialScreen;
 
 import com.dhtdesign.toolleveling.client.ClientEvents;
@@ -23,7 +24,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * These are the rockets the Rocket Boost key uses next.
  * Only shows if there are rockets without stars in your Rocket Pouches. The number is red when they are almost used up.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class RocketHud {
 
     private static final int WHITE = 0xFFFFFFFF;
@@ -37,7 +38,7 @@ public class RocketHud {
     private static final int ROCKET_TOP = 2;
     private static final int ROCKET_HEIGHT = 13;
     /** The dark shape of the rocket, drawn over it during the cooldown. */
-    private static final Identifier DARK_ROCKET = Identifier.fromNamespaceAndPath("toolleveling", "rocketpouch/rocket_cooldown");
+    private static final Identifier DARK_ROCKET = ToolLeveling.id("rocketpouch/rocket_cooldown");
     /** Between the rocket and the numbers, the same on both sides. */
     private static final int GAP = 8;
 
@@ -48,7 +49,7 @@ public class RocketHud {
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE,
-                Identifier.fromNamespaceAndPath("toolleveling", "rockets_left"), RocketHud::draw);
+                ToolLeveling.id("rockets_left"), RocketHud::draw);
     }
 
     /** The rocket turns dark when one is used, and fills up again from the bottom until the next one can be used. */

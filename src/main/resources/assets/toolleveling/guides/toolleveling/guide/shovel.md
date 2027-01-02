@@ -2,7 +2,8 @@
 navigation:
   title: Shovel
   icon: minecraft:diamond_shovel
-  position: 25
+  parent: tools.md
+  position: 30
 item_ids:
   - minecraft:stone_shovel
   - minecraft:copper_shovel

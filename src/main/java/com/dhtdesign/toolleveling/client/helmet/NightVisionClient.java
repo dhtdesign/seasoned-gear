@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.helmet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.helmet.Helmet;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import net.minecraft.client.Minecraft;
@@ -18,7 +19,7 @@ import org.joml.Vector3fc;
  * Draws the helmet's Night Vision: like the potion, but only as bright as torch light (helmetNightVisionLight), and without giving you the effect.
  * So it can't flicker, shows no effect icon, and a real Night Vision potion keeps running untouched underneath.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class NightVisionClient {
 
     /** Only for your own view, not while you spectate through another entity. */

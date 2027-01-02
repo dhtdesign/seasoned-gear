@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.helmet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
  * Draws the Diver's Lens: moves the water's fog so far away that you never see it.
  * The fog at the edge of your render distance stays, so chunks still don't appear out of nothing.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class DiversLensClient {
 
     /** Water only. Under Blindness or Darkness the fog comes from that effect, not from the water, so it stays. */

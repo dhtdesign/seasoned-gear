@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.bow;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * Hunter's Mark: draws the outline of the Glowing effect around the mobs you marked, also behind blocks.
  * The mobs don't really glow: only your own game draws it, so other players see nothing.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class HunterMarkOutline {
 
     /** Orange, so you can tell it from the white outline of spectral arrows. */

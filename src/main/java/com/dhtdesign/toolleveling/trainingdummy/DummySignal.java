@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * The signals are kept here and not on the dummy, so they also end when the dummy is picked up in the meantime. Without a hit
  * in the last second there is nothing to look through.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class DummySignal {
 
     /** How long a signal stays on, in ticks. */

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.leggings;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.armor.leggings.Leggings;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import net.minecraft.client.player.LocalPlayer;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Leggings perk Quick Climb: you go up ladders, vines and other climbable blocks faster. Going down and holding on stay the same.
  * Your own game decides how you move in Minecraft, so this only runs there.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class QuickClimb {
 
     /**

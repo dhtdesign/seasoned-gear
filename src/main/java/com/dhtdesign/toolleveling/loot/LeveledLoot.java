@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.loot;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * Used by data/toolleveling/loot_modifiers/leveled_loot.json. Its low priority makes it run last, so gear that other
  * loot modifiers add to a chest gets a level too.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class LeveledLoot extends LootModifier {
 
     public static final MapCodec<LeveledLoot> CODEC =
@@ -46,7 +47,7 @@ public class LeveledLoot extends LootModifier {
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
-                Identifier.fromNamespaceAndPath("toolleveling", "leveled_loot"), () -> CODEC);
+                ToolLeveling.id("leveled_loot"), () -> CODEC);
     }
 
     /**

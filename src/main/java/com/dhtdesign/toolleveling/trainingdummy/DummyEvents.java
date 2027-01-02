@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.tools.RandomCriticals;
 import com.dhtdesign.toolleveling.tools.bow.BowPerkEvents;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerkEvents;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 
 /** What the Training Dummy needs from outside: which hits are critical, and that bonuses earned on it stay on it. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class DummyEvents {
 
     /** Minecraft has no critical melee hits on the Ender Dragon. */

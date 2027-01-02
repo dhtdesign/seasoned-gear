@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.magnet;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.mojang.serialization.MapCodec;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  * While it's pulled only this player can pick the item up, and it only merges with other items on their way to the same player.
  * So it never takes along items that were already lying there.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class MagnetPull {
 
     /** Saved with the world only to clean up afterwards: an item that is loaded again has no tool any more, so its pull ends. */

@@ -2,7 +2,8 @@
 navigation:
   title: Fishing Rod
   icon: minecraft:fishing_rod
-  position: 27
+  parent: tools.md
+  position: 70
 item_ids:
   - minecraft:fishing_rod
 ---

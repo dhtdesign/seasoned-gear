@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.spear;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.spear.ChargeRestartPayload;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -55,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * - Armor Piercer: the enemy's armor takes less off every hit.
  * - Relentless Charge: a kill during a charge restarts its clock, so it is at full power again, and you keep sprinting.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SpearEvents {
 
     /** Minecraft doesn't allow a longer attack range than this. */

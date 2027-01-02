@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.crashguard;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * - Advanced Crash Guard: advancedCrashGuardReduction (60%), only found in End City chests (see CrashGuardLoot). It replaces the normal one.
  * They go on helmets, and it doesn't matter what you glide with. Always active, no switch.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class CrashGuard {
 
     /** Has one of the two cards. */

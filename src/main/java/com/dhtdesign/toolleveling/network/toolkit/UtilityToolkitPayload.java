@@ -1,12 +1,12 @@
 package com.dhtdesign.toolleveling.network.toolkit;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
 import com.dhtdesign.toolleveling.toolkit.Workstation;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -20,11 +20,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  *
  * @param inInventory true = slot is a place in the player's own inventory, false = a slot of the open screen (a chest)
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record UtilityToolkitPayload(boolean inInventory, int slot, Workstation station) implements CustomPacketPayload {
 
     public static final Type<UtilityToolkitPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "utility_toolkit"));
+            new Type<>(ToolLeveling.id("utility_toolkit"));
 
     public static final StreamCodec<ByteBuf, UtilityToolkitPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, UtilityToolkitPayload::inInventory,

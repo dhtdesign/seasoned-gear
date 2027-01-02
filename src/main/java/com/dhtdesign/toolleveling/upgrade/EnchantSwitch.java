@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tome.AncientTome;
@@ -40,7 +41,7 @@ import net.neoforged.neoforge.event.enchanting.EnchantmentLevelSetEvent;
  * A pickaxe or shovel with only Silk Touch can switch it off and on: switched off, it waits in the same place with nothing active.
  * Adding Fortune then goes like on a normal tool, and the tool holds both.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class EnchantSwitch {
 
     private static final int ANVIL_XP_COST = 5;

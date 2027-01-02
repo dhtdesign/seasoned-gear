@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.dhtdesign.toolleveling.tome.AncientTome;
 import com.dhtdesign.toolleveling.toolkit.UtilityToolkitItem;
@@ -21,10 +22,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModCreativeTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
-            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "toolleveling");
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ToolLeveling.MODID);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOL_LEVELING_TAB =
-            CREATIVE_MODE_TABS.register("toolleveling", () -> CreativeModeTab.builder()
+            CREATIVE_MODE_TABS.register(ToolLeveling.MODID, () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.toolleveling"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     .icon(() -> new ItemStack(ModItems.REPAIR_KIT.get()))

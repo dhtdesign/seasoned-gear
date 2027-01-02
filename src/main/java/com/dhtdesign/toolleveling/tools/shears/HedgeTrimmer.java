@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shears;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -20,7 +21,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -59,12 +59,12 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
  *   Vein Miner's hunger rules: extra blocks cost hunger and need more than 3 shanks.
  * The outline around those blocks is drawn by client/shears/HedgeTrimmerOutline, with the same blocksToCut search.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class HedgeTrimmer {
 
     /** The small plants: data/toolleveling/tags/block/hedge_trimmer_plants.json. Add a plant there to make it work too. */
     private static final TagKey<Block> PLANTS =
-            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("toolleveling", "hedge_trimmer_plants"));
+            TagKey.create(Registries.BLOCK, ToolLeveling.id("hedge_trimmer_plants"));
 
     /** Leaves, vines and cobwebs: these give XP when they are natural. */
     public static boolean isLeafVineOrCobweb(BlockState state) {

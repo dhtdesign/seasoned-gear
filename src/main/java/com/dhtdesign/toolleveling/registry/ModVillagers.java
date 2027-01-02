@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -8,7 +9,6 @@ import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -29,10 +29,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModVillagers {
 
     public static final DeferredRegister<PoiType> JOB_SITES =
-            DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, "toolleveling");
+            DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, ToolLeveling.MODID);
 
     public static final DeferredRegister<VillagerProfession> PROFESSIONS =
-            DeferredRegister.create(Registries.VILLAGER_PROFESSION, "toolleveling");
+            DeferredRegister.create(Registries.VILLAGER_PROFESSION, ToolLeveling.MODID);
 
     /** The Card Station, whichever way it faces. One villager per block (first 1), who has to stand next to it (second 1). */
     public static final DeferredHolder<PoiType, PoiType> CARD_STATION_SITE = JOB_SITES.register("gearsmith",
@@ -51,7 +51,7 @@ public class ModVillagers {
     private static Int2ObjectMap<ResourceKey<TradeSet>> extraTrades() {
         Int2ObjectMap<ResourceKey<TradeSet>> sets = new Int2ObjectOpenHashMap<>();
         for (int level = 1; level <= 5; level++) {
-            sets.put(level, ResourceKey.create(Registries.TRADE_SET, Identifier.fromNamespaceAndPath("toolleveling", "gearsmith/level_" + level)));
+            sets.put(level, ResourceKey.create(Registries.TRADE_SET, ToolLeveling.id("gearsmith/level_" + level)));
         }
         return sets;
     }

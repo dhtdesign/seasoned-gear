@@ -2,7 +2,8 @@
 navigation:
   title: Hoe
   icon: minecraft:diamond_hoe
-  position: 27
+  parent: tools.md
+  position: 40
 item_ids:
   - minecraft:stone_hoe
   - minecraft:copper_hoe

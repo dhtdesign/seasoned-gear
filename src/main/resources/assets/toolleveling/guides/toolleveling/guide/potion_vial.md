@@ -2,7 +2,8 @@
 navigation:
   title: Alchemical Vial and Flask
   icon: toolleveling:potion_vial
-  position: 75
+  parent: utility.md
+  position: 50
 item_ids:
   - toolleveling:potion_vial
   - toolleveling:elixir

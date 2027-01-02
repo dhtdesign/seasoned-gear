@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.ToolSettingPayload;
@@ -9,7 +10,6 @@ import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * A dark panel above the hotbar shows the shapes and the chosen one, while you hold the key and look at a block, and shortly
  * after scrolling. Scrolling only asks the server; the panel changes when the server sends the pickaxe back.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class VeinShapeHud {
 
     private static final int BOX = 20;
@@ -73,7 +73,7 @@ public class VeinShapeHud {
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
-                Identifier.fromNamespaceAndPath("toolleveling", "vein_shapes"), VeinShapeHud::draw);
+                ToolLeveling.id("vein_shapes"), VeinShapeHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

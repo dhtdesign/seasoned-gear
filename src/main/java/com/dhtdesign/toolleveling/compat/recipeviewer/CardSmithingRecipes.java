@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.recipeviewer;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -16,8 +17,8 @@ import net.minecraft.world.item.ShearsItem;
 
 /** Compatible, paired previews of the real universal smithing recipe. Never registered as game recipes. */
 final class CardSmithingRecipes {
-    static final Identifier CATEGORY = Identifier.fromNamespaceAndPath("toolleveling", "card_smithing");
-    static final Identifier UNIVERSAL_ID = Identifier.fromNamespaceAndPath("toolleveling", "card_upgrade");
+    static final Identifier CATEGORY = ToolLeveling.id("card_smithing");
+    static final Identifier UNIVERSAL_ID = ToolLeveling.id("card_upgrade");
     static final int WIDTH = 124;
     static final int HEIGHT = 24;
 

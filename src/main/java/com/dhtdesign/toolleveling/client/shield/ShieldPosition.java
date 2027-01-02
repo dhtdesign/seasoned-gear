@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.shield;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.InteractionHand;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
  * First person: holds the offhand shield lower while you don't block, so it covers less of the screen (offhandShieldLowering).
  * Blocking looks the same as in vanilla.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class ShieldPosition {
 
     @SubscribeEvent

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.areamining;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.BlockOutline;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
  * Uses the same search as the mining itself (AreaMiner.preview), so blocks that stay are left out, and there is no outline while
  * Vein Miner or Hedge Trimmer takes over. BlockOutline draws the lines.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class AreaMiningOutline {
 
     private static final BlockOutline OUTLINE = new BlockOutline();

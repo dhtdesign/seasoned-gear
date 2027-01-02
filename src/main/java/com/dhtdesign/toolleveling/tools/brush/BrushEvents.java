@@ -1,10 +1,11 @@
 package com.dhtdesign.toolleveling.tools.brush;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.mixin.BrushableBlockEntityAccessor;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tome.AncientTome;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -14,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +38,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -54,12 +53,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *
  * How Minecraft brushes: while you hold right-click it makes one stroke every 10 ticks, and the 10th stroke finishes the block.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BrushEvents {
 
     /** What Ancient Discovery can find. A data pack can replace this file: data/toolleveling/loot_table/archaeology/ancient_discovery.json. */
     static final ResourceKey<LootTable> ANCIENT_DISCOVERY_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath("toolleveling", "archaeology/ancient_discovery"));
+            ToolLeveling.id("archaeology/ancient_discovery"));
 
     private static final int STROKE_TICKS = 10;
     /** The stroke is made on the 5th tick of every 10 (see BrushItem.onUseTick). */
@@ -132,24 +131,15 @@ public class BrushEvents {
     /** The stroke each player makes in this tick. (Server only.) */
     private static final Map<ServerPlayer, Stroke> STROKES = new WeakHashMap<>();
 
-    // Private fields of the suspicious block. Check the names again after a Minecraft update.
-    private static final Field LOOT_TABLE = ObfuscationReflectionHelper.findField(BrushableBlockEntity.class, "lootTable");
-    private static final Field COOLDOWN_ENDS = ObfuscationReflectionHelper.findField(BrushableBlockEntity.class, "coolDownEndsAtTick");
-
     private static void beforeStroke(ServerPlayer player, ItemStack brush, float speed) {
         // The same search as BrushItem.
         HitResult hit = ProjectileUtil.getHitResultOnViewVector(player, EntitySelector.CAN_BE_PICKED, player.blockInteractionRange());
         if (hit.getType() != HitResult.Type.BLOCK || !(hit instanceof BlockHitResult blockHit)) return;
         if (!(player.level().getBlockEntity(blockHit.getBlockPos()) instanceof BrushableBlockEntity block)) return;
-        try {
-            // Minecraft forgets the loot table at the first stroke. Hidden Relics needs it at the last one, so keep it on the block.
-            @SuppressWarnings("unchecked")
-            ResourceKey<LootTable> lootTable = (ResourceKey<LootTable>) LOOT_TABLE.get(block);
-            if (lootTable != null) block.setData(ModAttachments.SUSPICIOUS_LOOT_TABLE, lootTable);
-            if (speed > 1.0f) shortenCooldown(block, player.level().getGameTime(), speed);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Can't read or change the suspicious block", e);
-        }
+        // Minecraft forgets the loot table at the first stroke. Hidden Relics needs it at the last one, so keep it on the block.
+        ResourceKey<LootTable> lootTable = ((BrushableBlockEntityAccessor) block).toolleveling$getLootTable();
+        if (lootTable != null) block.setData(ModAttachments.SUSPICIOUS_LOOT_TABLE, lootTable);
+        if (speed > 1.0f) shortenCooldown((BrushableBlockEntityAccessor) block, player.level().getGameTime(), speed);
         Direction side = block.getHitDirection() != null ? block.getHitDirection() : blockHit.getDirection();
         STROKES.put(player, new Stroke(brush, ToolProgression.usesLeft(brush), block, block.getItem().copy(),
                 block.getExistingDataOrNull(ModAttachments.SUSPICIOUS_LOOT_TABLE), side));
@@ -159,11 +149,11 @@ public class BrushEvents {
      * A suspicious block ignores strokes for 10 ticks after each one. Faster brushes come back sooner, so let them through.
      * One tick less than the average time between strokes, because whole ticks make that time go up and down a little.
      */
-    private static void shortenCooldown(BrushableBlockEntity block, long now, float speed) throws IllegalAccessException {
-        long ends = COOLDOWN_ENDS.getLong(block);
+    private static void shortenCooldown(BrushableBlockEntityAccessor block, long now, float speed) {
+        long ends = block.toolleveling$getCooldownEnd();
         long lastStroke = ends - STROKE_TICKS;
         int wait = Math.max(1, (int) (STROKE_TICKS / speed) - 1);
-        if (now < ends && now >= lastStroke + wait) COOLDOWN_ENDS.setLong(block, now);
+        if (now < ends && now >= lastStroke + wait) block.toolleveling$setCooldownEnd(now);
     }
 
     /** Later in the same tick, after Minecraft made the stroke: was it the last one? */

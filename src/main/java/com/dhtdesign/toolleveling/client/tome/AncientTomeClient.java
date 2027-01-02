@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.tome;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import net.minecraft.ChatFormatting;
@@ -10,7 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** The Ancient Tome's tooltip: how to use it. Minecraft adds the line with the enchantment itself. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class AncientTomeClient {
 
     @SubscribeEvent

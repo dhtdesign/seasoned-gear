@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.areamining;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
  * space above each block must be empty. Every extra block costs as much durability as with mining.
  * Uses the pattern chosen for mining, in Tool Settings (see AreaMiner).
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class AreaTiller {
 
     // Low priority: the broken-tool check in ToolEvents and other mods go first.

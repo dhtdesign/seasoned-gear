@@ -4,6 +4,7 @@ import static com.dhtdesign.toolleveling.client.trainingdummy.TrainingDummyScree
 import static com.dhtdesign.toolleveling.client.trainingdummy.TrainingDummyScreen.X;
 import static com.dhtdesign.toolleveling.client.trainingdummy.TrainingDummyScreen.text;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel.SteelButton;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyArmorPayload;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
@@ -54,8 +55,8 @@ final class DummyArmorPage {
     private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
     private static final List<Identifier> OUTLINES = List.of(Identifier.withDefaultNamespace("container/slot/helmet"), Identifier.withDefaultNamespace("container/slot/chestplate"),
             Identifier.withDefaultNamespace("container/slot/leggings"), Identifier.withDefaultNamespace("container/slot/boots"));
-    private static final Identifier ARMOR = Identifier.fromNamespaceAndPath("toolleveling", "tooltip/armor");
-    private static final Identifier TOUGHNESS = Identifier.fromNamespaceAndPath("toolleveling", "tooltip/toughness");
+    private static final Identifier ARMOR = ToolLeveling.id("tooltip/armor");
+    private static final Identifier TOUGHNESS = ToolLeveling.id("tooltip/toughness");
 
     private final TrainingDummyScreen screen;
     private final ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);

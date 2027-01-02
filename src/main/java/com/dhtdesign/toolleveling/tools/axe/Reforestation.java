@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.axe;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
  * It's all or nothing: with too few saplings, bad soil or no space, nothing is planted and the saplings drop after all.
  * It never makes saplings and costs no durability.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class Reforestation {
 
     /** The tree that is being felled right now, or null. Only used on the server. */

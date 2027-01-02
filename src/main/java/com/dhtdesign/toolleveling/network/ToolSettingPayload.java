@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.network;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
+import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
 import com.dhtdesign.toolleveling.armor.helmet.Helmet;
@@ -17,6 +19,7 @@ import com.dhtdesign.toolleveling.tools.shears.ShearsPerk;
 import com.dhtdesign.toolleveling.tools.shield.ShieldPerk;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import com.dhtdesign.toolleveling.tools.sword.SwordPerk;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
@@ -30,10 +33,14 @@ import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
 import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import io.netty.buffer.ByteBuf;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -42,8 +49,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Sent from the Tool Settings screen to the server when the player clicks a toggle button.
  * The server checks the held tool again before changing anything.
+ *
+ * Every switch has a number and one line in the list below. The button asks this list for its number and the server asks it what to do,
+ * so a switch that isn't in the list gives an error right away, instead of a button that does nothing.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record ToolSettingPayload(int setting) implements CustomPacketPayload {
 
     public static final int VEIN_MINER = 0;
@@ -55,127 +65,119 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     public static final int AUTO_SMELT = 6;
     public static final int VOID_FILTER = 7;
     public static final int BARK_STRIPPER = 8;
-    /** The four shears perks: 9 to 12, in the order of ShearsPerk. */
-    private static final int FIRST_SHEARS_PERK = 9;
-
-    /** 13: the first number after the shears perks. */
     public static final int SNIPER_SWITCH = 13;
-
-    /** The four spear perks: 14 to 17, in the order of SpearPerk. */
-    private static final int FIRST_SPEAR_PERK = 14;
-
-    /** The five sword perks: 18 to 22, in the order of SwordPerk. */
-    private static final int FIRST_SWORD_PERK = 18;
-
-    public static int swordPerk(SwordPerk perk) {
-        return FIRST_SWORD_PERK + perk.ordinal();
-    }
-
     public static final int FLIGHT = 33;
     /** Elytra or creative flight (with the Creative Flight card). */
     public static final int FLIGHT_MODE = 34;
     /** Hedge Trimmer's Shear / Break / Void button (Void only with the Void Filter card). */
     public static final int HEDGE_TRIMMER_MODE = 35;
-
-    /** The six fishing rod perks: 40 to 45, in the order of FishingPerk. */
-    private static final int FIRST_FISHING_PERK = 40;
-
-    /** The five brush perks: 46 to 50, in the order of BrushPerk. */
-    private static final int FIRST_BRUSH_PERK = 46;
-
-    /** The five boots perks: 51 to 55, in the order of BootsPerk. */
-    private static final int FIRST_BOOTS_PERK = 51;
-
-    /** The four forestry perks of axes: 56 to 59, in the order of AxePerk. */
-    private static final int FIRST_AXE_PERK = 56;
-
-    /** The six bow perks: 65 to 70, in the order of BowPerk. */
-    private static final int FIRST_BOW_PERK = 65;
-
-    /** The five pickaxe perks: 71 to 75, in the order of PickaxePerk. (Vein Miner is 0.) */
-    private static final int FIRST_PICKAXE_PERK = 71;
-
-    /** 1x1, 3x3 or 5x5, for a tool with the 5x5 card: 76 to 78, in the order of AreaMiningMode. */
-    private static final int FIRST_AREA_MINING_MODE = 76;
-
     /** The key that goes to the next pattern. */
     public static final int AREA_MINING_NEXT = 79;
-
     /** Scrolling to another Vein Miner shape. */
     public static final int VEIN_SHAPE_NEXT = 80;
     public static final int VEIN_SHAPE_PREVIOUS = 81;
-
     public static final int AREA_HARVEST = 82;
-
-    /** The five newer hoe perks: 83 to 87, in the order of HoePerk. */
-    private static final int FIRST_HOE_PERK = 83;
-
     /** These two also have their own key. */
     public static final int NIGHT_VISION = 88;
     public static final int STEP_ASSIST = 89;
-
-    /** The five chestplate perks: 90 to 94, in the order of ChestplatePerk. */
-    private static final int FIRST_CHESTPLATE_PERK = 90;
-
-    /** The five shield perks: 95 to 99, in the order of ShieldPerk. */
-    private static final int FIRST_SHIELD_PERK = 95;
-
-    public static final int DANGER_SENSE = 100;
-    public static final int SWIFT_STRIDE = 101;
+    private static final int DANGER_SENSE = 100;
+    private static final int SWIFT_STRIDE = 101;
     public static final int DIVERS_LENS = 102;
     public static final int FROST_WALKER = 103;
     public static final int MAGMA_WALKER = 104;
 
-    public static int shieldPerk(ShieldPerk perk) {
-        return FIRST_SHIELD_PERK + perk.ordinal();
+    /** What the server does for each number. */
+    private static final Map<Integer, Consumer<ServerPlayer>> ACTIONS = new HashMap<>();
+    /** The numbers of perks and of 1x1, 3x3 and 5x5. */
+    private static final Map<Object, Integer> NUMBERS = new HashMap<>();
+
+    static {
+        add(VEIN_MINER, ToolProgression::toggleVeinMiner);
+        add(AREA_MINING, AreaMiner::toggle);
+        add(LUMBERJACK, ToolProgression::toggleLumberjack);
+        add(ENCHANT_SWITCH, EnchantSwitch::toggle);
+        add(MAGNET, Magnet::toggle);
+        add(COLUMN_CLEARER, ToolProgression::toggleColumnClearer);
+        add(AUTO_SMELT, AutoSmelt::toggle);
+        add(VOID_FILTER, VoidFilter::toggle);
+        add(BARK_STRIPPER, BarkStripper::toggle);
+        addPerks(9, ShearsPerk.values()); // to 12
+        add(SNIPER_SWITCH, Sniper::toggle); // 13
+        addPerks(14, SpearPerk.values()); // to 17
+        addPerks(18, SwordPerk.values()); // to 22
+        add(FLIGHT, FlightEvents::toggle); // 33
+        add(FLIGHT_MODE, FlightEvents::toggleMode);
+        add(HEDGE_TRIMMER_MODE, HedgeTrimmer::nextMode);
+        addPerks(40, FishingPerk.values()); // to 45
+        addPerks(46, BrushPerk.values()); // to 50
+        addPerks(51, BootsPerk.values()); // to 55
+        addPerks(56, AxePerk.values()); // to 59
+        addPerks(65, BowPerk.values()); // to 70
+        addPerks(71, PickaxePerk.values()); // to 75
+        addAll(76, AreaMiningMode.values(), (mode, player) -> AreaMiner.choose(player, mode)); // to 78
+        add(AREA_MINING_NEXT, AreaMiner::next); // 79
+        add(VEIN_SHAPE_NEXT, player -> VeinShape.scroll(player, 1));
+        add(VEIN_SHAPE_PREVIOUS, player -> VeinShape.scroll(player, -1));
+        add(AREA_HARVEST, ToolProgression::toggleAreaHarvest);
+        addPerks(83, HoePerk.values()); // to 87
+        add(NIGHT_VISION, Helmet::toggleNightVisionSetting); // 88
+        add(STEP_ASSIST, StepAssist::toggleSetting);
+        addPerks(90, ChestplatePerk.values()); // to 94
+        addPerks(95, ShieldPerk.values()); // to 99
+        addArmorPerk(DANGER_SENSE, Helmet.INSTANCE, Helmet.DANGER_SENSE); // 100
+        addArmorPerk(SWIFT_STRIDE, Leggings.INSTANCE, Leggings.SWIFT_STRIDE);
+        add(DIVERS_LENS, DiversLens::toggleSetting);
+        add(FROST_WALKER, player -> MagmaWalker.toggle(player, false));
+        add(MAGMA_WALKER, player -> MagmaWalker.toggle(player, true));
     }
 
-    public static int hoePerk(HoePerk perk) {
-        return FIRST_HOE_PERK + perk.ordinal();
+    private static void add(int number, Consumer<ServerPlayer> action) {
+        if (ACTIONS.put(number, action) != null) throw new IllegalStateException("Two switches in Tool Settings have number " + number);
     }
 
-    public static int areaMiningMode(AreaMiningMode mode) {
-        return FIRST_AREA_MINING_MODE + mode.ordinal();
+    /** One number for each, in order, starting at first. */
+    private static <T> void addAll(int first, T[] choices, BiConsumer<T, ServerPlayer> action) {
+        for (int i = 0; i < choices.length; i++) {
+            T choice = choices[i];
+            add(first + i, player -> action.accept(choice, player));
+            NUMBERS.put(choice, first + i);
+        }
     }
 
-    public static int pickaxePerk(PickaxePerk perk) {
-        return FIRST_PICKAXE_PERK + perk.ordinal();
+    private static void addPerks(int first, PerkSwitch[] perks) {
+        addAll(first, perks, PerkSwitch::toggle);
     }
 
-    public static int bowPerk(BowPerk perk) {
-        return FIRST_BOW_PERK + perk.ordinal();
+    private static void addArmorPerk(int number, ArmorPiece piece, ArmorPiece.SwitchPerk perk) {
+        add(number, player -> piece.toggle(player, perk));
+        NUMBERS.put(perk, number);
     }
 
-    public static int axePerk(AxePerk perk) {
-        return FIRST_AXE_PERK + perk.ordinal();
+    public static int numberOf(PerkSwitch perk) {
+        return find(perk);
     }
 
-    public static int bootsPerk(BootsPerk perk) {
-        return FIRST_BOOTS_PERK + perk.ordinal();
+    public static int numberOf(ArmorPiece.SwitchPerk perk) {
+        return find(perk);
     }
 
-    public static int brushPerk(BrushPerk perk) {
-        return FIRST_BRUSH_PERK + perk.ordinal();
+    public static int numberOf(AreaMiningMode mode) {
+        return find(mode);
     }
 
-    public static int fishingPerk(FishingPerk perk) {
-        return FIRST_FISHING_PERK + perk.ordinal();
+    private static int find(Object choice) {
+        Integer number = NUMBERS.get(choice);
+        if (number == null) throw new IllegalArgumentException(choice + " has no line in ToolSettingPayload, so its button can't work");
+        return number;
     }
 
-    public static int chestplatePerk(ChestplatePerk perk) {
-        return FIRST_CHESTPLATE_PERK + perk.ordinal();
-    }
-
-    public static int spearPerk(SpearPerk perk) {
-        return FIRST_SPEAR_PERK + perk.ordinal();
-    }
-
-    public static int shearsPerk(ShearsPerk perk) {
-        return FIRST_SHEARS_PERK + perk.ordinal();
+    /** All numbers that do something. (For the test.) */
+    static Set<Integer> numbers() {
+        return Set.copyOf(ACTIONS.keySet());
     }
 
     public static final Type<ToolSettingPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "tool_setting"));
+            new Type<>(ToolLeveling.id("tool_setting"));
 
     public static final StreamCodec<ByteBuf, ToolSettingPayload> STREAM_CODEC =
             ByteBufCodecs.VAR_INT.map(ToolSettingPayload::new, ToolSettingPayload::setting);
@@ -189,73 +191,9 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     public static void register(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToServer(TYPE, STREAM_CODEC, (payload, context) -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            switch (payload.setting()) {
-                case VEIN_MINER -> ToolProgression.toggleVeinMiner(player);
-                case AREA_MINING -> AreaMiner.toggle(player);
-                case AREA_MINING_NEXT -> AreaMiner.next(player);
-                case VEIN_SHAPE_NEXT -> VeinShape.scroll(player, 1);
-                case VEIN_SHAPE_PREVIOUS -> VeinShape.scroll(player, -1);
-                case LUMBERJACK -> ToolProgression.toggleLumberjack(player);
-                case BARK_STRIPPER -> BarkStripper.toggle(player);
-                case ENCHANT_SWITCH -> EnchantSwitch.toggle(player);
-                case COLUMN_CLEARER -> ToolProgression.toggleColumnClearer(player);
-                case AREA_HARVEST -> ToolProgression.toggleAreaHarvest(player);
-                case MAGNET -> Magnet.toggle(player);
-                case AUTO_SMELT -> AutoSmelt.toggle(player);
-                case SNIPER_SWITCH -> Sniper.toggle(player);
-                case VOID_FILTER -> VoidFilter.toggle(player);
-                case FLIGHT -> FlightEvents.toggle(player);
-                case FLIGHT_MODE -> FlightEvents.toggleMode(player);
-                case NIGHT_VISION -> Helmet.toggleNightVisionSetting(player);
-                case DANGER_SENSE -> Helmet.INSTANCE.toggle(player, Helmet.DANGER_SENSE);
-                case SWIFT_STRIDE -> Leggings.INSTANCE.toggle(player, Leggings.SWIFT_STRIDE);
-                case STEP_ASSIST -> StepAssist.toggleSetting(player);
-                case FROST_WALKER -> MagmaWalker.toggle(player, false);
-                case MAGMA_WALKER -> MagmaWalker.toggle(player, true);
-                case DIVERS_LENS -> DiversLens.toggleSetting(player);
-                case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
-                default -> {
-                    for (AreaMiningMode mode : AreaMiningMode.values()) {
-                        if (payload.setting() == areaMiningMode(mode)) AreaMiner.choose(player, mode);
-                    }
-                    for (ShearsPerk perk : ShearsPerk.values()) {
-                        if (payload.setting() == shearsPerk(perk)) perk.toggle(player);
-                    }
-                    for (ChestplatePerk perk : ChestplatePerk.values()) {
-                        if (payload.setting() == chestplatePerk(perk)) perk.toggle(player);
-                    }
-                    for (ShieldPerk perk : ShieldPerk.values()) {
-                        if (payload.setting() == shieldPerk(perk)) perk.toggle(player);
-                    }
-                    for (BootsPerk perk : BootsPerk.values()) {
-                        if (payload.setting() == bootsPerk(perk)) perk.toggle(player);
-                    }
-                    for (PickaxePerk perk : PickaxePerk.values()) {
-                        if (payload.setting() == pickaxePerk(perk)) perk.toggle(player);
-                    }
-                    for (HoePerk perk : HoePerk.values()) {
-                        if (payload.setting() == hoePerk(perk)) perk.toggle(player);
-                    }
-                    for (AxePerk perk : AxePerk.values()) {
-                        if (payload.setting() == axePerk(perk)) perk.toggle(player);
-                    }
-                    for (SpearPerk perk : SpearPerk.values()) {
-                        if (payload.setting() == spearPerk(perk)) perk.toggle(player);
-                    }
-                    for (BowPerk perk : BowPerk.values()) {
-                        if (payload.setting() == bowPerk(perk)) perk.toggle(player);
-                    }
-                    for (FishingPerk perk : FishingPerk.values()) {
-                        if (payload.setting() == fishingPerk(perk)) perk.toggle(player);
-                    }
-                    for (BrushPerk perk : BrushPerk.values()) {
-                        if (payload.setting() == brushPerk(perk)) perk.toggle(player);
-                    }
-                    for (SwordPerk perk : SwordPerk.values()) {
-                        if (payload.setting() == swordPerk(perk)) perk.toggle(player);
-                    }
-                }
-            }
+            Consumer<ServerPlayer> action = ACTIONS.get(payload.setting());
+            if (action != null) action.accept(player);
+            else ToolLeveling.LOGGER.debug("Unknown number for a switch in Tool Settings: {}", payload.setting()); // another version of the mod
         });
     }
 }

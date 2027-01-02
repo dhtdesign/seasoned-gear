@@ -6,7 +6,7 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 
 | Version | Date | In short |
 |---|---|---|
-| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide, protected areas, config warnings, better Training Dummy statistics, fixes for bleeding, bolt blasts and Lifesteal |
+| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, a "+" button in JEI and EMI for the Fletching Table, salvaging up to 8 pieces at once, updated guide, protected areas, config warnings, better Training Dummy statistics, faster Lumberjack and Fletching Table, fixes for bleeding, bolt blasts, Lifesteal and trees grown with bone meal |
 | [1.4.0-beta.1](#140-beta1) | 2027-01-02 | Card Station salvage, Mastery Tomes, balance changes, Training Dummy, fletching and Torch bows |
 | [1.3.1-rc1](#131-rc1) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
 | [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
@@ -119,6 +119,40 @@ Rebuilt the Craft and Modify tabs. Recipes and output amounts are unchanged. The
 - The potion picture is now the potion in the slot, or else the one a click takes from your inventory. It is gray when you have none. Before, it was always Poison.
 - Hold Shift over a bolt to see its full tooltip. Potions show theirs without Shift.
 - The window now says when ammunition has no modifiers.
+
+**"+" button in JEI and EMI**
+
+- Fletching Table recipes now have a "+" button, like recipes for a crafting table. Open a Fletching Table (or the one in a Utility Toolkit), look up a recipe and click it. The ingredients go from your inventory into the slots, and the window switches to Craft or Modify by itself.
+
+| You do | What happens |
+|---|---|
+| Click | Puts in the ingredients for one batch. If this recipe is already in the slots, it adds one more batch |
+| Shift + click | Puts in as many batches as you have ingredients for and as fit in the slots |
+| Click with other items in the slots | Those go back to your inventory first |
+| Click with other items in the slots and no room for them | Nothing moves. The button is gray and says that your inventory has no room |
+| Hover while something is missing | The button is gray and says what you need, such as "Missing: 4 Glowstone Dust". The missing slots are red |
+
+- For Tipped Arrows it takes the potion in the recipe, not another one.
+- It uses your inventory, hotbar and the slots of the table. It doesn't take items out of your offhand, quiver or other bags.
+- The server moves the items, all of them or none, so nothing can get lost or doubled. It works the same if JEI or EMI is only on your computer and not on the server.
+
+**Clickable arrow**
+
+- With JEI or EMI, the gray arrow before the result slot opens all Fletching Table recipes, like the arrow of a furnace. It turns blue under the mouse and says **Show recipes**. With both mods it opens EMI. Without them it is just an arrow.
+
+**Arrows from other mods in JEI and EMI**
+
+- The Fletching Table page in JEI and EMI now comes from the recipes the server has loaded instead of a fixed list. Every recipe the table can make is there, also from other mods and datapacks.
+
+| | Before | Now |
+|---|---|---|
+| Arrows from other mods and datapacks | Worked at the table, but only showed as crafting recipes | On the Fletching Table page too, with their "+" button |
+| Recipe that accepts several items | Not there | The slot shows all of them in turn |
+| A datapack changes the recipe for arrows or bolts | Still showed the old recipe | Shows the changed recipe |
+| Amounts | Calculated apart from the table | The amount the table really makes, including the 2x bonus |
+
+- Tipped Arrows are now at the end of the page, after all other recipes. With `fletchingAllowFlasks` on, potions without an effect, such as Water, no longer show an Alchemical Vial or Flask, because those can't hold them.
+- Recipes you saved as a favorite in EMI stay saved.
 
 ### Restocking settings
 
@@ -242,6 +276,14 @@ Lifesteal healed 20% of the full damage of a hit, even when the mob had less hea
 
 The numbers are health points. One heart is 2 health points.
 
+### Performance
+
+These changes don't change what anything does.
+
+- Felling a tree with Lumberjack now looks at every block around the tree only once. Before, it looked again for every leaf, so one big tree could cause up to about 746,000 block lookups at once with the default settings. In a test with the same number of leaves it is now about 9,000.
+- The Fletching Table now remembers which crafting recipes can make arrows or bolts, until the recipes are reloaded. Before, it went through every crafting recipe each time a slot changed, which is slow in big modpacks.
+- The Fletching Table window now looks for your quiver, and the Salvage tab calculates its rewards, once per tick (20 times per second) instead of on every frame.
+
 ### Bug fixes
 
 - Fixed nearly broken crossbows gaining durability from firework rockets. A rocket costs 3 uses, and the mod made room for all 3 so the crossbow couldn't be destroyed. When Unbreaking then saved durability, the crossbow could end up with 1 or 2 more uses than before the shot.
@@ -250,6 +292,7 @@ The numbers are health points. One heart is 2 health points.
 - Fixed Hemorrhage Oil bleeding counting as a melee hit, special bolt blasts growing with the crossbow's level and Lifesteal counting damage beyond the mob's last health. See the sections above.
 - Fixed Hemorrhage Oil bleeding doing almost no damage while you keep attacking, and weakening your next hit.
 - Fixed the text on steel buttons you can't click, such as **Salvage** and **Install**, being almost invisible. These buttons are now dark with light text. The selected choice in Training Dummy settings that you can't change is easier to read too.
+- Fixed trees and huge fungi grown with bone meal having one log that counted as placed by the player: the bottom log, or the north-west corner log of a 2x2 tree. Chopping that log first didn't start Lumberjack and gave no XP, and it stayed standing when you felled the tree from another log. Trees that were already grown with bone meal keep this problem on that one log.
 - Fixed perks that change several blocks reaching into spawn protection, and Lumberjack removing leaves inside land claims.
 - Fixed `/seasonedgear xp add` with a huge amount, such as `2147483647`, on gear that already has XP. The XP went below zero (about minus 2.1 billion), so the gear could no longer level up by playing. It now levels up to its maximum. Gear that already has this problem goes back to 0 XP the next time it earns XP, and then levels up normally.
 - Fixed data from the last world staying in memory after you leave it: the last mob killed with a bow, trident, Magnet Card or Thorns, the last Hedge Trimmer cut, the last critical hit with a spear, and the outlines of Hunter's Mark. On servers, the last target of a player who left could also stay in memory. This doesn't change how anything plays.
@@ -258,12 +301,25 @@ The numbers are health points. One heart is 2 health points.
 
 ### Guide and documentation
 
+- The page list on the left is now grouped, so it has 8 rows instead of 20. Click a group to open it:
+
+| Group | Pages |
+|---|---|
+| Tools (new page) | Pickaxe, Axe, Shovel, Hoe, Shears, Brush, Fishing Rod |
+| Combat | As before |
+| Utility (new page) | Repair Kit, Tool Belt, Utility Toolkit, Lunch Bag, Alchemical Vial and Flask |
+| Upgrades (new page) | Upgrade Cards with all card pages, Mastery Tome, Ancient Tome, Gearsmith |
+
+- The three new pages have a table that links to everything in the group. Tools also shows how each tool earns XP, Utility what fits in the Tool Belt, and Upgrades what each Card Station tab does.
+- The Other Gear page is now a section on the Tools page. The guide key on wood, gold and chainmail gear, maces, turtle helmets and elytra opens the Tools page.
+- The Upgrade Cards and Utility Toolkit pages no longer show the same smithing recipe as a picture and as a recipe. Only the recipe is left, next to the text.
 - Card names in the guide are now links to their page.
 - Added the missing Magma Walker entry to the icon list, and the tooltip icons to the Magma Walker and Unraveling pages.
 - The Unraveling and Magma Walker guide icons are now 72×72 pixels like the others. They were 9×9.
-- Added 10 pictures: two for the Card Station, one for the Fletching Table, two for the Rocket Pouch and five for the Training Dummy.
-- Replaced 12 outdated pictures of the Armor Settings, Advanced Repair Kit, Picnic Basket, Quiver, Training Dummy and Utility Toolkit.
+- Added 13 pictures: four for the Card Station (one for each tab), one for the Fletching Table, two for the Rocket Pouch and six for the Training Dummy.
+- Replaced 15 outdated pictures of the Armor Settings, Advanced Repair Kit, Picnic Basket, Quiver, Training Dummy and Utility Toolkit. The Advanced Repair Kit pictures now show its capacity of 100,000 instead of 25,000.
 - Split the Training Dummy settings in the guide into General and Simulation, with an explanation of each simulation switch.
+- Added the "+" button and the clickable arrow of the Fletching Table to the guide and README.
 - Updated the guide and README for protected areas, the new windows, bleeding, bolt blasts and Lifesteal. Added the new client setting and the bleed damage type to [ADMIN_GUIDE.md](ADMIN_GUIDE.md).
 
 ### Configuration and datapacks

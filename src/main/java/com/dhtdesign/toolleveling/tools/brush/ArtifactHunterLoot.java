@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.brush;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -39,14 +40,14 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * then replaced with a rare one with a chance of bonus x p / (1 - p). An item isn't rare in (1 - p) of the blocks, so in total that
  * gives (1 - p) x bonus x p / (1 - p) = bonus x p extra rare artifacts: exactly the bonus.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ArtifactHunterLoot extends LootModifier {
 
     public static final MapCodec<ArtifactHunterLoot> CODEC =
             RecordCodecBuilder.mapCodec(instance -> codecStart(instance).apply(instance, ArtifactHunterLoot::new));
 
     private static final TagKey<Item> RARE_ARTIFACTS =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "rare_artifacts"));
+            TagKey.create(Registries.ITEM, ToolLeveling.id("rare_artifacts"));
 
     /** Only once per suspicious block, at the first stroke, so this many is no problem for the server. */
     private static final int SAMPLES = 200;
@@ -62,7 +63,7 @@ public class ArtifactHunterLoot extends LootModifier {
     @SubscribeEvent
     public static void register(RegisterEvent event) {
         event.register(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS,
-                Identifier.fromNamespaceAndPath("toolleveling", "artifact_hunter"), () -> CODEC);
+                ToolLeveling.id("artifact_hunter"), () -> CODEC);
     }
 
     @Override

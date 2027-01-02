@@ -2,6 +2,7 @@ package com.dhtdesign.toolleveling.tools.brush;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
+import com.dhtdesign.toolleveling.tools.PerkSwitch;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.spear.SpearPerk;
 import java.util.List;
@@ -20,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
  * - Artifact Hunter: ArtifactHunterLoot
  * - Archaeologist's Eye: client/brush/ArchaeologistsEye
  */
-public enum BrushPerk {
+public enum BrushPerk implements PerkSwitch {
     CAREFUL_EXCAVATION("Careful Excavation", "careful_excavation"),
     ARCHAEOLOGISTS_EYE("Archaeologist's Eye", "archaeologists_eye", ModComponents.ARCHAEOLOGISTS_EYE),
     HIDDEN_RELICS("Hidden Relics", "hidden_relics"),
@@ -95,6 +96,7 @@ public enum BrushPerk {
     }
 
     /** Called from the Tool Settings screen: switches this perk on/off on the held brush. */
+    @Override
     public void toggle(ServerPlayer player) {
         ItemStack stack = player.getMainHandItem();
         if (!canSwitch() || !isUnlocked(stack)) return;

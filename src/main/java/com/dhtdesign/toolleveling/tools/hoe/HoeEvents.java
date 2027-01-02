@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.hoe;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
@@ -53,7 +54,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
  * Sneak + right-click with seeds or bone meal in the offhand is for Mass Planting and Cultivator (see FieldWork).
  * Works on wheat, carrots, potatoes, beetroots, nether wart, and crops from other mods that are built like Minecraft's.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class HoeEvents {
 
     // ---------------- Which blocks? ----------------

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -44,7 +45,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * mined it: own drops, XP and durability. It also costs hunger. A player has one of these operations at a time. It stops when the
  * player changes tools, gets too hungry, dies or goes to another dimension, and before the tool becomes broken.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class VeinMiner {
 
     /** What Vein Miner does with the block you mine. NONE = nothing, so normal or 3x3 mining. */

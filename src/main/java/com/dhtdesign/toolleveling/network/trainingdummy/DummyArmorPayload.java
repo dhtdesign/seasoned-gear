@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.trainingdummy.DummyArmor;
 import com.dhtdesign.toolleveling.trainingdummy.DummyMob;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
@@ -8,7 +9,6 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,14 +21,14 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param copy true = put a copy of what is in this slot of my inventory on the dummy, false = take off one of its pieces
  * @param slot the inventory slot, or the place in DummyArmor.SLOTS. ALL = take off everything, WEARER = change between a zombie and a player
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyArmorPayload(int entityId, boolean copy, int slot) implements CustomPacketPayload {
 
     public static final int ALL = -1;
     public static final int WEARER = -2;
 
     public static final Type<DummyArmorPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_armor"));
+            new Type<>(ToolLeveling.id("training_dummy_armor"));
 
     public static final StreamCodec<ByteBuf, DummyArmorPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyArmorPayload::entityId,

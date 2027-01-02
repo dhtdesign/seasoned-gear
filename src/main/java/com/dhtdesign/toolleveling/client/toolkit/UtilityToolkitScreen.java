@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.toolkit;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.lunchbox.LunchBoxClient;
 import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltRadialScreen;
 import com.dhtdesign.toolleveling.toolkit.ToolkitData;
@@ -36,7 +37,7 @@ public class UtilityToolkitScreen extends Screen {
     /** Items are 16x16: drawn at double size here. */
     private static final int ICON_SIZE = 32;
     /** The Trash Can is not an item, so it has its own picture: textures/gui/sprites/toolkit/trash_can.png */
-    private static final Identifier TRASH_CAN_SPRITE = Identifier.fromNamespaceAndPath("toolleveling", "toolkit/trash_can");
+    private static final Identifier TRASH_CAN_SPRITE = ToolLeveling.id("toolkit/trash_can");
 
     /** Half see-through: drawn over the segment and picture of a locked workstation. */
     private static final int LOCKED_COVER = 0x9018191F;

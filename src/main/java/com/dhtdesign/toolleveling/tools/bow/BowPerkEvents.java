@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.bow;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.network.bow.HunterMarkPayload;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
@@ -56,7 +57,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * An arrow carries a copy of its bow, so what counts is the bow's level and switches at the moment of the shot.
  * Minecraft marks arrows from a fully drawn bow as critical: that is how we know them.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class BowPerkEvents {
 
     // ---------------- The shot: Steady Aim, where it started, and using up Quick Nock ----------------

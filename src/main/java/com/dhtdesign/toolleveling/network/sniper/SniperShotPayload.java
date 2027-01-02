@@ -1,11 +1,11 @@
 package com.dhtdesign.toolleveling.network.sniper;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,11 +16,11 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * It carries where the player looks at that moment (like Minecraft's own right-click message), so the arrow goes exactly there.
  * The server checks the crossbow again before it shoots.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record SniperShotPayload(float yRot, float xRot, boolean scoped) implements CustomPacketPayload {
 
     public static final Type<SniperShotPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "sniper_shot"));
+            new Type<>(ToolLeveling.id("sniper_shot"));
 
     public static final StreamCodec<ByteBuf, SniperShotPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT, SniperShotPayload::yRot,

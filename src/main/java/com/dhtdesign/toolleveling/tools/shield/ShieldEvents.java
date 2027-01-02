@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shield;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import java.util.HashMap;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - Broken at a few uses left instead of breaking: a broken shield can't block until repaired.
  * Shield Bash (level 40) and Deflection (level 50) have their own files. Levels and texts of all five are in ShieldPerk.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ShieldEvents {
 
     @SubscribeEvent

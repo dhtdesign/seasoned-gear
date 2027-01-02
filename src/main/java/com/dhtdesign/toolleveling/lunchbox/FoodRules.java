@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.lunchbox;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
@@ -21,7 +22,7 @@ public class FoodRules {
 
     /** Food that is never eaten by itself, only when you select it (data/toolleveling/tags/item/protected_food.json). */
     public static final TagKey<Item> PROTECTED_FOOD =
-            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "protected_food"));
+            TagKey.create(Registries.ITEM, ToolLeveling.id("protected_food"));
 
     // ---------------- What goes in ----------------
 

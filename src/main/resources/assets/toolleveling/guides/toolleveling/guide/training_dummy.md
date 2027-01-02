@@ -69,7 +69,7 @@ When dummies stand close together, their texts get smaller and the damage number
 
 <Row gap="0">
 
-![The Statistics tab](images/training_dummy_statistics.png)
+![The General tab of the statistics](images/training_dummy_statistics.png)
 
 <Column gap="0">
 
@@ -93,7 +93,7 @@ A session starts with your first hit. After 5 seconds without a hit it is over, 
 
 ### Training Dummy reports
 
-Click a tab above the numbers to choose a report. The pictures compare a bow (**Now**) with a Sniper crossbow (**Before**).
+Click a tab above the numbers to choose a report. Most pictures compare a bow (**Now**) with a Sniper crossbow (**Before**).
 
 **General** compares this session with the previous one. Scroll to reach the last rows.
 
@@ -121,11 +121,23 @@ Click a tab above the numbers to choose a report. The pictures compare a bow (**
 
 </Row>
 
+<Row gap="0">
+
+![The Effects tab](images/training_dummy_effects.png)
+
+<Column gap="0">
+
 **Effects** shows only what happened in this session or the one before it:
 
 * **Damage from effects:** bleeding, fire, poison, Wither and the like, with their total. Poison shares a damage type with magic. Explosions are on the Ranged tab.
 * **Oils:** how often each oil worked and how often it was tried. Hover over an oil for the percentage, and for how often the target was immune.
 * **Bonus damage:** what Brittleness Oil, Hollow-Point Bolts and Armor-Piercing Bolts added to your hits.
+
+This picture compares a sword with Hemorrhage Oil (**Now**) with an axe with Brittleness Oil (**Before**).
+
+</Column>
+
+</Row>
 
 <Row gap="0">
 

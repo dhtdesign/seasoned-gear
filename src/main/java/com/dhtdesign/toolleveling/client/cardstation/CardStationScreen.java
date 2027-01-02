@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.cardstation;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.cardstation.CardStationMenu;
 import com.dhtdesign.toolleveling.cardstation.StationRules;
 import com.dhtdesign.toolleveling.client.WindowParts;
@@ -130,6 +131,8 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     private Steel.SteelButton mainButton, cancelButton;
     private final List<MakeRow> makeRows = new ArrayList<>();
     private final List<CardButton> cardButtons = new ArrayList<>();
+    /** What every salvage slot gives, looked up once per tick. Empty slots are in the list too. */
+    private List<SalvagePiece> salvagePieces = List.of();
     /** The gear in the tome slot, and what it is after one tome. */
     private ItemStack tomeGear = ItemStack.EMPTY, tomeResult = ItemStack.EMPTY;
 
@@ -138,7 +141,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         titleLabelX = LEFT;
     }
 
-    @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+    @EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
     public static class Registration {
         @SubscribeEvent
         public static void registerScreen(RegisterMenuScreensEvent event) {
@@ -147,7 +150,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     }
 
     private static Identifier sprite(String name) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "card_station/" + name);
+        return ToolLeveling.id("card_station/" + name);
     }
 
     private static MutableComponent text(String key, Object... values) {
@@ -261,10 +264,11 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
             boolean show = showRestock();
             for (AbstractWidget widget : restockWidgets) widget.visible = show;
         } else if (menu.salvaging()) {
+            salvagePieces = menu.salvageGear().stream().map(SalvagePiece::of).toList();
             if (menu.confirming()) return;
-            int total = menu.salvageYield();
+            int total = salvageTotal();
             boolean room = menu.roomFor(total);
-            int pieces = salvagePieces();
+            int pieces = acceptedPieces();
             mainButton.active = total > 0 && room;
             mainButton.setMessage(pieces > 0 ? text("salvage_count", pieces) : text("salvage_tab"));
             mainButton.setTooltip(total > 0 && !room ? Tooltip.create(text("need_room")) : null);
@@ -474,7 +478,8 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
                 continue;
             }
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, x - 1, y - 1, SLOT, SLOT);
-            if (CardStationMenu.salvageIndex(slot) >= 0 && slot.hasItem() && StationRules.reward(slot.getItem()).total() == 0) {
+            int salvageIndex = CardStationMenu.salvageIndex(slot);
+            if (salvageIndex >= 0 && salvageIndex < salvagePieces.size() && slot.hasItem() && salvagePieces.get(salvageIndex).rejected()) {
                 graphics.fill(x, y, x + 16, y + 16, RED_SLOT);
             }
         }
@@ -579,8 +584,21 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         if (gear.isEmpty()) drawLines(graphics, text("utility_hint"), x, y, PANEL_INNER, GRAY);
     }
 
-    private int salvagePieces() {
-        return (int) menu.salvageGear().stream().filter(stack -> StationRules.reward(stack).total() > 0).count();
+    /** A copy of the gear in one salvage slot, why it gives nothing (or empty), and what it gives. */
+    private record SalvagePiece(ItemStack gear, String why, StationRules.SalvageReward reward) {
+        static SalvagePiece of(ItemStack gear) {
+            return new SalvagePiece(gear.copy(), StationRules.rejection(gear), StationRules.reward(gear));
+        }
+
+        boolean rejected() { return !gear.isEmpty() && reward.total() == 0; }
+    }
+
+    private int salvageTotal() {
+        return salvagePieces.stream().mapToInt(piece -> piece.reward().total()).sum();
+    }
+
+    private int acceptedPieces() {
+        return (int) salvagePieces.stream().filter(piece -> piece.reward().total() > 0).count();
     }
 
     /** "Sword 20". The whole name if it fits, or else its last word. */
@@ -595,16 +613,16 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         graphics.text(font, text("salvage_gear"), x, topPos + 21, GRAY, false);
         drawArrow(graphics, leftPos + 114, topPos + 42, 18);
         RestockControls.inset(graphics, leftPos + RESULT_X, topPos + RESULT_Y, BIG_SLOT, BIG_SLOT, 0xFF8B8B8B);
-        int total = menu.salvageYield();
+        int total = salvageTotal();
         if (total > 0) {
             graphics.item(StationRules.fragments(1), leftPos + RESULT_X + 5, topPos + RESULT_Y + 5);
             graphics.text(font, Integer.toString(total), leftPos + RESULT_X + 32, topPos + RESULT_Y + 9, WindowParts.GREEN_TEXT_COLOR, false);
         }
-        List<ItemStack> gear = menu.salvageGear().stream().filter(stack -> !stack.isEmpty()).toList();
+        List<SalvagePiece> gear = salvagePieces.stream().filter(piece -> !piece.gear().isEmpty()).toList();
         if (cancelButton != null) {
             WindowParts.box(graphics, x, topPos + 71, INNER, 27, WindowParts.RED_BOX, false);
-            int pieces = salvagePieces();
-            int cards = gear.stream().mapToInt(stack -> StationRules.reward(stack).cards()).sum();
+            int pieces = acceptedPieces();
+            int cards = gear.stream().mapToInt(piece -> piece.reward().cards()).sum();
             drawLines(graphics, cards > 0 ? text("destroy_ask_cards", count("pieces", pieces), count("cards", cards))
                     : text("destroy_ask", count("pieces", pieces)), x + 5, topPos + 75, INNER - 8, 0xFF9C1C1C);
             return;
@@ -618,9 +636,9 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         int lines = gear.size() > LIST_LINES ? LIST_LINES - 1 : gear.size();
         int y = topPos + LIST_Y;
         for (int i = 0; i < lines; i++, y += LINE) {
-            ItemStack stack = gear.get(i);
-            String why = StationRules.rejection(stack);
-            int yield = StationRules.reward(stack).total();
+            ItemStack stack = gear.get(i).gear();
+            String why = gear.get(i).why();
+            int yield = gear.get(i).reward().total();
             if (yield == 0) {
                 String name = stack.getItemName().getString();
                 Component line = text("rejected", name.substring(name.lastIndexOf(' ') + 1), text("short." + (why.isEmpty() ? "no_yield" : why)));

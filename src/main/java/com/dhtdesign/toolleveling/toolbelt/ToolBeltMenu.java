@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.toolbelt;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import com.dhtdesign.toolleveling.registry.ModMenus;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
@@ -189,9 +190,9 @@ public class ToolBeltMenu extends AbstractContainerMenu {
 
         /** The faded pictures of the empty slots, in the order of the accessory slots. */
         private static final List<Identifier> EMPTY_ICONS = List.of(
-                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_repair_kit_slot"),
-                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_picnic_basket_slot"),
-                Identifier.fromNamespaceAndPath("toolleveling", "slot/empty_totem_slot"));
+                ToolLeveling.id("slot/empty_repair_kit_slot"),
+                ToolLeveling.id("slot/empty_picnic_basket_slot"),
+                ToolLeveling.id("slot/empty_totem_slot"));
 
         /** ToolBeltData.REPAIR_KIT, PICNIC_BASKET or TOTEM. */
         public final int accessory;

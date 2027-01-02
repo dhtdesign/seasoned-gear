@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.repair;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -99,7 +100,7 @@ public class RepairKitScreen extends AbstractContainerScreen<RepairKitMenu> {
         charging = !menu.isAdvanced() || menu.chargingAllowed();
     }
 
-    @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+    @EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
     public static class Registration {
         @SubscribeEvent
         public static void registerScreen(RegisterMenuScreensEvent event) {

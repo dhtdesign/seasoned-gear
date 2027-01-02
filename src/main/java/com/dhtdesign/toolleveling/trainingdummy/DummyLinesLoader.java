@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.network.trainingdummy.DummyLinesPayload;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * All groups are in DummyLines. The files load with the world and with /reload, and every player gets them from the server.
  * The mod itself has none. The lines of its author are in client/author/AuthorLines, and files can't change those.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class DummyLinesLoader extends SimpleJsonResourceReloadListener<DummyLines> {
 
     private static final String FOLDER = "training_dummy_lines";
@@ -33,7 +34,7 @@ public class DummyLinesLoader extends SimpleJsonResourceReloadListener<DummyLine
 
     @SubscribeEvent
     public static void register(AddServerReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath("toolleveling", FOLDER), new DummyLinesLoader());
+        event.addListener(ToolLeveling.id(FOLDER), new DummyLinesLoader());
     }
 
     /** In the order of their names: with two files for the same player, it is always the first one that counts. */

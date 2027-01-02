@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyClient.FloatingNumber;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.registry.ModEntities;
@@ -82,7 +83,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
         super(context, new TrainingDummyModel(context.bakeLayer(TrainingDummyModel.LAYER)), 0.5F);
     }
 
-    @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+    @EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
     public static class Registration {
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -96,7 +97,7 @@ public class TrainingDummyRenderer extends LivingEntityRenderer<TrainingDummy, T
     }
 
     private static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath("toolleveling", "textures/entity/" + name + ".png");
+        return ToolLeveling.id("textures/entity/" + name + ".png");
     }
 
     @Override

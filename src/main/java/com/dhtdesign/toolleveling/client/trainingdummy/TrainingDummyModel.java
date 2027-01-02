@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -9,7 +10,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
  */
 public class TrainingDummyModel extends EntityModel<TrainingDummyRenderState> {
 
-    public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy"), "main");
+    public static final ModelLayerLocation LAYER = new ModelLayerLocation(ToolLeveling.id("training_dummy"), "main");
 
     /** Half the width of the base plate. */
     private static final float BASE = 7;

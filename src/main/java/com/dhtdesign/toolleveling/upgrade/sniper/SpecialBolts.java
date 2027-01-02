@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.sniper;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Sniper-only ammunition. The server authorizes one scoped shot, then marks its projectile persistently. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class SpecialBolts {
     private static final String SPEED = "toolleveling.bolt_launch_speed";
     private static final String EXPLODED = "toolleveling.bolt_exploded";

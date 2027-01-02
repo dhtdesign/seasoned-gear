@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.axe.Forestry;
 import com.dhtdesign.toolleveling.tools.axe.Lumberjack;
@@ -44,7 +45,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 /**
  * Game events for all leveling tools. @EventBusSubscriber makes NeoForge find this class by itself.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ToolEvents {
 
     /** True while Vein Miner, Lumberjack or Column Clearer is breaking extra blocks, so those breaks don't start another chain. */

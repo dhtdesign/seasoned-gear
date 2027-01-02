@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.network.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyClient;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
@@ -8,7 +9,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -22,12 +22,12 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  * @param isOwner   whether this player may choose who can change it
  * @param before    this player's session before the last one
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public record DummyStatePayload(int entityId, int oldId, boolean open, DummySettings settings, boolean canChange, boolean isOwner, String ownerName,
                                 DummyStats stats, DummyStats before, DummyWeapons weapons) implements CustomPacketPayload {
 
     public static final Type<DummyStatePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("toolleveling", "training_dummy_state"));
+            new Type<>(ToolLeveling.id("training_dummy_state"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, DummyStatePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, DummyStatePayload::entityId,

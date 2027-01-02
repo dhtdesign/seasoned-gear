@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.utilityupgrade;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.lunchbox.CarriedBox;
@@ -16,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +27,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Restocking moves real items from the main inventory, never from other storage or another player. */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public final class Restocking {
     private Restocking() {}
 
@@ -37,7 +37,7 @@ public final class Restocking {
         var oil = PotionFlaskItem.oil(flask);
         if (oil != null) {
             String id = (PotionFlaskItem.concentrated(flask) ? "concentrated_" : "") + oil.itemId();
-            return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("toolleveling", id)));
+            return new ItemStack(BuiltInRegistries.ITEM.getValue(ToolLeveling.id(id)));
         }
         ItemStack potion = new ItemStack(Items.POTION);
         potion.set(DataComponents.POTION_CONTENTS, flask.get(DataComponents.POTION_CONTENTS));

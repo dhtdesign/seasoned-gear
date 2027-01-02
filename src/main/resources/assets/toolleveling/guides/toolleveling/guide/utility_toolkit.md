@@ -2,7 +2,8 @@
 navigation:
   title: Utility Toolkit
   icon: toolleveling:utility_toolkit
-  position: 73
+  parent: utility.md
+  position: 30
 item_ids:
   - toolleveling:utility_toolkit
 ---
@@ -43,12 +44,14 @@ The Toolkit remembers your choice, and its name shows it, like *Utility Toolkit 
 
 <Row gap="0">
 
-![Unlocking the Trash Can with a Void Filter Card](images/utility_toolkit_upgrade.png)
+<Recipe id="toolleveling:guide/toolkit/trash_can" fallbackText="" />
+
+![ ](images/spacer.png)
 
 <Column gap="0">
 
 In a smithing table, put an [Upgrade Smithing Template](upgrades.md) in the first slot, the Toolkit in the middle and the workstation block in the last slot.
-The Trash Can has no block: use a [Void Filter Card](card_void_filter.md) instead, as in this picture. The template and the block or card are used up. Install them in any order, each one once. The Toolkit's own Smithing Table can upgrade the Toolkit too.
+The Trash Can has no block: use a [Void Filter Card](card_void_filter.md) instead, as in this recipe. The template and the block or card are used up. Install them in any order, each one once. The Toolkit's own Smithing Table can upgrade the Toolkit too.
 
 </Column>
 
@@ -84,8 +87,6 @@ The blocks work like the real ones, with the same recipes and XP costs, also fro
 <Recipe id="toolleveling:guide/toolkit/ender_chest" fallbackText="" />
 
 <Recipe id="toolleveling:guide/toolkit/fletching_table" fallbackText="" />
-
-<Recipe id="toolleveling:guide/toolkit/trash_can" fallbackText="" />
 
 ## The Smithing Table
 

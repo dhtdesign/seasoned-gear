@@ -40,7 +40,7 @@ Hover over a leveling item and press the GuideME key (<KeyBind id="key.guideme.g
 ## Tiers and levels
 
 Every stone, copper, iron, diamond and netherite tool, sword and spear levels up, and so does leather, copper, iron, diamond and netherite armor.
-Shields, bows, crossbows, tridents, fishing rods, shears and brushes go from 0 to 50. Wood, gold, chainmail and gear from other mods have no tiers: they go to 50 too, but without special perks. See [Other Gear](other_gear.md).
+Shields, bows, crossbows, tridents, fishing rods, shears and brushes go from 0 to 50. Wood, gold, chainmail and gear from other mods have no tiers: they go to 50 too, but without special perks. See [Other gear](tools.md#other-gear).
 Every item starts at level 0, and each tier has a level cap:
 
 | Tier | Level cap |
@@ -50,7 +50,7 @@ Every item starts at level 0, and each tier has a level cap:
 | Iron | 20 |
 | Diamond | 40 |
 | Netherite | 50 |
-| [Other gear](other_gear.md) | 50 |
+| [Other gear](tools.md#other-gear) | 50 |
 
 A crafted iron tool climbs from 0 to 20 and earns the stone and copper perks on the way. Levels never reset.
 A new item shows its level and XP in the tooltip once it has earned its first XP.
@@ -62,7 +62,7 @@ Each level needs 8% more XP than the one before.
 * **Every level ending in 5** (5, 15, 25 ...): +25% durability (+50% for fishing rods, shears and brushes).
 * **Every level ending in 0** (10, 20, 30 ...): +20% mining speed for pickaxes, axes, shovels and shears.
   Swords and spears get damage and swing speed instead, tridents get damage, armor gets armor and toughness, fishing rods get faster bites and more luck, brushes brush faster.
-  Hoes get no speed: their harvest area grows instead. Tools and weapons that are [other gear](other_gear.md) get nothing here.
+  Hoes get no speed: their harvest area grows instead. Tools and weapons that are [other gear](tools.md#other-gear) get nothing here.
 
 Perks stack and are kept when you upgrade.
 
@@ -89,7 +89,7 @@ warning every time you use the item.
 
 ## Special perks
 
-Tools:
+[Tools](tools.md):
 
 * [Pickaxe](pickaxe.md): <Color color="#B98CFF">Vein Miner</Color>, <Color color="#B98CFF">Prospector</Color>, <Color color="#B98CFF">Motherlode</Color> and more
 * [Axe](axe.md): <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Bark Stripper</Color>, <Color color="#B98CFF">Reforestation</Color> and more

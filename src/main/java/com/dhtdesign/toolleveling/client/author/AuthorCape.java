@@ -1,11 +1,11 @@
 package com.dhtdesign.toolleveling.client.author;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.author.Author;
 import com.dhtdesign.toolleveling.client.trainingdummy.DummyPlayer;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.neoforged.api.distmarker.Dist;
@@ -18,11 +18,11 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * The author's own cape, on the player and on a Training Dummy that looks like them. It takes the place of their Minecraft cape.
  * Everyone with this mod sees it. The Cape switch in Minecraft's skin settings turns it off like any other cape.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public final class AuthorCape {
 
     /** The picture has the wings of an elytra on it too, like Minecraft's own capes. */
-    private static final ClientAsset.Texture CAPE = new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("toolleveling", "entity/author_cape"));
+    private static final ClientAsset.Texture CAPE = new ClientAsset.ResourceTexture(ToolLeveling.id("entity/author_cape"));
 
     private AuthorCape() {
     }

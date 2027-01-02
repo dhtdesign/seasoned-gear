@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.PlacedBlocks;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  * without this you could place an ore from Silk Touch (or ancient debris) and mine it again for XP, forever.
  * Prospector uses it too: it doesn't detect placed ores.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class PlacedOres {
 
     /** True if a player (or other entity) placed the block at this position. */

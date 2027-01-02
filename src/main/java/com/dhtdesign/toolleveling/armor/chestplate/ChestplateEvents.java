@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.armor.chestplate;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.MobPush;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - Last Stand: less damage for a while when your health gets low.
  * The void and /kill go through Guardian and Last Stand, as they go through everything else.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class ChestplateEvents {
 
     // ---------------- Environmental Protection ----------------

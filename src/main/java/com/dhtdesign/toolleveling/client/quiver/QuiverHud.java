@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client.quiver;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.ClientEvents;
 import com.dhtdesign.toolleveling.client.HotbarCounter;
 import com.dhtdesign.toolleveling.config.ClientConfig;
@@ -10,7 +11,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * Only shows while you carry a quiver (in the inventory or its Curios slot). With several quivers it adds them up.
  * A switch in the Tool Belt's window hides it. Without a belt you can't reach that switch, so then it always shows.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class QuiverHud {
 
     private static final int WHITE = 0xFFFFFFFF;
@@ -41,7 +41,7 @@ public class QuiverHud {
     @SubscribeEvent
     public static void registerLayer(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR,
-                Identifier.fromNamespaceAndPath("toolleveling", "quiver_arrows"), QuiverHud::draw);
+                ToolLeveling.id("quiver_arrows"), QuiverHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

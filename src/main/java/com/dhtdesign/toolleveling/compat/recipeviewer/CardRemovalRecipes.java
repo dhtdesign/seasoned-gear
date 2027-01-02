@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.compat.recipeviewer;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.UpgradeCards;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Display-only Card Station recovery examples, one recipe per recoverable card. */
 final class CardRemovalRecipes {
-    static final Identifier CATEGORY = Identifier.fromNamespaceAndPath("toolleveling", "card_removal");
+    static final Identifier CATEGORY = ToolLeveling.id("card_removal");
     static final int WIDTH = 124;
     static final int HEIGHT = 49;
 

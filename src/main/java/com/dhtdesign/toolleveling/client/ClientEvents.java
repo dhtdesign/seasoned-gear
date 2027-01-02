@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.utilityupgrade.RestockSettingsScreen;
 import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.client.toolbelt.ToolBeltScreen;
@@ -29,7 +30,6 @@ import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,12 +43,12 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /**
  * Client-only events (value = Dist.CLIENT): tool tooltips, the "Vein Miner (hold)" key, the Tool Settings key, the Step Assist key, the Night Vision key, the Windrunner key and the Prospecting key.
  */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class ClientEvents {
 
     /** Our own section in Options > Controls > Key Binds. */
     public static final KeyMapping.Category CATEGORY =
-            new KeyMapping.Category(Identifier.fromNamespaceAndPath("toolleveling", "main"));
+            new KeyMapping.Category(ToolLeveling.id("main"));
 
     /**
      * Hold this key while mining an ore to vein mine.

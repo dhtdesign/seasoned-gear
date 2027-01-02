@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.repair.RepairKitItem;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
@@ -16,7 +17,7 @@ import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactori
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 
 /** The green bar in the tooltip of a repair kit, under the "Stored Durability" line. As wide as the tooltip. */
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public class RepairKitBar {
 
     /** How full the kit is: 0 = empty, 1 = full (also when it is over its capacity). */

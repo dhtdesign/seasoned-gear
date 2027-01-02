@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.pick;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModAttachments;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -12,7 +13,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -34,7 +34,7 @@ public class Prospector {
 
     /** The ores it can detect. */
     public static final TagKey<Block> DETECTABLE =
-            TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("toolleveling", "prospector_ores"));
+            TagKey.create(Registries.BLOCK, ToolLeveling.id("prospector_ores"));
 
     /** The player pressed the Prospecting key (see ProspectPayload). */
     public static void scan(ServerPlayer player) {

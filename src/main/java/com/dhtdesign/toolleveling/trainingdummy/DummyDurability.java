@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.trainingdummy;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  * - Bows, crossbows and thrown tridents already wear when you shoot, and nobody knows yet what the shot will hit. So we remember what each
  *   shot really cost (Unbreaking can make that nothing), and give exactly that back when it hits a dummy.
  */
-@EventBusSubscriber(modid = "toolleveling")
+@EventBusSubscriber(modid = ToolLeveling.MODID)
 public class DummyDurability {
 
     private static class Shot {

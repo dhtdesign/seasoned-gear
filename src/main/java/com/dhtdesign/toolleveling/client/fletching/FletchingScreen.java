@@ -1,9 +1,11 @@
 package com.dhtdesign.toolleveling.client.fletching;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.client.utilityupgrade.RestockControls;
+import com.dhtdesign.toolleveling.compat.recipeviewer.FletchingPage;
 import com.dhtdesign.toolleveling.config.ClientConfig;
 import com.dhtdesign.toolleveling.fletching.FletchingMenu;
 import com.dhtdesign.toolleveling.fletching.FletchingOptions;
@@ -26,6 +28,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -34,7 +37,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
-@EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
+@EventBusSubscriber(modid = ToolLeveling.MODID, value = Dist.CLIENT)
 public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu> {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
     private static final int BODY_X = FletchingMenu.BODY_X;
@@ -46,6 +49,8 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
     private static final int RED = 0xFF9C1C1C;
     private static final int GREEN = 0xFF1F7A2C;
     private static final int BIG_SLOT = 26;
+    private static final int ARROW = 0xFF8B8B8B;
+    private static final int ARROW_HOVER = 0xFF5F6FA8;
     // The modifiers: a steel bar, and under it the name and the ingredient of the chosen one or the one under the mouse
     private static final int TILES = 7;
     private static final int TILE_Y = 54;
@@ -62,6 +67,7 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
     private final ItemStack quiver = new ItemStack(ModItems.QUIVER.get());
     private final Choice[] modifiers = new Choice[TILES];
     private QuiverSwitch quiverSwitch;
+    private RecipeArrow recipeArrow;
     private boolean toldServer;
     private List<FletchingOptions> options = List.of();
     private static final String[] CRAFT_LABELS = {"tip", "shaft", "tail"};
@@ -75,6 +81,7 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
     @Override protected void containerTick() {
         super.containerTick();
         ticks++;
+        lookForQuiver();
     }
 
     /** The item in one of the three places. On the Modify tab there are only two. */
@@ -119,12 +126,19 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
             modifiers[i] = addRenderableWidget(new Choice(i + 2, LEFT + (TILE + 1) * i, TILE_Y, TILE, Component.empty()));
         }
         quiverSwitch = addRenderableWidget(new QuiverSwitch());
+        recipeArrow = addRenderableWidget(new RecipeArrow());
         menu.setToQuiver(ClientConfig.FLETCHING_TO_QUIVER.get());
         if (!toldServer) {
             toldServer = true;
             tellServer();
         }
+        lookForQuiver();
         updateWidgets();
+    }
+
+    /** This goes through the whole inventory and the Curios slots, so once per tick and not for every picture. */
+    private void lookForQuiver() {
+        quiverSwitch.active = !QuiverEvents.findQuivers(inventory.player).isEmpty();
     }
 
     private void tellServer() {
@@ -139,7 +153,14 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
             if (modifiers[i].visible) modifiers[i].setMessage(resultName(options.get(i)));
         }
         quiverSwitch.visible = !menu.modify();
-        quiverSwitch.active = !QuiverEvents.findQuivers(inventory.player).isEmpty();
+        var result = resultSlot();
+        recipeArrow.setX(leftPos + result.x - 30);
+        recipeArrow.setY(topPos + result.y + 2);
+        recipeArrow.visible = FletchingPage.available();
+    }
+
+    private Slot resultSlot() {
+        return menu.getSlot(menu.modify() ? FletchingMenu.MODIFY_OUTPUT : FletchingMenu.CRAFT_OUTPUT);
     }
 
     private static boolean tipped(FletchingOptions option) { return option.result().is(Items.TIPPED_ARROW); }
@@ -202,6 +223,20 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         @Override protected void extractContents(GuiGraphicsExtractor g, int x, int y, float tick) {
             IronSwitch.draw(g, getX(), getY(), ClientConfig.FLETCHING_TO_QUIVER.get(), active, isHoveredOrFocused());
         }
+        @Override protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    /** The arrow before the result opens the recipes in JEI or EMI, like the one in a furnace. The window draws it, also without those mods. */
+    private class RecipeArrow extends AbstractButton {
+        RecipeArrow() {
+            super(0, 0, 18, 13, label("show_recipes"));
+            setTooltip(Tooltip.create(label("show_recipes")));
+        }
+        boolean marked() { return isHovered() || isFocused() && minecraft.getLastInputType().isKeyboard(); }
+        @Override public void onPress(InputWithModifiers input) { FletchingPage.open(); }
+        @Override protected void extractContents(GuiGraphicsExtractor g, int x, int y, float tick) {}
         @Override protected void updateWidgetNarration(NarrationElementOutput output) {
             defaultButtonNarrationText(output);
         }
@@ -273,7 +308,7 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         super.extractBackground(g,mx,my,tick);
         updateWidgets();
         WindowParts.window(g, leftPos + BODY_X, topPos, 176, WINDOW_HEIGHT);
-        var result = menu.getSlot(menu.modify() ? FletchingMenu.MODIFY_OUTPUT : FletchingMenu.CRAFT_OUTPUT);
+        var result = resultSlot();
         for (var slot : menu.slots) {
             if (!slot.isActive() || slot == result) continue;
             g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18);
@@ -281,7 +316,7 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         int x = leftPos + result.x - 5;
         int y = topPos + result.y - 5;
         RestockControls.inset(g, x, y, BIG_SLOT, BIG_SLOT, 0xFF8B8B8B);
-        drawArrow(g, x - 25, y + 6);
+        drawArrow(g, x - 25, y + 6, recipeArrow.visible && recipeArrow.marked() ? ARROW_HOVER : ARROW);
         if (!menu.modify()) g.item(quiver, leftPos + LEFT, topPos + QUIVER_Y);
         else if (!options.isEmpty()) {
             int choices = Math.min(options.size(), TILES);
@@ -295,9 +330,9 @@ public final class FletchingScreen extends AbstractContainerScreen<FletchingMenu
         }
     }
 
-    private static void drawArrow(GuiGraphicsExtractor g, int x, int y) {
-        g.fill(x, y + 6, x + 11, y + 9, 0xFF8B8B8B);
-        for (int i = 0; i < 7; i++) g.fill(x + 10 + i, y + 1 + i, x + 11 + i, y + 14 - i, 0xFF8B8B8B);
+    private static void drawArrow(GuiGraphicsExtractor g, int x, int y, int color) {
+        g.fill(x, y + 6, x + 11, y + 9, color);
+        for (int i = 0; i < 7; i++) g.fill(x + 10 + i, y + 1 + i, x + 11 + i, y + 14 - i, color);
     }
 
     private void ghost(GuiGraphicsExtractor g, int index, ItemStack example) {

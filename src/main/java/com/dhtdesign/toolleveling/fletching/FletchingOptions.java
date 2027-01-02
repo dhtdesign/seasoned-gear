@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.fletching;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import java.util.ArrayList;
@@ -11,9 +12,9 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 
-/** Built-in examples for the two viewers and modifier buttons. The server always resolves the actual recipe. */
+/** Built-in examples for the hints and the modifier buttons in the window, and for the guide. JEI and EMI use FletchingEntry. The server always resolves the actual recipe. */
 public record FletchingOptions(Identifier id, ItemStack base, ItemStack part, ItemStack tail, ItemStack result) {
-    public static final Identifier CATEGORY = Identifier.fromNamespaceAndPath("toolleveling", "fletching");
+    public static final Identifier CATEGORY = ToolLeveling.id("fletching");
 
     public int source(Inventory inventory) {
         var items = inventory.getNonEquipmentItems();
@@ -28,27 +29,6 @@ public record FletchingOptions(Identifier id, ItemStack base, ItemStack part, It
     public static List<FletchingOptions> forAmmo(ItemStack ammo) {
         if (ammo.isEmpty()) return List.of();
         return all().stream().filter(entry -> entry.tail.isEmpty() && ammo.is(entry.base.getItem())).toList();
-    }
-
-    /** Keep every potion paired with its own output when a player searches by effect. */
-    public static List<FletchingOptions> viewerEntries() {
-        List<FletchingOptions> entries = new ArrayList<>();
-        for (var option : all()) {
-            if (!option.result.is(Items.TIPPED_ARROW)) {
-                entries.add(option);
-                continue;
-            }
-            BuiltInRegistries.POTION.listElements().forEach(potion -> {
-                var key = potion.key().identifier();
-                var displayId = Identifier.fromNamespaceAndPath("toolleveling",
-                        option.id.getPath() + "/" + key.getNamespace() + "/" + key.getPath());
-                ItemStack bottle = option.part.copy();
-                bottle.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS, new PotionContents(potion));
-                entries.add(new FletchingOptions(displayId, option.base, bottle, ItemStack.EMPTY,
-                        PotionContents.createItemStack(Items.TIPPED_ARROW, potion).copyWithCount(8)));
-            });
-        }
-        return entries;
     }
 
     public static List<FletchingOptions> hints(boolean modify, ItemStack first, ItemStack second, ItemStack third) {
@@ -108,7 +88,7 @@ public record FletchingOptions(Identifier id, ItemStack base, ItemStack part, It
         if (!FletchingRecipes.allowed(recipe)) return;
         String suffix = recipe.getPath() + "/" + BuiltInRegistries.ITEM.getKey(part.getItem()).getPath();
         result.setCount(Math.min(result.getMaxStackSize(), result.getCount() * FletchingRecipes.multiplier(result)));
-        entries.add(new FletchingOptions(Identifier.fromNamespaceAndPath("toolleveling", "fletching/" + suffix),
+        entries.add(new FletchingOptions(ToolLeveling.id("fletching/" + suffix),
                 base, part, tail, result));
     }
 }
