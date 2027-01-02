@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.oil;
 
+import com.dhtdesign.toolleveling.mixin.LivingEntityAccessor;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
@@ -13,12 +14,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -49,6 +52,8 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public class WeaponOils {
     private static final TagKey<Item> WEAPONS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("toolleveling", "oil_weapons"));
     private static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "oil_bosses"));
+    /** Hemorrhage's bleeding, see data/toolleveling/damage_type/bleed.json. Like Minecraft's indirect magic, but it never pushes the mob. */
+    public static final ResourceKey<DamageType> BLEED = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "bleed"));
     private static final String PREFIX = "toolleveling.oil.";
     private static final String PARALYSIS = PREFIX + "paralysis";
     private static final String DISRUPTION = PREFIX + "disruption";
@@ -118,7 +123,7 @@ public class WeaponOils {
                 && !source.is(DamageTypeTags.IS_PROJECTILE) && !source.is(DamageTypeTags.IS_EXPLOSION)
                 && (source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK)
                 || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.SPEAR) || source.is(DamageTypes.MACE_SMASH)
-                || (CURRENT.get() != null && CURRENT.get().player == attacker && !source.is(DamageTypes.INDIRECT_MAGIC)));
+                || (CURRENT.get() != null && CURRENT.get().player == attacker && !source.is(DamageTypes.INDIRECT_MAGIC) && !source.is(BLEED)));
     }
 
     private static boolean attackDamage(DamageSource source) {
@@ -257,6 +262,11 @@ public class WeaponOils {
         return true;
     }
 
+    /** Bleeding caused by this entity. It gets the kill, but the damage is no melee hit: no Lifesteal and no XP for the weapon in the hand. */
+    public static DamageSource bleedSource(Entity owner) {
+        return owner.damageSources().source(BLEED, owner);
+    }
+
     @SubscribeEvent
     public static void tick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity target) || !(target.level() instanceof ServerLevel level)) return;
@@ -273,11 +283,30 @@ public class WeaponOils {
         Entity owner = null;
         try { owner = level.getEntity(UUID.fromString(data.getStringOr(BLEED_OWNER, ""))); }
         catch (IllegalArgumentException ignored) {}
-        if (target instanceof TrainingDummy dummy) {
-            if (damage > 0 && owner instanceof ServerPlayer player) dummy.bleed(level, player, damage);
-            return;
+        if (damage <= 0) return;
+        if (!(target instanceof TrainingDummy dummy)) {
+            DamageSource source = owner == null ? target.damageSources().magic() : bleedSource(owner);
+            hurtByBleeding(target, () -> target.hurtServer(level, source, damage));
+        } else if (owner instanceof ServerPlayer player) {
+            hurtByBleeding(target, () -> dummy.bleed(level, player, damage));
         }
-        if (damage > 0) target.hurtServer(level, owner == null ? target.damageSources().magic() : target.damageSources().indirectMagic(owner, owner), damage);
+    }
+
+    /**
+     * For half a second after damage, Minecraft ignores weaker damage and only counts the difference of stronger damage.
+     * Bleeding stays out of that in both directions: a hit doesn't swallow it, and it doesn't weaken the next hit.
+     */
+    private static void hurtByBleeding(LivingEntity target, Runnable hurt) {
+        LivingEntityAccessor lastHit = (LivingEntityAccessor) target;
+        int protectedTicks = target.getInvulnerableTime();
+        float lastDamage = lastHit.toolleveling$getLastHurt();
+        target.setInvulnerableTime(0);
+        try {
+            hurt.run();
+        } finally {
+            target.setInvulnerableTime(protectedTicks);
+            lastHit.toolleveling$setLastHurt(lastDamage);
+        }
     }
 
     @SubscribeEvent

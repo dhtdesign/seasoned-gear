@@ -34,6 +34,8 @@ All nine bolts retain their launch-speed damage over distance. They do not chang
 | <ItemImage id="toolleveling:cryogenic_bolt" /> Cryogenic Bolt | Slowness III for 5 seconds and frozen ticks if target can freeze |
 | <ItemImage id="toolleveling:shock_bolt" /> Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds, followed by 5 seconds of stun immunity. Further hits still deal damage. |
 
+The crossbow's damage perk raises the bolt's direct hit. The blast of Explosive and High-Explosive Bolts and the splash of Fragmentation Bolts are the same at every crossbow level.
+
 ## Loading and firing
 
 * Store bolts in the [Quiver](quiver.md) in the shared Crossbow Ammunition section alongside damaging rockets. With an active Sniper crossbow in your main hand, hold <KeyBind id="key.toolleveling.quiver" /> and choose a bolt, or hold the desired bolt in your offhand.

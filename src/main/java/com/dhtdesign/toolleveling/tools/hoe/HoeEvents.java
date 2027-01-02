@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.hoe;
 
+import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -124,7 +125,7 @@ public class HoeEvents {
         level.playSound(null, crops.getFirst(), first.getSoundType(level, crops.getFirst(), player).getBreakSound(),
                 SoundSource.BLOCKS, 1.0f, 1.0f);
 
-        greenThumb(level, hoe, harvested); // after replanting, so the new plants can grow too
+        greenThumb(player, level, hoe, harvested); // after replanting, so the new plants can grow too
 
         payDurability(player, hoe, ToolConfig.HOE_HARVEST_DURABILITY.get());
     }
@@ -141,14 +142,14 @@ public class HoeEvents {
     // ---------------- Green Thumb (level 25) ----------------
 
     /** Rolls the chance once for each harvested crop. A hit makes one random growing crop near it grow. */
-    public static void greenThumb(ServerLevel level, ItemStack hoe, List<BlockPos> harvested) {
+    public static void greenThumb(ServerPlayer player, ServerLevel level, ItemStack hoe, List<BlockPos> harvested) {
         if (!ToolProgression.hasGreenThumb(hoe)) return;
         RandomSource random = level.getRandom();
         double chance = ToolConfig.GREEN_THUMB_CHANCE.get();
         Set<BlockPos> grown = new HashSet<>(); // each crop grows at most once per harvest
         for (BlockPos pos : harvested) {
             if (random.nextDouble() >= chance) continue;
-            List<BlockPos> growing = growingCropsAround(level, pos);
+            List<BlockPos> growing = growingCropsAround(player, level, pos);
             growing.removeAll(grown);
             if (growing.isEmpty()) continue;
             BlockPos lucky = growing.get(random.nextInt(growing.size()));
@@ -160,13 +161,13 @@ public class HoeEvents {
         }
     }
 
-    private static List<BlockPos> growingCropsAround(ServerLevel level, BlockPos center) {
+    private static List<BlockPos> growingCropsAround(ServerPlayer player, ServerLevel level, BlockPos center) {
         int radius = ToolConfig.GREEN_THUMB_RADIUS.get();
         List<BlockPos> found = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius))) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
-            if (isCrop(state) && !isRipeCrop(state)) found.add(pos.immutable());
+            if (isCrop(state) && !isRipeCrop(state) && ExtraBlocks.mayChange(player, pos)) found.add(pos.immutable());
         }
         return found;
     }
@@ -225,7 +226,7 @@ public class HoeEvents {
     /** Harvests one crop, and plants it again with Mass Planting. Returns true if the crop was harvested. */
     private static boolean harvestCrop(ServerPlayer player, ServerLevel level, ItemStack hoe, BlockPos pos) {
         BlockState ripe = level.getBlockState(pos);
-        if (!isRipeCrop(ripe)) return false;
+        if (!isRipeCrop(ripe) || !ExtraBlocks.mayChange(player, pos)) return false;
         BlockState planted = freshlyPlanted(ripe);
         // The same item as creative pick-block gives: wheat seeds, carrot, potato ...
         ItemStack seed = ripe.getCloneItemStack(pos, level, false, player);

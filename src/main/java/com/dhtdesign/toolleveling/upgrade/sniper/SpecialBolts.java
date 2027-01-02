@@ -6,6 +6,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
@@ -168,6 +170,15 @@ public class SpecialBolts {
         arrow.discard();
     }
 
+    /** The Fragmentation splash that is being dealt right now, or null. */
+    private static DamageSource splash;
+
+    /** The blast or splash around a special bolt, not its direct hit. The crossbow's damage perk doesn't raise it. */
+    public static boolean isAreaDamage(DamageSource source) {
+        return source == splash || source.is(DamageTypeTags.IS_EXPLOSION) && source.getDirectEntity() instanceof AbstractArrow arrow
+                && SpecialBoltItem.isBolt(arrow.getPickupItemStackOrigin());
+    }
+
     /** Fixed-radius secondary damage, not a second explosion. The direct hit, owner, allies and blocked PvP are excluded. */
     private static void fragment(ServerLevel level, AbstractArrow arrow, Vec3 point, Entity directTarget) {
         double radius = ToolConfig.SNIPER_BOLT_FRAGMENT_RADIUS.get();
@@ -184,7 +195,9 @@ public class SpecialBolts {
             if (level.clip(new ClipContext(point, target.getEyePosition(), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, arrow)).getType() != HitResult.Type.MISS) continue;
             if (target instanceof TrainingDummy dummy && !dummy.settings().enabled(DummySettings.AMMO)) continue;
-            target.hurtServer(level, source, damage);
+            splash = source;
+            try { target.hurtServer(level, source, damage); }
+            finally { splash = null; }
         }
     }
 

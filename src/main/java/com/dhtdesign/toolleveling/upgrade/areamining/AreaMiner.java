@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade.areamining;
 
+import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.shovel.ColumnClearer;
@@ -206,6 +207,7 @@ public class AreaMiner {
 
     /** Breaks the block as if mined by hand: drops, XP and all events. */
     private static void breakOne(ServerPlayer player, ItemStack held, BlockPos pos, int durabilityPerBlock) {
+        if (!ExtraBlocks.mayChange(player, pos)) return; // spawn protection
         int damageBefore = held.getDamageValue();
         boolean broken = player.gameMode.destroyBlock(pos);
         if (broken && !player.isCreative() && held.isDamageableItem() && !MiningPerks.wasFree(pos)) {

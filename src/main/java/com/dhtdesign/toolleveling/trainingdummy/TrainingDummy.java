@@ -208,7 +208,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         if (!settings.enabled(DummySettings.OILS) || !settings.enabled(DummySettings.STATUS)) return;
         bleeding = true;
         try {
-            hurtServer(level, damageSources().indirectMagic(player, player), amount);
+            hurtServer(level, com.dhtdesign.toolleveling.oil.WeaponOils.bleedSource(player), amount);
         } finally {
             bleeding = false;
         }

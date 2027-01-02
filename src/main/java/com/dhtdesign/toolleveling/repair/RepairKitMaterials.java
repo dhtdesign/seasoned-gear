@@ -65,9 +65,20 @@ public final class RepairKitMaterials {
         return stack.tags().anyMatch(tag -> tag.location().toString().equals(id));
     }
 
-    private static String entryId(String entry) {
+    /** The item ID in front of the =, or empty if there is none. */
+    public static String entryId(String entry) {
         int split = entry.lastIndexOf('=');
         return split <= 0 ? "" : entry.substring(0, split).trim();
+    }
+
+    /** Whether the part after the = is a number that can be used as it is. */
+    public static boolean hasValidNumber(String entry) {
+        try {
+            int durability = Integer.parseInt(entry.substring(entry.lastIndexOf('=') + 1).trim());
+            return durability >= 0 && durability <= ToolConfig.MAX_REPAIR_KIT_CAPACITY;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /** Returns -1 if the item is not listed, or zero for a disabled/invalid value. */

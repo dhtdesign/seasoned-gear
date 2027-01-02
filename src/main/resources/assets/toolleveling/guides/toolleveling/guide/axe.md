@@ -64,6 +64,7 @@ At **level 30** the axe unlocks <Color color="#B98CFF">Lumberjack</Color>: chop 
 * Only natural trees with natural leaves, so your log house is safe. Stripped trees count too, as long as they still have their leaves.
 * The tree's leaves are cleared too and drop saplings, sticks and apples at normal Minecraft chances. Fortune on the axe raises them.
 * Every log still gives XP and uses durability.
+* Logs and leaves in spawn protection or someone else's claim stay.
 * Bigger trees take longer to chop: each extra log adds 13% of one log's time.
 
 ## <Color color="#B98CFF">Bark Stripper</Color>

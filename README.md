@@ -443,7 +443,7 @@ Any brush can also find an [Ancient Tome](#ancient-tome), and [dig sites are mor
 - **Executioner:** more damage to enemies below 20% of their health.
 - **Battle Frenzy:** every hostile mob you kill gives +5% attack speed, up to 5 times, until 8 seconds after the last kill. Putting the sword away ends it.
 - **Finishing Blow:** killing a hostile mob with a fully charged attack recharges the sword at once.
-- **Lifesteal** (every netherite sword): hits heal you for 20% of the damage they deal to the mob you aim at. Other mobs in a sweep don't heal you.
+- **Lifesteal** (every netherite sword): hits heal you for 20% of the health that the mob you aim at loses. Other mobs in a sweep don't heal you.
 
 **With enchantments**
 
@@ -1128,7 +1128,7 @@ Specialized bolts require an active Sniper Card and a scoped shot with a main-ha
 | Cryogenic Bolt | Slowness III for 5 seconds and frozen ticks on freeze-capable targets | Sniper Bolt + packed ice |
 | Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds, followed by 5 seconds of stun immunity. Further hits still deal damage. | Sniper Bolt + redstone |
 
-All nine keep launch-speed damage without changing trajectory; none can be recovered. Special effects are configurable. The crossbow capacity retains its existing quiverFireworkStacks config key. Existing ammunition is never deleted if its section is over capacity. Fire a loaded bolt before switching to Multishot.
+The crossbow's damage perk raises only the direct hit, not the blast or splash. All nine keep launch-speed damage without changing trajectory; none can be recovered. Special effects are configurable. The crossbow capacity retains its existing quiverFireworkStacks config key. Existing ammunition is never deleted if its section is over capacity. Fire a loaded bolt before switching to Multishot.
 
 ## Weapon Oils
 
@@ -1152,7 +1152,7 @@ Brew Weapon Oils in a normal Brewing Stand. A Water Bottle and a Slimeball make 
 * An independent 15% chance per fully charged primary melee hit. Successful activations consume exactly one charge, not misses or failed rolls. Immune targets do not waste a charge when no effect is applied. Weapon data persists, with no expiry.
 * Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
 * Only the primary hit can activate oil. Sweeps, secondary piercing hits, thrown weapons and Riptide do not activate it. A spear charge can roll on its first damaging target per vanilla charge damage pass. Training Dummies simulate oils without consuming charges by default.
-* Bosses are immune to Paralytic and Nullification, and other timed effects have half duration. Disruption, Weakening, Brittleness and bleed damage also have half strength on bosses. Existing enchantments and weapon perks are unchanged.
+* Bosses are immune to Paralytic and Nullification, and other timed effects have half duration. Disruption, Weakening, Brittleness and bleed damage also have half strength on bosses. Existing enchantments and weapon perks are unchanged. Bleeding keeps its full damage while you keep attacking. It never pushes the target, and it doesn't count as a melee hit for Lifesteal or weapon kill XP.
 * Oils are separate non-drinkable items (no splash or lingering oil), with tinted vanilla potion bottle models. Identical base and finished oils stack up to 3. Applying one returns a glass bottle without consuming the remaining oils. Brew with hoppers in the same way as other Brewing Stand recipes. Store matching finished oils in an [Alchemical Vial or Flask](#alchemical-vial-and-flask) for multiple applications.
 * Nullification blocks new harmful effects from the marked attacker or its projectiles when an effect source is available. It does not remove existing effects, block direct damage, or affect environmental/status sources with no attributable attacker.
 

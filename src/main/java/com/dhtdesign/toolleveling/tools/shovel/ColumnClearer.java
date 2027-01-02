@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shovel;
 
+import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -63,6 +64,7 @@ public class ColumnClearer {
         for (BlockPos pos : column) {
             ItemStack held = player.getMainHandItem();
             if (!ToolProgression.columnClearerActive(held) || ToolProgression.isBroken(held)) break;
+            if (!ExtraBlocks.mayChange(player, pos)) continue; // spawn protection
             player.gameMode.destroyBlock(pos);
         }
     }

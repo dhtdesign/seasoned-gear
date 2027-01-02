@@ -57,11 +57,12 @@ public class ToolEvents {
 
     /** Runs extra block breaks (vein / tree / column / 3x3) with the chain guard switched on. */
     public static void runChained(Runnable breaks) {
+        boolean before = chaining; // it can be used inside itself
         chaining = true;
         try {
             breaks.run();
         } finally {
-            chaining = false;
+            chaining = before;
         }
     }
 
@@ -128,7 +129,7 @@ public class ToolEvents {
                 addPartialXp(player, held, ToolConfig.HOE_XP_PER_CROP.get());
                 HoeEvents.bountifulHarvest(player, held, event);
                 // Broken by hand. (The right-click harvest does this itself, once everything is replanted.)
-                if (!chaining) HoeEvents.greenThumb(level, held, List.of(event.getPos()));
+                if (!chaining) HoeEvents.greenThumb(player, level, held, List.of(event.getPos()));
             }
 
         } else if (ToolProgression.isShears(held)) {
@@ -167,7 +168,7 @@ public class ToolEvents {
     /** Just before a block breaks: stop broken tools, and warn about low durability. */
     @SubscribeEvent
     public static void onBreakBlock(BreakBlockEvent event) {
-        if (event.isCanceled()) return;
+        if (event.isCanceled() || ExtraBlocks.isAsking()) return;
         ItemStack held = event.getPlayer().getMainHandItem();
         if (OtherGear.isTool(held)) { // its warnings come from OtherGear.limitDamage
             if (ToolProgression.isBroken(held)) event.setCanceled(true);

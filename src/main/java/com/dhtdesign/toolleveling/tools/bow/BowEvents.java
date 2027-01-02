@@ -4,6 +4,7 @@ import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.shield.Deflection;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.dhtdesign.toolleveling.upgrade.sniper.SpecialBolts;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
@@ -132,10 +133,26 @@ public class BowEvents {
 
         // Already broken: this is a later arrow of the same Multishot, the player has just been told.
         if (!ToolProgression.isBroken(bow)) ToolProgression.checkDurabilityWarnings(player, bow, cost);
+    }
 
-        // Never wear past the broken point: leave just enough durability for this shot, or Minecraft could destroy it.
-        int mostDamage = bow.getMaxDamage() - ToolProgression.brokenAt() - cost;
-        if (bow.getDamageValue() > mostDamage) bow.setDamageValue(Math.max(0, mostDamage));
+    /**
+     * Takes the durability of one shot, called by ProjectileWeaponItemMixin. Minecraft could destroy a nearly broken bow, so
+     * that one first gets room for the whole cost. Afterwards it has lost what the shot really cost (Unbreaking can save
+     * some or all of it), but it never wears past the broken point and never gains uses.
+     */
+    public static void wear(ItemStack bow, int cost, Runnable takeDurability) {
+        int broken = bow.getMaxDamage() - ToolProgression.brokenAt(); // the damage value at which it is broken
+        int before = bow.getDamageValue();
+        int room = Math.max(0, broken - cost);
+        if (!ToolProgression.isBow(bow) || !bow.isDamageableItem() || before <= room) {
+            takeDurability.run();
+            return;
+        }
+        bow.setDamageValue(room);
+        takeDurability.run();
+        if (bow.isEmpty()) return;
+        int lost = bow.getDamageValue() - room;
+        bow.setDamageValue(Math.max(before, Math.min(before + lost, broken)));
     }
 
     /** The bow/crossbow in the player's hands that shot this arrow (the arrow only knows a copy of it), or EMPTY. */
@@ -203,11 +220,12 @@ public class BowEvents {
         return ItemStack.isSameItem(stack, weapon) && stack.getTagEnchantments().equals(weapon.getTagEnchantments());
     }
 
-    /** When such an arrow hits: multiply the damage, but not the part that comes from Power. Longshot never raises that part. */
+    /** When such an arrow hits: multiply the damage, but not the part that comes from Power. Longshot never raises that part.
+     *  The blast and splash of special bolts stay as they are. */
     @SubscribeEvent
     public static void onArrowHit(LivingDamageEvent.Pre event) {
         Entity direct = event.getSource().getDirectEntity();
-        if (direct == null) return;
+        if (direct == null || SpecialBolts.isAreaDamage(event.getSource())) return;
         double multiplier = ARROW_MULTIPLIER.getOrDefault(direct, 1.0);
         double longshot = BowPerkEvents.longshotBonus(direct, event.getEntity());
         if (multiplier <= 1.0 && longshot <= 0) return;

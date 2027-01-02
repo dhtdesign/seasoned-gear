@@ -69,7 +69,7 @@ Putting the sword away ends it. Animals don't count.
 
 ### <Color color="#B98CFF">Lifesteal</Color>
 
-![Lifesteal](icons/lifesteal_on.png) **Netherite** swords heal you for 20% of the damage each melee hit deals to the mob you aim at. Other mobs in a sweep don't heal you.
+![Lifesteal](icons/lifesteal_on.png) **Netherite** swords heal you for 20% of the damage each melee hit deals to the mob you aim at. Only health the mob really loses counts, so a hard hit on a weak mob heals less. Other mobs in a sweep don't heal you.
 
 ## With enchantments
 

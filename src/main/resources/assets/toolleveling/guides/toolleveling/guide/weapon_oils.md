@@ -102,6 +102,8 @@ Inflicts Slowness VII and prevents the target from dealing direct melee damage f
 
 Causes bleeding for 5 seconds. Each stack deals 1 base health point (half a heart) per second. Reapplying adds a stack and refreshes the duration, up to 3 stacks, for a maximum of 1.5 hearts of base damage per second. Bosses take half the base damage per stack for half the duration.
 
+Bleeding keeps its full damage while you keep attacking, and it doesn't weaken your next hit. It doesn't push the target, and it isn't a melee hit: it doesn't trigger <Color color="#B98CFF">Lifesteal</Color>, and a mob that dies from bleeding gives your weapon no kill XP.
+
 **Useful against:** enemies with large health pools, particularly when multiple activations occur close together.
 
 ### Disruption Oil

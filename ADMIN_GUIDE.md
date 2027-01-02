@@ -70,6 +70,21 @@ arrowOutputMultiplier = 2
 spectralArrowOutputMultiplier = 1
 ```
 
+### Wrong values
+
+Some mistakes are valid TOML but can't work, such as a misspelled item. The mod writes a warning for them in `logs/latest.log` when the world or server starts, and after each config change. Search for `Seasoned Gear config`. The warnings cover:
+
+* The four `...UpgradeItem` settings: the item must exist, unless the matching `...UpgradeCount` is 0.
+* `repairKitMaterials`: each entry needs the form `item=number`. Items of mods that aren't installed are ignored without a warning.
+* `salvageLevels` and `salvageFragments`: they need the same number of values, otherwise salvaging gives nothing.
+* Every other pair of lists, such as `veinMinerLevels` and `veinMinerSizes`: extra values in the longer list are never used.
+
+The mod doesn't correct the values for you.
+
+### Protected areas
+
+Perks that change several blocks check spawn protection and the world border for each block. Perks that break blocks also fire the normal block break event for each one, so land-claim mods can refuse it. The hoe perk Green Thumb makes crops grow without breaking or placing anything. It respects spawn protection, but land-claim mods aren't asked.
+
 ## Commands
 
 These need cheats or operator rights. `/seasonedgear` and `/toolleveling` do the same.
@@ -155,6 +170,7 @@ These are normal data files, so a data pack can replace them or add to them. Pat
 | `tags/item/fletching_bonus_ammunition.json` | Ammunition eligible for the regular arrow yield multiplier |
 | `tags/item/oil_weapons.json` | Additional weapons eligible for oils |
 | `tags/entity_type/oil_bosses.json` | Boss resistance and immunity to oil effects |
+| `damage_type/bleed.json` | The bleeding of Hemorrhage Oil, `toolleveling:bleed`. Add it to damage type tags to change what resists it. |
 | `loot_modifiers/*.json` | Which chests can hold a card or template. The chances are in the config |
 | `trade_set/gearsmith/level_1.json` to `level_5.json` | Don't exist by default. Add them for extra Gearsmith trades, in the same format as Minecraft's own |
 | `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |

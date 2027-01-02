@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.axe;
 
+import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.advancement.AdvancementEvents;
 import com.dhtdesign.toolleveling.advancement.ModAdvancement;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -136,7 +137,7 @@ public class Lumberjack {
             for (BlockPos pos : tree.logs()) {
                 ItemStack held = player.getMainHandItem();
                 if (!ToolProgression.lumberjackActive(held) || ToolProgression.isBroken(held)) break;
-                if (player.gameMode.destroyBlock(pos)) chopped[0]++;
+                if (ExtraBlocks.mayChange(player, pos) && player.gameMode.destroyBlock(pos)) chopped[0]++;
             }
         });
         if (chopped[0] >= AdvancementEvents.TIMBER_LOGS) ModAdvancement.TIMBER.award(player);
@@ -161,6 +162,7 @@ public class Lumberjack {
             int steps = leafSteps.get(pos);
             BlockState leaf = level.getBlockState(pos);
             if (!isNaturalLeaf(leaf) || hasLogNearby(level, pos)) continue;
+            if (!ExtraBlocks.mayBreak(player, pos)) continue; // spawn protection or someone's claim
 
             // Drops from the leaves' normal loot table (saplings, sticks, apples), as if broken with this axe. So Fortune counts,
             // and Seed Collector and the Void Filter and Magnet cards see the drops. It costs no durability.

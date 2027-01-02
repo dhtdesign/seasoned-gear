@@ -1,6 +1,7 @@
 package com.dhtdesign.toolleveling.tools.sword;
 
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.dhtdesign.toolleveling.oil.WeaponOils;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
 import com.dhtdesign.toolleveling.tools.othergear.OtherGear;
 import com.dhtdesign.toolleveling.tools.trident.TridentEvents;
@@ -8,6 +9,7 @@ import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -122,20 +124,37 @@ public class SwordEvents {
         MAIN_TARGETS.put(player, target instanceof PartEntity<?> part ? part.getParent() : target); // the Ender Dragon has many parts
     }
 
+    /** Health of each target just before a player's melee hit: Lifesteal doesn't count damage beyond it. */
+    private static final Map<LivingEntity, Float> HEALTH_BEFORE = new WeakHashMap<>();
+
+    /** A hit with the weapon in the player's hand: not arrows, Thorns or the bleeding of Hemorrhage Oil. */
+    private static boolean isMeleeHit(DamageSource source, ServerPlayer player) {
+        return source.getDirectEntity() == player && !source.is(DamageTypes.THORNS) && !source.is(WeaponOils.BLEED);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void beforeDamage(LivingDamageEvent.Pre event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player && isMeleeHit(event.getSource(), player)) {
+            HEALTH_BEFORE.put(event.getEntity(), event.getEntity().getHealth());
+        }
+    }
+
     /** After something takes damage: if a player hit it with a netherite leveling sword, heal (Lifesteal). */
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Post event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        if (event.getSource().getDirectEntity() != player || event.getSource().is(DamageTypes.THORNS)) return; // melee only, not arrows, Thorns etc.
+        if (!isMeleeHit(event.getSource(), player)) return;
+        Float healthBefore = HEALTH_BEFORE.remove(event.getEntity());
         if (event.getEntity() instanceof TrainingDummy) return; // or it would be free healing
 
         ItemStack held = meleeWeapon(player);
         if (!ToolProgression.isSword(held)) return;
 
-        // Lifesteal: netherite swords heal the player for part of the damage actually dealt.
+        // Lifesteal: netherite swords heal the player for part of the health the mob really lost. The event also counts damage beyond its last health.
         if (SwordPerk.LIFESTEAL.isOn(held)
                 && (!ToolConfig.LIFESTEAL_MAIN_TARGET_ONLY.get() || event.getEntity() == MAIN_TARGETS.get(player))) {
-            float heal = (float) (event.getHealthDamage() * ToolConfig.SWORD_LIFESTEAL.get());
+            float lost = healthBefore == null ? event.getHealthDamage() : Math.min(event.getHealthDamage(), healthBefore);
+            float heal = (float) (lost * ToolConfig.SWORD_LIFESTEAL.get());
             if (heal > 0) player.heal(heal);
         }
 
@@ -148,7 +167,7 @@ public class SwordEvents {
             killedByThorns = event.getSource().is(DamageTypes.THORNS) ? event.getEntity() : null;
         }
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        if (event.getSource().getDirectEntity() != player || event.getSource().is(DamageTypes.THORNS)) return; // melee kills only
+        if (!isMeleeHit(event.getSource(), player)) return; // melee kills only
         if (event.getEntity() instanceof Player) return; // no XP for killing players
 
         ItemStack held = meleeWeapon(player);

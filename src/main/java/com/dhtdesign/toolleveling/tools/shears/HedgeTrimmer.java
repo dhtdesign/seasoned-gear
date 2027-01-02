@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.tools.shears;
 
+import com.dhtdesign.toolleveling.tools.ExtraBlocks;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.tools.ToolEvents;
@@ -197,6 +198,7 @@ public class HedgeTrimmer {
 
     /** Cuts an extra block as if by hand: drops, XP and all events. Of a kelp, everything above it too. */
     private static void cutExtra(ServerPlayer player, ItemStack shears, BlockPos pos) {
+        if (!ExtraBlocks.mayChange(player, pos)) return; // spawn protection
         List<BlockPos> rest = isKelp(player.level().getBlockState(pos)) ? kelpAbove(player.level(), pos) : List.of();
         if (!player.gameMode.destroyBlock(pos)) return;
         cutKelp(player, shears, rest);
@@ -218,7 +220,7 @@ public class HedgeTrimmer {
         List<ItemStack> stacks = new ArrayList<>();
         for (BlockPos pos : blocks) {
             BlockState state = level.getBlockState(pos);
-            if (!isKelp(state)) continue;
+            if (!isKelp(state) || !ExtraBlocks.mayBreak(player, pos)) continue;
             if (dropsItems) Block.getDrops(state, level, pos, null, player, shears).forEach(drop -> addTo(stacks, drop));
             level.destroyBlock(pos, false, player); // leaves water behind
         }

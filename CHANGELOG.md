@@ -6,8 +6,8 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 
 | Version | Date | In short |
 |---|---|---|
-| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide |
-| [1.4.0-beta.1](#140-beta1) | Pending | Card Station salvage, Mastery Tomes, balance changes, Training Dummy, fletching and Torch bows |
+| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide, protected areas, config warnings, fixes for bleeding, bolt blasts and Lifesteal |
+| [1.4.0-beta.1](#140-beta1) | 2027-01-02 | Card Station salvage, Mastery Tomes, balance changes, Training Dummy, fletching and Torch bows |
 | [1.3.1-rc1](#131-rc1) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
 | [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
 | [1.3.0-rc5](#130-rc5) | 2026-12-29 | Custom poses for the Training Dummy, poses on paper, pictures in the tooltip |
@@ -27,35 +27,230 @@ Beta build for Minecraft 26.3 and NeoForge. Install the same version on the serv
 
 ### Card Station
 
-- All four tabs now have the same size and the inventory stays in the same place. Only the Upgrades tab has a side panel.
-- **Cards:** the gear, its cards and the selected card are together on one dark panel. A new **Take off** button pays the fragments and puts the card in the inventory. It replaces the slot on the right. Only the cards on the gear are shown. Without gear, the window says what removing a card costs.
-- **Upgrades:** the restocking settings are now a switch, three named modes and a slider for the number of items to keep.
-- **Salvage:** up to 8 pieces of gear at once. A list shows the fragments for each piece. A piece that gives nothing turns red and stays in its slot. The station asks with Cancel and Destroy before it destroys anything.
-- **Mastery, Make:** makes Mastery Crystals (4 fragments), Blank Mastery Tomes (8 fragments and a book) and Mastery Tomes (10 fragments, 30 levels and a blank tome) from the items in the inventory. The result goes to the inventory. A missing requirement is shown in red.
-- **Mastery, Use a tome:** applies a finished Mastery Tome to gear and shows the level before and after. The smithing table still works too.
-- Gear that also fits on the next tab stays in its slot when you change tabs. Everything else returns to the player.
+Rebuilt all four tabs. Recipes, fragment costs and salvage rewards are unchanged.
+
+| Part | Before | Now |
+|---|---|---|
+| Side panel | On every tab | Only on the Upgrades tab |
+| Taking off a card | Take the card out of a slot on the right | Select the card and click **Take off** |
+| Salvaging | 1 piece at a time | Up to 8 pieces at once |
+| Mastery Crystals and Blank Mastery Tomes | Crafting grid only | Crafting grid or the Mastery tab |
+| Charging a Mastery Tome | Put the blank tome in a slot | Uses a blank tome from your inventory |
+| Applying a Mastery Tome | Smithing table only | Smithing table or the Mastery tab |
+
+- The window is slightly taller (215 pixels instead of 192) and the inventory stays in the same place on every tab.
+- Gear that also fits on the Cards, Upgrades or **Use a tome** page you switch to stays in its slot. Everything else returns to your inventory. Closing the window returns everything.
+
+**Cards tab**
+
+- The gear, its cards and the selected card are now together on one dark panel. It shows the card's name, what it does, its cost and how many fragments you have.
+- **Take off** pays the fragments and puts the card in your inventory. The default cost is still 2 Mastery Fragments per card, and the gear keeps its level, enchantments and other cards.
+- Taking off a card now needs room in your inventory. If there is no room or you have too few fragments, the button is gray and its tooltip says why.
+- Only the cards on the gear are shown. The empty card places are gone.
+- Without gear, the window says what taking off a card costs. Hover over a card to see its full tooltip and the gear it fits on.
+
+**Upgrades tab**
+
+- Installing Reinforced Storage and Restocking Upgrades works as before, with the same ingredients.
+- The side panel now has the new restocking controls described under [Restocking settings](#restocking-settings).
+- For items that can also hold Reinforced Storage, the panel says whether it is installed.
+
+**Salvage tab**
+
+- Added 8 slots for gear. They are all salvaged together.
+- A list shows the fragments for each piece, and the total is shown beside the slots. If the list is too long, the last line says how many more pieces there are.
+- Hover over a piece to see how many fragments come from its level and how many from its cards.
+- The **Salvage** button shows how many pieces it will destroy. The station then asks with **Cancel** and **Destroy**, and says how many pieces and cards will be lost. Changing the gear in the slots cancels the question.
+- You need room for all of the fragments before you can salvage.
+- A piece that gives nothing turns red, stays in its slot and is never destroyed. The list says why:
+
+| Text in the list | Reason |
+|---|---|
+| too low | Below the minimum level, 5 by default |
+| no reward | The configured reward for its level is 0 |
+| not allowed | On the salvage blacklist |
+| not loot | The server only allows gear found as loot |
+| empty it first | It has items inside or is loaded with ammunition |
+| turned off | Salvaging is disabled |
+
+**Mastery tab**
+
+The tab now has two pages, **Make** and **Use a tome**. Make uses the items in your inventory, and the result goes to your inventory:
+
+| Item | Default cost |
+|---|---|
+| Mastery Crystal | 4 Mastery Fragments |
+| Blank Mastery Tome | 8 Mastery Fragments + 1 Book |
+| Mastery Tome | 10 Mastery Fragments + 1 Blank Mastery Tome + 30 experience levels, with an enchanting table within 8 blocks |
+
+- A missing requirement is shown in red. Hover over a row to see all of them.
+- Crystals and blank tomes follow their crafting recipes. If a datapack removes or changes the recipe so that these ingredients no longer work, the station can't make that item either.
+- In Creative mode, making these items costs no fragments or levels. The book or blank tome is still used up.
+- **Use a tome** has a slot for finished Mastery Tomes and one for the gear. It shows the level before and after, with a bar up to the level cap.
+- The levels are the same as at a smithing table: 5, 4, 3 or 2 depending on the gear's level. A warning in the tooltip says when some of them don't fit under the level cap. Gear at its cap can't use a tome.
 
 ### Fletching Table
 
-- Added a **Send to quiver** switch to the Craft tab. While it is on, what you take from the result slot goes straight into your quiver, one batch per click or as many as fit with shift-click. Without a quiver, or when it is full, it goes to the cursor or inventory as before. The choice is remembered on your computer (`fletchingToQuiver`, on by default).
-- The names Tip, Shaft and Tail are now shown above the slots on the Craft tab. Tail was called Fletching. Each slot only accepts items that an arrow or bolt recipe uses there.
-- The Modify tab shows a colored box with the finished bolt or arrow for each modifier: green is chosen, blue means you have the ingredient, red means it is missing. Potions keep their own picture.
-- The name, effect and ingredient are under the boxes. Hold Shift over a bolt for its full tooltip.
-- Both tabs now have the same size.
+Rebuilt the Craft and Modify tabs. Recipes and output amounts are unchanged. The window is taller (194 pixels instead of 166) to make room for the new controls.
+
+**Craft tab**
+
+- Added a **Send to quiver** switch. While it is on, arrows and bolts you take from the result slot go straight into your quiver.
+- A click crafts one batch into the quiver. Shift-click crafts as many batches as fit.
+- A whole batch must fit in the quiver. Without a quiver, or without enough room, a click takes the result normally and shift-click sends it to your inventory.
+- The switch is on by default and your choice is remembered on your computer. Without a quiver it is gray and says **No quiver with you**.
+- Each slot now only accepts items that an arrow or bolt recipe uses there, including compatible recipes of other mods.
+- The third slot is now called **Tail** instead of Fletching.
+
+**Modify tab**
+
+- The modifier buttons are now larger colored boxes. Each box shows the finished bolt or arrow instead of the ingredient. Potions keep their own picture.
+
+| Box color | Meaning |
+|---|---|
+| Green | The modifier you chose |
+| Blue | You have the ingredient. Click to insert it or swap it with the current one |
+| Red | The ingredient is missing |
+
+- The name, effect and ingredient are shown under the boxes, for the box under the mouse or else the chosen one. A missing ingredient is named in red.
+- Hold Shift over a bolt to see its full tooltip. Potions show theirs without Shift.
+- The window now says when ammunition has no modifiers.
 
 ### Restocking settings
 
-- The settings window, the Picnic Basket and the Card Station now use the same switch, mode list and slider.
-- Renamed the modes: All compatible is now **All that fits**, and Previously stored is now **Stored before**. Saved settings are kept.
-- Reset remembered is now **Forget**, and the windows show how many kinds are remembered.
-- A Picnic Basket with the Restocking Upgrade has two tabs on its side panel: **Eat** and **Refill**. They replace the button at the bottom.
+The settings window, the Picnic Basket and the Card Station now use the same controls. What restocking does is unchanged, and saved settings on your items are kept.
+
+| Before | Now |
+|---|---|
+| Restocking: ON / OFF button | On/off switch |
+| One button that went through the modes | A list with all three modes, click the one you want |
+| All compatible | **All that fits** |
+| Previously stored (default) | **Stored before** (default) |
+| Selected only | Selected only |
+| - and + buttons, one item per click | A slider from 0 to 64 (default 0) |
+| Reset remembered | **Forget** |
+
+- The slider sets how many items of each kind always stay in your inventory. Drag it, click on it, or use the left and right arrow keys to change it by 1.
+- Hover over a mode to see what it does.
+- The windows now show how many kinds the item remembers. **Forget** drops every kind that is not in the item at that moment. It is gray when there is nothing to forget.
+- A Picnic Basket with the Restocking Upgrade has two tabs on its side panel: **Eat** for the eating modes and **Refill** for restocking. They replace the button at the bottom of the panel.
+
+### Special bolts
+
+The crossbow's damage perk (+15% per 10 levels, each on top of the last) also raised the blast and splash of special bolts. It now raises only the direct hit of the bolt. A shooter caught in their own explosion no longer takes the extra damage either.
+
+Default blast or splash damage in health points:
+
+| Crossbow level | Explosive, before | High-Explosive, before | Fragmentation, before |
+|---|---:|---:|---:|
+| 0 to 9 | 22 | 36 | 4 |
+| 10 to 19 | 25.3 | 41.4 | 4.6 |
+| 20 to 29 | 29.1 | 47.6 | 5.3 |
+| 30 to 39 | 33.5 | 54.8 | 6.1 |
+| 40 to 49 | 38.5 | 63.0 | 7.0 |
+| 50 | 44.2 | 72.4 | 8.0 |
+| **Now, at every level** | **22** | **36** | **4** |
+
+- The numbers are for hits on mobs, before armor and other protection. Explosion damage to players also depends on the difficulty. Explosive and High-Explosive show the most damage possible, at the center of the blast. It gets lower with distance and behind cover.
+- The configured values are unchanged: blast strength 1.5 and 2.5, and 4 splash damage within 3 blocks.
+- The direct hit of all nine bolts and their other effects are unchanged.
+
+### Hemorrhage Oil
+
+Bleeding counted as a melee hit by the player. It now has its own damage type, `toolleveling:bleed`.
+
+| When a target bleeds | Before | Now |
+|---|---|---|
+| Each bleed tick | Pushed the target away from you | Doesn't push it |
+| Lifesteal on the sword in your hand | Could heal you on each tick | Doesn't heal you |
+| The target dies from bleeding | The melee weapon in your hand got kill XP | No kill XP for that weapon |
+| The target is a Guardian with its spikes out | The spikes could hurt you for 2 damage on each tick | They don't hurt you |
+| You keep attacking | Most bleeding was lost | Every tick does its full damage |
+| Your next hit right after a tick | Lost that damage, and did no knockback | Full damage and normal knockback |
+
+- The last two come from a Minecraft rule: for half a second after damage, a mob ignores weaker damage, and stronger damage only counts for the difference. Bleeding now stays out of that rule in both directions. Poison and Wither from Venom and Withering Oil work as before, like in normal Minecraft.
+- Example: a hit for 8, a bleed tick of 3 a moment later, then another hit for 8 half a second after the first.
+
+| | Damage before | Damage now |
+|---|---:|---:|
+| First hit | 8 | 8 |
+| Bleed tick, 3 stacks | 0 | 3 |
+| Second hit | 8 | 8 |
+| **Total** | **16** | **19** |
+
+
+- The bleed damage itself is unchanged: 1 health point per second per stack for 5 seconds, up to 3 stacks. It still ignores armor.
+- You still get credit for the kill. Magnet and Void Filter Cards still work on the drops.
+
+### Protected areas
+
+Minecraft checks spawn protection only for the block a player clicks or mines. Perks that change more blocks now check every extra block too.
+
+| Perk or card | Inside spawn protection, before | Now |
+|---|---|---|
+| 3x3 and 5x5 Mining Cards | Extra blocks were mined | Skipped |
+| Column Clearer | Blocks above were dug | Skipped |
+| Lumberjack | Logs and leaves were removed | Skipped |
+| Area Harvest | Crops were harvested | Skipped |
+| Green Thumb | Crops could grow | Skipped |
+| Hedge Trimmer | Plants and kelp were cut | Skipped |
+
+- The world border is checked in the same way.
+- Lumberjack's leaves and the kelp of Hedge Trimmer now also ask land-claim mods, like the other blocks already did. Felling a tree at the edge of a claim no longer removes leaves inside it.
+- Green Thumb can't ask land-claim mods, because nothing is broken or placed when a crop grows.
+- Blocks outside protected areas work as before. Operators can still change blocks inside spawn protection, and single-player worlds don't have it.
+
+### Lifesteal
+
+Lifesteal healed 20% of the full damage of a hit, even when the mob had less health left. It now heals 20% of the health the mob really loses.
+
+| Hit | Before | Now |
+|---|---:|---:|
+| 16 damage on a mob with 40 health left | 3.2 | 3.2 |
+| 16 damage on a mob with 10 health left | 3.2 | 2 |
+| 16 damage on a mob with 4 health left | 3.2 | 0.8 |
+
+The numbers are health points. One heart is 2 health points.
+
+### Bug fixes
+
+- Fixed nearly broken crossbows gaining durability from firework rockets. A rocket costs 3 uses, and the mod made room for all 3 so the crossbow couldn't be destroyed. When Unbreaking then saved durability, the crossbow could end up with 1 or 2 more uses than before the shot.
+- Fixed the same problem between the arrows of one Multishot shot, where a crossbow that had just reached its broken point could get 1 use back.
+- A shot now never adds uses. It takes what it really costs after Unbreaking, and still can't wear the bow or crossbow past its broken point.
+- Fixed Hemorrhage Oil bleeding counting as a melee hit, special bolt blasts growing with the crossbow's level and Lifesteal counting damage beyond the mob's last health. See the sections above.
+- Fixed Hemorrhage Oil bleeding doing almost no damage while you keep attacking, and weakening your next hit.
+- Fixed perks that change several blocks reaching into spawn protection, and Lumberjack removing leaves inside land claims.
 
 ### Guide and documentation
 
 - Card names in the guide are now links to their page.
-- Added the missing Magma Walker icon entries. The Unraveling and Magma Walker icons now have the same size as the others.
-- Replaced outdated window pictures and added new ones for the Card Station, Fletching Table, Rocket Pouch and Training Dummy.
-- Updated the guide, README and [ADMIN_GUIDE.md](ADMIN_GUIDE.md) for the new windows.
+- Added the missing Magma Walker entry to the icon list, and the tooltip icons to the Magma Walker and Unraveling pages.
+- The Unraveling and Magma Walker guide icons are now 72×72 pixels like the others. They were 9×9.
+- Added 10 pictures: two for the Card Station, one for the Fletching Table, two for the Rocket Pouch and five for the Training Dummy.
+- Replaced 12 outdated pictures of the Armor Settings, Advanced Repair Kit, Picnic Basket, Quiver, Training Dummy and Utility Toolkit.
+- Split the Training Dummy settings in the guide into General and Simulation, with an explanation of each simulation switch.
+- Updated the guide and README for protected areas, the new windows, bleeding, bolt blasts and Lifesteal. Added the new client setting and the bleed damage type to [ADMIN_GUIDE.md](ADMIN_GUIDE.md).
+
+### Configuration and datapacks
+
+| Setting | File | Default | What it does |
+|---|---|---|---|
+| `fletchingToQuiver` | Client | `true` | The Send to quiver switch of the Fletching Table |
+
+- No synced settings were added or changed, so existing worlds don't need a config reset.
+- The log now has a warning for synced settings that can't work. Before, they failed without a message. The values and what they do are unchanged.
+
+| Mistake | What it does | Before | Now |
+|---|---|---|---|
+| A misspelled item in `copperUpgradeItem`, `ironUpgradeItem`, `diamondUpgradeItem` or `netheriteUpgradeItem` | Nobody can upgrade to that tier | No message | Warning |
+| A misspelled item or a wrong number in `repairKitMaterials`, such as `minecraft:diamond=8oo` | The item adds nothing to a Repair Kit | No message | Warning |
+| `salvageLevels` and `salvageFragments` with a different number of values | Salvaging gives nothing | No message | Warning |
+| Another pair of lists with a different number of values, such as `veinMinerLevels` and `veinMinerSizes` | The extra values are never used | No message | Warning |
+
+- The check runs when a world or server starts and after each config change. Every mistake is reported once. Look for `Seasoned Gear config` in `logs/latest.log`.
+- Repair Kit materials of mods that aren't installed give no warning.
+- Added the damage type `toolleveling:bleed` (`damage_type/bleed.json`). Datapacks that protect against or change Hemorrhage Oil bleeding should use it instead of `minecraft:indirect_magic`.
+- The new damage type is in these tags: `minecraft:no_knockback`, `minecraft:bypasses_armor`, `minecraft:bypasses_wolf_armor`, `minecraft:avoids_guardian_thorns`, `minecraft:panic_causes`, `minecraft:witch_resistant_to` and `neoforge:is_magic`.
 
 ## 1.4.0-beta.1
 

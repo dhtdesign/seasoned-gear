@@ -11,6 +11,7 @@
     "ComparatorBlockMixin",
     "EntityTypePredicateMixin",
     "ItemStackMixin",
+    "LivingEntityAccessor",
     "LivingEntityMixin",
     "FrostWalkerMixin",
     "FoodDataMixin",
