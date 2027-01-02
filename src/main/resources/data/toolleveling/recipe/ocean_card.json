@@ -4,12 +4,13 @@
   "pattern": [
     "PNP",
     "NHN",
-    "PNP"
+    "KNK"
   ],
   "key": {
     "P": "minecraft:paper",
     "N": "minecraft:nautilus_shell",
-    "H": "minecraft:heart_of_the_sea"
+    "H": "minecraft:heart_of_the_sea",
+    "K": "toolleveling:mastery_crystal"
   },
   "result": {
     "id": "toolleveling:ocean_card",

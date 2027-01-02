@@ -22,6 +22,8 @@ Mining one block also mines up to 24 blocks around it. Made for big tunnels.
 
 <RecipeFor id="toolleveling:area_mining_5x5_card" />
 
+This card requires 2 [Mastery Crystals](mastery_tome.md#mastery-crystals).
+
 The recipe uses up a [3x3 Mining Card](card_3x3_mining.md). The tool itself doesn't need one. If it has the 3x3 card, this card replaces it.
 
 ## How it digs
@@ -61,3 +63,11 @@ The choice is saved on the tool, so two pickaxes can use different patterns.
 </Column>
 
 </Row>
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/area_mining_5x5_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/area_mining_5x5_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

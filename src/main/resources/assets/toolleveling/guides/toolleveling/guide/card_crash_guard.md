@@ -29,3 +29,11 @@ You take **30% less damage when you crash while gliding**, into a wall or into t
 * A broken helmet doesn't protect you until you repair it.
 
 The [Advanced Crash Guard Card](card_advanced_crash_guard.md) is twice as strong and replaces this one.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/crash_guard_card/helmet" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/crash_guard_card/helmet" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

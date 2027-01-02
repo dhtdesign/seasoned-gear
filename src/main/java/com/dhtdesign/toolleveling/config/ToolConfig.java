@@ -555,6 +555,10 @@ public class ToolConfig {
             .comment("Extra attack (swing) speed per milestone, as a share of the weapon's normal attack speed. 0.20 = +20%.")
             .defineInRange("swingSpeedBonus", 0.20, 0.0, 10.0);
 
+    public static final ModConfigSpec.DoubleValue BOSS_KILL_XP = BUILDER
+            .comment("Multiplier for health-based weapon XP from #toolleveling:weapon_xp_bosses. Does not change orb drops.")
+            .defineInRange("bossKillXpMultiplier", 3.0, 1.0, 100.0);
+
     public static final ModConfigSpec.DoubleValue SWORD_XP_PER_KILL_HEALTH = BUILDER
             .comment("Swords and spears only get XP when they kill a mob (not per swing): this share of the mob's max health as XP.",
                     "0.1 = 10%: a zombie (20 health) gives 2 XP. Small amounts are rounded by chance. Killing players gives no XP.")
@@ -1201,15 +1205,19 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue FISHING_XP_FISH = BUILDER
             .comment("XP for catching a fish (every item in the tags minecraft:fishes and toolleveling:bountiful_catch_fish).")
-            .defineInRange("fishingXpFish", 5, 0, 100000);
+            .defineInRange("fishingXpFish", 12, 0, 100000);
 
     public static final ModConfigSpec.IntValue FISHING_XP_JUNK = BUILDER
             .comment("XP for catching junk: everything that is not fish or treasure.")
-            .defineInRange("fishingXpJunk", 1, 0, 100000);
+            .defineInRange("fishingXpJunk", 3, 0, 100000);
+
+    public static final ModConfigSpec.IntValue FISHING_XP_SPECIAL = BUILDER
+            .comment("Additional XP for each successful special treasure roll, including Shipwreck Treasure.")
+            .defineInRange("fishingXpSpecialTreasure", 50, 0, 100000);
 
     public static final ModConfigSpec.IntValue FISHING_XP_TREASURE = BUILDER
             .comment("XP for catching treasure: the items in fishingTreasureItems, and anything enchanted.")
-            .defineInRange("fishingXpTreasure", 10, 0, 100000);
+            .defineInRange("fishingXpTreasure", 30, 0, 100000);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> FISHING_TREASURE_ITEMS = BUILDER
             .comment("Items that count as treasure (item IDs). Enchanted items, like a treasure fishing rod, always count.",
@@ -1392,15 +1400,15 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue BRUSH_XP_EXCAVATION = BUILDER
             .comment("XP for every suspicious block you brush out completely, whatever is in it.")
-            .defineInRange("brushXpPerBlock", 30, 0, 100000);
+            .defineInRange("brushXpPerBlock", 150, 0, 100000);
 
     public static final ModConfigSpec.IntValue BRUSH_XP_SHERD = BUILDER
             .comment("Extra XP for each pottery sherd that comes out, on top of brushXpPerBlock.")
-            .defineInRange("brushXpSherd", 20, 0, 100000);
+            .defineInRange("brushXpSherd", 75, 0, 100000);
 
     public static final ModConfigSpec.IntValue BRUSH_XP_TEMPLATE = BUILDER
             .comment("Extra XP for each smithing template that comes out, on top of brushXpPerBlock.")
-            .defineInRange("brushXpTemplate", 30, 0, 100000);
+            .defineInRange("brushXpTemplate", 150, 0, 100000);
 
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> CAREFUL_EXCAVATION_LEVELS = BUILDER
             .comment("Careful Excavation: brush levels at which brushing out a block more often costs no durability. The first one unlocks it.")
@@ -1459,13 +1467,22 @@ public class ToolConfig {
     // New names on purpose: worlds save their config, so with the old names they would keep the old repair point numbers.
     public static final int MAX_REPAIR_KIT_CAPACITY = 1000000;
 
+    public static final ModConfigSpec.BooleanValue REPAIR_KIT_ACCEPT_MODDED_INGOTS = BUILDER.define("repairKitAcceptModdedIngots", true);
+    public static final ModConfigSpec.IntValue REPAIR_KIT_MODDED_INGOT_VALUE = BUILDER.defineInRange("repairKitModdedIngotValue", 100, 0, MAX_REPAIR_KIT_CAPACITY);
+    public static final ModConfigSpec.BooleanValue REPAIR_KIT_ACCEPT_MODDED_BLOCKS = BUILDER.define("repairKitAcceptModdedBlocks", true);
+
+    // Durability restored per 100 stored units, including manual and automatic repairs.
+    public static final ModConfigSpec.IntValue CRUDE_EFFICIENCY = BUILDER.defineInRange("crudeRepairKitEfficiency", 100, 100, 1000);
+    public static final ModConfigSpec.IntValue NORMAL_EFFICIENCY = BUILDER.defineInRange("repairKitEfficiency", 110, 100, 1000);
+    public static final ModConfigSpec.IntValue ADVANCED_EFFICIENCY = BUILDER.defineInRange("advancedRepairKitEfficiency", 125, 100, 1000);
+
     public static final ModConfigSpec.IntValue REPAIR_KIT_CAPACITY = BUILDER
-            .comment("Most durability one Repair Kit can store. 1 stored durability repairs 1 durability.")
-            .defineInRange("repairKitCapacity", 15000, 1, MAX_REPAIR_KIT_CAPACITY);
+            .comment("Most stored units in one normal Repair Kit, before repair efficiency.")
+            .defineInRange("repairKitCapacity", 25000, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.IntValue CRUDE_REPAIR_KIT_CAPACITY = BUILDER
             .comment("Most durability one Crude Repair Kit can store. The crude kit never auto-repairs and doesn't fit in a Tool Belt.")
-            .defineInRange("crudeRepairKitCapacity", 2500, 1, MAX_REPAIR_KIT_CAPACITY);
+            .defineInRange("crudeRepairKitCapacity", 5000, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> REPAIR_KIT_MATERIALS = BUILDER
             .comment("Items that charge the kits, as item ID=durability. Items from other mods work too.",
@@ -1473,10 +1490,10 @@ public class ToolConfig {
                     "they give 9 times their item's durability. Quartz and amethyst blocks give 4 times their material value.",
                     "List a block yourself to give it another value (0 = not usable).")
             .defineListAllowEmpty("repairKitMaterials",
-                    List.of("minecraft:copper_ingot=5", "minecraft:iron_ingot=15", "minecraft:gold_ingot=30",
-                            "minecraft:emerald=50", "minecraft:diamond=200", "minecraft:netherite_ingot=1000",
-                            "minecraft:quartz=10", "minecraft:amethyst_shard=20", "minecraft:nether_star=5000"),
-                    () -> "minecraft:iron_ingot=15",
+                    List.of("minecraft:copper_ingot=60", "minecraft:iron_ingot=100", "minecraft:gold_ingot=150",
+                            "minecraft:emerald=200", "minecraft:diamond=800", "minecraft:netherite_ingot=4000",
+                            "minecraft:quartz=40", "minecraft:amethyst_shard=75", "minecraft:netherite_scrap=1000", "minecraft:nether_star=15000"),
+                    () -> "minecraft:iron_ingot=100",
                     o -> o instanceof String text && text.contains("="));
 
     public static final ModConfigSpec.DoubleValue REPAIR_KIT_THRESHOLD = BUILDER
@@ -1495,7 +1512,7 @@ public class ToolConfig {
 
     public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_CAPACITY = BUILDER
             .comment("Most durability one Advanced Repair Kit can store.")
-            .defineInRange("advancedRepairKitCapacity", 50000, 1, MAX_REPAIR_KIT_CAPACITY);
+            .defineInRange("advancedRepairKitCapacity", 100000, 1, MAX_REPAIR_KIT_CAPACITY);
 
     public static final ModConfigSpec.IntValue ADVANCED_REPAIR_KIT_INTERVAL_TICKS = BUILDER
             .comment("How often an Advanced Repair Kit in the Tool Belt repairs, in ticks. 20 ticks = 1 second.",
@@ -1747,9 +1764,28 @@ public class ToolConfig {
 
     static { BUILDER.comment("The Card Station: a block that takes upgrade cards off gear and gives them back.").push("cardStation"); }
 
-    public static final ModConfigSpec.IntValue CARD_REMOVAL_COST = BUILDER
-            .comment("Experience levels it costs to take one card off. 0 = free.")
-            .defineInRange("cardRemovalCost", 5, 0, 1000);
+    public static final ModConfigSpec.IntValue CARD_REMOVAL_FRAGMENT_COST = BUILDER
+            .comment("Mastery Fragments spent per card removed.")
+            .defineInRange("cardRemovalFragmentCost", 2, 1, 64);
+
+    static { BUILDER.pop(); BUILDER.push("salvaging"); }
+
+    public static final ModConfigSpec.BooleanValue SALVAGE_ENABLED = BUILDER.define("enableSalvaging", true);
+    public static final ModConfigSpec.BooleanValue SALVAGE_PLAYER_GEAR = BUILDER
+            .comment("If false, only gear marked as leveled loot when generated is eligible.")
+            .define("allowPlayerLeveledGear", true);
+    public static final ModConfigSpec.IntValue SALVAGE_MIN = BUILDER.defineInRange("minimumSalvageLevel", 5, 1, 1000);
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> SALVAGE_LEVELS = BUILDER
+            .comment("Minimum levels paired by index with salvageFragments. The highest matching level wins.")
+            .defineList("salvageLevels", List.of(5, 10, 15, 20, 30, 40, 50), () -> 5, o -> o instanceof Integer i && i > 0 && i <= 1000);
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> SALVAGE_FRAGMENTS = BUILDER
+            .defineList("salvageFragments", List.of(2, 3, 4, 6, 10, 16, 24), () -> 2, o -> o instanceof Integer i && i > 0 && i <= 64);
+    public static final ModConfigSpec.IntValue SALVAGE_PER_CARD = BUILDER
+            .comment("Extra Mastery Fragments per installed card destroyed during salvage. Zero disables the bonus.")
+            .defineInRange("salvageFragmentsPerCard", 2, 0, 64);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SALVAGE_BLACKLIST = BUILDER
+            .comment("Excluded item IDs, especially modded gear with custom inventories.")
+            .defineListAllowEmpty("salvageBlacklist", List.of(), () -> "example:backpack", o -> o instanceof String s && !s.isBlank());
 
     static { BUILDER.pop(); }
 
@@ -1766,7 +1802,7 @@ public class ToolConfig {
 
     // ---------------- Mastery Tome ----------------
 
-    static { BUILDER.comment("Mastery Tome: enchant a Blank Mastery Tome in an enchanting table, then use it in a smithing table to give an item levels.").push("masteryTome"); }
+    static { BUILDER.comment("Mastery Tome: charge a Blank Mastery Tome at the Card Station, then use it in a smithing table to give an item levels.").push("masteryTome"); }
 
     public static final ModConfigSpec.BooleanValue MASTERY_TOME_ENABLED = BUILDER
             .comment("false = blank tomes can't be enchanted, and finished tomes do nothing.")
@@ -1776,21 +1812,22 @@ public class ToolConfig {
             .comment("Levels one tome gives. It never takes an item past its own level cap.")
             .defineInRange("masteryTomeLevels", 5, 1, 1000);
 
-    public static final ModConfigSpec.IntValue MASTERY_TOME_HIGH_FROM = BUILDER
-            .comment("From this level on a tome gives masteryTomeHighLevels instead, because high levels take far more XP.")
-            .defineInRange("masteryTomeHighFrom", 40, 0, 1000);
-
-    public static final ModConfigSpec.IntValue MASTERY_TOME_HIGH_LEVELS = BUILDER
-            .comment("Levels one tome gives from masteryTomeHighFrom on. The same as masteryTomeLevels = no difference.")
-            .defineInRange("masteryTomeHighLevels", 2, 1, 1000);
+    public static final ModConfigSpec.IntValue TOME_SECOND_FROM = BUILDER.defineInRange("masteryTomeSecondFrom", 20, 1, 1000);
+    public static final ModConfigSpec.IntValue TOME_SECOND = BUILDER.defineInRange("masteryTomeSecondLevels", 4, 1, 1000);
+    public static final ModConfigSpec.IntValue TOME_THIRD_FROM = BUILDER.defineInRange("masteryTomeThirdFrom", 30, 1, 1000);
+    public static final ModConfigSpec.IntValue TOME_THIRD = BUILDER.defineInRange("masteryTomeThirdLevels", 3, 1, 1000);
+    public static final ModConfigSpec.IntValue MASTERY_TOME_HIGH_FROM = BUILDER.defineInRange("masteryTomeHighFrom", 40, 1, 1000);
+    public static final ModConfigSpec.IntValue MASTERY_TOME_HIGH_LEVELS = BUILDER.defineInRange("masteryTomeHighLevels", 2, 1, 1000);
 
     public static final ModConfigSpec.IntValue MASTERY_TOME_XP_LEVELS = BUILDER
             .comment("Experience levels it takes to enchant a blank tome. All of them are used up.")
             .defineInRange("masteryTomeXpLevels", 30, 1, 1000);
 
-    public static final ModConfigSpec.IntValue MASTERY_TOME_BOOKSHELVES = BUILDER
-            .comment("Bookshelves the enchanting table needs around it. 0 = none.")
-            .defineInRange("masteryTomeBookshelves", 15, 0, 15);
+    public static final ModConfigSpec.IntValue TOME_FRAGMENT_COST = BUILDER.defineInRange("masteryTomeFragmentCost", 10, 1, 64);
+    public static final ModConfigSpec.BooleanValue TOME_REQUIRE_TABLE = BUILDER.define("requireEnchantingTable", true);
+    public static final ModConfigSpec.IntValue TOME_TABLE_RANGE = BUILDER
+            .comment("Distance from Card Station to enchanting table, in blocks. Only loaded blocks count.")
+            .defineInRange("enchantingTableRange", 8, 1, 16);
 
     static { BUILDER.pop(); }
 
@@ -1897,6 +1934,10 @@ public class ToolConfig {
     public static final ModConfigSpec.DoubleValue TRAINING_DUMMY_DOWN_SECONDS = BUILDER
             .comment("How long a defeated dummy (Simulated Health) lies on the ground, in seconds.")
             .defineInRange("trainingDummyDownSeconds", 3.0, 0.5, 60.0);
+
+    public static final ModConfigSpec.IntValue TRAINING_DUMMY_HISTORY_LIMIT = BUILDER
+            .comment("Most recent attacks kept across sessions per player and training dummy.")
+            .defineInRange("trainingDummyHistoryLimit", 20, 1, 100);
 
     public static final ModConfigSpec.DoubleValue TRAINING_DUMMY_SESSION_SECONDS = BUILDER
             .comment("Your statistics start over with the first hit after this many seconds without one.")
@@ -2181,6 +2222,10 @@ public class ToolConfig {
             .comment("Netherite sword Lifesteal. false = no healing on hit.")
             .define("lifestealEnabled", true);
 
+    public static final ModConfigSpec.BooleanValue MAGMA_WALKER_ENABLED = BUILDER
+            .comment("Magma Walker card makes temporary crust only on lava when Frost Walker is enchanted on the boots.")
+            .define("magmaWalkerEnabled", true);
+
     public static final ModConfigSpec.BooleanValue STEP_ASSIST_ENABLED = BUILDER
             .comment("Step Assist card on boots (smithing table). false = normal step height.")
             .define("stepAssistEnabled", true);
@@ -2460,6 +2505,10 @@ public class ToolConfig {
             .comment("Cryogenic bolt slows targets at Slowness III for this many seconds. Freeze-capable targets also get frozen ticks.")
             .defineInRange("sniperBoltCryoSeconds", 5, 0, 60);
 
+    public static final ModConfigSpec.IntValue SHOCK_IMMUNITY = BUILDER
+            .comment("Seconds after a Shock Bolt stun before another can apply. Hits still deal damage.")
+            .defineInRange("sniperBoltShockImmunitySeconds", 5, 0, 120);
+
     public static final ModConfigSpec.IntValue SNIPER_BOLT_SHOCK_SECONDS = BUILDER
             .comment("Shock bolt disables ordinary melee damage and ground movement (Slowness VII) for this many seconds.")
             .defineInRange("sniperBoltShockSeconds", 2, 0, 20);
@@ -2501,6 +2550,20 @@ public class ToolConfig {
     static { BUILDER.pop(); }
 
     // ---------------- Weapon oils ----------------
+    static { BUILDER.push("fletchingTable"); }
+    public static final ModConfigSpec.BooleanValue ENABLE_FLETCHING_TABLE = BUILDER.define("enableFletchingTable", true);
+    public static final ModConfigSpec.IntValue ARROW_OUTPUT_MULTIPLIER = BUILDER.defineInRange("arrowOutputMultiplier", 2, 1, 16);
+    public static final ModConfigSpec.IntValue SPECTRAL_ARROW_OUTPUT_MULTIPLIER = BUILDER.defineInRange("spectralArrowOutputMultiplier", 2, 1, 16);
+    public static final ModConfigSpec.BooleanValue FLETCHING_IMPORT_ARROW_RECIPES = BUILDER.define("fletchingImportArrowRecipes", true);
+    public static final ModConfigSpec.BooleanValue FLETCHING_IMPORT_MODDED_RECIPES = BUILDER.define("fletchingImportModdedRecipes", true);
+    public static final ModConfigSpec.BooleanValue FLETCHING_ALLOW_REGULAR_POTIONS = BUILDER.define("fletchingAllowRegularPotions", false);
+    public static final ModConfigSpec.BooleanValue FLETCHING_ALLOW_SPLASH_POTIONS = BUILDER.define("fletchingAllowSplashPotions", false);
+    public static final ModConfigSpec.BooleanValue FLETCHING_ALLOW_FLASKS = BUILDER.define("fletchingAllowFlasks", false);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FLETCHING_RECIPE_BLACKLIST =
+            BUILDER.defineListAllowEmpty("fletchingRecipeBlacklist", List.<String>of(),
+                    () -> "example:arrow", value -> value instanceof String);
+    static { BUILDER.pop(); }
+
     static { BUILDER.comment("Consumable oils, independent of leveling. A charge is spent only after a successful activation.").push("weaponOils"); }
     public static final ModConfigSpec.DoubleValue OIL_CHANCE = BUILDER
             .comment("Chance per eligible melee attack. 0.15 = 15%.")
@@ -2590,6 +2653,16 @@ public class ToolConfig {
             .comment("brittleness fraction, reduced by half on configured bosses.")
             .defineInRange("brittlenessAmount", 0.25, 0.0, 1.0);
 
+    static { BUILDER.pop(); }
+
+    static { BUILDER.push("unraveling"); }
+    public static final ModConfigSpec.BooleanValue UNRAVELING_ENABLED = BUILDER.define("enabled", true);
+    public static final ModConfigSpec.DoubleValue UNRAVELING_MULTIPLIER = BUILDER
+            .comment("Multiply the total durability cost per craft, rounded up before Unbreaking.")
+            .defineInRange("durabilityMultiplier", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.BooleanValue UNRAVELING_EQUIPMENT = BUILDER.define("allowEquipmentRecycling", true);
+    public static final ModConfigSpec.BooleanValue UNRAVELING_TEXTILES = BUILDER.define("allowTextileRecycling", true);
+    public static final ModConfigSpec.BooleanValue UNRAVELING_DECORATIVE = BUILDER.define("allowDecorativeRecycling", true);
     static { BUILDER.pop(); }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

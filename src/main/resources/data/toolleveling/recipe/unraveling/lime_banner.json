@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "minecraft:lime_banner",
+  "count": 1,
+  "result": {
+    "id": "minecraft:lime_wool",
+    "count": 6
+  },
+  "durability_cost": 2,
+  "group": "decorative"
+}

@@ -13,6 +13,7 @@ import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
+import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
@@ -90,6 +91,11 @@ public class UpgradeCards {
     private static final List<Item> FLIGHT_CHESTPLATES = List.of(Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE);
 
     private static final List<Card> CARDS = List.of(
+            new Card(ModItems.UNRAVELING_CARD, com.dhtdesign.toolleveling.tools.ToolProgression::isShears,
+                    stack -> stack.has(ModComponents.UNRAVELING.get()),
+                    stack -> stack.set(ModComponents.UNRAVELING.get(), Unit.INSTANCE),
+                    stack -> stack.remove(ModComponents.UNRAVELING.get())),
+
             // 3x3 Mining: any pickaxe, shovel, hoe or shears (a hoe also tills 3x3). Starts switched on.
             new Card(ModItems.AREA_MINING_CARD, anyOf(AREA_MINING_TOOLS),
                     stack -> stack.has(ModComponents.AREA_MINING.get()),
@@ -103,10 +109,10 @@ public class UpgradeCards {
                     AreaMiner::takeOff5x5),
 
             // Torch: any pickaxe. Right-click places a torch for some durability (see TorchPlacer).
-            new Card(ModItems.TORCH_CARD, anyOf(ALL_PICKAXES),
+            new Card(ModItems.TORCH_CARD, anyOf(ALL_PICKAXES).or(stack -> stack.is(Items.BOW)),
                     TorchPlacer::hasUpgrade,
                     stack -> stack.set(ModComponents.TORCH_PLACING.get(), Unit.INSTANCE),
-                    stack -> stack.remove(ModComponents.TORCH_PLACING.get())),
+                    stack -> { stack.remove(ModComponents.TORCH_PLACING.get()); stack.remove(ModComponents.TORCH_MODE.get()); }),
 
             // Auto Smelt: any pickaxe or shovel (also from other mods). Starts switched on.
             new Card(ModItems.AUTO_SMELT_CARD, AutoSmelt::fits,
@@ -170,6 +176,11 @@ public class UpgradeCards {
                     StepAssist::hasUpgrade,
                     stack -> stack.set(ModComponents.STEP_ASSIST.get(), true),
                     stack -> stack.remove(ModComponents.STEP_ASSIST.get())),
+
+            new Card(ModItems.MAGMA_WALKER_CARD, MagmaWalker::fits,
+                    MagmaWalker::installed,
+                    stack -> stack.set(ModComponents.MAGMA_WALKER.get(), true),
+                    stack -> stack.remove(ModComponents.MAGMA_WALKER.get())),
 
             // Sniper: any crossbow (also from other mods). Straight arrows, right-click zooms, left-click shoots. Not together with Multishot.
             new Card(ModItems.SNIPER_CARD, Sniper::fits,

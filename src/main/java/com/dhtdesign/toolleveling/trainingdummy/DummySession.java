@@ -24,6 +24,23 @@ public class DummySession {
     private final int timeout;
     private final ArrayDeque<Hit> recent = new ArrayDeque<>();
     private boolean started;
+    DummyReport report() { return report; }
+    private DummyReport report = new DummyReport();
+    private DummyReport previous = new DummyReport();
+
+    private long lastReport = -10;
+    boolean allowReport(long tick) {
+        if (tick - lastReport < 5) return false;
+        lastReport = tick;
+        return true;
+    }
+
+    public DummyWeapons snapshot() {
+        int limit = com.dhtdesign.toolleveling.config.ToolConfig.TRAINING_DUMMY_HISTORY_LIMIT.get();
+        report.trim(limit);
+        previous.trim(limit);
+        return new DummyWeapons(weapons.now(), weapons.before(), report, previous);
+    }
     private long start;
     private long lastHitTime;
     /** The first hit since the dummy last stood up, for the time to kill. -1 = none yet. */
@@ -73,7 +90,11 @@ public class DummySession {
     public boolean hit(long now, float damage, float perkPart, boolean crit) {
         boolean first = !isActive(now);
         if (first) {
-            if (started) before = result();
+            if (started) {
+                before = result();
+                previous = report;
+                report = previous.nextSession();
+            }
             weapons = new DummyWeapons(ItemStack.EMPTY, weapons.now());
             reset();
             started = true;

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.registry;
 
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.oil.OilType;
 import com.dhtdesign.toolleveling.oil.WeaponOilItem;
@@ -63,6 +64,12 @@ public class ModItems {
             ITEMS.registerItem("advanced_repair_kit", properties -> new RepairKitItem(properties, RepairKitItem.Tier.ADVANCED), properties -> properties.stacksTo(1));
 
     /** toolleveling:repair_kit_upgrade, a shaped recipe that keeps the stored durability, name and card (data/toolleveling/recipe/repair_kit.json and advanced_repair_kit.json). */
+    public static final Supplier<RecipeSerializer<net.minecraft.world.item.crafting.ShapedRecipe>> BOLT_BASE =
+            RECIPE_SERIALIZERS.register("bolt_base", () -> com.dhtdesign.toolleveling.fletching.BoltRecipe.SERIALIZER);
+
+    public static final Supplier<RecipeSerializer<net.minecraft.world.item.crafting.ShapelessRecipe>> BOLT_CONVERSION =
+            RECIPE_SERIALIZERS.register("bolt_conversion", () -> com.dhtdesign.toolleveling.fletching.BoltConversion.SERIALIZER);
+
     public static final Supplier<RecipeSerializer<ShapedRecipe>> REPAIR_KIT_UPGRADE =
             RECIPE_SERIALIZERS.register("repair_kit_upgrade", () -> RepairKitUpgradeRecipe.SERIALIZER);
 
@@ -244,6 +251,11 @@ public class ModItems {
     public static final DeferredItem<Item> MAGNET_CARD =
             ITEMS.registerSimpleItem("magnet_card", properties -> properties.stacksTo(16));
 
+    public static final DeferredItem<Item> UNRAVELING_CARD =
+            ITEMS.registerSimpleItem("unraveling_card", properties -> properties.stacksTo(16));
+    public static final Supplier<RecipeSerializer<UnravelingRecipe>> UNRAVELING =
+            RECIPE_SERIALIZERS.register("unraveling", () -> UnravelingRecipe.SERIALIZER);
+
     /** toolleveling:torch_card, lets a pickaxe place torches with right-click at the cost of durability. */
     public static final DeferredItem<Item> TORCH_CARD =
             ITEMS.registerSimpleItem("torch_card", properties -> properties.stacksTo(16));
@@ -255,6 +267,11 @@ public class ModItems {
     /** toolleveling:void_filter_card, destroys the drops you select (any tool). Not craftable, only found in stronghold and End City chests. */
     public static final DeferredItem<Item> VOID_FILTER_CARD =
             ITEMS.registerSimpleItem("void_filter_card", properties -> properties.stacksTo(16).rarity(Rarity.RARE));
+
+    public static final DeferredItem<Item> MAGMA_WALKER_CARD =
+            ITEMS.registerSimpleItem("magma_walker_card", properties -> properties.stacksTo(16));
+    public static final DeferredItem<Item> MASTERY_CRYSTAL =
+            ITEMS.registerSimpleItem("mastery_crystal", properties -> properties.stacksTo(64).rarity(Rarity.UNCOMMON));
 
     /** toolleveling:step_assist_card, lets boots walk straight up full blocks (any boots). */
     public static final DeferredItem<Item> STEP_ASSIST_CARD =
@@ -268,11 +285,13 @@ public class ModItems {
     public static final DeferredItem<Item> SOULBOUND_CARD =
             ITEMS.registerSimpleItem("soulbound_card", properties -> properties.stacksTo(16).rarity(Rarity.EPIC));
 
-    /** toolleveling:blank_mastery_tome, becomes a Mastery Tome in an enchanting table (enchanting/TomeEnchantmentMenu). */
-    public static final DeferredItem<Item> BLANK_MASTERY_TOME =
-            ITEMS.registerSimpleItem("blank_mastery_tome", properties -> properties.stacksTo(16).enchantable(1));
+    public static final DeferredItem<Item> MASTERY_FRAGMENT =
+            ITEMS.registerSimpleItem("mastery_fragment", properties -> properties.stacksTo(64).rarity(Rarity.UNCOMMON));
 
-    /** toolleveling:mastery_tome, gives a leveling item 5 levels in the smithing table. It glows like an enchanted item. */
+    public static final DeferredItem<Item> BLANK_MASTERY_TOME =
+            ITEMS.registerSimpleItem("blank_mastery_tome", properties -> properties.stacksTo(16));
+
+    /** toolleveling:mastery_tome, gives a leveling item levels in the smithing table. It glows like an enchanted item. */
     public static final DeferredItem<Item> MASTERY_TOME =
             ITEMS.registerSimpleItem("mastery_tome", properties -> properties.stacksTo(16).rarity(Rarity.RARE)
                     .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));

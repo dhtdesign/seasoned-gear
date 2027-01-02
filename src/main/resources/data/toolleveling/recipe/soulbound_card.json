@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "EPE",
-    "PNP",
-    "EPE"
+    "EKE",
+    "KNK",
+    "EKE"
   ],
   "key": {
     "E": "minecraft:echo_shard",
-    "P": "minecraft:paper",
-    "N": "minecraft:nether_star"
+    "N": "minecraft:nether_star",
+    "K": "toolleveling:mastery_crystal"
   },
   "result": {
     "id": "toolleveling:soulbound_card",

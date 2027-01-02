@@ -28,3 +28,11 @@ This card can't be crafted. Look for it in the chests of an **End City**: each c
 * The [Card Station](upgrades.md#taking-a-card-off) gives you this card back, but not the normal one it replaced.
 * It works with an elytra and with a chestplate that has the [Elytra Flight Card](card_elytra_flight.md).
 * Other falls do their normal damage, and a broken helmet doesn't protect you until you repair it.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/advanced_crash_guard_card/helmet" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/advanced_crash_guard_card/helmet" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

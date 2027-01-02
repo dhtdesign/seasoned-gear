@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "minecraft:fishing_rod",
+  "count": 1,
+  "result": {
+    "id": "minecraft:string",
+    "count": 2
+  },
+  "durability_cost": 1,
+  "group": "equipment"
+}

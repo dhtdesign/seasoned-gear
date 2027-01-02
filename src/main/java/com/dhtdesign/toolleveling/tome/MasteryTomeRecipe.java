@@ -19,7 +19,7 @@ import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
 /**
- * Smithing table: leveling item + Mastery Tome = the same item, 5 levels higher (2 from level 40 on). The template slot stays empty.
+ * Smithing table: leveling item + Mastery Tome = the same item, at a higher level. The template slot stays empty.
  * The item keeps everything else (enchantments, cards, XP toward the next level) and gets the perks of the new levels.
  * A tome can't take an item past its level cap: at the cap the smithing table refuses it, and just below the cap the
  * extra levels are lost (client/tome/MasteryTomeClient warns about that in the result's tooltip).
@@ -69,12 +69,12 @@ public class MasteryTomeRecipe implements SmithingRecipe {
                 && ToolProgression.getLevel(gear) < ToolProgression.tierMaxLevel(gear.getItem());
     }
 
-    /** How many levels a tome gives an item of this level: 5, but from level 40 on only 2, because those levels take far more XP. */
+    /** Pick the reward once, from the equipment's starting level. addLevels enforces its material cap. */
     public static int levelsAt(int level) {
-        int normal = ToolConfig.MASTERY_TOME_LEVELS.get();
-        int high = Math.min(normal, ToolConfig.MASTERY_TOME_HIGH_LEVELS.get());
-        // Just below level 40: up to 40, but never fewer than the high-level number.
-        return Math.max(high, Math.min(normal, ToolConfig.MASTERY_TOME_HIGH_FROM.get() - level));
+        if (level >= ToolConfig.MASTERY_TOME_HIGH_FROM.get()) return ToolConfig.MASTERY_TOME_HIGH_LEVELS.get();
+        if (level >= ToolConfig.TOME_THIRD_FROM.get()) return ToolConfig.TOME_THIRD.get();
+        if (level >= ToolConfig.TOME_SECOND_FROM.get()) return ToolConfig.TOME_SECOND.get();
+        return ToolConfig.MASTERY_TOME_LEVELS.get();
     }
 
     @Override

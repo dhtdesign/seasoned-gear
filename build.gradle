@@ -123,6 +123,7 @@ dependencies {
     // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
     // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
     // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    compileOnly 'org.appliedenergistics:guideme:26.3.7-alpha'
     runtimeOnly 'org.appliedenergistics:guideme:26.3.7-alpha'
     compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:17.0.2+26.3"
@@ -172,6 +173,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 // Include the output of "generateModMetadata" as an input directory for the build
 // this works with both building through Gradle and the IDE.
 sourceSets.main.resources.srcDir generateModMetadata
+tasks.named('processResources') { exclude 'assets/toolleveling/guides/toolleveling/guide/fletching.md' }
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 

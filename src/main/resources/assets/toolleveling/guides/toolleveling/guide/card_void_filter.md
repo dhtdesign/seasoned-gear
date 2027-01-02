@@ -20,7 +20,7 @@ Choose up to 9 kinds of items you don't want. When they drop, they are **destroy
 
 ## How to get it
 
-This card can't be crafted.
+<RecipeFor id="toolleveling:void_filter_card" />
 
 * **Stronghold** and **End City**: each chest has a 10% chance.
 * It can already be on gear in those chests, see [Cards on found gear](upgrades.md#cards-on-found-gear).
@@ -78,3 +78,11 @@ You still get all the XP, and it costs no extra durability.
 ## Switching it on and off
 
 Click the switch in the filter window, or the card in Tool Settings (<KeyBind id="key.toolleveling.tool_settings" />).
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/void_filter_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/void_filter_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

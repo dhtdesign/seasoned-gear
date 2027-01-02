@@ -51,6 +51,14 @@ public class ModComponents {
                     .persistent(DummyPosture.CODEC)
                     .networkSynchronized(DummyPosture.STREAM_CODEC));
 
+    /** Magma Walker: missing = not installed. Frost Walker: missing = vanilla behavior. */
+    public static final Supplier<DataComponentType<Boolean>> MAGMA_WALKER =
+            COMPONENTS.registerComponentType("magma_walker", builder -> builder
+                    .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    public static final Supplier<DataComponentType<Boolean>> FROST_WALKER_ON =
+            COMPONENTS.registerComponentType("frost_walker_on", builder -> builder
+                    .persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     /** Boots with the Step Assist card: true = on, false = switched off. Missing = no card. */
     public static final Supplier<DataComponentType<Boolean>> STEP_ASSIST =
             COMPONENTS.registerComponentType("step_assist", builder -> builder
@@ -71,6 +79,11 @@ public class ModComponents {
             COMPONENTS.registerComponentType("stored_durability", builder -> builder
                     .persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static final Supplier<DataComponentType<Integer>> REPAIR_CREDIT =
+            COMPONENTS.registerComponentType("repair_credit", b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final Supplier<DataComponentType<Boolean>> LEVELED_LOOT =
+            COMPONENTS.registerComponentType("leveled_loot", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     /** Only on repair kits from before stored durability: their repair points, worth 25 durability each. RepairKitItem converts them. Keep this registered. */
     public static final Supplier<DataComponentType<Integer>> OLD_REPAIR_POINTS =
@@ -562,6 +575,10 @@ public class ModComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    public static final Supplier<DataComponentType<Unit>> TORCH_MODE =
+            COMPONENTS.registerComponentType("torch_mode", builder -> builder
+                    .persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
     /** Pickaxes with the Torch card: right-click places a torch. Missing = no card. */
     public static final Supplier<DataComponentType<Unit>> TORCH_PLACING =
             COMPONENTS.registerComponentType("torch_placing", builder -> builder
@@ -591,6 +608,10 @@ public class ModComponents {
             COMPONENTS.registerComponentType("multishot_chosen", builder -> builder
                     .persistent(Unit.CODEC)
                     .networkSynchronized(Unit.STREAM_CODEC));
+
+    public static final Supplier<DataComponentType<Unit>> UNRAVELING =
+            COMPONENTS.registerComponentType("unraveling", builder -> builder
+                    .persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
 
     /** Items with the Soulbound card: they stay with you when you die. Missing = no card. */
     public static final Supplier<DataComponentType<Unit>> SOULBOUND =

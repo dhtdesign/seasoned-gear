@@ -27,6 +27,7 @@ import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
+import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -122,6 +123,8 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
     public static final int DANGER_SENSE = 100;
     public static final int SWIFT_STRIDE = 101;
     public static final int DIVERS_LENS = 102;
+    public static final int FROST_WALKER = 103;
+    public static final int MAGMA_WALKER = 104;
 
     public static int shieldPerk(ShieldPerk perk) {
         return FIRST_SHIELD_PERK + perk.ordinal();
@@ -207,6 +210,8 @@ public record ToolSettingPayload(int setting) implements CustomPacketPayload {
                 case DANGER_SENSE -> Helmet.INSTANCE.toggle(player, Helmet.DANGER_SENSE);
                 case SWIFT_STRIDE -> Leggings.INSTANCE.toggle(player, Leggings.SWIFT_STRIDE);
                 case STEP_ASSIST -> StepAssist.toggleSetting(player);
+                case FROST_WALKER -> MagmaWalker.toggle(player, false);
+                case MAGMA_WALKER -> MagmaWalker.toggle(player, true);
                 case DIVERS_LENS -> DiversLens.toggleSetting(player);
                 case HEDGE_TRIMMER_MODE -> HedgeTrimmer.nextMode(player);
                 default -> {

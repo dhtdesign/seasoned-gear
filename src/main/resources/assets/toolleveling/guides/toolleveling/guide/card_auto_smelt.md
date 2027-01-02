@@ -56,3 +56,11 @@ Unbreaking and <Color color="#B98CFF">Stone Saver</Color> don't reduce that.
 ## Switching it on and off
 
 Hold the tool, press <KeyBind id="key.toolleveling.tool_settings" /> and click it in Tool Settings. It starts switched on.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/auto_smelt_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/auto_smelt_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

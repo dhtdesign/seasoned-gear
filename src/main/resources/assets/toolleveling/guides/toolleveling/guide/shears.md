@@ -15,7 +15,11 @@ item_ids:
   <ItemImage id="minecraft:honeycomb" scale="2" />
 </Row>
 
-Shears level up too. They have no tiers and can't be upgraded: they level from 0 to 50.
+Shears level from 0 to 50. They accept upgrade cards and have no material tiers.
+
+## Recycling in the crafting grid
+
+Install the [Unraveling Card](card_unraveling.md) to turn wool into string and recover textile materials. Your shears stay in the grid and wear down. This gives no XP and leaves normal shearing unchanged.
 
 ## Earning XP
 
@@ -121,6 +125,7 @@ At 2 uses left the shears can't cut or shear until you repair them.
 
 You can add these cards to shears:
 
+* ![Unraveling](icons/unraveling.png) [Unraveling](card_unraveling.md)
 * ![3x3 Mining](icons/area_mining_on.png) **<Color color="#FFAA00">3x3 Mining</Color>**
 * ![5x5 Mining](icons/area_mining_5x5_on.png) **<Color color="#FFAA00">5x5 Mining</Color>**: from level 20
 * ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**

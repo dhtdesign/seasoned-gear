@@ -74,4 +74,3 @@ At 2 uses left the item is **broken** and stops working until you repair it, so 
 
 * Bows, shields, fishing rods and brushes from other mods.
 * Items without durability, such as most electric tools.
-* Mods and items on the blacklist of the server or modpack.

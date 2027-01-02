@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "minecraft:lime_carpet",
+  "count": 3,
+  "result": {
+    "id": "minecraft:lime_wool",
+    "count": 2
+  },
+  "durability_cost": 1,
+  "group": "textile"
+}

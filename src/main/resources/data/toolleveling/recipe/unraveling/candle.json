@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "#minecraft:candles",
+  "count": 1,
+  "result": {
+    "id": "minecraft:string",
+    "count": 1
+  },
+  "durability_cost": 1,
+  "group": "decorative"
+}

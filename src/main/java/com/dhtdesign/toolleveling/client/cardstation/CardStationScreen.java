@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.client.cardstation;
 
 import com.dhtdesign.toolleveling.cardstation.CardStationMenu;
+import com.dhtdesign.toolleveling.cardstation.StationRules;
+import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
 import com.dhtdesign.toolleveling.config.ToolConfig;
@@ -14,6 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.sounds.SoundManager;
@@ -42,9 +45,10 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
  */
 public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> {
 
+    private static final int BODY_X = CardStationMenu.BODY_X;
     private static final int WINDOW_WIDTH = 176;
     private static final int WINDOW_HEIGHT = 192;
-    private static final int PANEL_X = WINDOW_WIDTH + 2;
+    private static final int PANEL_X = BODY_X + WINDOW_WIDTH + 2;
     private static final int PANEL_WIDTH = 122;
     private static final int PANEL_HEIGHT = 192;
 
@@ -60,12 +64,11 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     private static final int BIG_SLOT = 26;
     private static final int BIG_SLOT_BORDER = 5;
 
-    // The same two-part steel slider as the Repair Kit.
-    private static final int TABS_X = 8;
-    private static final int TABS_Y = 17;
-    private static final int TABS_WIDTH = WINDOW_WIDTH - 2 * TABS_X;
-    private static final int TAB_WIDTH = TABS_WIDTH / 2;
-    private static final int TAB_HEIGHT = 16;
+    // Match the left-hand advancement tabs in ToolSettingsScreen.
+    private static final int TAB_OVERLAP = 4;
+    private static final int TAB_WIDTH = BODY_X + TAB_OVERLAP;
+    private static final int TAB_HEIGHT = 28;
+    private static final int ACTION_Y = 79;
 
     private static final int SETTINGS_X = PANEL_X + 8;
     private static final int SETTINGS_WIDTH = PANEL_WIDTH - 16;
@@ -79,18 +82,16 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     private static final int BUTTON_WIDTH = 22;
     private static final int BUTTON_HEIGHT = 25;
     private static final int BUTTON_GAP = 1;
-    private static final int BUTTONS_X = 50;
-    private static final int BUTTONS_Y = 40;
+    private static final int BUTTONS_X = BODY_X + 50;
+    private static final int BUTTONS_Y = CardStationMenu.GEAR_Y + 8 - BUTTON_HEIGHT;
     private static final int BUTTON_ITEM = 3;
 
     // The text in the panel, from the panel's corner
-    private static final Identifier LEVEL_SPRITE = sprite("level");
-    private static final int LEVEL_SPRITE_SIZE = 5;
     private static final int TEXT_X = 8;
     private static final int TEXT_WIDTH = PANEL_WIDTH - 2 * TEXT_X;
     private static final int NAME_X = 28;
     private static final int INFO_Y = 31;
-    private static final int COST_Y = 125;
+    private static final int COST_Y = 154;
     private static final int LINE = 10;
     private static final int PARAGRAPH = 4;
     private static final int DARK = 0xFF404040;
@@ -101,8 +102,11 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     /** Drawn over a card you can't pay for. The color of a slot, half see-through. */
     private static final int FADED = 0xA08B8B8B;
 
+    private final List<ModeTab> tabs = new ArrayList<>();
     private final List<CardButton> cardButtons = new ArrayList<>();
     private Steel.SteelButton installButton;
+    private Steel.SteelButton salvageButton;
+    private Steel.SteelButton masteryButton;
     private Steel.SteelButton restockToggle;
     private Steel.SteelButton restockMode;
     private Steel.SteelButton reserveLess;
@@ -111,6 +115,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
 
     public CardStationScreen(CardStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, PANEL_X + PANEL_WIDTH, WINDOW_HEIGHT);
+        titleLabelX = BODY_X + 8;
     }
 
     @EventBusSubscriber(modid = "toolleveling", value = Dist.CLIENT)
@@ -129,11 +134,6 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         return Component.translatable("toolleveling.card_station." + key, values);
     }
 
-    /** "1 level" or "5 levels". */
-    private static Component levels(int count) {
-        return count == 1 ? text("level") : text("levels", count);
-    }
-
     private static int buttonX(int button) {
         return BUTTONS_X + button % COLUMNS * (BUTTON_WIDTH + BUTTON_GAP);
     }
@@ -144,7 +144,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
 
     /** The button with a card under the mouse, or -1. */
     private int buttonAt(double mouseX, double mouseY) {
-        if (menu.upgrades()) return -1;
+        if (!menu.cards()) return -1;
         double x = mouseX - leftPos;
         double y = mouseY - topPos;
         for (int i = 0; i < menu.installedCards().size(); i++) {
@@ -158,14 +158,22 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new ModeTab(false));
-        addRenderableWidget(new ModeTab(true));
+        // At the minimum GUI width, let only the tab strip compress. Keep both windows on screen.
+        if (width < imageWidth) leftPos = width - imageWidth;
+        tabs.clear();
+        addTab("cards_tab", CardStationMenu.CARDS, new ItemStack(ModItems.AREA_MINING_CARD.get()));
+        addTab("upgrades_tab", CardStationMenu.UPGRADES, new ItemStack(ModItems.REINFORCED_STORAGE_UPGRADE.get()));
+        addTab("salvage_tab", CardStationMenu.SALVAGE, new ItemStack(ModItems.MASTERY_FRAGMENT.get()));
+        addTab("mastery_tab", CardStationMenu.MASTERY, new ItemStack(ModItems.MASTERY_TOME.get()));
         cardButtons.clear();
         for (int i = 0; i < CardStationMenu.MAX_BUTTONS; i++) {
             cardButtons.add(addRenderableWidget(new CardButton(i)));
         }
 
-        installButton = steelButton(52, 82, 72, 18, text("install"), CardStationMenu.INSTALL);
+        salvageButton = addRenderableWidget(new Steel.SteelButton(leftPos + BODY_X + 21, topPos + ACTION_Y, 134, 20, text("salvage_tab"),
+                () -> send(menu.confirming() ? CardStationMenu.CONFIRM : CardStationMenu.ARM)));
+        masteryButton = steelButton(BODY_X + 21, ACTION_Y, 134, 20, text("make_tome"), CardStationMenu.ENCHANT);
+        installButton = steelButton(BODY_X + 52, ACTION_Y, 72, 20, text("install"), CardStationMenu.INSTALL);
         restockToggle = steelButton(SETTINGS_X, 100, SETTINGS_WIDTH, 16, Component.empty(), CardStationMenu.SETTINGS_START);
         restockMode = steelButton(SETTINGS_X, 118, SETTINGS_WIDTH, 16, Component.empty(), CardStationMenu.SETTINGS_START + 1);
         reserveLess = steelButton(SETTINGS_X, 152, SETTINGS_WIDTH / 2 - 1, 16, Component.literal("-"), CardStationMenu.SETTINGS_START + 2);
@@ -199,11 +207,17 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         boolean upgrades = menu.upgrades();
         List<UpgradeCards.Card> cards = menu.installedCards();
         for (CardButton button : cardButtons) {
-            button.visible = !upgrades;
-            button.active = !upgrades && button.index < cards.size();
+            button.visible = menu.cards();
+            button.active = menu.cards() && button.index < cards.size();
             button.setMessage(button.active ? new ItemStack(cards.get(button.index).card().get()).getHoverName() : Component.empty());
         }
 
+        salvageButton.visible = menu.salvaging();
+        int count = menu.salvageYield();
+        salvageButton.active = count > 0 && menu.roomFor(count);
+        salvageButton.setMessage(menu.confirming() ? text("confirm").withStyle(ChatFormatting.RED) : text("salvage_tab"));
+        masteryButton.visible = menu.mastery();
+        masteryButton.active = menu.canEnchant();
         installButton.visible = upgrades;
         installButton.active = menu.canInstall();
 
@@ -220,25 +234,51 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         reserveMore.active = settings.reserve() < 64;
     }
 
-    private class ModeTab extends AbstractButton {
-        private final boolean upgrades;
+    private void addTab(String key, int action, ItemStack icon) {
+        tabs.add(addRenderableWidget(new ModeTab(tabs.size(), key, action, icon)));
+    }
 
-        ModeTab(boolean upgrades) {
-            super(leftPos + TABS_X + (upgrades ? TAB_WIDTH : 0), topPos + TABS_Y,
-                    TAB_WIDTH, TAB_HEIGHT, text(upgrades ? "upgrades_tab" : "cards_tab"));
-            this.upgrades = upgrades;
+    private class ModeTab extends AbstractButton {
+        private final int action;
+        private final ItemStack icon;
+        private final Identifier normal;
+        private final Identifier selected;
+
+        ModeTab(int position, String key, int action, ItemStack icon) {
+            super(Math.max(0, leftPos), topPos + position * TAB_HEIGHT,
+                    TAB_WIDTH + Math.min(0, leftPos), TAB_HEIGHT, text(key));
+            this.action = action;
+            this.icon = icon;
+            String sprite = "advancements/tab_left_" + (position == 0 ? "top" : "middle");
+            normal = Identifier.withDefaultNamespace(sprite);
+            selected = Identifier.withDefaultNamespace(sprite + "_selected");
+            setTooltip(Tooltip.create(getMessage()));
+        }
+
+        private boolean current() {
+            return switch (action) {
+                case CardStationMenu.CARDS -> menu.cards();
+                case CardStationMenu.UPGRADES -> menu.upgrades();
+                case CardStationMenu.SALVAGE -> menu.salvaging();
+                default -> menu.mastery();
+            };
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            if (menu.upgrades() != upgrades) select(upgrades ? CardStationMenu.UPGRADES : CardStationMenu.CARDS);
+            if (!current()) select(action);
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            boolean focused = isFocused() && minecraft.getLastInputType().isKeyboard();
-            WindowParts.sliderPart(graphics, font, getMessage(), getX(), getY(), getWidth(), getHeight(),
-                    menu.upgrades() == upgrades, active, isHovered() || focused);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, current() ? selected : normal,
+                    getX(), getY(), getWidth(), getHeight());
+            int iconX = Math.min(getX() + (getWidth() - 16) / 2 + 2, leftPos + BODY_X - 17);
+            int iconY = getY() + 5;
+            if (isHovered() || isFocused() && minecraft.getLastInputType().isKeyboard()) {
+                graphics.fill(iconX - 1, iconY - 1, iconX + 17, iconY + 17, 0x55FFFFFF);
+            }
+            graphics.item(icon, iconX, iconY);
         }
 
         @Override
@@ -286,7 +326,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         updateControls();
-        WindowParts.window(graphics, leftPos, topPos, WINDOW_WIDTH, WINDOW_HEIGHT);
+        WindowParts.window(graphics, leftPos + BODY_X, topPos, WINDOW_WIDTH, WINDOW_HEIGHT);
         WindowParts.window(graphics, leftPos + PANEL_X, topPos, PANEL_WIDTH, PANEL_HEIGHT);
         for (Slot slot : menu.slots) {
             if (!slot.isActive()) continue;
@@ -297,15 +337,15 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1, SLOT, SLOT);
             }
         }
-        WindowParts.slider(graphics, leftPos + TABS_X, topPos + TABS_Y, TABS_WIDTH, TAB_HEIGHT);
-        if (menu.upgrades()) drawUpgrades(graphics);
+        if (menu.mastery() || menu.salvaging()) drawMastery(graphics);
+        else if (menu.upgrades()) drawUpgrades(graphics);
         else drawInfo(graphics, leftPos + PANEL_X, topPos);
     }
 
     private void drawUpgrades(GuiGraphicsExtractor graphics) {
-        WindowParts.centered(graphics, font, text("gear_slot"), leftPos + CardStationMenu.GEAR_X + 8, topPos + 42, DARK);
-        WindowParts.centered(graphics, font, text("upgrade_slot"), leftPos + CardStationMenu.UPGRADE_X + 8, topPos + 42, DARK);
-        WindowParts.centered(graphics, font, text("template_slot"), leftPos + CardStationMenu.TEMPLATE_X + 8, topPos + 42, DARK);
+        WindowParts.centered(graphics, font, text("gear_slot"), leftPos + CardStationMenu.GEAR_X + 8, topPos + CardStationMenu.GEAR_Y - 15, DARK);
+        WindowParts.centered(graphics, font, text("upgrade_slot"), leftPos + CardStationMenu.UPGRADE_X + 8, topPos + CardStationMenu.GEAR_Y - 15, DARK);
+        WindowParts.centered(graphics, font, text("template_slot"), leftPos + CardStationMenu.TEMPLATE_X + 8, topPos + CardStationMenu.GEAR_Y - 15, DARK);
         ItemStack gear = menu.gear();
         int x = leftPos + PANEL_X + 8;
         int y = topPos + 7;
@@ -364,11 +404,70 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
             graphics.text(font, text("free"), x + TEXT_X, y + COST_Y, DARK, false);
             return;
         }
-        Component label = text("cost");
-        graphics.text(font, label, x + TEXT_X, y + COST_Y, DARK, false);
-        int costX = x + TEXT_X + font.width(label) + 4;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEVEL_SPRITE, costX, y + COST_Y + 1, LEVEL_SPRITE_SIZE, LEVEL_SPRITE_SIZE);
-        graphics.text(font, Component.literal(String.valueOf(cost)), costX + LEVEL_SPRITE_SIZE + 2, y + COST_Y, menu.canPay() ? GREEN : RED, true);
+        drawLines(graphics, text("price", cost), x + TEXT_X, y + COST_Y, TEXT_WIDTH, DARK);
+        graphics.item(StationRules.fragments(1), x + TEXT_X, y + COST_Y + 12);
+        graphics.text(font, Component.literal(menu.fragments() + " / " + cost), x + TEXT_X + 19, y + COST_Y + 16,
+                menu.canPay() ? 0xFF226622 : 0xFF992222, false);
+    }
+
+    private int requirement(GuiGraphicsExtractor graphics, Component message, int y, boolean ok) {
+        return drawLines(graphics, message, leftPos + PANEL_X + TEXT_X, y, TEXT_WIDTH,
+                ok ? 0xFF226622 : 0xFF992222) + 5;
+    }
+
+    private void drawMastery(GuiGraphicsExtractor graphics) {
+        int x = leftPos + PANEL_X + TEXT_X;
+        int y = topPos + 9;
+        boolean salvage = menu.salvaging();
+        var reward = salvage ? StationRules.reward(menu.gear()) : null;
+        int count = salvage ? reward.total() : ToolConfig.TOME_FRAGMENT_COST.get();
+        boolean finished = menu.gear().is(ModItems.MASTERY_TOME.get());
+        if (!salvage && finished) {
+            drawLines(graphics, text("take_tome"), x, y, TEXT_WIDTH, DARK);
+            return;
+        }
+        if (!salvage || count > 0) {
+            int x0 = leftPos + BODY_X;
+            int row = topPos + CardStationMenu.GEAR_Y;
+            int resultX = leftPos + CardStationMenu.CARD_X;
+            WindowParts.centered(graphics, font, Component.literal(salvage ? ">" : "+"), x0 + (salvage ? 88 : 56), row + 4, DARK);
+            if (!salvage) {
+                graphics.item(StationRules.fragments(1), x0 + 71, row);
+                graphics.text(font, Component.literal("x" + count), x0 + 89, row + 5, DARK, false);
+                WindowParts.centered(graphics, font, Component.literal(">"), x0 + 121, row + 4, DARK);
+            }
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, resultX - 1, row - 1, SLOT, SLOT);
+            ItemStack preview = salvage ? StationRules.fragments(1) : new ItemStack(ModItems.MASTERY_TOME.get());
+            graphics.item(preview, resultX, row);
+            if (salvage) {
+                String amount = Integer.toString(count);
+                graphics.text(font, Component.literal(amount), resultX + 17 - font.width(amount), row + 10, 0xFFFFFFFF, true);
+            }
+        }
+        if (salvage) {
+            y = drawLines(graphics, text("salvage_min", ToolConfig.SALVAGE_MIN.get()), x, y, TEXT_WIDTH, DARK) + 7;
+            if (count == 0) {
+                drawLines(graphics, text(StationRules.rejection(menu.gear())), x, y, TEXT_WIDTH, menu.hasGear() ? 0xFF992222 : GRAY);
+                return;
+            }
+            if (reward.cards() > 0) {
+                y = drawLines(graphics, text("salvage_base", reward.base()), x, y, TEXT_WIDTH, DARK) + 2;
+                y = drawLines(graphics, text("salvage_cards", reward.cards(), reward.bonus()), x, y, TEXT_WIDTH, DARK) + 5;
+            }
+            y = requirement(graphics, text("fragment_count", count), y, true);
+            if (!menu.roomFor(count)) y = requirement(graphics, text("need_room"), y, false);
+            drawLines(graphics, text(reward.cards() > 0 ? "destroy_cards" : "destroy"), x, y, TEXT_WIDTH, 0xFF992222);
+        } else {
+            if (!ToolConfig.MASTERY_TOME_ENABLED.get()) {
+                drawLines(graphics, text("disabled"), x, y, TEXT_WIDTH, DARK);
+                return;
+            }
+            y = requirement(graphics, ModItems.BLANK_MASTERY_TOME.get().getDefaultInstance().getHoverName(), y, menu.blank());
+            y = requirement(graphics, text("fragment_count", count), y, menu.enoughFragments());
+            y = requirement(graphics, text("levels", ToolConfig.MASTERY_TOME_XP_LEVELS.get()), y, menu.enoughXp());
+            if (ToolConfig.TOME_REQUIRE_TABLE.get()) y = requirement(graphics, text("table_range", ToolConfig.TOME_TABLE_RANGE.get()), y, menu.tablePresent());
+            drawLines(graphics, text("inventory_payment"), x, y, TEXT_WIDTH, GRAY);
+        }
     }
 
     /** Draws a text over as many lines as it needs. Returns where the next line would go. */
@@ -384,6 +483,14 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.text(font, title, titleLabelX, titleLabelY, DARK, false);
+        for (ModeTab tab : tabs) {
+            if (!tab.current()) continue;
+            int labelX = BODY_X + WINDOW_WIDTH - 8 - font.width(tab.getMessage());
+            if (labelX >= titleLabelX + font.width(title) + 6) {
+                graphics.text(font, tab.getMessage(), labelX, titleLabelY, GRAY, false);
+            }
+            break;
+        }
         if (menu.selectedCard() != null && !menu.canPay()) {
             graphics.fill(CardStationMenu.CARD_X, CardStationMenu.CARD_Y, CardStationMenu.CARD_X + 16, CardStationMenu.CARD_Y + 16, FADED);
         }
@@ -406,7 +513,7 @@ public class CardStationScreen extends AbstractContainerScreen<CardStationMenu> 
         if (hoveredSlot == null || !CardStationMenu.isCardSlot(hoveredSlot)) return lines;
         lines = new ArrayList<>(lines);
         lines.add(menu.canPay() ? text("click").withStyle(ChatFormatting.YELLOW)
-                : text("too_few", levels(menu.cost())).withStyle(ChatFormatting.RED));
+                : text("too_few", text("fragment_count", menu.cost())).withStyle(ChatFormatting.RED));
         return lines;
     }
 }

@@ -243,7 +243,7 @@ public class BowEvents {
         if (bow.isEmpty()) return;
         killedMob = event.getEntity();
         killedWith = bow;
-        int xp = chanceRound(player, event.getEntity().getMaxHealth() * ToolConfig.BOW_XP_PER_KILL_HEALTH.get());
+        int xp = chanceRound(player, ToolProgression.killXp(event.getEntity(), ToolConfig.BOW_XP_PER_KILL_HEALTH.get()));
         if (xp > 0) ToolProgression.addXp(player, bow, xp);
     }
 

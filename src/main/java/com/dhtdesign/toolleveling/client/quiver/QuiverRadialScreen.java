@@ -198,7 +198,7 @@ public class QuiverRadialScreen extends Screen {
         Component effect = QuiverItem.isRocket(arrow) ? rocketInfo(arrow) : effect(arrow);
         if (effect != null) lineY = drawLines(graphics, effect, x, lineY, GRAY) + 1;
         if (!isNext(arrow)) return;
-        String key = (QuiverEvents.isOnlyRocket(choices) || SpecialBoltItem.isBolt(arrow)) ? "toolleveling.quiver.stop" : "toolleveling.quiver.next";
+        String key = (QuiverEvents.isOnlyRocket(choices) || arrow.is(net.minecraft.world.item.Items.TORCH) || SpecialBoltItem.isBolt(arrow)) ? "toolleveling.quiver.stop" : "toolleveling.quiver.next";
         drawLines(graphics, Component.translatable(key), x, lineY, EDGE_IN_HAND);
     }
 

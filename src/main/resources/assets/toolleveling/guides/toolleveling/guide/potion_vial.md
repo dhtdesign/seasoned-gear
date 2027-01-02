@@ -39,6 +39,10 @@ Put it in a crafting grid with drinkable potions or finished oils. Each bottle a
 
 The container takes its contents' name and color, for example **Vial of Regeneration** or **Flask of Venom Oil**.
 
+<Recipe id="toolleveling:guide/charge/potion_vial" fallbackText="" />
+
+<Recipe id="toolleveling:guide/charge/elixir" fallbackText="" />
+
 ## Using it
 
 Drink a potion-filled container normally. For oils, right-click the container onto a weapon in your inventory, or the weapon onto the container. Each successful application restores 8 normal or 16 concentrated weapon charges by default and spends one container charge. Wrong oils, invalid items and already-full weapons do not spend a charge. Oil-filled containers cannot be drunk.
@@ -52,3 +56,9 @@ After the last charge the container is empty. To clear it early, craft the conta
 Identical potions stack to 3. Drinking one from a stack still gives you the empty bottle.
 
 Normal and concentrated oils cannot be mixed in one container. Each stored bottle is one application. The [Restocking Upgrade](upgrades.md) can refill matching bottles from inventory, but Reinforced Storage does not fit Alchemical Vials or Flasks.
+
+## Card Station examples
+
+<Recipe id="toolleveling:guide/station/restocking_upgrade/potion_vial" fallbackText="" />
+
+<Recipe id="toolleveling:guide/station/restocking_upgrade/elixir" fallbackText="" />

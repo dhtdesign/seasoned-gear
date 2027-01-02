@@ -35,3 +35,11 @@ item_ids:
 ## Switching it on and off
 
 Do it in [Gear Settings](armor.md#gear-settings). It starts switched on, and the setting is saved on the helmet.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/divers_lens/helmet" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/divers_lens/helmet" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

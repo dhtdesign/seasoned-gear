@@ -40,6 +40,9 @@
     },
     "trash_can": {
       "trigger": "minecraft:impossible"
+    },
+    "fletching_table": {
+      "trigger": "minecraft:impossible"
     }
   }
 }

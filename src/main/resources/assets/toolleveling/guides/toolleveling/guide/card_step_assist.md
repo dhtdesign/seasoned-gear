@@ -35,3 +35,11 @@ A [Gearsmith](gearsmith.md) can sell the foot or the finished card. The card can
 ## Switching it on and off
 
 Wear the boots and press <KeyBind id="key.toolleveling.toggle_step_assist" />, or do it in [Gear Settings](armor.md#gear-settings). It starts switched on, and the setting is saved on the boots.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/step_assist_card/boots" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/step_assist_card/boots" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

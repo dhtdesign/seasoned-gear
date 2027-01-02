@@ -122,3 +122,9 @@ The quiver works from anywhere in your inventory. If the Curios mod is installed
 See [Upgrade Cards](upgrades.md).
 
 Reinforced Storage doubles each ammunition section independently. Restocking refills accepted ammunition without changing selection. See [Permanent utility upgrades](upgrades.md).
+
+## Card Station examples
+
+<Recipe id="toolleveling:guide/station/reinforced_storage_upgrade/quiver" fallbackText="" />
+
+<Recipe id="toolleveling:guide/station/restocking_upgrade/quiver" fallbackText="" />

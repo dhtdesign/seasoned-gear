@@ -60,7 +60,7 @@ public class TorchPlacer {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         Player player = event.getPlayer();
         ItemStack pickaxe = event.getItemStack();
-        if (player == null || !isActive(pickaxe)) return;
+        if (player == null || pickaxe.getItem() instanceof net.minecraft.world.item.BowItem || !isActive(pickaxe)) return;
 
         ItemStack offhand = player.getOffhandItem();
         if (offhand.getItem() instanceof BlockItem) return;

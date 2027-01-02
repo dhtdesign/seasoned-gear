@@ -12,6 +12,9 @@
     "EntityTypePredicateMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
+    "FrostWalkerMixin",
+    "FoodDataMixin",
+    "SprintExhaustionMixin",
     "PlayerHurtEntityTriggerMixin",
     "PlayerMixin",
     "RepairItemRecipeMixin",
@@ -20,6 +23,7 @@
     "VillagerMixin"
   ],
   "client": [
+    "GuideRecipeMixin",
     "ContainerScreenAccessor",
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",

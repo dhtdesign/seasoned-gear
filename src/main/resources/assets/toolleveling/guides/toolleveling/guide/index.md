@@ -37,8 +37,6 @@ Hover over a leveling item and press the GuideME key (<KeyBind id="key.guideme.g
 
 </Row>
 
-The numbers in this guide are the defaults. A server or modpack can change them in the config file.
-
 ## Tiers and levels
 
 Every stone, copper, iron, diamond and netherite tool, sword and spear levels up, and so does leather, copper, iron, diamond and netherite armor.
@@ -114,13 +112,12 @@ Carry more tools than your hotbar holds with a [Tool Belt](tool_belt.md), keep y
 
 Test your weapons on a [Training Dummy](training_dummy.md): it shows your damage and DPS.
 
-Short on time? Turn 30 of your own experience levels into up to 5 item levels with a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell a finished tome, and a [Gearsmith](gearsmith.md) sells upgrade cards.
+Short on time? Use Mastery Fragments and 30 experience levels at the Card Station to make a [Mastery Tome](mastery_tome.md). [Wandering traders](minecraft_changes.md#wandering-trader) sell a finished tome, and a [Gearsmith](gearsmith.md) sells upgrade cards.
 Gear you find in chests or catch while fishing is already level 5 to 20. Copper gets 5 to 10, stone and leather 0 to 3.
 See everything the mod changes in the normal game on [Minecraft Changes](minecraft_changes.md).
 Looking for goals? See the [Advancements](advancements.md).
 Want Fortune IV? Brush for an [Ancient Tome](ancient_tome.md).
 
-## Commands (operators)
+## Crafting this guide
 
-* `/toolleveling xp add <amount>` and `/toolleveling level set <level>` for the item in your hand.
-* `/toolleveling config list`, `get`, `set` and `reset` change the settings on a running server.
+<Recipe id="toolleveling:guide" fallbackText="Combine a book and a copper ingot." />

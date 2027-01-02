@@ -22,7 +22,7 @@ The item stays with you when you die, in the slot it was in.
 
 <RecipeFor id="toolleveling:soulbound_card" />
 
-The recipe needs a **nether star** and 4 **echo shards**. The Warden always drops 1 to 5 echo shards, so you can farm them.
+The recipe needs a **nether star**, 4 **echo shards** and 4 [Mastery Crystals](mastery_tome.md#mastery-crystals). The Warden always drops 1 to 5 echo shards, so you can farm them.
 
 You can also find the finished card in the chests of an **Ancient City**, deep in the Deep Dark: each chest has a 5% chance. It can already be on gear in those chests too.
 
@@ -40,3 +40,11 @@ You can also find the finished card in the chests of an **Ancient City**, deep i
 * Each item needs its own card. Items without one drop as normal.
 * You still lose your experience.
 * **Curse of Vanishing** still destroys the item.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/soulbound_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/soulbound_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

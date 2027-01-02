@@ -52,7 +52,7 @@ public class ToolkitMenus {
         Session session = new Session(id, station);
         player.openMenu(new SimpleMenuProvider((windowId, inventory, opener) -> create(session, windowId, inventory),
                 station.windowTitle()));
-        player.awardStat(station.stat);
+        if (station.stat != null) player.awardStat(station.stat);
         if (station == Workstation.ENDER_CHEST) playEnderChestSound(player, true);
     }
 
@@ -60,6 +60,7 @@ public class ToolkitMenus {
         ContainerLevelAccess place = atPlayer(inventory.player);
         return switch (session.station) {
             case CRAFTING_TABLE -> new Crafting(session, id, inventory, place);
+            case FLETCHING_TABLE -> new com.dhtdesign.toolleveling.fletching.FletchingMenu(id, inventory, session::stillValid);
             case STONECUTTER -> new Stonecutter(session, id, inventory, place);
             case LOOM -> new Loom(session, id, inventory, place);
             case CARTOGRAPHY_TABLE -> new Cartography(session, id, inventory, place);

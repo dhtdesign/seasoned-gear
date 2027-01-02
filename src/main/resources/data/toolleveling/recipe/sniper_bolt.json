@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "toolleveling:bolt_base",
   "category": "equipment",
   "pattern": [
     "N",
@@ -13,6 +13,6 @@
   },
   "result": {
     "id": "toolleveling:sniper_bolt",
-    "count": 4
+    "count": 8
   }
 }

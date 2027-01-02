@@ -35,7 +35,8 @@ public enum Workstation implements StringRepresentable {
     ENDER_CHEST("ender_chest", () -> Items.ENDER_CHEST, "container.enderchest", Stats.OPEN_ENDERCHEST,
             ToolConfig.TOOLKIT_ENDER_CHEST_ENABLED),
     TRASH_CAN("trash_can", () -> ModItems.VOID_FILTER_CARD.get(), "toolleveling.utility_toolkit.trash_can", null,
-            ToolConfig.TOOLKIT_TRASH_CAN_ENABLED);
+            ToolConfig.TOOLKIT_TRASH_CAN_ENABLED),
+    FLETCHING_TABLE("fletching_table", () -> Items.FLETCHING_TABLE, "block.minecraft.fletching_table", null, ToolConfig.ENABLE_FLETCHING_TABLE);
 
     public static final Codec<Workstation> CODEC = StringRepresentable.fromEnum(Workstation::values);
     public static final StreamCodec<ByteBuf, Workstation> STREAM_CODEC =

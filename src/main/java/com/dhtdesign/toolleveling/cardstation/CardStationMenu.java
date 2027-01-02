@@ -7,6 +7,10 @@ import com.dhtdesign.toolleveling.upgrade.UpgradeCards;
 import com.dhtdesign.toolleveling.registry.ModItems;
 import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import java.util.List;
+import com.dhtdesign.toolleveling.tools.ToolProgression;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -22,18 +26,20 @@ import net.minecraft.world.level.block.LevelEvent;
 /**
  * The slots of the Card Station, on the server and in the player's game. The window itself is client/cardstation/CardStationScreen.
  * It works like a stonecutter: put the gear in the left slot, click the button of a card, and take that card out of the right slot.
- * Only that last step takes the card off the gear and costs cardRemovalCost levels (config). The gear stays in its slot and keeps
+ * Only that last step takes the card off the gear and costs Mastery Fragments. The gear stays in its slot and keeps
  * everything else. A creative player pays nothing.
  * The card in the right slot is only a picture of what is on the gear: it becomes real when it is taken, and closing the window
  * gives back the gear only.
  */
 public class CardStationMenu extends AbstractContainerMenu {
 
-    public static final int GEAR_X = 15;
-    public static final int GEAR_Y = 57;
-    public static final int CARD_X = 141;
-    public static final int CARD_Y = 57;
-    private static final int INVENTORY_X = 8;
+    // Reserve the left tab strip inside the container bounds, including for recipe viewer overlays.
+    public static final int BODY_X = 28;
+    public static final int GEAR_X = BODY_X + 15;
+    public static final int GEAR_Y = 50;
+    public static final int CARD_X = BODY_X + 141;
+    public static final int CARD_Y = GEAR_Y;
+    private static final int INVENTORY_X = BODY_X + 8;
     private static final int INVENTORY_Y = 110;
 
     /** Buttons in the window. Enough for every card one item can have: a pickaxe has the most, 6. */
@@ -43,7 +49,7 @@ public class CardStationMenu extends AbstractContainerMenu {
     private static final int GEAR_SLOT = 0;
     private static final int FIRST_INVENTORY_SLOT = 4;
     public static final int CARDS = 10, UPGRADES = 11, INSTALL = 12, SETTINGS_START = 20;
-    public static final int UPGRADE_X = 79, TEMPLATE_X = 141;
+    public static final int UPGRADE_X = BODY_X + 79, TEMPLATE_X = CARD_X;
     private static final int UPGRADE_SLOT = 2, TEMPLATE_SLOT = 3;
 
     private final ContainerLevelAccess access;
@@ -51,6 +57,12 @@ public class CardStationMenu extends AbstractContainerMenu {
     /** Which button is selected, or NOTHING. */
     private final DataSlot selected = DataSlot.standalone();
     private final DataSlot mode = DataSlot.standalone();
+    public static final int SALVAGE = 13, MASTERY = 14, ARM = 15, CONFIRM = 16, ENCHANT = 17;
+    private final DataSlot nearby = DataSlot.standalone();
+    private final DataSlot armed = DataSlot.standalone();
+    private ItemStack pending = ItemStack.EMPTY;
+    private long nextScan;
+    private static final int INVENTORY_END = FIRST_INVENTORY_SLOT + 36;
     private final Container materials = new SimpleContainer(2);
     private final Container takenCard = new SimpleContainer(1);
     private List<UpgradeCards.Card> installed = List.of();
@@ -78,15 +90,110 @@ public class CardStationMenu extends AbstractContainerMenu {
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
         addDataSlot(selected).set(NOTHING);
         addDataSlot(mode).set(CARDS);
+        addDataSlot(nearby);
+        addDataSlot(armed);
     }
 
-    /** Levels per card. Creative players pay nothing. */
     public int cost() {
-        return player.hasInfiniteMaterials() ? 0 : ToolConfig.CARD_REMOVAL_COST.get();
+        return player.hasInfiniteMaterials() ? 0 : ToolConfig.CARD_REMOVAL_FRAGMENT_COST.get();
     }
 
-    public boolean canPay() {
-        return player.experienceLevel >= cost();
+    public int fragments() {
+        int count = 0;
+        for (int i = FIRST_INVENTORY_SLOT; i < INVENTORY_END; i++) {
+            var stack = slots.get(i).getItem();
+            if (stack.is(ModItems.MASTERY_FRAGMENT.get())) count += stack.getCount();
+        }
+        return count;
+    }
+
+    public boolean canPay() { return fragments() >= cost(); }
+
+    // Only the inventory and hotbar count. Never spend the cursor or another station slot.
+    private void pay(int amount) {
+        for (int i = FIRST_INVENTORY_SLOT; i < INVENTORY_END && amount > 0; i++) {
+            Slot slot = slots.get(i);
+            if (slot.getItem().is(ModItems.MASTERY_FRAGMENT.get())) amount -= slot.remove(amount).getCount();
+        }
+    }
+
+    public boolean cards() { return mode.get() == CARDS; }
+    public boolean salvaging() { return mode.get() == SALVAGE; }
+    public boolean mastery() { return mode.get() == MASTERY; }
+    public boolean tablePresent() { return nearby.get() != 0; }
+    public boolean confirming() { return armed.get() > 0; }
+    public boolean blank() { return gear().is(ModItems.BLANK_MASTERY_TOME.get()) && gear().getCount() == 1; }
+    public boolean enoughXp() { return player.hasInfiniteMaterials() || player.experienceLevel >= ToolConfig.MASTERY_TOME_XP_LEVELS.get(); }
+    public boolean enoughFragments() { return player.hasInfiniteMaterials() || fragments() >= ToolConfig.TOME_FRAGMENT_COST.get(); }
+    public boolean canEnchant() {
+        return mastery() && blank() && ToolConfig.MASTERY_TOME_ENABLED.get() && enoughXp() && enoughFragments() && tablePresent();
+    }
+
+    private void scan() {
+        access.execute((level, pos) -> {
+            nearby.set(StationRules.nearby(level, pos) ? 1 : 0);
+            nextScan = level.getGameTime() + 40;
+        });
+    }
+
+    @Override public void broadcastChanges() {
+        if (mastery() && player instanceof ServerPlayer && player.level().getGameTime() >= nextScan) scan();
+        super.broadcastChanges();
+    }
+
+    public int salvageYield() {
+        return salvaging() ? StationRules.reward(gear()).total() : 0;
+    }
+
+    public boolean roomFor(int count) {
+        var result = StationRules.fragments(1);
+        for (int i = FIRST_INVENTORY_SLOT; i < INVENTORY_END; i++) {
+            ItemStack stack = slots.get(i).getItem();
+            if (stack.isEmpty()) count -= result.getMaxStackSize();
+            else if (ItemStack.isSameItemSameComponents(stack, result)) count -= stack.getMaxStackSize() - stack.getCount();
+            if (count <= 0) return true;
+        }
+        return false;
+    }
+
+    private void disarm() {
+        pending = ItemStack.EMPTY;
+        armed.set(0);
+    }
+
+    private boolean salvage(boolean confirm) {
+        int count = salvageYield();
+        if (count <= 0 || !roomFor(count)) { disarm(); return false; }
+        if (!confirm) {
+            pending = gear().copy();
+            armed.set(count);
+            return true;
+        }
+        if (armed.get() != count || !ItemStack.matches(gear(), pending)) { disarm(); return false; }
+        // Custom yields can exceed a stack. Require space for the entire payout before consuming the gear.
+        int maxStack = StationRules.fragments(1).getMaxStackSize();
+        gear.setItem(0, ItemStack.EMPTY);
+        while (count > 0) {
+            int amount = Math.min(count, maxStack);
+            player.getInventory().placeItemBackInInventory(StationRules.fragments(amount), net.minecraft.util.Prediction.SERVER_ONLY);
+            count -= amount;
+        }
+        access.execute((level, pos) -> level.levelEvent(LevelEvent.SOUND_SMITHING_TABLE_USED, pos, 0));
+        return true;
+    }
+
+    private boolean enchant() {
+        if (!mastery() || !blank()) return false;
+        scan();
+        if (!canEnchant()) return false;
+        if (!player.hasInfiniteMaterials()) {
+            pay(ToolConfig.TOME_FRAGMENT_COST.get());
+            player.giveExperienceLevels(-ToolConfig.MASTERY_TOME_XP_LEVELS.get());
+        }
+        // Replace the single input in place, including when every inventory slot is full.
+        gear.setItem(0, new ItemStack(ModItems.MASTERY_TOME.get()));
+        access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1f, 1f));
+        return true;
     }
 
     public boolean hasGear() {
@@ -125,11 +232,21 @@ public class CardStationMenu extends AbstractContainerMenu {
     /** The player clicked the button of a card or utility upgrade. */
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (button == CARDS || button == UPGRADES) {
+        if (player != this.player || !stillValid(player)) return false;
+        if (button == CARDS || button == UPGRADES || button == SALVAGE || button == MASTERY) {
+            if (mode.get() == button) return true;
+            if (player instanceof ServerPlayer) {
+                if (upgrades()) clearContainer(player, materials);
+                if (mastery() || button == MASTERY) { clearContainer(player, gear); gearChanged(); }
+            }
             mode.set(button);
+            disarm();
+            if (mastery()) scan();
             select(NOTHING);
             return true;
         }
+        if (button == ARM || button == CONFIRM) return player instanceof ServerPlayer && salvaging() && salvage(button == CONFIRM);
+        if (button == ENCHANT) return player instanceof ServerPlayer && enchant();
         if (button == INSTALL) {
             if (player.level().isClientSide() || !canInstall() || !UtilityUpgrades.install(gear(), requestedUpgrade())) return false;
             materials.removeItem(0, 1);
@@ -143,7 +260,7 @@ public class CardStationMenu extends AbstractContainerMenu {
             gear.setChanged();
             return true;
         }
-        if (upgrades() || button < 0 || button >= installed.size()) return false;
+        if (!cards() || button < 0 || button >= installed.size()) return false;
         select(button);
         return true;
     }
@@ -156,6 +273,7 @@ public class CardStationMenu extends AbstractContainerMenu {
 
     /** Other gear, or a card less on it: new buttons, and none is selected. */
     private void gearChanged() {
+        disarm();
         List<UpgradeCards.Card> cards = UpgradeCards.removable(gear.getItem(0));
         installed = cards.subList(0, Math.min(cards.size(), MAX_BUTTONS));
         select(NOTHING);
@@ -167,7 +285,7 @@ public class CardStationMenu extends AbstractContainerMenu {
         for (UpgradeCards.Card card : UpgradeCards.removable(stack)) {
             if (!cardStack.is(card.card().get())) continue;
             int cost = cost();
-            if (cost > 0) player.giveExperienceLevels(-cost);
+            if (cost > 0) pay(cost);
             card.takeOff().accept(stack);
             access.execute((level, pos) -> level.levelEvent(LevelEvent.SOUND_SMITHING_TABLE_USED, pos, 0));
             break;
@@ -228,6 +346,8 @@ public class CardStationMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
+            if (salvaging()) return ToolProgression.isLevelingTool(stack);
+            if (mastery()) return stack.is(ModItems.BLANK_MASTERY_TOME.get());
             return upgrades() ? UtilityUpgrades.supported(stack) : !UpgradeCards.removable(stack).isEmpty();
         }
 
@@ -252,7 +372,7 @@ public class CardStationMenu extends AbstractContainerMenu {
             super(takenCard, 0, CARD_X, CARD_Y);
         }
 
-        @Override public boolean isActive() { return !upgrades(); }
+        @Override public boolean isActive() { return cards(); }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
@@ -261,7 +381,7 @@ public class CardStationMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPickup(Player player) {
-            return isActive() && hasItem() && canPay();
+            return isActive() && hasItem() && selectedCard() != null && canPay();
         }
 
         @Override

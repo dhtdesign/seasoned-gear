@@ -17,6 +17,8 @@ import com.dhtdesign.toolleveling.trainingdummy.DummyShape;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.MobType;
 import com.dhtdesign.toolleveling.trainingdummy.DummySettings.Preset;
 import com.dhtdesign.toolleveling.trainingdummy.DummyStats;
+import com.dhtdesign.toolleveling.trainingdummy.DummyReport;
+import com.dhtdesign.toolleveling.trainingdummy.DummyReport.Hit;
 import com.dhtdesign.toolleveling.trainingdummy.DummyWeapons;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -94,6 +96,11 @@ public class TrainingDummyScreen extends Screen {
 
     /** Opens on the tab you used last. */
     private static Tab tab = Tab.STATISTICS;
+    private enum Page { GENERAL, DAMAGE, RANGED, EFFECTS, HISTORY }
+    private Page page = Page.GENERAL;
+    private int scroll, selectedHit;
+    private boolean simulation, reportDirty;
+    private DummyReport current = new DummyReport(), past = new DummyReport();
 
     private int dummyId;
     private DummySettings settings;
@@ -141,6 +148,11 @@ public class TrainingDummyScreen extends Screen {
         stats = state.stats();
         before = state.before();
         weapons = state.weapons();
+        reportDirty = false;
+        current = weapons.report() == null ? new DummyReport() : weapons.report();
+        past = weapons.previous() == null ? new DummyReport() : weapons.previous();
+        scroll = Math.min(scroll, maxScroll());
+        if (selectedHit >= current.size()) selectedHit = 0;
     }
 
     /** The server sent the dummy's state again. */
@@ -158,9 +170,19 @@ public class TrainingDummyScreen extends Screen {
      *  @param weapons the same */
     void onStats(int entityId, DummyStats stats, Optional<DummyStats> before, Optional<DummyWeapons> weapons) {
         if (entityId != dummyId) return;
+        if (stats.totalDamage() != this.stats.totalDamage() || before.isPresent()) reportDirty = true;
         this.stats = stats;
         before.ifPresent(session -> this.before = session);
-        weapons.ifPresent(used -> this.weapons = used);
+        weapons.ifPresent(used -> {
+            this.weapons = used;
+            if (used.report() != null) {
+                current = used.report();
+                past = used.previous();
+                reportDirty = false;
+                scroll = Math.min(scroll, maxScroll());
+                if (selectedHit >= current.size()) selectedHit = 0;
+            }
+        });
     }
 
     static MutableComponent text(String key, Object... values) {
@@ -291,10 +313,23 @@ public class TrainingDummyScreen extends Screen {
     protected void init() {
         left = (width - WINDOW_WIDTH) / 2;
         top = Math.max(0, (height - WINDOW_HEIGHT) / 2);
+        grabOffset = -1;
         grooves.clear();
         if (!isSplit()) for (Tab each : Tab.values()) addRenderableWidget(new SideTab(each));
         switch (tab) {
             case STATISTICS -> {
+                List<Choice> pages = new ArrayList<>();
+                for (Page option : Page.values()) {
+                    Choice entry = new Choice(text("report." + option.name().toLowerCase(java.util.Locale.ROOT)), page == option, () -> {
+                        page = option;
+                        scroll = selectedHit = 0;
+                        rebuildWidgets();
+                    });
+                    entry.opens = option == Page.DAMAGE;
+                    pages.add(entry);
+                }
+                choices(21, 17, pages);
+                pages.forEach(entry -> entry.active = true);
                 button(X, 211, 119, 20, text("reset"), () -> ClientPacketDistributor.sendToServer(DummyChangePayload.resetStatistics(dummyId)));
                 done(184, 211, 97);
             }
@@ -370,29 +405,47 @@ public class TrainingDummyScreen extends Screen {
         done(X2, 198, HALF);
     }
 
-    private void initSettings() {
-        boolean numbers = ClientConfig.DUMMY_NUMBERS.get();
-        toggle(30, "numbers", numbers, true, () -> flip(ClientConfig.DUMMY_NUMBERS));
-        smallToggles(numbers);
-        toggle(66, "show_dps", ClientConfig.DUMMY_DPS.get(), true, () -> flip(ClientConfig.DUMMY_DPS));
+    private void option(int y, String key, int flag) {
+        toggle(y, "report." + key, settings.enabled(flag), canChange,
+                () -> change(settings.withSimulation(settings.simulation() ^ flag))).setTooltip(hover("report." + key + ".hover"));
+    }
 
-        toggle(96, "decoration", settings.decoration(), canChange, () -> change(settings.withDecoration(!settings.decoration()))).setTooltip(hover("decoration.hover"));
-        toggle(114, "look", settings.lookLikeMob(), canChange, () -> change(settings.withLookLikeMob(!settings.lookLikeMob()))).setTooltip(hover("look.hover"));
+    private void initSettings() {
+        Choice general = new Choice(text("report.general"), !simulation, () -> { simulation = false; rebuildWidgets(); });
+        Choice advanced = new Choice(text("report.simulation"), simulation, () -> { simulation = true; rebuildWidgets(); });
+        choices(21, 17, List.of(general, advanced));
+        general.active = advanced.active = true;
+        if (simulation) {
+            toggle(48, "perks", settings.perks(), canChange, () -> change(settings.withPerks(!settings.perks()))).setTooltip(hover("perks.hover"));
+            toggle(148, "durability", settings.durability(), canChange, () -> change(settings.withDurability(!settings.durability()))).setTooltip(hover("durability.hover"));
+            option(68, "oils", DummySettings.OILS);
+            option(88, "ammo", DummySettings.AMMO);
+            option(108, "fire", DummySettings.FIRE);
+            option(128, "status", DummySettings.STATUS);
+            option(168, "consume", DummySettings.CONSUME);
+            done(207, 211, 74);
+            return;
+        }
+        boolean numbers = ClientConfig.DUMMY_NUMBERS.get();
+        toggle(50, "numbers", numbers, true, () -> flip(ClientConfig.DUMMY_NUMBERS));
+        smallToggles(numbers);
+        toggle(86, "show_dps", ClientConfig.DUMMY_DPS.get(), true, () -> flip(ClientConfig.DUMMY_DPS));
+
+        toggle(116, "decoration", settings.decoration(), canChange, () -> change(settings.withDecoration(!settings.decoration()))).setTooltip(hover("decoration.hover"));
+        toggle(134, "look", settings.lookLikeMob(), canChange, () -> change(settings.withLookLikeMob(!settings.lookLikeMob()))).setTooltip(hover("look.hover"));
         if (settings.decoration()) {
-            Slider size = slider(X, 137, "size", settings.size(), DummySettings.MIN_SIZE, DummySettings.MAX_SIZE, 5, value -> settings = settings.withSize((int) value));
+            Slider size = slider(X, 155, "size", settings.size(), DummySettings.MIN_SIZE, DummySettings.MAX_SIZE, 5, value -> settings = settings.withSize((int) value));
             size.setWidth(WIDTH);
             size.unit = "%";
             size.middle = 100; // the real size
             size.setTooltip(hover("size.hover"));
             if (canPose()) {
-                SteelButton pose = button(X, 170, WIDTH, 18, text("pose", text("pose." + settings.posture().pose().getSerializedName())), () -> showPosePage(true));
+                SteelButton pose = button(X, 184, WIDTH, 18, text("pose", text("pose." + settings.posture().pose().getSerializedName())), () -> showPosePage(true));
                 pose.active = canChange && settings.lookLikeMob();
                 pose.setTooltip(hover(settings.lookLikeMob() ? "pose.hover" : "pose.no_look"));
             }
         } else {
-            toggle(132, "knockback", settings.knockback(), canChange, () -> change(settings.withKnockback(!settings.knockback()))).setTooltip(hover("knockback.hover"));
-            toggle(150, "perks", settings.perks(), canChange, () -> change(settings.withPerks(!settings.perks()))).setTooltip(hover("perks.hover"));
-            toggle(168, "durability", settings.durability(), canChange, () -> change(settings.withDurability(!settings.durability()))).setTooltip(hover("durability.hover"));
+            toggle(152, "knockback", settings.knockback(), canChange, () -> change(settings.withKnockback(!settings.knockback()))).setTooltip(hover("knockback.hover"));
             Slider signal = slider(X, 189, "signal", settings.fullSignal(), DummySettings.MIN_SIGNAL, DummySettings.MAX_SIGNAL, 5, value -> settings = settings.withFullSignal((int) value));
             signal.setWidth(WIDTH);
             signal.unit = " " + text("signal.unit").getString();
@@ -500,7 +553,7 @@ public class TrainingDummyScreen extends Screen {
             Component name = text("numbers." + keys[i]);
             int start = Math.round(done + extra * i);
             done += font.width(name);
-            toggle(X + start, 48, Math.round(done + extra * (i + 1)) - start, name, colors[i], value.get(), active, () -> flip(value));
+            toggle(X + start, 68, Math.round(done + extra * (i + 1)) - start, name, colors[i], value.get(), active, () -> flip(value));
         }
     }
 
@@ -536,11 +589,12 @@ public class TrainingDummyScreen extends Screen {
                     posePage.draw(graphics, partialTick);
                     return;
                 }
-                label(graphics, text("for_you"), X, 21, Steel.LABEL);
-                label(graphics, text("this_dummy"), X, 87, Steel.LABEL);
+                if (simulation) return;
+                label(graphics, text("for_you"), X, 41, Steel.LABEL);
+                label(graphics, text("this_dummy"), X, 107, Steel.LABEL);
                 if (settings.decoration() && !canPose()) {
-                    centered(graphics, text("decoration.info"), 168);
-                    centered(graphics, text("decoration.info_2"), 180);
+                    centered(graphics, text("decoration.info"), 181);
+                    centered(graphics, text("decoration.info_2"), 193);
                 }
             }
         }
@@ -609,14 +663,27 @@ public class TrainingDummyScreen extends Screen {
     }
 
     private void drawStatistics(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        Steel.box(graphics, left + X, top + 22, WIDTH, 185);
-        Steel.rect(graphics, left + X + 1, top + 23, WIDTH - 2, 28, Steel.SLOT_LOW);
-        write(graphics, text("session"), X + 6, 41, Steel.PALE);
-        right(graphics, text("now"), NOW, 41, Steel.WHITE);
-        right(graphics, text("before"), BEFORE, 41, Steel.GRAY);
-        weapon(graphics, weapons.now(), NOW, mouseX, mouseY);
-        weapon(graphics, weapons.before(), BEFORE, mouseX, mouseY);
-
+        Steel.box(graphics, left + X, top + 40, WIDTH, 167);
+        scroll = Math.min(scroll, maxScroll());
+        int header = hasIcons() ? 59 : 43;
+        Steel.rect(graphics, left + X + 1, top + 41, WIDTH - 2, rowsY() - 43, Steel.SLOT_LOW);
+        drawScroll(graphics, mouseX, mouseY);
+        if (page == Page.HISTORY) {
+            history(graphics, mouseX, mouseY);
+            return;
+        }
+        Hit hit = page == Page.RANGED ? current.lastShot : current.hit(selectedHit);
+        Hit old = page == Page.RANGED ? past.lastShot : past.hit(selectedHit);
+        if (reviewingOlder()) old = null;
+        write(graphics, page == Page.DAMAGE ? Component.literal("#" + (selectedHit + 1)) : text("session"), X + 6, header, Steel.PALE);
+        right(graphics, text(reviewingOlder() ? "report.saved" : "now"), NOW, header, Steel.WHITE);
+        if (!reviewingOlder()) right(graphics, text("before"), BEFORE, header, Steel.GRAY);
+        equipment(graphics, hit, weapons.now(), NOW, mouseX, mouseY);
+        if (!reviewingOlder()) equipment(graphics, old, weapons.before(), BEFORE, mouseX, mouseY);
+        if (page != Page.GENERAL) {
+            details(graphics, hit, old);
+            return;
+        }
         // After a session the current DPS is 0, which says nothing about how good it was.
         row(graphics, 0, "current_dps", Steel.GREEN, stats.active() ? Better.MORE : Better.NEITHER, DummyStats::currentDps, DummyClient::number);
         row(graphics, 1, "highest_dps", Steel.WHITE, Better.MORE, DummyStats::highestDps, DummyClient::number);
@@ -634,6 +701,186 @@ public class TrainingDummyScreen extends Screen {
         row(graphics, 13, "kills", Steel.WHITE, Better.MORE, session -> session.killTicks() < 0 && !settings.simulated() ? -1 : session.kills(), TrainingDummyScreen::shorten);
     }
 
+    private static final int BAR_X = X + WIDTH - 9;
+    private static final int BAR_WIDTH = 8;
+    private int grabOffset = -1;
+
+    private boolean reviewingOlder() {
+        return page == Page.DAMAGE && selectedHit > 0 && !current.inCurrentSession(selectedHit);
+    }
+
+    private boolean hasIcons() {
+        if (page == Page.HISTORY) return false;
+        Hit now = page == Page.RANGED ? current.lastShot : current.hit(selectedHit);
+        Hit old = page == Page.RANGED ? past.lastShot : past.hit(selectedHit);
+        if (selectedHit == 0 && page != Page.RANGED && (!weapons.now().isEmpty() || !weapons.before().isEmpty())) return true;
+        return hasItem(now) || !reviewingOlder() && hasItem(old);
+    }
+
+    private static boolean hasItem(Hit hit) {
+        return hit != null && (!hit.weapon().isEmpty() || !hit.ammo().isEmpty());
+    }
+
+    private int rowsY() { return page == Page.HISTORY ? 70 : hasIcons() ? 71 : 55; }
+    private int visibleRows() { return page == Page.HISTORY ? 8 : hasIcons() ? 12 : 13; }
+
+    private int maxScroll() {
+        int count = switch (page) {
+            case GENERAL -> 14;
+            case EFFECTS -> 10 + com.dhtdesign.toolleveling.oil.OilType.values().length;
+            case HISTORY -> current.size();
+            default -> 0;
+        };
+        return Math.max(0, count - visibleRows());
+    }
+
+    private int trackHeight() { return 206 - rowsY(); }
+    private int thumbHeight() {
+        return Math.max(14, trackHeight() * visibleRows() / (visibleRows() + maxScroll()));
+    }
+    private int thumbY() {
+        return top + rowsY() + Math.round((trackHeight() - thumbHeight()) * scroll / (float) Math.max(1, maxScroll()));
+    }
+
+    private void moveScroll(double y) {
+        int travel = Math.max(1, trackHeight() - thumbHeight());
+        scroll = Math.clamp(Math.round((y - top - rowsY() - grabOffset) * maxScroll() / travel), 0, maxScroll());
+    }
+
+    private void drawScroll(GuiGraphicsExtractor g, int mx, int my) {
+        if (maxScroll() == 0) return;
+        int x = left + BAR_X;
+        Steel.slot(g, x, top + rowsY(), BAR_WIDTH, trackHeight());
+        boolean hover = mx >= x && mx < x + BAR_WIDTH && my >= thumbY() && my < thumbY() + thumbHeight();
+        Steel.knob(g, x, thumbY(), BAR_WIDTH, thumbHeight(), true, hover || grabOffset >= 0);
+        for (int i = -2; i <= 2; i += 2)
+            Steel.rect(g, x + 2, thumbY() + thumbHeight() / 2 + i, 4, 1, Steel.GRAY);
+    }
+
+    private void equipment(GuiGraphicsExtractor g, Hit hit, ItemStack stack, int end, int mx, int my) {
+        if (hit != null) {
+            if (page == Page.RANGED || selectedHit != 0) stack = hit.weapon();
+            weapon(g, hit.ammo(), end - 17, mx, my);
+        } else if (page == Page.RANGED || selectedHit != 0) return;
+        weapon(g, stack, end, mx, my);
+    }
+
+    private void history(GuiGraphicsExtractor g, int mx, int my) {
+        write(g, text("report.review"), X + 5, 44, Steel.WHITE);
+        write(g, text("report.weapon"), X + 5, 58, Steel.GRAY);
+        right(g, text("report.damage"), X + 100, 58, Steel.GRAY);
+        right(g, text("report.range"), X + 152, 58, Steel.GRAY);
+        right(g, text("report.type"), X + 206, 58, Steel.GRAY);
+        for (int i = 0; i < 8; i++) {
+            Hit h = current.hit(scroll + i);
+            if (h == null) break;
+            int y = 70 + 17 * i;
+            if (mx >= left + X && mx < left + X + WIDTH && my >= top + y && my < top + y + 17)
+                Steel.rect(g, left + X + 1, top + y, WIDTH - 11, 17, Steel.RIDGE);
+            if (scroll + i + 1 < current.size() && current.startsSession(scroll + i))
+                Steel.rect(g, left + X + 3, top + y + 16, WIDTH - 15, 1, Steel.GRAY);
+            write(g, Component.literal(Integer.toString(scroll + i + 1)), X + 4, y + 4, Steel.GRAY);
+            for (int j = 0; j < 2; j++) {
+                ItemStack stack = j == 0 ? h.weapon() : h.ammo();
+                if (stack.isEmpty()) continue;
+                int x = left + X + 20 + j * 17;
+                g.item(stack, x, top + y);
+                if (mx >= x && mx < x + 16 && my >= top + y && my < top + y + 16)
+                    g.setTooltipForNextFrame(font, stack, mx, my);
+            }
+            right(g, Component.literal(shorten(h.damage())), X + 100, y + 4, Steel.GREEN);
+            right(g, Component.literal(h.distance() < 0 ? "-" : shorten(h.distance()) + " m"), X + 152, y + 4, Steel.WHITE);
+            right(g, text("report." + (h.blast() ? "blast" : h.critical() ? "crit" : h.ranged() ? "shot" : "hit")),
+                    X + 206, y + 4, h.critical() ? GOLD : Steel.PALE);
+        }
+    }
+
+    private void details(GuiGraphicsExtractor g, Hit hit, Hit old) {
+        String[] keys = switch (page) {
+            case DAMAGE -> new String[]{"range","incoming","armor","protection","resistance","other","shield","health","perk","critical","final"};
+            case RANGED -> new String[]{"range","average","longest","travel","launch","impact","speedLoss","direct","blast","shots","mean","highest"};
+            default -> new String[]{"eligible","applied","rate","blocked","fireDamage","magic","wither","bleed","blast","total"};
+        };
+        for (int i = 0; i < keys.length; i++) {
+            if (i < scroll) continue;
+            int y = rowsY() + (i - scroll) * 11;
+            String key = keys[i];
+            int color = switch (key) {
+                case "armor", "protection", "resistance" -> Steel.RED;
+                case "perk" -> PURPLE;
+                case "critical", "rate", "applied" -> GOLD;
+                case "final", "total" -> Steel.GREEN;
+                case "direct", "blast" -> 0xFF55FFFF;
+                default -> Steel.WHITE;
+            };
+            if (i > 0) Steel.rect(g, left + X + 5, top + y - 2, WIDTH - 16, 1, Steel.LINE);
+            write(g, text("report." + key), X + 5, y, Steel.GRAY);
+            value(g, key, current, hit, X + 153, y, color);
+            if (!reviewingOlder()) value(g, key, past, old, X + 206, y, Steel.GRAY);
+        }
+        if (page != Page.EFFECTS) return;
+        for (var oil : com.dhtdesign.toolleveling.oil.OilType.values()) {
+            int line = keys.length + oil.ordinal() - scroll;
+            if (line < 0 || line >= visibleRows()) continue;
+            int y = rowsY() + line * 11;
+            write(g, oil.title(), X + 5, y, Steel.GRAY);
+            right(g, Component.literal(Integer.toString(current.oilActivations[oil.ordinal()])), X + 153, y, GOLD);
+            right(g, Component.literal(past.size() == 0 ? "-" : Integer.toString(past.oilActivations[oil.ordinal()])), X + 206, y, Steel.GRAY);
+        }
+    }
+
+    private void value(GuiGraphicsExtractor g, String key, DummyReport r, Hit h, int end, int y, int color) {
+        String result = "-";
+        if (r.size() > 0 && (page != Page.DAMAGE || h != null)) {
+            double v = switch (key) {
+                case "range" -> h == null ? -1 : h.distance();
+                case "incoming" -> h.incoming();
+                case "armor" -> h.armor();
+                case "protection" -> h.protection();
+                case "resistance" -> h.resistance();
+                case "other" -> h.damage() + h.armor() + h.protection() + h.resistance() - h.incoming();
+                case "shield" -> h.shield();
+                case "health" -> h.damage() - h.shield();
+                case "perk" -> h.perk();
+                case "critical" -> h.critical() ? 1 : 0;
+                case "final" -> h.damage();
+                case "average" -> r.measured == 0 ? -1 : r.distanceSum / r.measured;
+                case "longest" -> r.measured == 0 ? -1 : r.longest;
+                case "travel" -> h == null ? -1 : h.seconds();
+                case "launch" -> h == null ? -1 : h.launch();
+                case "impact" -> h == null ? -1 : h.impact();
+                case "speedLoss" -> h == null || h.launch() <= 0 ? Double.NaN : 100 * (1 - h.impact() / h.launch());
+                case "direct" -> r.direct;
+                case "blast" -> r.explosion;
+                case "shots" -> r.shots;
+                case "mean" -> r.shots == 0 ? -1 : r.direct / r.shots;
+                case "highest" -> r.shots == 0 ? -1 : r.highest;
+                case "eligible" -> r.eligible;
+                case "applied" -> r.activated;
+                case "rate" -> r.eligible == 0 ? -1 : 100.0 * r.activated / r.eligible;
+                case "blocked" -> r.resisted;
+                case "fireDamage" -> r.fire;
+                case "magic" -> r.magic;
+                case "wither" -> r.wither;
+                case "bleed" -> r.bleed;
+                case "total" -> r.fire + r.magic + r.wither + r.bleed + r.explosion;
+                default -> -1;
+            };
+            if (Double.isFinite(v) && (v >= 0 || key.equals("other") || key.equals("speedLoss"))) {
+                result = shorten(v) + switch (key) {
+                    case "range", "average", "longest" -> " m";
+                    case "travel" -> " s";
+                    case "impact", "launch" -> " m/s";
+                    case "rate", "speedLoss" -> "%";
+                    default -> "";
+                };
+                if (key.equals("critical")) result = text(v > 0 ? "report.yes" : "report.no").getString();
+                if (font.width(result) > 54) result = shorten(v / 1000) + "k";
+            }
+        }
+        right(g, Component.literal(result), end, y, color);
+    }
+
     /** Where the numbers end. */
     private static final int NOW = X + 144;
     private static final int BEFORE = X + 188;
@@ -643,15 +890,17 @@ public class TrainingDummyScreen extends Screen {
     private void weapon(GuiGraphicsExtractor graphics, ItemStack weapon, int end, int mouseX, int mouseY) {
         if (weapon.isEmpty()) return;
         int x = left + end - 16;
-        int y = top + 24;
+        int y = top + 42;
         graphics.item(weapon, x, y);
         if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) graphics.setTooltipForNextFrame(font, weapon, mouseX, mouseY);
     }
 
     /** @param value below 0 = there is none */
     private void row(GuiGraphicsExtractor graphics, int line, String key, int color, Better better, ToDoubleFunction<DummyStats> value, DoubleFunction<String> show) {
-        int y = 53 + line * 11;
-        if (line > 0) Steel.rect(graphics, left + X + 5, top + y - 2, WIDTH - 10, 1, Steel.LINE);
+        line -= scroll;
+        if (line < 0 || line >= visibleRows()) return;
+        int y = rowsY() + line * 11;
+        if (line > 0) Steel.rect(graphics, left + X + 5, top + y - 2, WIDTH - 16, 1, Steel.LINE);
         write(graphics, text(key), X + 6, y, Steel.GRAY);
         double now = value.applyAsDouble(stats);
         double old = value.applyAsDouble(before);
@@ -663,7 +912,7 @@ public class TrainingDummyScreen extends Screen {
         right(graphics, Component.literal(was), BEFORE, y, Steel.GRAY);
         if (!hadOne || now < 0 || stats.hits() == 0 || better == Better.NEITHER) return;
 
-        int x = left + X + WIDTH - 14;
+        int x = left + X + WIDTH - 17;
         if (show.apply(now).equals(show.apply(old))) {
             Steel.rect(graphics, x - 3, top + y + 3, 7, 1, Steel.GRAY);
             return;
@@ -708,6 +957,8 @@ public class TrainingDummyScreen extends Screen {
         Minecraft game = Minecraft.getInstance();
         if (game.player == null || game.level == null) return;
         ticks++;
+        if (reportDirty && tab == Tab.STATISTICS && ticks % 10 == 0)
+            ClientPacketDistributor.sendToServer(new com.dhtdesign.toolleveling.network.trainingdummy.DummyReportRequest(dummyId));
         if (showsPosePage()) posePage.tick();
         if (game.level.getEntity(dummyId) instanceof TrainingDummy dummy) {
             missing = 0;
@@ -722,12 +973,35 @@ public class TrainingDummyScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (tab == Tab.STATISTICS && x >= left + X && x < left + X + WIDTH && y >= top + 40 && y < top + 207 && scrollY != 0) {
+            scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll());
+            return true;
+        }
         return showsPosePage() && posePage.scrollBy(scrollY) || super.mouseScrolled(x, y, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
+        if (tab == Tab.STATISTICS && maxScroll() > 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && event.x() >= left + BAR_X && event.x() < left + BAR_X + BAR_WIDTH
+                && event.y() >= top + rowsY() && event.y() < top + 206) {
+            int offset = (int) event.y() - thumbY();
+            grabOffset = offset >= 0 && offset < thumbHeight() ? offset : thumbHeight() / 2;
+            moveScroll(event.y());
+            return true;
+        }
+        if (tab == Tab.STATISTICS && page == Page.HISTORY && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && event.x() >= left + X && event.x() < left + X + WIDTH && event.y() >= top + 70 && event.y() < top + 206) {
+            int index = scroll + (int) (event.y() - top - 70) / 17;
+            if (current.hit(index) != null) {
+                selectedHit = index;
+                page = Page.DAMAGE;
+                scroll = 0;
+                rebuildWidgets();
+            }
+            return true;
+        }
         boolean button = event.button() == InputConstants.MOUSE_BUTTON_LEFT || event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
         if (!button || !isSplit() || posePage.isOnPanel(event.x(), event.y())) return false;
         looking = true;
@@ -736,6 +1010,10 @@ public class TrainingDummyScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double x, double y) {
+        if (grabOffset >= 0 && tab == Tab.STATISTICS) {
+            moveScroll(event.y());
+            return true;
+        }
         if (!looking || !isSplit()) return super.mouseDragged(event, x, y);
         DummyWalk.look(x, y);
         return true;
@@ -743,6 +1021,10 @@ public class TrainingDummyScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (grabOffset >= 0) {
+            grabOffset = -1;
+            return true;
+        }
         looking = false;
         return super.mouseReleased(event);
     }

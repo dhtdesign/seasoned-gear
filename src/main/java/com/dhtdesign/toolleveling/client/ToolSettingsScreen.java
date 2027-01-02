@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.armor.boots.BootsPerk;
 import com.dhtdesign.toolleveling.armor.chestplate.ChestplatePerk;
@@ -35,6 +36,7 @@ import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
 import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
+import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilterData;
@@ -230,7 +232,7 @@ public class ToolSettingsScreen extends Screen {
                 || ToolProgression.isBow(stack) || ToolProgression.isShield(stack) || ArmorPiece.of(stack) != null
                 || AreaMiner.hasUpgrade(stack) || AutoSmelt.hasUpgrade(stack)
                 || VoidFilter.hasUpgrade(stack) || Magnet.hasUpgrade(stack) || StepAssist.hasUpgrade(stack) || DiversLens.hasUpgrade(stack)
-                || Sniper.canSwitch(stack) || ChestplatePerk.hasSettings(stack);
+                || Sniper.canSwitch(stack) || ChestplatePerk.hasSettings(stack) || MagmaWalker.fits(stack);
     }
 
     /**
@@ -494,6 +496,26 @@ public class ToolSettingsScreen extends Screen {
             addCard("Diver's Lens", ModItems.DIVERS_LENS.get(), "divers_lens", DiversLens.hasUpgrade(stack), ToolConfig.DIVERS_LENS_ENABLED.get(),
                     DiversLens.isOn(stack), DiversLens.TEXT, "Needs the Diver's Lens (smithing table).", ToolSettingPayload.DIVERS_LENS, null);
         }
+        if (MagmaWalker.fits(stack)) {
+            boolean enchanted = MagmaWalker.frostLevel(stack) > 0;
+            if (enchanted) {
+                State state = State.of(MagmaWalker.frostOn(stack));
+                cards.add(new CardBox("Frost Walker", state, state.text,
+                        hover("Frost Walker", "freezes water while walking", "", state == State.ENABLED ? "Click to disable." : "Click to enable.", state),
+                        ToolSettingPayload.FROST_WALKER, Items.ENCHANTED_BOOK, null));
+            }
+            boolean installed = MagmaWalker.installed(stack);
+            if (installed && !enchanted) {
+                cards.add(new CardBox("Magma Walker", State.LOCKED, "Needs enchantment",
+                        hover("Magma Walker", "forms temporary lava crust", "", "Requires Frost Walker on these boots.", State.LOCKED),
+                        -1, ModItems.MAGMA_WALKER_CARD.get(), "magma_walker"));
+            } else {
+                addCard("Magma Walker", ModItems.MAGMA_WALKER_CARD.get(), "magma_walker", installed,
+                        ToolConfig.MAGMA_WALKER_ENABLED.get(), MagmaWalker.isOn(stack),
+                        "forms temporary lava crust independently of Frost Walker", "Needs the Magma Walker Card and Frost Walker.",
+                        ToolSettingPayload.MAGMA_WALKER, null);
+            }
+        }
         if (StepAssist.hasUpgrade(stack) || BootsPerk.isBoots(stack)) {
             addCard("Step Assist", ModItems.STEP_ASSIST_CARD.get(), "step_assist", StepAssist.hasUpgrade(stack), ToolConfig.STEP_ASSIST_ENABLED.get(),
                     StepAssist.isOn(stack), "walk up full blocks without jumping", "Needs the Step Assist Card (smithing table).",
@@ -502,10 +524,15 @@ public class ToolSettingsScreen extends Screen {
         if (Sniper.hasUpgrade(stack) || ToolProgression.isBow(stack) && !ToolProgression.isNormalBow(stack)) addSniper(stack);
         if (pickaxe || shovel || ToolProgression.isTrident(stack)) addEnchantSwitch(stack);
 
+        if (ToolProgression.isShears(stack)) {
+            addPassiveCard("Unraveling", ModItems.UNRAVELING_CARD.get(), "unraveling",
+                    UnravelingRecipe.installed(stack), ToolConfig.UNRAVELING_ENABLED.get(),
+                    "recycle textiles in the crafting grid", "Install an Unraveling Card at a smithing table.");
+        }
         // Has no switch, and is only shown when it is installed.
         if (TorchPlacer.hasUpgrade(stack)) {
             addPassiveCard("Torch", ModItems.TORCH_CARD.get(), "torch", true, ToolConfig.TORCH_ENABLED.get(),
-                    "right-click places a torch for " + ToolConfig.TORCH_DURABILITY_COST.get() + " durability. Sneak if your offhand holds a shield, food or a bucket", "");
+                    stack.is(net.minecraft.world.item.Items.BOW) ? "Select torches in the ammo wheel and shoot to place one" : "right-click places a torch for " + ToolConfig.TORCH_DURABILITY_COST.get() + " durability. Sneak if your offhand holds a shield, food or a bucket", "");
         }
         // Soulbound fits everything, so every item shows it.
         addPassiveCard("Soulbound", ModItems.SOULBOUND_CARD.get(), "soulbound", Soulbound.hasUpgrade(stack), ToolConfig.SOULBOUND_ENABLED.get(),
@@ -668,7 +695,7 @@ public class ToolSettingsScreen extends Screen {
         }
         spacing = Math.min(MAX_SPACING, (height - 4 - BOXES_Y - below) / rows);
         panelHeight = BOXES_Y + rows * spacing - BOX_GAP + below;
-        if (!tabs.isEmpty()) panelHeight = BOXES_Y + ARMOR_ROWS * spacing - BOX_GAP + PADDING;
+        if (!tabs.isEmpty()) panelHeight = Math.max(panelHeight, BOXES_Y + ARMOR_ROWS * spacing - BOX_GAP + PADDING);
         panelLeft = (width - PANEL_WIDTH) / 2;
         panelTop = (height - panelHeight) / 2;
 

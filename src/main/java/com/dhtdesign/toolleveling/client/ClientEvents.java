@@ -184,6 +184,9 @@ public class ClientEvents {
             PotionFlaskItem.addTooltip(stack, event.getToolTip()::add);
         }
         // The Sniper, Soulbound, Auto Smelt, Void Filter and Advanced Crash Guard cards say where they're found. On items, the upgrade cards are icons: see StatsTooltip.
+        if (stack.is(ModItems.UNRAVELING_CARD.get())) {
+            event.getToolTip().add(Component.translatable("toolleveling.card_station.info.unraveling_card"));
+        }
         if (stack.is(ModItems.SNIPER_CARD.get())) {
             event.getToolTip().add(Sniper.cardHint());
         }

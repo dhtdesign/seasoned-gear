@@ -89,6 +89,16 @@ A session starts with your first hit. After 5 seconds without a hit it is over, 
 
 </Row>
 
+### Training Dummy reports
+
+* **General** compares this session with the previous one. Scroll to reach the last rows.
+* **Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
+* **Ranged** tracks distance from the launch point to the dummy, flight time and speed in blocks per second. Speed loss alone cannot tell you how much damage a projectile lost. Sniper bolts retain their launch-speed damage. Missing launch data appears as a dash.
+* **Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
+* **History** keeps the latest 20 hits across combat sessions per player and dummy. A line separates sessions. Scroll with the mouse wheel or drag the steel scrollbar. Click a hit to inspect its damage. Earlier sessions show a single saved hit. Click Damage to return to the newest hit. Reset Statistics clears both sessions and history. History is kept in memory while the dummy is loaded.
+
+In **Settings > Simulation**, choose whether to simulate combat perks, weapon oils, special bolt effects, fire damage and harmful status effects. Oil tests require both oils and status effects to be enabled. Oil charges and equipment durability are preserved by default. Survival ammunition is still consumed. A passive dummy can show activations of offensive debuffs even when it never attacks back.
+
 ## Target
 
 <Row gap="0">
@@ -199,7 +209,7 @@ The skin comes from Mojang, so it can take a moment. If there is no such player,
 
 </Row>
 
-On some servers the dummy of a player **talks** when you hit it. Server owners can add lines with a data pack, the README of the mod shows how.
+Some player dummies **talk** when you hit them.
 
 ### Shape
 
@@ -234,7 +244,7 @@ If a mob can't burn, be poisoned or be pushed, the dummy can't either.
 * Horses, donkeys, mules and llamas have 30 health here. Real ones have 15 to 30.
 * The numbers are for a mob without gear. Harder worlds can give a mob armor or more health.
 * **Mobs from other mods** have their own armor, health and mob type here, but not the special rules their mod made for them.
-* The Giant and the Creaking are not in the list. A server or modpack can leave out more mobs, or whole mods.
+* The Giant and the Creaking are not in the list.
 
 ## Settings
 

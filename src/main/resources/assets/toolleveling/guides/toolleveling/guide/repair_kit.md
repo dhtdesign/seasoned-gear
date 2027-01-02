@@ -18,7 +18,7 @@ There are three, and each one is made from the one before.
 
 <ItemImage id="toolleveling:crude_repair_kit" scale="2" />
 
-A cheap, worn-out kit for the early game. It stores only **2,500 durability** and works **by hand only**: right-click it onto
+A cheap, worn-out kit for the early game. It stores only **5,000 durability** and works **by hand only**: right-click it onto
 damaged tools or armor in your inventory. It never repairs anything by itself and doesn't fit in a [Tool Belt](tool_belt.md).
 It charges with the same items as the other kits.
 
@@ -28,7 +28,7 @@ It charges with the same items as the other kits.
 
 <ItemImage id="toolleveling:repair_kit" scale="2" />
 
-It stores **15,000 durability**. Use it by hand, or keep it anywhere in your inventory and it also repairs your armor when it gets low.
+It stores **25,000 durability**. Use it by hand, or keep it anywhere in your inventory and it also repairs your armor when it gets low.
 It fits in a [Tool Belt](tool_belt.md), where it repairs your other equipment too. Sneak + right-click in hand or right-click it in the open Tool Belt to open its charging window. It has no settings tabs.
 
 <RecipeFor id="toolleveling:repair_kit" />
@@ -39,7 +39,7 @@ The Crude Repair Kit in the recipe passes on its stored durability and its name.
 
 <ItemImage id="toolleveling:advanced_repair_kit" scale="2" />
 
-The late-game kit. It stores **50,000 durability**, and you decide how it repairs your equipment.
+The late-game kit. It stores **100,000 durability**, and you decide how it repairs your equipment.
 Everything on this page about charging and repairing by hand works the same for it.
 
 <RecipeFor id="toolleveling:advanced_repair_kit" />
@@ -48,7 +48,7 @@ The Repair Kit in the recipe passes on its stored durability, its name and its S
 
 | | Crude | Normal | Advanced |
 | --- | --- | --- | --- |
-| Stores | 2,500 | 15,000 | 50,000 |
+| Stores | 5,000 | 25,000 | 100,000 |
 | Repairs by itself | No | Yes | Yes |
 | Tool Belt slot | No | Yes | Yes |
 | Interval in the Tool Belt | - | 30 seconds | 10 seconds |
@@ -119,8 +119,7 @@ whole items that fit. What is left goes back to you when you close the window.
 
 Point at an item to see how much durability one gives, and the whole stack.
 
-The green number is what **Charge** will add. Here that is 64 iron ingots (960), 64 copper ingots (320), 32 diamonds (6,400) and
-1 netherite ingot (1,000): together 8,680.
+The green number is what **Charge** will add. With current defaults, 64 iron ingots add 6,400 and 64 copper ingots add 3,840.
 
 </Column>
 
@@ -135,7 +134,7 @@ The green number is what **Charge** will add. Here that is 64 iron ingots (960),
 ### When the kit is full
 
 **Nothing here fits** means that every item in the slots would add more than there is room for. This kit has room for 120 more,
-and a diamond adds 200. Smaller items, such as iron or copper ingots, would still fit.
+and a diamond adds 800. Smaller items, such as iron or copper ingots, would still fit.
 
 ### Messages
 
@@ -166,39 +165,35 @@ dark red when it is empty. You can switch it off in the kit's window.
 Put the kit in a crafting grid with ingots, gems or their storage blocks around it. You get the kit back with more stored durability.
 One item is used from each filled slot, so a full grid adds up to 8 items at once. The bar under the kit shows how full it is.
 
+<Recipe id="toolleveling:guide/charge/crude_repair_kit" fallbackText="" />
+
+<Recipe id="toolleveling:guide/charge/repair_kit" fallbackText="" />
+
+<Recipe id="toolleveling:guide/charge/advanced_repair_kit" fallbackText="" />
+
 | Item | Durability | Block |
 | --- | --- | --- |
-| Copper ingot | 5 | 45 |
-| Nether quartz | 10 | 40 |
-| Iron ingot | 15 | 135 |
-| Amethyst shard | 20 | 80 |
-| Gold ingot | 30 | 270 |
-| Emerald | 50 | 450 |
-| Diamond | 200 | 1,800 |
-| Netherite ingot | 1,000 | 9,000 |
-| Nether Star | 5,000 | No vanilla block |
+| Copper ingot | 60 | 540 |
+| Nether quartz | 40 | 160 |
+| Iron ingot | 100 | 900 |
+| Amethyst shard | 75 | 300 |
+| Gold ingot | 150 | 1,350 |
+| Emerald | 200 | 1,800 |
+| Diamond | 800 | 7,200 |
+| Netherite scrap | 1,000 | None |
+| Netherite ingot | 4,000 | 36,000 |
+| Nether Star | 15,000 | None |
 
-A Repair Kit stores up to **15,000** durability, a Crude Repair Kit up to **2,500**, an Advanced Repair Kit up to **50,000**. **Nothing is ever wasted:** if the items in the
+Some ingots from other mods can charge a kit, up to the value of an iron ingot. Check the preview to see how much durability a material adds.
+
+A Repair Kit stores up to **25,000** durability, a Crude Repair Kit up to **5,000**, an Advanced Repair Kit up to **100,000**. **Nothing is ever wasted:** if the items in the
 grid are worth more than the room left in the kit, no result appears. Take some out or use smaller items.
-A Crude Repair Kit can accept diamond blocks and netherite ingots if there is enough room. A Nether Star or netherite block never fits. Existing worlds may need their saved capacity and material values updated in the synced config. Screenshots above show the earlier capacity values.
-
-## Custom charging materials
-
-Operators can add vanilla and modded items as charging materials without editing the config file.
-
-* `/seasonedgear repairkit add minecraft:bone 10` adds bones, worth 10 durability each.
-* `/seasonedgear repairkit set minecraft:bone 25` changes the value.
-* `/seasonedgear repairkit remove minecraft:bone` disables the material.
-* `/seasonedgear repairkit list` shows the current materials and values, including storage blocks.
-* `/seasonedgear repairkit reset` restores the default materials, removing custom entries and overrides.
-
-Use registered item IDs and a positive value up to 1,000,000. Automatic block values follow their material unless overridden by Set. Removing a block disables it even if the material still works. Changes are saved and apply to all three kits; their capacities do not change.
+A Crude Repair Kit can take a netherite ingot. A diamond block needs at least a normal kit. A netherite block needs an advanced kit.
 
 ## Repairing tools
 
 Open your inventory, pick up the kit and **right-click** it onto a damaged tool (or pick up the tool and right-click
-it onto the kit). The kit repairs it as far as it can. **1 stored durability repairs exactly 1 durability**, so repairing 137
-durability takes 137 from the kit. This works on any damaged item, including broken leveling items.
+it onto the kit). The kit repairs it as far as it can. For every 100 stored points, a Crude Repair Kit restores **100 durability**, a normal kit **110** and an Advanced kit **125**. Small repairs carry the unused bonus forward. Automatic repairs use the same efficiency. This works on any damaged item, including broken leveling items.
 
 ## Armor auto-repair
 

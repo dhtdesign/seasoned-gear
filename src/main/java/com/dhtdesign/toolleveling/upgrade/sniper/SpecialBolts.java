@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
+import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
+import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public class SpecialBolts {
     private static final String SPEED = "toolleveling.bolt_launch_speed";
     private static final String EXPLODED = "toolleveling.bolt_exploded";
+    private static final String IMMUNE_UNTIL = "toolleveling.shock_immune_until";
     private static final String STUN_UNTIL = "toolleveling.shock_stun_until";
     private static final ThreadLocal<ServerPlayer> SCOPED_SHOT = new ThreadLocal<>();
 
@@ -111,6 +114,7 @@ public class SpecialBolts {
             return;
         }
         if (!source.is(DamageTypes.ARROW) || !(source.getDirectEntity() instanceof AbstractArrow arrow)) return;
+        if (event.getEntity() instanceof TrainingDummy dummy && !dummy.settings().enabled(DummySettings.AMMO)) return;
         SpecialBoltItem.Kind kind = activeKind(arrow);
         if (kind == SpecialBoltItem.Kind.ARMOR_PIERCING) {
             float kept = (float) (1 - ToolConfig.SNIPER_BOLT_ARMOR_IGNORE.get());
@@ -126,6 +130,8 @@ public class SpecialBolts {
                 || !(event.getSource().getDirectEntity() instanceof AbstractArrow arrow)) return;
         LivingEntity target = event.getEntity();
         SpecialBoltItem.Kind kind = activeKind(arrow);
+        if (target instanceof TrainingDummy dummy && (!dummy.settings().enabled(DummySettings.AMMO)
+                || !dummy.settings().enabled(kind == SpecialBoltItem.Kind.INCENDIARY ? DummySettings.FIRE : DummySettings.STATUS))) return;
         if (kind == SpecialBoltItem.Kind.INCENDIARY) {
             target.igniteForSeconds(ToolConfig.SNIPER_BOLT_FIRE_SECONDS.get().floatValue());
         } else if (kind == SpecialBoltItem.Kind.CRYOGENIC) {
@@ -136,8 +142,11 @@ public class SpecialBolts {
         } else if (kind == SpecialBoltItem.Kind.SHOCK) {
             int duration = ToolConfig.SNIPER_BOLT_SHOCK_SECONDS.get() * 20;
             if (duration <= 0) return;
-            long until = target.level().getGameTime() + duration;
-            target.getPersistentData().putLong(STUN_UNTIL, Math.max(until, target.getPersistentData().getLongOr(STUN_UNTIL, 0)));
+            long now = target.level().getGameTime();
+            var data = target.getPersistentData();
+            if (now < data.getLongOr(STUN_UNTIL, 0) || now < data.getLongOr(IMMUNE_UNTIL, 0)) return;
+            data.putLong(STUN_UNTIL, now + duration);
+            data.putLong(IMMUNE_UNTIL, now + duration + 20L * ToolConfig.SHOCK_IMMUNITY.get());
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 6));
         }
     }
@@ -174,6 +183,7 @@ public class SpecialBolts {
             if (owner instanceof Player player && target instanceof Player other && !player.canHarmPlayer(other)) continue;
             if (level.clip(new ClipContext(point, target.getEyePosition(), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, arrow)).getType() != HitResult.Type.MISS) continue;
+            if (target instanceof TrainingDummy dummy && !dummy.settings().enabled(DummySettings.AMMO)) continue;
             target.hurtServer(level, source, damage);
         }
     }
@@ -185,6 +195,10 @@ public class SpecialBolts {
         event.getToolTip().add(Component.translatable("item.toolleveling.special_bolt.requires").withStyle(ChatFormatting.GOLD));
         event.getToolTip().add(Component.translatable("item.toolleveling.special_bolt.no_falloff").withStyle(ChatFormatting.GRAY));
         if (kind != SpecialBoltItem.Kind.SNIPER) event.getToolTip().add(kind.effect().copy().withStyle(ChatFormatting.GRAY));
+        if (kind == SpecialBoltItem.Kind.SHOCK && ToolConfig.isLoaded()) {
+            event.getToolTip().add(Component.translatable("toolleveling.shock_timing",
+                    ToolConfig.SNIPER_BOLT_SHOCK_SECONDS.get(), ToolConfig.SHOCK_IMMUNITY.get()).withStyle(ChatFormatting.GRAY));
+        }
         event.getToolTip().add(Component.translatable("item.toolleveling.special_bolt.consumed").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

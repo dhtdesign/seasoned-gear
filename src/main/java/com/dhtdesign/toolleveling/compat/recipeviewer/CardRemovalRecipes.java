@@ -41,12 +41,13 @@ final class CardRemovalRecipes {
     }
 
     /** The configured Survival price. Creative players are free, as in CardStationMenu. */
+    public static ItemStack payment() {
+        var cost = ToolConfig.CARD_REMOVAL_FRAGMENT_COST;
+        return com.dhtdesign.toolleveling.cardstation.StationRules.fragments(ToolConfig.isLoaded() ? cost.get() : cost.getDefault());
+    }
+
     static Component costText() {
-        int cost = ToolConfig.isLoaded() ? ToolConfig.CARD_REMOVAL_COST.get() : ToolConfig.CARD_REMOVAL_COST.getDefault();
-        Component levels = cost == 0 ? Component.translatable("toolleveling.card_station.free")
-                : cost == 1 ? Component.translatable("toolleveling.card_station.level")
-                : Component.translatable("toolleveling.card_station.levels", cost);
-        return Component.translatable("toolleveling.card_station.removal_cost", levels);
+        return Component.translatable("toolleveling.card_station.removal_cost", payment().getCount());
     }
 
     static Component hint() {

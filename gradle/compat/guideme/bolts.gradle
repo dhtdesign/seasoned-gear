@@ -1,0 +1,37 @@
+// GuideME reads the normal item icons from the resource pack. Generate the input
+// strips from the same JSON used by both stations, without a GuideME runtime API.
+def boltFiles = fileTree("src/main/resources/data/toolleveling/recipe") {
+    include '*_bolt.json'
+}
+def guidePath = 'assets/toolleveling/guides/toolleveling/guide'
+tasks.named('processResources') {
+    inputs.files(boltFiles).withPropertyName('guideBoltRecipes').withPathSensitivity(PathSensitivity.RELATIVE)
+    filteringCharset = 'UTF-8'
+    // Also ignore a leftover standalone page when applying the update over an older installation.
+    exclude(guidePath + '/fletching.md')
+    filesMatching(guidePath + '/special_bolts.md') {
+        def strips = [:]
+        def icon = { String id -> '<ItemImage id="' + id + '" />' }
+        boltFiles.each { file ->
+            def recipe = new groovy.json.JsonSlurper().parse(file, 'UTF-8')
+            def parts
+            if (recipe.type == 'toolleveling:bolt_base') {
+                parts = recipe.pattern.collect { key -> recipe.key[key] }
+            } else if (recipe.type == 'toolleveling:bolt_conversion') {
+                parts = recipe.ingredients
+            } else {
+                return
+            }
+            def result = recipe.result
+            def output = icon(result.id)
+            strips[output] = parts.collect { id -> icon(id) }.join(' + ') + ' → ' + output + ' × ' + (result.count ?: 1)
+        }
+        // Only update illustrated recipe lines. Keep the effect table and normal grid previews intact.
+        filter { String line ->
+            int arrow = line.indexOf(' → <ItemImage ')
+            if (arrow < 0) return line
+            String result = line.substring(arrow + 3).split(' × ', 2)[0]
+            return strips.getOrDefault(result, line)
+        }
+    }
+}

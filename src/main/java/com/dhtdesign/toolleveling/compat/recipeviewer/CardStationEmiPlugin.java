@@ -36,10 +36,12 @@ public final class CardStationEmiPlugin implements EmiPlugin {
     }
 
     private static final class Recipe extends BasicEmiRecipe {
+        private final CardStationRecipes.Entry recipe;
         Recipe(EmiRecipeCategory category, CardStationRecipes.Entry recipe) {
-            super(category, Identifier.fromNamespaceAndPath(recipe.id().getNamespace(), "/" + recipe.id().getPath()), 124, 34);
+            super(category, Identifier.fromNamespaceAndPath(recipe.id().getNamespace(), "/" + recipe.id().getPath()), 124, 46);
+            this.recipe = recipe;
             inputs.add(EmiStack.of(recipe.gear()));
-            inputs.add(EmiStack.of(recipe.upgrade()));
+            if (!recipe.upgrade().isEmpty()) inputs.add(EmiStack.of(recipe.upgrade()));
             if (!recipe.template().isEmpty()) inputs.add(EmiStack.of(recipe.template()));
             outputs.add(EmiStack.of(recipe.result()));
         }
@@ -50,11 +52,13 @@ public final class CardStationEmiPlugin implements EmiPlugin {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             widgets.addSlot(inputs.get(0), 2, 2);
-            widgets.addSlot(inputs.get(1), 24, 2);
+            if (inputs.size() > 1) widgets.addSlot(inputs.get(1), 24, 2);
             if (inputs.size() == 3) widgets.addSlot(inputs.get(2), 46, 2);
             widgets.addTexture(EmiTexture.EMPTY_ARROW, 72, 3);
             widgets.addSlot(outputs.getFirst(), 98, 0).large(true).recipeContext(this);
-            Component hint = Component.translatable("toolleveling.card_station.recipe_hint");
+            Component hint = recipe.hint();
+            Component note = recipe.note();
+            widgets.addText(note, (getDisplayWidth() - Minecraft.getInstance().font.width(note)) / 2, 35, 0xFF404040, false);
             int x = (getDisplayWidth() - Minecraft.getInstance().font.width(hint)) / 2;
             widgets.addText(hint, x, 24, 0xFF404040, false);
         }
@@ -75,6 +79,7 @@ public final class CardStationEmiPlugin implements EmiPlugin {
                 return new Pair(EmiStack.of(variant.equipped()).setRemainder(returned), returned);
             }).toList();
             inputs.add(EmiIngredient.of(variants.stream().map(Pair::equipped).toList()));
+            inputs.add(EmiStack.of(CardRemovalRecipes.payment()));
             outputs.add(EmiStack.of(recipe.card()));
         }
 
@@ -83,8 +88,9 @@ public final class CardStationEmiPlugin implements EmiPlugin {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             // The generated slots use the same seed and ordered list, so both show the same gear.
-            widgets.addGeneratedSlot(random -> variants.get(random.nextInt(variants.size())).equipped(), seed, 6, 3);
-            widgets.addTexture(EmiTexture.EMPTY_ARROW, 33, 4);
+            widgets.addGeneratedSlot(random -> variants.get(random.nextInt(variants.size())).equipped(), seed, 1, 3);
+            widgets.addSlot(inputs.get(1), 21, 3);
+            widgets.addTexture(EmiTexture.EMPTY_ARROW, 40, 4);
             widgets.addGeneratedSlot(random -> variants.get(random.nextInt(variants.size())).returned(), seed, 66, 3);
             widgets.addTexture(EmiTexture.PLUS, 87, 7);
             widgets.addSlot(outputs.getFirst(), 102, 3).recipeContext(this);

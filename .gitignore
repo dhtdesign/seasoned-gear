@@ -41,3 +41,6 @@ repo/
 
 *.rar
 *.zip
+
+# Local development notes
+/DEVELOPMENT.md

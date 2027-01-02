@@ -38,3 +38,9 @@ It works with an Elytra and the [Elytra Flight Card](card_elytra_flight.md).
 It works anywhere in your inventory, or in its own Rocket Pouch Curios slot. It does not go inside the Tool Belt, Quiver or another pouch.
 
 Reinforced Storage raises capacity to 768 by default. Restocking moves only flight rockets from inventory and preserves manual flight selection. See [Permanent utility upgrades](upgrades.md).
+
+## Card Station examples
+
+<Recipe id="toolleveling:guide/station/reinforced_storage_upgrade/rocket_pouch" fallbackText="" />
+
+<Recipe id="toolleveling:guide/station/restocking_upgrade/rocket_pouch" fallbackText="" />

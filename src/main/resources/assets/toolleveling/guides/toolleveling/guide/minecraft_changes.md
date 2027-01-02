@@ -3,18 +3,20 @@ navigation:
   title: Minecraft Changes
   icon: minecraft:grass_block
   position: 78
+item_ids:
+  - minecraft:fletching_table
 ---
 
 # Minecraft Changes
 
 Everything the mod changes in the normal game, apart from the new items it adds and the levels and perks of your gear.
-The numbers are the defaults. A server or modpack can change most of them.
 
 | What | Change |
 |---|---|
 | [Gear](minecraft_changes.md#gear) | Never breaks and disappears. Found gear already has levels |
 | [Mining and digging](minecraft_changes.md#mining-and-digging) | Pickaxes and shovels rarely break blocks instantly |
 | [Enchanting table](minecraft_changes.md#enchanting-table) | Lapis stays inside |
+| [Fletching table](minecraft_changes.md#fletching-table) | Craft arrows and bolts, or modify ammunition |
 | [Anvils and repairs](minecraft_changes.md#anvils-and-repairs) | Silk Touch and Fortune together, safer repairs |
 | [Potions](minecraft_changes.md#potions) | Stack to 3 |
 | [Wandering trader](minecraft_changes.md#wandering-trader) | Sells a Mastery Tome |
@@ -46,7 +48,33 @@ Blocks that break instantly by hand, like torches and flowers, still do.
 **Lapis lazuli stays in the table** when you close it, so you don't have to put it back in every time.
 Every player who opens that table can use it or take it out. If the table is broken, the lapis drops.
 
-The table can also enchant a [Mastery Tome](mastery_tome.md). Everything else about it is the same.
+To enchant a [Mastery Tome](mastery_tome.md), use a Card Station within 8 blocks of this table.
+
+## Fletching table
+
+<ItemImage id="minecraft:fletching_table" scale="2" />
+
+Right-click a Fletching Table to open it. Fletchers still use it as their job site. Use the two icon tabs on the left to switch between Craft and Modify. Changing tabs or closing the window returns unused ingredients.
+
+**Craft** uses three slots for the tip, shaft and fletching. Shift-click ingredients in any order to send them to the right slots. Faded icons cycle through examples every two seconds.
+
+**Modify** takes ammunition and a modifier. A yellow border means you have that ingredient. Click its icon to load the stack or swap it with the current modifier.
+
+The table makes twice as many regular and spectral arrows by default. Use eight arrows and one lingering potion to make eight tipped arrows.
+
+<Recipe id="toolleveling:guide/ammo/arrow" fallbackText="" />
+
+<RecipeFor id="toolleveling:sniper_bolt" seasoned="bolt" fallbackText="Netherite Scrap + Iron Ingot + Feather → 8 Sniper Bolts" />
+
+<Recipe id="toolleveling:guide/ammo/spectral_arrow" fallbackText="" />
+
+<Recipe id="toolleveling:guide/ammo/tipped_arrow" fallbackText="" />
+
+Hover over the result to see its effects. Shift-click the result to craft in bulk. See [Specialized Bolts](special_bolts.md#recipes) for all eight bolt conversions.
+
+Weapon oils cannot tip arrows.
+
+To unlock the table in a [Utility Toolkit](utility_toolkit.md), combine an Upgrade Smithing Template, the Toolkit and a Fletching Table at a smithing table.
 
 ## Anvils and repairs
 

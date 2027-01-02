@@ -30,11 +30,11 @@ It raises an enchantment one level above its maximum.
 
 | Action | XP |
 |---|---|
-| Brushing out a suspicious block | 30 |
-| A pottery sherd comes out | 20 extra |
-| A smithing template comes out | 30 extra |
+| Brushing out a suspicious block | 150 |
+| A pottery sherd comes out | 75 extra |
+| A smithing template comes out | 150 extra |
 
-So a block with a pottery sherd gives 50 XP. Extra items from the perks below count too.
+So a block with a pottery sherd gives 225 XP. Extra items from the perks below count too.
 
 ## Every level
 

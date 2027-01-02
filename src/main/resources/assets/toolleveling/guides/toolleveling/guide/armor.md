@@ -335,3 +335,7 @@ You can add these cards to armor:
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: any armor piece
 
 See [Upgrade Cards](upgrades.md).
+
+### Walker enchantments
+
+Boots with Frost Walker have a switch in Gear Settings to control ice formation. The [Magma Walker Card](card_magma_walker.md) adds an independent switch for temporary lava crust. Both work with the Frost Walker enchantment level.

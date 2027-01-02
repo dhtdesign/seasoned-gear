@@ -12,6 +12,8 @@ item_ids:
 
 <ItemImage id="toolleveling:sniper_card" scale="2" />
 
+See [bolt recipes](special_bolts.md#recipes) and [Fletching Table controls](minecraft_changes.md#fletching-table).
+
 Arrows from the crossbow fly in a straight line to your crosshair, and you can zoom in.
 They don't drop and have no random spread, zoomed in or not.
 
@@ -23,7 +25,7 @@ They don't drop and have no random spread, zoomed in or not.
 
 <RecipeFor id="toolleveling:sniper_card" />
 
-The recipe needs a **spyglass**, a **nether star** and 4 **echo shards**.
+The recipe needs a **spyglass**, a **nether star**, 4 **echo shards** and 3 [Mastery Crystals](mastery_tome.md#mastery-crystals).
 You can also find the finished card in the chests of an **Ancient City**: each chest has a 5% chance.
 
 ## Aiming and shooting
@@ -52,3 +54,11 @@ Doors, chests and other things you can use still open with right-click. In your 
 |---|---|---|
 | <Color color="#FFAA00">Sniper</Color> | One straight arrow | Hold right-click to zoom, left-click to shoot |
 | Multishot | Three normal arrows | Normal, no zoom |
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/sniper_card/crossbow" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/sniper_card/crossbow" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

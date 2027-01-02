@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SNS",
+    "SPS",
+    "SNS"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "N": "minecraft:iron_nugget",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "toolleveling:unraveling_card",
+    "count": 1
+  }
+}

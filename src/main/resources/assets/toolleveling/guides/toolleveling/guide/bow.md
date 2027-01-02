@@ -119,6 +119,7 @@ You can add these cards to a bow or crossbow:
 
 * ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
 * ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
+* ![Torch](icons/torch.png) [Torch](card_torch.md) for bows. Choose torches in the ammunition wheel.
 * ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows only
 * ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
 

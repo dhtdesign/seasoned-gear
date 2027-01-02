@@ -30,7 +30,7 @@ public class AnvilCombine {
     /** Cards that are one piece of data, with their settings in it. The others are in takeCards. */
     private static final List<Supplier<? extends DataComponentType<?>>> SIMPLE_CARDS = List.of(
             ModComponents.TORCH_PLACING, ModComponents.AUTO_SMELT, ModComponents.VOID_FILTER, ModComponents.MAGNET,
-            ModComponents.STEP_ASSIST, ModComponents.CRASH_GUARD, ModComponents.ADVANCED_CRASH_GUARD,
+            ModComponents.STEP_ASSIST, ModComponents.MAGMA_WALKER, ModComponents.FROST_WALKER_ON, ModComponents.CRASH_GUARD, ModComponents.ADVANCED_CRASH_GUARD,
             ModComponents.OCEAN, ModComponents.DIVERS_LENS, ModComponents.SOULBOUND);
 
     // Low priority: after the changes of other mods, but before AncientTome.keepExtraLevels.

@@ -75,6 +75,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ADVANCED_LUNCH_BOX.get());
                         output.accept(ModItems.POTION_VIAL.get());
                         output.accept(ModItems.ELIXIR.get());
+                        output.accept(ModItems.MASTERY_FRAGMENT.get());
+                        output.accept(ModItems.MASTERY_CRYSTAL.get());
                         output.accept(ModItems.BLANK_MASTERY_TOME.get());
                         output.accept(ModItems.MASTERY_TOME.get());
                         output.accept(ModItems.UPGRADE_TEMPLATE.get());
@@ -82,6 +84,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TRAINING_DUMMY.get());
                         output.accept(ModItems.AREA_MINING_CARD.get());
                         output.accept(ModItems.AREA_MINING_5X5_CARD.get());
+                        output.accept(ModItems.UNRAVELING_CARD.get());
                         output.accept(ModItems.TORCH_CARD.get());
                         output.accept(ModItems.AUTO_SMELT_CARD.get());
                         output.accept(ModItems.VOID_FILTER_CARD.get());
@@ -94,6 +97,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.OCEAN_CARD.get());
                         output.accept(ModItems.DIVERS_LENS.get());
                         output.accept(ModItems.STEP_ASSIST_CARD.get());
+                        output.accept(ModItems.MAGMA_WALKER_CARD.get());
                         output.accept(ModItems.SNIPER_CARD.get());
                         output.accept(ModItems.SOULBOUND_CARD.get());
                         // One Ancient Tome for each enchantment that has levels, last because there are more than 30.

@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "toolleveling:bolt_conversion",
   "category": "equipment",
   "ingredients": [
     "toolleveling:explosive_bolt",

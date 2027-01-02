@@ -7,19 +7,21 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The enchanting window of TomeEnchantmentMenu (Minecraft's own, plus Mastery Tomes), with one difference: the lapis slot shows
+ * Minecraft's enchanting window, with one difference: the lapis slot shows
  * the lapis stored in the table (StoredLapis), and closing the window leaves it there.
  *
  * The stored lapis is the real one and the slot is a copy of it: "load" copies table to slot, "save" copies slot to table.
  * We load before anything happens and save after every change. So two players at one table share the same lapis, and it
  * can't be lost or doubled when the table breaks or the game stops while the window is open.
  */
-class LapisEnchantmentMenu extends TomeEnchantmentMenu {
+class LapisEnchantmentMenu extends EnchantmentMenu {
 
     private static final int LAPIS_SLOT = 1;
 
@@ -29,7 +31,7 @@ class LapisEnchantmentMenu extends TomeEnchantmentMenu {
     private boolean loading;
 
     LapisEnchantmentMenu(int id, Inventory inventory, ServerLevel level, BlockPos pos) {
-        super(id, inventory, level, pos);
+        super(id, inventory, ContainerLevelAccess.create(level, pos));
         this.level = level;
         this.pos = pos;
         load();

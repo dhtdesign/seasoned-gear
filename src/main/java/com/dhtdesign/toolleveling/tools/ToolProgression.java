@@ -25,6 +25,7 @@ import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,6 +66,13 @@ import net.minecraft.world.item.Items;
  * All the numbers are in config/ToolConfig.java (and the in-game config file).
  */
 public class ToolProgression {
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> XP_BOSSES =
+            net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("toolleveling", "weapon_xp_bosses"));
+
+    public static double killXp(LivingEntity victim, double rate) {
+        return victim.getMaxHealth() * rate * (victim.is(XP_BOSSES) ? ToolConfig.BOSS_KILL_XP.get() : 1.0);
+    }
+
 
     // ---------------- Tool lists (the numbers live in config/ToolConfig) ----------------
 

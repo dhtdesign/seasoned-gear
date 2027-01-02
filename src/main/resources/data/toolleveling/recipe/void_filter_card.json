@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OPO",
+    "PEP",
+    "OPO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "P": "minecraft:paper",
+    "E": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "toolleveling:void_filter_card"
+  }
+}

@@ -3,6 +3,7 @@ package com.dhtdesign.toolleveling.oil;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.registry.ModComponents;
 import com.dhtdesign.toolleveling.trainingdummy.TrainingDummy;
+import com.dhtdesign.toolleveling.trainingdummy.DummySettings;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -189,10 +190,16 @@ public class WeaponOils {
         if (attack == null || attack.attempted || source.getEntity() != attack.player || !directMelee(source)
                 || attack.primary != null && target != attack.primary) return;
         attack.attempted = true; // even a failed roll or an immune target uses this attack's one opportunity
-        if (!target.isAlive() || target instanceof TrainingDummy || !eligible(attack.weapon)) return;
+        if (!target.isAlive() || !eligible(attack.weapon)) return;
         OilData data = attack.weapon.get(ModComponents.WEAPON_OIL.get());
-        if (data == null || attack.player.getRandom().nextDouble() >= chance()) return;
-        if (!apply(data.type(), target, attack.player)) return;
+        if (data == null) return;
+        TrainingDummy dummy = target instanceof TrainingDummy d ? d : null;
+        if (dummy != null && (!dummy.settings().enabled(DummySettings.OILS)
+                || !dummy.settings().enabled(DummySettings.STATUS))) return;
+        boolean rolled = attack.player.getRandom().nextDouble() < chance();
+        boolean applied = rolled && apply(data.type(), target, attack.player);
+        if (dummy != null) dummy.oilRoll(attack.player, data.type(), rolled, applied);
+        if (!applied || dummy != null && !dummy.settings().enabled(DummySettings.CONSUME)) return;
         if (data.charges() <= 1) attack.weapon.remove(ModComponents.WEAPON_OIL.get());
         else attack.weapon.set(ModComponents.WEAPON_OIL.get(), new OilData(data.type(), data.charges() - 1, data.concentrated()));
         if (target.level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.WITCH,
@@ -232,6 +239,11 @@ public class WeaponOils {
         return duration > 0 && target.addEffect(new MobEffectInstance(effect, duration, level - 1), source);
     }
 
+    public static void clearDummy(TrainingDummy dummy) {
+        for (String key : new String[]{PARALYSIS, DISRUPTION, NULLIFICATION, WEAKENING, BRITTLE,
+                BRITTLE_PENDING, BLEED_END, BLEED_NEXT, BLEED_STACKS, BLEED_OWNER}) dummy.getPersistentData().remove(key);
+    }
+
     private static boolean bleed(LivingEntity target, ServerPlayer player) {
         int ticks = duration(target, ToolConfig.OIL_BLEED_SECONDS.get());
         if (ticks <= 0 || ToolConfig.OIL_BLEED_DAMAGE.get() <= 0) return false;
@@ -261,6 +273,10 @@ public class WeaponOils {
         Entity owner = null;
         try { owner = level.getEntity(UUID.fromString(data.getStringOr(BLEED_OWNER, ""))); }
         catch (IllegalArgumentException ignored) {}
+        if (target instanceof TrainingDummy dummy) {
+            if (damage > 0 && owner instanceof ServerPlayer player) dummy.bleed(level, player, damage);
+            return;
+        }
         if (damage > 0) target.hurtServer(level, owner == null ? target.damageSources().magic() : target.damageSources().indirectMagic(owner, owner), damage);
     }
 

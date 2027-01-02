@@ -6,51 +6,49 @@ navigation:
 item_ids:
   - toolleveling:blank_mastery_tome
   - toolleveling:mastery_tome
+  - toolleveling:mastery_fragment
+  - toolleveling:mastery_crystal
 ---
 
 # Mastery Tome
 
 <ItemImage id="toolleveling:mastery_tome" scale="2" />
 
-Turn your own experience into item levels: one tome gives a leveling item **5 levels**, with all the perks on the way.
-High levels take far more XP, so from **level 40** on a tome gives **2 levels**. Just below that it brings the item to level 40, or gives 2 levels if that is more.
+A Mastery Tome gives your gear several levels at once. You can buy a finished one from a [wandering trader](minecraft_changes.md#wandering-trader) or make your own.
 
-A [wandering trader](minecraft_changes.md#wandering-trader) sells one that is already finished. You can also make your own:
+## Get a blank tome
 
-## 1. Buy a blank tome
+Get Mastery Fragments by [salvaging gear](upgrades.md#salvage). Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. A Master Gearsmith also sells one for an echo shard.
 
-<ItemImage id="toolleveling:blank_mastery_tome" scale="2" />
+<RecipeFor id="toolleveling:blank_mastery_tome" />
 
-A blank tome can't be crafted. Only a Master [Gearsmith](gearsmith.md) sells it, for **1 echo shard**.
+## Enchant the tome
 
-## 2. Enchant it
+Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab and insert one Blank Mastery Tome. Keep **10 Mastery Fragments** in your inventory. Enchanting the tome consumes the fragments and **30 experience levels**. You need no lapis or bookshelves.
 
-<Row gap="0">
+<Recipe id="toolleveling:guide/mastery/charge" fallbackText="" />
 
-![A blank Mastery Tome in the enchanting table](images/mastery_tome_enchanting.png)
+## Apply the tome
 
-<Column gap="0">
+At a smithing table, leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
 
-Put the blank tome in an enchanting table with **15 bookshelves** around it and **3 lapis lazuli**. Only the bottom button lights up.
-You need 30 experience levels, and it uses **all 30**, not 3 like a normal enchantment.
+| Starting gear level | Levels gained |
+|---|---|
+| 0 to 19 | 5 |
+| 20 to 29 | 4 |
+| 30 to 39 | 3 |
+| 40 and above | 2 |
 
-## 3. Use it on an item
+The starting level determines the whole bonus. A level 19 item can reach level 24 if its material allows it. Any levels above the material cap are lost. Check the result before taking it.
 
-In a smithing table, put the item in the middle slot and the Mastery Tome in the last slot. Leave the template slot **empty**.
-It works on everything that levels up: tools, weapons, armor, shields, bows, crossbows, fishing rods, shears and brushes.
+<Recipe id="toolleveling:guide/tome/apply" fallbackText="" />
 
-The item keeps its enchantments, upgrade cards and collected XP. Armor is also repaired by 10% for each level it gains. The tome is used up.
+Armor also recovers 10% of its durability for each level gained. If the item is already at its cap, upgrade its material first.
 
-</Column>
+## Mastery Crystals
 
-</Row>
+<ItemImage id="toolleveling:mastery_crystal" scale="2" />
 
-## Level caps
+Craft four Mastery Fragments into one Mastery Crystal. Crystals are used in advanced upgrade card recipes.
 
-A tome can't take an item past the level cap of its material (see [Tiers and levels](index.md)).
-
-* At the cap, the smithing table refuses the item. Upgrade it to the next material first.
-* Just below the cap, the item stops at the cap and the other levels are **lost**. An iron pickaxe at level 18 only gets 2.
-  Hover over the result before you take it: a red line warns you.
-
-**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">use a tome at level 35 or lower, and at least 5 levels below the item's cap. Then you get all 5 levels.</Color>
+<RecipeFor id="toolleveling:mastery_crystal" />

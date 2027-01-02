@@ -59,7 +59,8 @@ public class RepairKitEvents {
         boolean advanced = RepairKitItem.isAdvanced(kit);
         if (!(advanced ? advancedTurn : normalTurn)) return;
         int stored = RepairKitItem.getStored(kit);
-        if (stored <= 0) return;
+        if (!RepairKitItem.usable(kit)) return;
+        int credit = RepairKitItem.credit(kit);
 
         if (advanced) {
             smartRepair(player, kit, true);
@@ -69,7 +70,7 @@ public class RepairKitEvents {
             gear.addAll(curios(player));
             repairLowGear(player, List.of(kit), gear);
         }
-        if (RepairKitItem.getStored(kit) != stored) carried.save(kit);
+        if (RepairKitItem.getStored(kit) != stored || RepairKitItem.credit(kit) != credit) carried.save(kit);
     }
 
     // ---------------- The Advanced Repair Kit ----------------
@@ -82,7 +83,7 @@ public class RepairKitEvents {
     static void smartRepair(ServerPlayer player, ItemStack kit, boolean inToolBelt) {
         RepairKitSettings settings = RepairKitItem.settings(kit);
         int before = RepairKitItem.getStored(kit);
-        if (!settings.auto() || before <= 0) return;
+        if (!settings.auto() || !RepairKitItem.usable(kit)) return;
         for (boolean broken : new boolean[] {true, false}) {
             if (!broken && settings.mode() == RepairKitSettings.Mode.EMERGENCY) break;
             int reserve = broken ? 0 : settings.reserve();
@@ -218,7 +219,7 @@ public class RepairKitEvents {
     }
 
     private static boolean kitsAreEmpty(ServerPlayer player, List<ItemStack> kits) {
-        if (kits.stream().anyMatch(kit -> RepairKitItem.getStored(kit) > 0)) return false;
+        if (kits.stream().anyMatch(RepairKitItem::usable)) return false;
         tellEmpty(player);
         return true;
     }
@@ -233,7 +234,7 @@ public class RepairKitEvents {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (!RepairKitItem.isAutomatic(stack) || RepairKitItem.isAdvanced(stack) != advanced) continue;
-            if (RepairKitItem.getStored(stack) > 0) kits.add(stack);
+            if (RepairKitItem.usable(stack)) kits.add(stack);
         }
         return kits;
     }

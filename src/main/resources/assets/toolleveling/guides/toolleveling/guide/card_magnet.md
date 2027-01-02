@@ -59,3 +59,11 @@ The loot and experience of a kill go **straight into your inventory**:
 ## Switching it on and off
 
 Hold the item, press <KeyBind id="key.toolleveling.tool_settings" /> and click it in Tool Settings. It starts switched on.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/magnet_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/magnet_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

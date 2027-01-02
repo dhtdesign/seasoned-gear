@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MKM",
+    "BSB",
+    "MKM"
+  ],
+  "key": {
+    "M": "minecraft:magma_cream",
+    "B": "minecraft:magma_block",
+    "S": "minecraft:netherite_scrap",
+    "K": "toolleveling:mastery_crystal"
+  },
+  "result": {
+    "id": "toolleveling:magma_walker_card",
+    "count": 1
+  }
+}

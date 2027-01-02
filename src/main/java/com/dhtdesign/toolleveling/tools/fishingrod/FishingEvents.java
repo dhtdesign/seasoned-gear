@@ -44,7 +44,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
  * Fishing rods level up:
- * - XP for every catch: fish 5 (fishingXpFish), junk 1 (fishingXpJunk), treasure 10 (fishingXpTreasure).
+ * - XP for every catch: fish 12, junk 3, treasure 30, special treasure 50.
  * - Levels ending in 0: fish bite biteSpeedBonus (20%) faster (see FishingBobber), and fishingLuckBonus (+1) luck.
  *   Luck works like the Luck of the Sea enchantment: more treasure, less junk. Both add to Lure and Luck of the Sea.
  * - Levels ending in 5: +50% durability (fishingDurabilityBonus) instead of the usual 25%.
@@ -100,13 +100,13 @@ public class FishingEvents {
         MutableComponent found = Component.empty();
         double shipwreck = FishingPerk.SHIPWRECK_TREASURE.valueFor(rod) * FishingPerk.specialLootMultiplier(rod);
         if (specialLoot(player, hook, rod, "Shipwreck treasure", BuiltInLootTables.SHIPWRECK_TREASURE, shipwreck, found)) {
-            xp += ToolConfig.FISHING_XP_TREASURE.get();
+            xp += ToolConfig.FISHING_XP_SPECIAL.get();
         }
         if (FishingPerk.TREASURE_SENSE.works(rod)) {
             for (SpecialFishingLoot.Source source : SpecialFishingLoot.sources()) {
                 double chance = source.chance() * FishingPerk.specialLootMultiplier(rod);
                 if (specialLoot(player, hook, rod, source.name(), source.lootTable(), chance, found)) {
-                    xp += ToolConfig.FISHING_XP_TREASURE.get();
+                    xp += ToolConfig.FISHING_XP_SPECIAL.get();
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.upgrade;
 
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiner;
 import com.dhtdesign.toolleveling.upgrade.areamining.AreaMiningMode;
@@ -12,6 +13,7 @@ import com.dhtdesign.toolleveling.upgrade.magnet.Magnet;
 import com.dhtdesign.toolleveling.upgrade.sniper.Sniper;
 import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
+import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import java.util.ArrayList;
@@ -42,10 +44,12 @@ public class CardTooltip {
                     (stack.is(ItemTags.HOES) ? "tills and mines a " : stack.getItem() instanceof ShearsItem ? "cuts a " : "mines a ")
                             + AreaMiningMode.THREE.label() + " square"));
         }
+        if (UnravelingRecipe.installed(stack))
+            lines.add(line("Unraveling", ToolConfig.UNRAVELING_ENABLED.get(), "recycle textiles in the crafting grid"));
         if (TorchPlacer.hasUpgrade(stack)) {
             int cost = ToolConfig.TORCH_DURABILITY_COST.get();
             lines.add(line("Torch", ToolConfig.TORCH_ENABLED.get(),
-                    "right-click to place a torch" + (cost > 0 ? " (costs " + cost + " durability)" : "")));
+                    stack.is(net.minecraft.world.item.Items.BOW) ? "Select torches in the ammo wheel and shoot to place one" : "right-click to place a torch" + (cost > 0 ? " (costs " + cost + " durability)" : "")));
         }
         if (AutoSmelt.hasUpgrade(stack)) {
             int blocks = ToolConfig.AUTO_SMELT_BLOCKS_PER_DURABILITY.get();
@@ -75,6 +79,13 @@ public class CardTooltip {
         }
         if (DiversLens.hasUpgrade(stack)) {
             lines.add(toggleLine("Diver's Lens", ToolConfig.DIVERS_LENS_ENABLED.get(), DiversLens.isOn(stack), DiversLens.TEXT));
+        }
+        if (MagmaWalker.installed(stack)) {
+            lines.add(toggleLine("Magma Walker", ToolConfig.MAGMA_WALKER_ENABLED.get(), MagmaWalker.isOn(stack),
+                    MagmaWalker.frostLevel(stack) == 0 ? "requires Frost Walker on these boots" : "walk on temporary lava crust"));
+        }
+        if (MagmaWalker.frostLevel(stack) > 0) {
+            lines.add(toggleLine("Frost Walker", true, MagmaWalker.frostOn(stack), "freeze water while walking"));
         }
         if (StepAssist.hasUpgrade(stack)) {
             lines.add(toggleLine("Step Assist", ToolConfig.STEP_ASSIST_ENABLED.get(), StepAssist.isOn(stack),

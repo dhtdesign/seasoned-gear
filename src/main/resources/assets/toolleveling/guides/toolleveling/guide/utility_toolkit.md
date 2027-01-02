@@ -11,7 +11,7 @@ item_ids:
 
 <ItemImage id="toolleveling:utility_toolkit" scale="2" />
 
-Carry up to **9 workstations** in one item and use them anywhere, without placing a block. A new Toolkit has the Crafting Table.
+Carry up to **10 workstations** in one item and use them anywhere, without placing a block. A new Toolkit has the Crafting Table.
 It has no levels and no durability.
 
 <RecipeFor id="toolleveling:utility_toolkit" />
@@ -64,9 +64,28 @@ The Trash Can has no block: use a <Color color="#FFAA00">Void Filter Card</Color
 | Grindstone | <ItemImage id="minecraft:grindstone" /> |
 | Anvil | <ItemImage id="minecraft:anvil" /> |
 | Ender Chest | <ItemImage id="minecraft:ender_chest" /> |
+| [Fletching Table](minecraft_changes.md#fletching-table) | <ItemImage id="minecraft:fletching_table" /> |
 | Trash Can | <ItemImage id="toolleveling:void_filter_card" /> |
 
 The blocks work like the real ones, with the same recipes and XP costs, also from other mods.
+
+<Recipe id="toolleveling:guide/toolkit/stonecutter" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/loom" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/cartography_table" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/smithing_table" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/grindstone" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/anvil" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/ender_chest" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/fletching_table" fallbackText="" />
+
+<Recipe id="toolleveling:guide/toolkit/trash_can" fallbackText="" />
 
 ## The Smithing Table
 
@@ -136,7 +155,7 @@ If you put the Toolkit in there, the window closes, and you need a real Ender Ch
 <Column gap="0">
 
 Deletes items you don't want. Put them in its 27 slots, by hand or with Shift + click. You can take them out again as long as the window is open.
-**When you close it, everything still in it is deleted for good**, however it closes: also when you die or leave the server.
+**Closing the Trash Can permanently deletes everything left inside.** This also happens if you die or disconnect.
 
 **Protect gear**, the button at the top, is on at first: then tools, weapons, armor, anything else with durability, and accessories like the Tool Belt can't go in.
 Gear that is already in the Trash Can when you switch it on goes back to your inventory. The Toolkit remembers your choice. Pointing at protected gear says so.
@@ -148,7 +167,7 @@ Gear that is already in the Trash Can when you switch it on goes back to your in
 With the button off it takes everything, also enchanted, renamed and filled items. Only the Toolkit you opened it with is stuck in its slot until you close the window.
 You get no experience or anything else for deleted items.
 
-The <Color color="#FFAA00">Void Filter Card</Color> that unlocks it can't be crafted: see [Void Filter](card_void_filter.md).
+The <Color color="#FFAA00">Void Filter Card</Color> that unlocks it can be crafted: see [Void Filter](card_void_filter.md).
 
 ## Good to know
 

@@ -6,6 +6,7 @@ navigation:
 item_ids:
   - toolleveling:upgrade_template
   - toolleveling:card_station
+  - toolleveling:mastery_fragment
   - toolleveling:reinforced_storage_upgrade
   - toolleveling:restocking_upgrade
 ---
@@ -30,6 +31,8 @@ The template also installs workstations in a [Utility Toolkit](utility_toolkit.m
 
 </Row>
 
+<Recipe id="toolleveling:guide/card/torch_card/pickaxe" fallbackText="" />
+
 ## All cards
 
 Click a card to read how to get it and what it does.
@@ -38,7 +41,8 @@ Click a card to read how to get it and what it does.
 |---|---|---|
 | ![3x3 Mining](icons/area_mining_on.png) [3x3 Mining](card_3x3_mining.md) | Mines a 3x3 | Pickaxe, shovel, hoe, shears |
 | ![5x5 Mining](icons/area_mining_5x5_on.png) [5x5 Mining](card_5x5_mining.md) | Mines a 5x5 | Diamond or netherite pickaxe, shovel, hoe; shears |
-| ![Torch](icons/torch.png) [Torch](card_torch.md) | Right-click places a torch | Pickaxe |
+| ![Unraveling](icons/unraveling.png) [Unraveling](card_unraveling.md) | Recover wool and string in a crafting grid | Shears |
+| ![Torch](icons/torch.png) [Torch](card_torch.md) | Place or shoot a torch | Pickaxe, bow |
 | ![Auto Smelt](icons/auto_smelt_on.png) [Auto Smelt](card_auto_smelt.md) | Smelts what you mine | Pickaxe, shovel |
 | ![Void Filter](icons/void_filter_on.png) [Void Filter](card_void_filter.md) | Destroys drops you don't want | Tools, sword, bow, crossbow, fishing rod |
 | ![Magnet](icons/magnet_on.png) [Magnet](card_magnet.md) | Drops and XP come to you | Tools, sword, bow, crossbow, trident |
@@ -49,6 +53,7 @@ Click a card to read how to get it and what it does.
 | ![Ocean Card](icons/ocean.png) [Ocean Card](card_ocean.md) | Longer breath, faster swimming and normal mining underwater | Helmet |
 | ![Diver's Lens](icons/divers_lens_on.png) [Diver's Lens](card_divers_lens.md) | No fog underwater | Helmet |
 | ![Step Assist](icons/step_assist_on.png) [Step Assist](card_step_assist.md) | Walk up full blocks | Boots |
+| ![Magma Walker](icons/magma_walker_on.png) [Magma Walker](card_magma_walker.md) | Walk over temporary lava crust with Frost Walker | Boots |
 | ![Sniper](icons/sniper.png) [Sniper](card_sniper.md) | Straight arrows and a zoom | Crossbow |
 | ![Soulbound](icons/soulbound.png) [Soulbound](card_soulbound.md) | Keep the item when you die | All gear and Curios items |
 
@@ -73,10 +78,12 @@ Not every village has one, so you may have to visit a few. Chests you opened bef
 
 <ItemImage id="toolleveling:card_station" scale="2" />
 
-The **Card Station** Cards tab takes cards off again. Put the gear in the left slot and click one of its cards.
-The panel on the right tells what the card does and what it costs. Then take the card out of the right slot. You get the card back, and the gear keeps its level, perks, enchantments and other cards. It costs **5 experience levels** per card.
+The **Card Station** has four tabs on the left. From top to bottom they are **Cards**, **Upgrades**, **Salvage** and **Mastery**. Hover over an icon to see its name.
 
-![The original Card Station window before the Upgrades tab was added](images/card_station_window.png)
+Choose **Cards** to remove a card. Put the gear in the left slot and click one of its cards.
+The panel on the right tells what the card does and what it costs. Then take the card out of the right slot. You get the card back, and the gear keeps its level, perks, enchantments and other cards. Each card costs **2 [Mastery Fragments](upgrades.md#salvage)** from your inventory. You keep all your experience levels.
+
+<Recipe id="toolleveling:guide/remove/torch_card/pickaxe" fallbackText="" />
 
 A green line under a card means it is selected.
 
@@ -89,6 +96,30 @@ A villager without a job who finds a Card Station becomes a [Gearsmith](gearsmit
 
 <RecipeFor id="toolleveling:card_station" />
 
+## Salvage
+
+<ItemImage id="toolleveling:mastery_fragment" scale="2" />
+
+Put a spare piece of **level 5 or higher** gear into the Card Station's **Salvage** tab. Empty it and unload any ammunition first. Each installed card adds **2 Mastery Fragments** to the base reward below. For example, level 10 gear with two cards yields **7 fragments** (3 from the gear and 4 from the cards).
+
+**Confirming destroys the item, its enchantments and all installed cards.** To keep a card, remove it in the Cards tab before salvaging. Check the preview for the total. Salvaging gives no player XP.
+
+| Gear level | Base fragments |
+|---|---|
+| 5 to 9 | 2 |
+| 10 to 14 | 3 |
+| 15 to 19 | 4 |
+| 20 to 29 | 6 |
+| 30 to 39 | 10 |
+| 40 to 49 | 16 |
+| 50 and above | 24 |
+
+<Recipe id="toolleveling:guide/salvage/example" fallbackText="" />
+
+## Mastery
+
+Use fragments to craft a blank tome and enchant it here. See [Mastery Tome](mastery_tome.md) for the recipe and level bonuses.
+
 ## Permanent utility upgrades
 
 Switch to **Upgrades** in the Card Station. Put the utility, upgrade item and Upgrade Smithing Template in their slots and click Install. The upgrade and template are consumed; the utility keeps all existing data. The Smithing Table still installs cards, and the Cards tab still removes them.
@@ -97,11 +128,15 @@ Switch to **Upgrades** in the Card Station. Put the utility, upgrade item and Up
 
 <RecipeFor id="toolleveling:reinforced_storage_upgrade" />
 
-Doubles configured storage: Quiver 10 arrow and 10 crossbow stacks; Rocket Pouch 768 flight rockets; Picnic Basket 18 slots (1,152 food at 64 per slot). Lowering config retains overflow.
+<Recipe id="toolleveling:guide/station/reinforced_storage_upgrade/quiver" fallbackText="" />
+
+Doubles storage. The Quiver holds 10 stacks in each ammunition section, the Rocket Pouch holds 768 flight rockets, and the Picnic Basket holds 18 food stacks.
 
 <ItemImage id="toolleveling:restocking_upgrade" scale="2" /> **Restocking Upgrade**
 
 <RecipeFor id="toolleveling:restocking_upgrade" />
+
+<Recipe id="toolleveling:guide/station/restocking_upgrade/quiver" fallbackText="" />
 
 Fits Quiver, Rocket Pouch, Picnic Basket, Alchemical Vial and Flask. Refills from the main inventory every 20 ticks by default. No containers are drained. Open settings with the Tool Settings key while holding it, in the Card Station, or in the Picnic Basket side panel.
 
@@ -111,7 +146,7 @@ Fits Quiver, Rocket Pouch, Picnic Basket, Alchemical Vial and Flask. Refills fro
 * Keep: leave this many matching items in the main inventory (0–64).
 * Reset remembered: forget old types, retaining currently stored ones.
 
-Restocking never mixes potions or oil variants and does not change your manual ammo choices. A disabled upgrade remains on the item. Permanent upgrades cannot be removed.
+Restocking never mixes potions or oil variants and does not change your manual ammo choices. Permanent upgrades cannot be removed.
 
 ## Cards on found gear
 

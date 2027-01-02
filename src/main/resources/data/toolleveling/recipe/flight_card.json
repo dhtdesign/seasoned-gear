@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "MPM",
+    "MKM",
     "PEP",
-    "MPM"
+    "MKM"
   ],
   "key": {
     "M": "minecraft:phantom_membrane",
     "P": "minecraft:paper",
-    "E": "minecraft:elytra"
+    "E": "minecraft:elytra",
+    "K": "toolleveling:mastery_crystal"
   },
   "result": {
     "id": "toolleveling:flight_card",

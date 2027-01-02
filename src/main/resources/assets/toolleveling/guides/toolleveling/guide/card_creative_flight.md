@@ -21,7 +21,7 @@ Fly like in creative mode, as long as you wear the chestplate.
 
 <RecipeFor id="toolleveling:creative_flight_card" />
 
-The recipe needs 8 **echo shards** and a **Skybound Core**:
+The recipe needs 4 **echo shards**, 4 [Mastery Crystals](mastery_tome.md#mastery-crystals) and a **Skybound Core**:
 
 <RecipeFor id="toolleveling:skybound_core" />
 
@@ -50,3 +50,11 @@ Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> wi
 * The **Mode** box below it switches between elytra and creative flight. After you add the card it is on creative flight.
 
 Elytra flight with fireworks is faster over long distances, creative flight is better for building.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/creative_flight_card/chestplate" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/creative_flight_card/chestplate" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

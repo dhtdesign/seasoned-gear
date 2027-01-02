@@ -32,7 +32,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /**
  * The lapis lying in enchanting tables, saved per chunk (like PlacedLogs): the position of each table and its lapis.
  * The window itself is LapisEnchantmentMenu. Turn it off with enchantingTableKeepsLapis in ToolConfig: then the table opens
- * TomeEnchantmentMenu, which only adds the Mastery Tome.
+ * the original menu after any remaining lapis has been returned.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public record StoredLapis(Map<BlockPos, ItemStack> tables) {
@@ -91,7 +91,7 @@ public record StoredLapis(Map<BlockPos, ItemStack> tables) {
         if (!state.is(Blocks.ENCHANTING_TABLE)) return;
         // Turned off: no lapis window, except when there is still lapis inside. Then it opens once more to give it back.
         boolean lapisWindow = ToolConfig.ENCHANTING_TABLE_KEEPS_LAPIS.get() || !get(level, pos).isEmpty();
-        if (!lapisWindow && !ToolConfig.MASTERY_TOME_ENABLED.get()) return; // nothing of ours to add: the normal window
+        if (!lapisWindow) return; // nothing of ours to add: the normal window
 
         MenuProvider normal = state.getMenuProvider(level, pos);
         if (normal == null) return;
@@ -99,7 +99,7 @@ public record StoredLapis(Map<BlockPos, ItemStack> tables) {
             AbstractContainerMenu menu = normal.createMenu(id, inventory, opener);
             // Another mod gave the table its own window: leave that alone.
             if (menu == null || menu.getClass() != EnchantmentMenu.class) return menu;
-            return lapisWindow ? new LapisEnchantmentMenu(id, inventory, level, pos) : new TomeEnchantmentMenu(id, inventory, level, pos);
+            return new LapisEnchantmentMenu(id, inventory, level, pos);
         }, normal.getDisplayName()));
         CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(player, pos); // Minecraft does this too when a block is opened
         event.cancelWithResult(InteractionResult.SUCCESS);

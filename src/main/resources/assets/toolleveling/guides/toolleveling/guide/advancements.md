@@ -25,7 +25,7 @@ The mod has its own tab in Minecraft's advancements window. It appears with your
 | No Elytra Needed | Fly with the Creative Flight Card | Goal |
 | Balanced Diet, Sort Of | Let the Picnic Basket feed you | Normal |
 | Tool Time | Fill all 9 slots of the Tool Belt | Goal |
-| Workshop in a Pocket | Unlock all 9 workstations of the Utility Toolkit | Goal |
+| Workshop in a Pocket | Unlock all enabled workstations of the Utility Toolkit | Goal |
 | Trade Secrets | Trade with a Gearsmith | Normal |
 | Lost Knowledge | Find an Ancient Tome | Goal |
 | Stop Hitting Yourself | Hit a Training Dummy that looks like you | Normal |

@@ -51,3 +51,11 @@ Every extra block gives its normal drops and XP, and Fortune and Silk Touch work
 Hold the tool and press <KeyBind id="key.toolleveling.area_mining" />, or press <KeyBind id="key.toolleveling.tool_settings" /> and click it in Tool Settings. It starts switched on.
 
 Want more? The [5x5 Mining Card](card_5x5_mining.md) replaces this card and keeps the 3x3 as a choice.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/area_mining_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/area_mining_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

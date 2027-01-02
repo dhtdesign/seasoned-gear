@@ -52,6 +52,8 @@ Every hit with a leveling sword, axe, spear or trident has a **3% chance to be a
 
 Jumping still gives you a critical hit every time, except with a spear.
 
+Boss kills give **3 times the usual weapon XP** based on the boss’s maximum health. The bonus applies to the killing weapon and leaves XP orbs unchanged.
+
 ## Sharing XP orbs
 
 Some of the XP orbs a mob drops go into the gear you killed it with, and you get the rest:

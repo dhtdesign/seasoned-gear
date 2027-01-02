@@ -23,7 +23,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 | Needed on | Both the client and the server |
 | Optional mods | [Curios](#curios), [GuideME](#guideme), a [recipe viewer](#recipe-viewer) |
 | Mod ID | `toolleveling` |
-| Latest test build | [1.3.1-rc1](CHANGELOG.md#131-rc1) |
+| Latest test build | [1.4.0-beta.1](CHANGELOG.md#140-beta1) |
 
 > **AI disclosure:** this mod was made with the assistance of AI (Claude by Anthropic), which helped with the code, icons, guide and this README. The ideas, design choices and in-game testing are by DHT.
 
@@ -42,8 +42,7 @@ For the complete history of every update, see the [full changelog](CHANGELOG.md)
 - **Items:** [Repair kits](#repair-kits) · [Tool Belt](#tool-belt) · [Utility Toolkit](#utility-toolkit) · [Quiver](#quiver) · [Specialized crossbow bolts](#specialized-crossbow-bolts) · [Weapon Oils](#weapon-oils) · [Rocket Pouch](#rocket-pouch) · [Lunch Bag and Picnic Basket](#lunch-bag-and-picnic-basket) · [Alchemical Vial and Flask](#alchemical-vial-and-flask) · [Mastery Tome](#mastery-tome) · [Ancient Tome](#ancient-tome)
 - **World:** [Gearsmith villager](#gearsmith-villager) · [Changes to Minecraft](#changes-to-minecraft) · [Advancements](#advancements)
 - **Look it up:** [Recipes](#recipes) · [Keys](#keys) · [Tool Settings](#tool-settings) · [Tooltips](#tooltips) · [Common questions](#common-questions)
-- **Servers and modpacks:** [Commands](#commands) · [Config](#config) · [Data packs](#data-packs) · [Optional mods](#optional-mods)
-- **Developers:** [Building the mod](#building-the-mod) · [Code layout](#code-layout) · [Resource files](#resource-files)
+- **[Servers and modpacks](ADMIN_GUIDE.md)** · [Commands](ADMIN_GUIDE.md#commands) · [Config](ADMIN_GUIDE.md#config) · [Data packs](ADMIN_GUIDE.md#data-packs) · [Optional mods](#optional-mods)
 - [Feedback](#feedback) · [License](#license)
 
 ## Installing
@@ -315,7 +314,7 @@ The carrots are averages. Replanting takes 1 of them, unless Seed Saver plants i
 
 ## Fishing rod
 
-**XP:** fish 5, junk 1, treasure 10. Pulling in a mob gives none.
+**XP:** fish 12, junk 3, treasure 30. Each successful Shipwreck Treasure or Treasure Sense roll adds 50 XP. Pulling in a mob gives none.
 
 | Perk | Level 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -387,11 +386,11 @@ A button in the top right corner of Tool Settings chooses what Hedge Trimmer dro
 | Level 0, Efficiency V, Unbreaking III | 41 | Instant | 944 |
 | Level 50, Efficiency V, Unbreaking III | 82 | Instant | 3,324 |
 
-**Cards that fit:** 3x3 Mining, 5x5 Mining (from level 20), Void Filter, Magnet, Soulbound.
+**Cards that fit:** 3x3 Mining, 5x5 Mining (from level 20), [Unraveling](#unraveling), Void Filter, Magnet, Soulbound.
 
 ## Brush
 
-**XP:** 30 per suspicious block, plus 20 for a pottery sherd or 30 for a smithing template that comes out.
+**XP:** 150 per suspicious block, plus 75 for a pottery sherd or 150 for a smithing template that comes out.
 
 | Perk | Level 10 | 20 | 30 | 40 | 50 |
 |---|---|---|---|---|---|
@@ -420,7 +419,7 @@ Any brush can also find an [Ancient Tome](#ancient-tome), and [dig sites are mor
 
 # Combat
 
-**Weapons only earn XP when they kill a mob:** 10% of the mob's max health (a zombie gives 2) plus a share of its XP orbs. You get the rest of the orbs. Killing players gives nothing.
+**Weapons only earn XP when they kill a mob:** 10% of the mob's max health (a zombie gives 2) plus a share of its XP orbs. You get the rest of the orbs. Killing players gives nothing. Boss kills give **3 times the usual weapon XP** based on the boss’s maximum health. The bonus applies to the killing weapon and leaves XP orbs unchanged.
 
 | Gear | Share of the XP orbs |
 |---|---|
@@ -559,7 +558,7 @@ Bows also have six special perks. Crossbows don't.
 | Level 0, Quick Charge III, Unbreaking III | 0.5 s | 9 | 1,860 |
 | Level 50, Quick Charge III, Unbreaking III | 0.25 s | 18.1 | 4,180 |
 
-**Cards that fit:** Void Filter, Magnet, Sniper (crossbow), Soulbound.
+**Cards that fit:** Void Filter, Magnet, Torch (bow), Sniper (crossbow), Soulbound.
 
 ## Shield
 
@@ -652,7 +651,7 @@ Each piece you wear earns its own XP:
 - **Air Step and an elytra:** the first press of the jump key in the air is Air Step, the next one opens the elytra. With Air Step off, the first press opens it.
 - **Windrunner while gliding** gives a short boost in the direction you look, like a firework rocket.
 
-**Cards that fit:** Step Assist, Soulbound.
+**Cards that fit:** Step Assist, Magma Walker, Soulbound.
 
 ### Extra hearts
 
@@ -690,11 +689,21 @@ Every other tool, weapon and armor piece with durability goes from level 0 to 50
 - **Broken** at 2 uses left like everything else. An elytra stops at 1, like in Minecraft.
 - **Not included:** bows, shields, fishing rods and brushes from other mods, and items without durability.
 
-**Leaving gear out:** set `otherGearBlacklist` in the config to a mod ID (`somemod`) for a whole mod, or an item ID (`somemod:big_hammer`) for one item. That is useful for mods whose tools have their own levels. `minecraft` leaves out wood, gold and the rest. `otherGearEnabled` turns all of it off.
-
-Example: `/seasonedgear config set otherGearBlacklist somemod,othermod:big_hammer`
+See [gear exclusions](ADMIN_GUIDE.md#exclusions) for modpack compatibility.
 
 ## Training Dummy
+
+### Training Dummy reports
+
+* **General** compares this session with the previous one. Scroll to reach the last rows.
+* **Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
+* **Ranged** tracks distance from the launch point to the dummy, flight time and speed in blocks per second. Speed loss alone cannot tell you how much damage a projectile lost. Sniper bolts retain their launch-speed damage. Missing launch data appears as a dash.
+* **Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
+* **History** keeps the latest 20 hits across combat sessions per player and dummy. A line separates sessions. Scroll with the mouse wheel or drag the steel scrollbar. Click a hit to inspect its damage. Earlier sessions show a single saved hit. Click Damage to return to the newest hit. Reset Statistics clears both sessions and history. The synced setting `trainingDummyHistoryLimit` accepts 1 to 100. History is kept in memory while the dummy is loaded.
+
+In **Settings > Simulation**, choose whether to simulate combat perks, weapon oils, special bolt effects, fire damage and harmful status effects. Oil tests require both oils and status effects to be enabled. Oil charges and equipment durability are preserved by default. Survival ammunition is still consumed. A passive dummy can show activations of offensive debuffs even when it never attacks back.
+
+### Using the dummy
 
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/training_dummy_statistics.png" alt="The Statistics tab of a Training Dummy" width="400"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/training_dummy_target.png" alt="The Target tab with armor, protection, mob type and health" width="400">
 
@@ -740,10 +749,9 @@ A target that shows how much damage you do, with Minecraft's real damage rules. 
 - **Animals:** perks that only work on hostile mobs (Battle Frenzy, Finishing Blow, Quick Nock, Hunter's Mark, Ricochet) don't work on them. Horses, donkeys, mules and llamas have 30 health (real ones 15 to 30). Villagers and golems are not in the list.
 - The numbers are for a mob without gear. Slimes, magma cubes and sulfur cubes are the biggest that spawn.
 - **Players:** perks that only work on hostile mobs don't work on them either. The skin is looked up on Mojang's servers by the game itself. Without internet, or for a name that doesn't exist, it is one of the default skins.
-- **Leaving mobs out:** set `trainingDummyMobBlacklist` in the config to a mob ID (`somemod:big_boss`) for one mob, or a mod ID (`somemod`) for a whole mod. `minecraft:player` turns players off. The Giant and the Creaking are on it by default. Dummies that already are such a mob become a normal target with the same armor and health.
 - **Shape:** the Ender Dragon has its real size and needs 13 x 13 blocks, 7 high, starting 1 block above the ground. Flying mobs, such as the Phantom, Bat and Ender Dragon, float 1 block above the ground. The Ghast needs about 5 x 5 blocks, 9 high.
 
-Example: `/seasonedgear config set trainingDummyMobBlacklist minecraft:giant,minecraft:creaking,somemod`
+See [target exclusions](ADMIN_GUIDE.md#exclusions) to limit the list of mobs.
 
 **No free rewards:** no XP for you or your gear, no loot, no Lifesteal, no advancements, no Damage Dealt statistic. Bonuses from defeating it, such as Battle Frenzy, end as soon as you hit anything else.
 
@@ -772,9 +780,10 @@ After that, copy it: 1 template and copper worth 40 ingots give 2 templates (see
 |---|---|---|---|
 | [3x3 Mining](#3x3-mining) | Any pickaxe, shovel, hoe or shears | Mines a flat 3x3 facing you. Hoes also till 3x3 | Craft, Gearsmith |
 | [5x5 Mining](#5x5-mining) | Diamond and netherite pickaxes, shovels and hoes, and shears from level 20 | Mines a 5x5. Hoes also till 5x5 | Craft |
-| [Torch](#torch) | Any pickaxe | Right-click a block to place a torch | Craft, Gearsmith |
+| [Unraveling](#unraveling) | Shears | Recover wool and string in a crafting grid | Craft |
+| [Torch](#torch) | Pickaxe or bow | Place or shoot a torch | Craft, Gearsmith |
 | [Auto Smelt](#auto-smelt) | Any pickaxe or shovel* | Smelts what you mine | Bastion chests, 10% each |
-| [Void Filter](#void-filter) | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod* | Destroys the drops you select | Stronghold and End City chests, 10% each |
+| [Void Filter](#void-filter) | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or fishing rod* | Destroys the drops you select | Craft, Stronghold and End City chests, 10% each |
 | [Magnet](#magnet) | Any pickaxe, axe, shovel, hoe, shears, sword, bow, crossbow or trident | Drops and XP come to you | Craft, Gearsmith |
 | [Elytra Flight](#elytra-flight) | Diamond and netherite chestplates | Glide like an elytra | Craft |
 | [Creative Flight](#creative-flight) | Chestplates that already have Elytra Flight | Fly like in creative mode | Craft |
@@ -783,6 +792,7 @@ After that, copy it: 1 template and copper worth 40 ingots give 2 templates (see
 | [Ocean Card](#ocean-card) | Any helmet* | 100% longer breath, normal mining speed underwater and 20% faster swimming | Craft |
 | [Diver's Lens](#divers-lens) | Any helmet* | Removes the fog underwater | Craft |
 | [Step Assist](#step-assist) | Any boots* | Walk up full blocks without jumping | Craft, Gearsmith |
+| [Magma Walker](#magma-walker) | Boots (Frost Walker needed for effect) | Walk on temporary lava crust | Craft |
 | [Sniper](#sniper) | Any crossbow* | Arrows fly straight to the crosshair, and you can zoom in | Craft, or Ancient City chests, 5% each |
 | [Soulbound](#soulbound) | Any gear, and items for Curios slots | Stays in its slot when you die | Craft, or Ancient City chests, 5% each |
 
@@ -791,6 +801,30 @@ After that, copy it: 1 template and copper worth 40 ingots give 2 templates (see
 Auto Smelt and Void Filter are also a rare find with a level 40 [fishing rod](#fishing-rod). Some cards can already be [on gear you find](#cards-on-found-gear).
 
 ## Each card
+
+### Unraveling
+
+Install the card on shears at a smithing table. Use the Card Station to remove it. Only crafting changes. Shearing, block drops and tool XP remain unchanged.
+
+Place the shears and one batch of ingredients anywhere in a 2×2 or 3×3 grid. Each material occupies a separate slot. Multiple complete batches of one recipe work together if the result fits one stack. The shears return with their data intact. Unbreaking can reduce wear. The full cost must fit above the protected durability reserve.
+
+| Materials per batch | Recovered | Durability |
+|---|---|---:|
+| 1 wool, any color | 4 string | 1 |
+| 3 matching carpets | 2 matching wool | 1 |
+| 1 bed | 3 matching wool | 2 |
+| 1 banner, patterns lost | 6 matching wool | 2 |
+| 1 painting | 1 white wool | 1 |
+| 1 cobweb | 9 string | 1 |
+| 1 bow | 3 string | 1 |
+| 1 fishing rod | 2 string | 1 |
+| 2 leads | 4 string | 1 |
+| 1 empty bundle | 1 string | 1 |
+| 1 unloaded crossbow | 2 string | 2 |
+| 6 scaffolding | 1 string | 1 |
+| 1 candle | 1 string | 1 |
+
+[Adding custom Unraveling recipes](ADMIN_GUIDE.md#unraveling-datapacks)
 
 ### 3x3 Mining
 
@@ -814,6 +848,8 @@ It replaces the 3x3 card, and follows the same rules. A full 5x5 costs 24 extra 
 
 ### Torch
 
+With a Torch Card on a bow, hold Shift to open the ammunition wheel. Select a torch, draw and fire. Select the torch again to switch back. The shot uses one torch even with Infinity, consumes no arrows and costs one normal durability use. Creative players shoot for free. A torch lands on a wall or floor, or searches below a ceiling. A failed placement or entity hit drops the spent torch and deals no damage.
+
 Each torch costs the pickaxe 2 durability. It uses no torches from your inventory.
 
 - Chests, doors and other blocks you can use open first. Sneak to put a torch on them.
@@ -829,6 +865,8 @@ Each torch costs the pickaxe 2 durability. It uses no torches from your inventor
 - It does nothing while Silk Touch is active.
 
 ### Void Filter
+
+Craft one with obsidian in all four corners, paper along the edges and an ender pearl in the center.
 
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/void_filter.png" alt="The Void Filter window with three filtered items" width="364">
 
@@ -873,6 +911,10 @@ It is always active.
 
 It works in water only, not in lava. It doesn't make dark water brighter, Night Vision does that. Shader packs that draw their own fog may ignore it. Switch it on or off in [Gear Settings](#tool-settings).
 
+### Magma Walker
+
+Install on boots with Frost Walker to walk on temporary crusted lava. The radius follows the enchantment level. The crust cracks and returns to lava, cannot be harvested, and does not provide fire resistance. Frost Walker (water) and Magma Walker (lava) have independent toggles in Gear Settings; the water toggle also works without the card.
+
 ### Step Assist
 
 It costs no durability and no extra hunger. Press **N** to switch it on or off on the boots you wear.
@@ -898,16 +940,30 @@ Arrows start to fall after about 200 blocks or in water. It doesn't work togethe
 
 The Cards tab takes cards off again. Put the gear in the left slot and click a card. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot.
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/card_station_window.png" alt="The original Cards tab layout (before the utility upgrade tabs)" width="540">
-
-*Older screenshot showing the card removal workflow. The current Card Station has Cards and Upgrades tabs above these slots.*
-
-- It costs **5 experience levels** per card (`cardRemovalCost`). You get the card back, and the gear keeps its level, perks, enchantments and other cards.
+- Each card costs **2 Mastery Fragments** from your inventory. You get the card back, and the gear keeps its level, perks, enchantments and other cards.
 - The card's settings are lost, such as the items in a Void Filter.
 - The 5x5 card comes back as the 5x5 card. The 3x3 card it replaced doesn't come back. Advanced Crash Guard works the same way.
 - Creative Flight comes off before Elytra Flight.
 - Workstations in a Utility Toolkit and permanent utility upgrades can't be taken out.
-- With JEI or EMI, the [Card Removal](#recipe-viewer) category shows recoverable cards, compatible gear, the configured XP cost and both returned items.
+- With JEI or EMI, the [Card Removal](#recipe-viewer) category shows recoverable cards, compatible gear, the fragment cost and both returned items.
+
+### Salvage and Mastery
+
+Put a spare piece of **level 5 or higher** gear into the Card Station's **Salvage** tab. Empty it and unload any ammunition first. Each installed card adds **2 Mastery Fragments** to the base reward below. For example, level 10 gear with two cards yields **7 fragments** (3 from the gear and 4 from the cards).
+
+**Confirming destroys the item, its enchantments and all installed cards.** To keep a card, remove it in the Cards tab before salvaging. Check the preview for the total. Salvaging gives no player XP.
+
+| Gear level | Base fragments |
+|---|---|
+| 5 to 9 | 2 |
+| 10 to 14 | 3 |
+| 15 to 19 | 4 |
+| 20 to 29 | 6 |
+| 30 to 39 | 10 |
+| 40 to 49 | 16 |
+| 50 and above | 24 |
+
+Use fragments for card removal or to make and charge a [Mastery Tome](#mastery-tome) in the Mastery tab.
 
 ### Permanent utility upgrades
 
@@ -946,7 +1002,7 @@ All recipes are under [Recipes](#recipes).
 
 | | Crude Repair Kit | Repair Kit | Advanced Repair Kit |
 |---|---|---|---|
-| Stores | 2,500 durability | 15,000 durability | 50,000 durability |
+| Stores | 5,000 durability | 25,000 durability | 100,000 durability |
 | Repairs by hand | Yes | Yes | Yes |
 | Repairs by itself | No | Yes | Yes, with your own settings |
 | Fits in the Tool Belt | No | Yes | Yes |
@@ -955,42 +1011,20 @@ All recipes are under [Recipes](#recipes).
 
 | Material | Durability | As a block |
 |---|---|---|
-| Copper ingot | 5 | 45 |
-| Nether quartz | 10 | 40 |
-| Iron ingot | 15 | 135 |
-| Amethyst shard | 20 | 80 |
-| Gold ingot | 30 | 270 |
-| Emerald | 50 | 450 |
-| Diamond | 200 | 1,800 |
-| Netherite ingot | 1,000 | 9,000 |
-| Nether Star | 5,000 | No vanilla block |
+| Copper ingot | 60 | 540 |
+| Nether quartz | 40 | 160 |
+| Iron ingot | 100 | 900 |
+| Amethyst shard | 75 | 300 |
+| Gold ingot | 150 | 1,350 |
+| Emerald | 200 | 1,800 |
+| Diamond | 800 | 7,200 |
+| Netherite scrap | 1,000 | None |
+| Netherite ingot | 4,000 | 36,000 |
+| Nether Star | 15,000 | None |
 
-**Existing worlds:** saved synced config values are preserved. To use the new default capacities, an operator can run:
+See [Repair Kit materials](ADMIN_GUIDE.md#repair-kit-materials) for custom values and [updating an existing world](ADMIN_GUIDE.md#updating-an-existing-world) for the reset commands.
 
-```
-/seasonedgear config reset crudeRepairKitCapacity
-/seasonedgear config reset repairKitCapacity
-/seasonedgear config reset advancedRepairKitCapacity
-/seasonedgear config reset repairKitMaterials
-```
-
-Resetting the material list replaces any customized entries. If you have custom materials, use the commands below to add new entries without replacing the list. Quartz and amethyst blocks count as four pieces; other listed storage blocks count as nine.
-
-**Custom charging materials:** operators can change the charging materials in-game or from the server console. For example:
-
-```
-/seasonedgear repairkit add minecraft:bone 10
-/seasonedgear repairkit set minecraft:bone 25
-/seasonedgear repairkit remove minecraft:bone
-/seasonedgear repairkit list
-/seasonedgear repairkit reset
-```
-
-These commands work with registered vanilla and modded item IDs, including tab completion. Values are durability per individual item (1 to 1,000,000). Add only accepts materials not currently enabled; Set changes an existing material. List includes the calculated values of storage blocks. Set a block directly to override its multiplier, or Remove it to disable it. Adding it again enables it with the specified value. Changing an ingot or gem also changes its automatic block value unless that block has its own entry.
-
-Changes apply to all three kits, both crafting-grid and window charging, and are saved in the synced config. The usual capacity limits still apply. Reset restores the default charging material list and removes custom entries and block overrides; it does not change kit capacities or stored durability. `/toolleveling repairkit` works too.
-
-**Repairing by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. 1 stored durability repairs exactly 1 durability.
+**Repairing by hand:** in your inventory, right-click the kit onto a damaged item, or the item onto the kit. For every 100 stored points, a Crude Repair Kit restores **100 durability**, a normal kit **110** and an Advanced kit **125**. Small repairs carry the unused bonus forward. Automatic repairs use the same efficiency.
 
 **Repairing by itself:** every 30 seconds, a Repair Kit repairs what is at 10% durability or less. Broken items always go first.
 
@@ -1039,7 +1073,7 @@ Holds 9 tools, weapons or other held equipment, also from other mods, and the Ut
 
 <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/utility_toolkit_window.png" alt="The Utility Toolkit window with its nine workstations" width="328"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/trash_can_window.png" alt="The Trash Can window, which refuses a sword" width="274"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/toolkit_smithing_window.png" alt="The Toolkit's Smithing Table with worn armor on the left and stored templates on the right" width="294">
 
-Opens 9 workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil, Ender Chest and Trash Can.
+Opens up to 10 workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil, Ender Chest, Trash Can and Fletching Table.
 
 - **Right-click** opens the selected one, and **sneak + right-click** lets you choose. Scrolling over it in the inventory selects the next one.
 - **Unlock one** in a smithing table: Upgrade Smithing Template + Toolkit + the workstation block. The Trash Can takes a Void Filter Card instead.
@@ -1063,13 +1097,27 @@ A bundle for arrows and crossbow ammunition. It holds 5 stacks of ordinary arrow
 
 **Firework rockets** are only in the menu with a crossbow, and only a crossbow shoots them. It never shoots them until you choose them. Choose an arrow to go back, or the same rocket again if there are no arrows. The numbers under each rocket are its flight (white arrow) and its stars (yellow star).
 
+## Fletching Table
+
+Right-click a Fletching Table. A villager can still use it as a job site. Use the left-side Craft and Modify icon tabs. Changing tabs or closing the window returns unused ingredients.
+
+Shift-click ingredients in any order to fill compatible slots. Faded icons show examples. Hover over the result to see its effects.
+
+* **Craft** takes a tip, shaft and fletching in that order. Flint, stick and feather give 8 arrows by default. Netherite scrap, iron ingot and feather give 8 Sniper Bolts.
+* **Modify** takes ammunition and a modifier. Click a yellow icon to insert a matching stack or swap it with the current modifier. Shift-click the result to craft as many batches as fit.
+* **Spectral** uses one arrow and four glowstone dust for four spectral arrows by default.
+* **Tipped** uses eight arrows and one lingering potion for eight tipped arrows. Other bottles and Alchemical containers are optional. A container spends one potion charge without the Elixir duration bonus. Oils are excluded.
+* **Toolkit** unlocks this table with the Upgrade Smithing Template, Utility Toolkit and Fletching Table at a smithing table.
+
+Compatible modded arrow recipes also work. See [Fletching Table settings](ADMIN_GUIDE.md#fletching-table) for recipe imports and output multipliers.
+
 ## Specialized crossbow bolts
 
 Specialized bolts require an active Sniper Card and a scoped shot with a main-hand crossbow. Hold Shift to choose one in the Quiver, right-click to load, release and hold right-click to scope, then left-click to fire. Selecting the chosen bolt again returns to ordinary ammunition. Bolts have a separate remembered selection, share the Quiver's crossbow ammunition capacity with damaging rockets, and are never automatically spent when ordinary ammunition runs out. They are always consumed in Survival.
 
 | Bolt | Effect | Recipe |
 |---|---|---|
-| Sniper Bolt | No damage falloff over distance | Netherite Scrap, iron ingot, feather (4) |
+| Sniper Bolt | No damage falloff over distance | Netherite Scrap, iron ingot, feather (8) |
 | Armor-Piercing Bolt | Ignores 50% of armor damage reduction by default | Sniper Bolt + iron nugget |
 | Incendiary Bolt | Ignites target for 8 seconds by default | Sniper Bolt + blaze powder |
 | Explosive Bolt | Strength 1.5 blast on impact by default; no block damage or fire | Sniper Bolt + gunpowder |
@@ -1077,7 +1125,7 @@ Specialized bolts require an active Sniper Card and a scoped shot with a main-ha
 | Fragmentation Bolt | 4 health points of splash damage within 3 blocks | Sniper Bolt + iron bars |
 | Hollow-Point Bolt | 50% extra damage against targets with zero armor | Sniper Bolt + copper ingot |
 | Cryogenic Bolt | Slowness III for 5 seconds and frozen ticks on freeze-capable targets | Sniper Bolt + packed ice |
-| Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds | Sniper Bolt + redstone |
+| Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds, followed by 5 seconds of stun immunity. Further hits still deal damage. | Sniper Bolt + redstone |
 
 All nine keep launch-speed damage without changing trajectory; none can be recovered. Special effects are configurable. The crossbow capacity retains its existing quiverFireworkStacks config key. Existing ammunition is never deleted if its section is over capacity. Fire a loaded bolt before switching to Multishot.
 
@@ -1101,9 +1149,9 @@ Brew Weapon Oils in a normal Brewing Stand. A Water Bottle and a Slimeball make 
 * **Concentrated oils:** brew any finished oil with a Wind Charge (up to three bottles per reagent). Doubles weapon charges, not the 15% chance, duration or strength. Concentrated oils have Rare (aqua) names, like a Nether Star. Normal and concentrated variants stack separately to 3; already concentrated oil cannot be concentrated again. A normal bottle never reduces existing charges.
 * **Cleaning Cloth:** 1 wool (any color) + 1 string makes 4. Use it the same way to remove oil and discard its remaining charges. It does not change any other item data.
 * An independent 15% chance per fully charged primary melee hit. Successful activations consume exactly one charge, not misses or failed rolls. Immune targets do not waste a charge when no effect is applied. Weapon data persists, with no expiry.
-* Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Add individual item or mod IDs to the synced config lists for compatibility. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
-* Only the primary hit can activate oil. Sweeps, secondary piercing hits, thrown weapons and Riptide do not activate it. A spear charge can roll on its first damaging target per vanilla charge damage pass. Training Dummies do not consume oil or receive oil effects.
-* The weaponOils synced config includes chance, charges, eligibility lists and effect durations/strengths. Bosses in toolleveling:oil_bosses are immune to Paralytic and Nullification, and other timed effects have half duration. Disruption, Weakening, Brittleness and bleed damage also have half strength on bosses. Existing enchantments and weapon perks are unchanged.
+* Works on swords, axes, spears, tridents in melee, maces, and tagged or attack-damage-bearing modded weapons. Vanilla mining tool tags and ranged weapon items are excluded by default; modded swords and other weapons using normal melee attack paths work without leveling. Custom attack implementations that bypass vanilla player/stab/charge paths may need integration.
+* Only the primary hit can activate oil. Sweeps, secondary piercing hits, thrown weapons and Riptide do not activate it. A spear charge can roll on its first damaging target per vanilla charge damage pass. Training Dummies simulate oils without consuming charges by default.
+* Bosses are immune to Paralytic and Nullification, and other timed effects have half duration. Disruption, Weakening, Brittleness and bleed damage also have half strength on bosses. Existing enchantments and weapon perks are unchanged.
 * Oils are separate non-drinkable items (no splash or lingering oil), with tinted vanilla potion bottle models. Identical base and finished oils stack up to 3. Applying one returns a glass bottle without consuming the remaining oils. Brew with hoppers in the same way as other Brewing Stand recipes. Store matching finished oils in an [Alchemical Vial or Flask](#alchemical-vial-and-flask) for multiple applications.
 * Nullification blocks new harmful effects from the marked attacker or its projectiles when an effect source is available. It does not remove existing effects, block direct damage, or affect environmental/status sources with no attributable attacker.
 
@@ -1154,17 +1202,24 @@ An Alchemical Vial holds 8 drinks or oil applications, and an Alchemical Flask h
 
 ## Mastery Tome
 
-Turns 30 of your own experience levels into 5 item levels, with their perks. From level 40 on it gives 2, because high levels take far more XP.
+Four Mastery Fragments in a 2×2 crafting grid make one **Mastery Crystal**, used in advanced card recipes.
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/mastery_tome_enchanting.png" alt="A blank Mastery Tome in the enchanting table" width="364">
+Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. A Master Gearsmith also sells one for an echo shard.
 
-1. Buy a **Blank Mastery Tome** from a Master [Gearsmith](#gearsmith-villager) for 1 echo shard. It can't be crafted.
-2. Enchant it in an enchanting table with 15 bookshelves and 3 lapis. It takes all 30 levels.
-3. In a smithing table, put the item in the middle and the **Mastery Tome** in the last slot, with no template.
+Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab and insert one Blank Mastery Tome. Keep **10 Mastery Fragments** in your inventory. Enchanting the tome consumes the fragments and **30 experience levels**. You need no lapis or bookshelves.
 
-Wandering traders sell a finished one for 5 bottles o' enchanting and 1 echo shard.
+At a smithing table, leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
 
-It works on everything that levels up, but never goes past the top level of the item's material. Just below that level, the extra levels are lost, and a red line in the tooltip warns you.
+| Starting gear level | Levels gained |
+|---|---|
+| 0 to 19 | 5 |
+| 20 to 29 | 4 |
+| 30 to 39 | 3 |
+| 40 and above | 2 |
+
+The starting level determines the whole bonus. A level 19 item can reach level 24 if its material allows it. Any levels above the material cap are lost. Check the result before taking it.
+
+Wandering traders sell a finished tome for 5 bottles o' enchanting and 1 echo shard.
 
 ## Ancient Tome
 
@@ -1251,7 +1306,7 @@ The mod has its own tab in the advancements window. It appears with your first a
 | No Elytra Needed | Fly with the Creative Flight Card | Goal |
 | Balanced Diet, Sort Of | Let the Picnic Basket feed you | Normal |
 | Tool Time | Fill all 9 slots of the Tool Belt | Goal |
-| Workshop in a Pocket | Unlock all 9 workstations of the Utility Toolkit | Goal |
+| Workshop in a Pocket | Unlock all enabled workstations of the Utility Toolkit | Goal |
 | Trade Secrets | Trade with a Gearsmith | Normal |
 | Lost Knowledge | Find an Ancient Tome | Goal |
 | Stop Hitting Yourself | Hit a Training Dummy that looks like you | Normal |
@@ -1273,18 +1328,23 @@ Each column is one row of the crafting grid, and "–" is an empty slot. Copper,
 | 2 Upgrade Smithing Templates | block of copper, copper, block of copper | copper, Upgrade Smithing Template, copper | block of copper, copper, block of copper |
 | Card Station | copper, Upgrade Smithing Template, copper | planks, smithing table, planks | planks, planks, planks |
 | 3x3 Mining Card | redstone, paper, redstone | paper, diamond, paper | redstone, paper, redstone |
-| 5x5 Mining Card | block of redstone, paper, block of redstone | diamond, 3x3 Mining Card, diamond | block of redstone, paper, block of redstone |
+| 5x5 Mining Card | block of redstone, Mastery Crystal, block of redstone | diamond, 3x3 Mining Card, diamond | block of redstone, Mastery Crystal, block of redstone |
+| Unraveling Card | string, iron nugget, string | string, paper, string | string, iron nugget, string |
 | Torch Card | torch, paper, torch | paper, block of coal, paper | torch, paper, torch |
 | Magnet Card | gold, redstone, iron | lapis, diamond, lapis | iron, redstone, gold |
-| Elytra Flight Card | phantom membrane, paper, phantom membrane | paper, elytra, paper | phantom membrane, paper, phantom membrane |
+| Elytra Flight Card | phantom membrane, Mastery Crystal, phantom membrane | paper, elytra, paper | phantom membrane, Mastery Crystal, phantom membrane |
 | Skybound Core | resin brick, nether star, resin brick | dragon's breath, heavy core, dragon's breath | resin brick, nether star, resin brick |
-| Creative Flight Card | echo shard, echo shard, echo shard | echo shard, Skybound Core, echo shard | echo shard, echo shard, echo shard |
+| Creative Flight Card | echo shard, Mastery Crystal, echo shard | Mastery Crystal, Skybound Core, Mastery Crystal | echo shard, Mastery Crystal, echo shard |
 | Crash Guard Card | slime ball, paper, slime ball | paper, turtle scute, paper | slime ball, paper, slime ball |
-| Ocean Card | paper, nautilus shell, paper | nautilus shell, heart of the sea, nautilus shell | paper, nautilus shell, paper |
+| Ocean Card | paper, nautilus shell, paper | nautilus shell, heart of the sea, nautilus shell | Mastery Crystal, nautilus shell, Mastery Crystal |
 | Diver's Lens | prismarine crystals, paper, prismarine crystals | paper, glass, paper | prismarine crystals, paper, prismarine crystals |
 | Step Assist Card | feather, paper, feather | paper, rabbit's foot, paper | feather, paper, feather |
-| Sniper Card | echo shard, spyglass, echo shard | paper, nether star, paper | echo shard, paper, echo shard |
-| Soulbound Card | echo shard, paper, echo shard | paper, nether star, paper | echo shard, paper, echo shard |
+| Sniper Card | echo shard, spyglass, echo shard | Mastery Crystal, nether star, Mastery Crystal | echo shard, Mastery Crystal, echo shard |
+| Soulbound Card | echo shard, Mastery Crystal, echo shard | Mastery Crystal, nether star, Mastery Crystal | echo shard, Mastery Crystal, echo shard |
+| Magma Walker Card | magma cream, Mastery Crystal, magma cream | magma block, netherite scrap, magma block | magma cream, Mastery Crystal, magma cream |
+| Void Filter Card | obsidian, paper, obsidian | paper, ender pearl, paper | obsidian, paper, obsidian |
+| Mastery Crystal (2 wide) | Mastery Fragment, Mastery Fragment | Mastery Fragment, Mastery Fragment | |
+| Blank Mastery Tome | Mastery Fragment, Mastery Fragment, Mastery Fragment | Mastery Fragment, book, Mastery Fragment | Mastery Fragment, Mastery Fragment, Mastery Fragment |
 | Crude Repair Kit | –, leather, – | iron, copper, iron | iron, iron, iron |
 | Repair Kit ¹ | diamond, gold, diamond | iron, Crude Repair Kit, iron | diamond, gold, diamond |
 | Advanced Repair Kit ¹ | shulker shell, echo shard, shulker shell | netherite, Repair Kit, netherite | shulker shell, echo shard, shulker shell |
@@ -1309,10 +1369,9 @@ Everything except the guide book is also in the **Seasoned Gear** creative tab.
 
 | Item | Where to get it |
 |---|---|
-| Auto Smelt Card, Void Filter Card | [Chests](#all-cards), or a rare find with a level 40 fishing rod |
+| Auto Smelt Card | [Chests](#all-cards), or a rare find with a level 40 fishing rod |
 | Advanced Crash Guard Card | End City chests |
-| Blank Mastery Tome | A Master Gearsmith |
-| Mastery Tome | Enchant a blank one, or buy one from a wandering trader |
+| Mastery Tome | Charge a blank tome at a Card Station or buy one from a wandering trader |
 | Ancient Tome | Brushing |
 
 ## Keys
@@ -1365,7 +1424,7 @@ Press **V** to open it. It works for every item that has perks, and for other le
 | Helmet | Night Vision, Danger Sense | Diver's Lens |
 | Chestplate | Shockwave | Elytra Flight, Creative Flight |
 | Leggings | Swift Stride | |
-| Boots | Lightfoot, Air Step, Windrunner | Step Assist |
+| Boots | Lightfoot, Air Step, Windrunner | Step Assist, Magma Walker |
 
 For armor and shields the window is called **Gear Settings**. With an empty hand, the tabs on the left go through the armor you wear and the shield in your offhand. The tabs for empty slots and for gear without perks are faded.
 
@@ -1392,186 +1451,15 @@ Hold **Ctrl** to read what every perk and card does:
 
 **Why does Vein Miner do nothing?** Look for the outline. Without one it won't work right now, for example because you have 3 shanks or fewer, or because it is switched off.
 
-**My pickaxe has Efficiency V. Why isn't mining instant?** That is the [speed limit](#speed-limit) of 0.1 seconds per block. The config can only make it slower, not faster (`pickaxeMinDigTicks`).
+**My pickaxe has Efficiency V. Why isn't mining instant?** That is the [speed limit](#speed-limit) of 0.1 seconds per block.
 
 **Why are the numbers in my game different?** Your server or modpack changed the config. The guide book always shows the defaults.
 
 # Servers and modpacks
 
-## Commands
+After updating, operators can use `/seasonedgear config reset` to back up the active synced configuration and restore **all gameplay defaults**, including Repair Kit materials. Use `/seasonedgear config reset <name>` to reset just one setting.
 
-These need cheats or operator rights. `/seasonedgear` and `/toolleveling` do the same.
-
-| Command | What it does |
-|---|---|
-| `/seasonedgear xp add <amount>` | Gives XP to the item in your main hand |
-| `/seasonedgear level set <level>` | Sets its level, with the matching perks |
-| `/seasonedgear config list` | Shows every config value |
-| `/seasonedgear config get <name>` | Shows one value, its default and its description |
-| `/seasonedgear config set <name> <value>` | Changes it, for example `config set veinMinerSizes 4,8,16,24,32,40,48,56,64` |
-| `/seasonedgear config reset <name>` | Puts it back to the default |
-| `/seasonedgear repairkit add <item> <value>` | Adds a new charging material with a durability value per item |
-| `/seasonedgear repairkit set <item> <value>` | Changes an accepted charging material's value |
-| `/seasonedgear repairkit remove <item>` | Disables an accepted charging material |
-| `/seasonedgear repairkit list` | Lists all charging materials and their values |
-| `/seasonedgear repairkit reset` | Restores the default charging material list |
-
-To get an Ancient Tome: `/give @s toolleveling:ancient_tome[stored_enchantments={"minecraft:fortune":4}]`
-
-## Config
-
-Each world has its own file, created the first time the world loads:
-
-`.minecraft/saves/<world name>/syncedconfig/toolleveling-synced.toml`
-
-- Open it in any text editor. Every value has a description, and NeoForge reloads the file while the world is open.
-- The commands above change the same values, and send them to all players right away.
-- On a multiplayer server everyone uses the server's numbers.
-- What each player chooses for their own screen, such as the last Sniper zoom, is in `config/toolleveling-client.toml`.
-
-| Section | What you can change there |
-|---|---|
-| `leveling` | XP for the first level, how fast it grows, the top level of each material |
-| `otherGear` | Leveling of gear from other mods, wood, gold and so on: on/off, top level, blacklist |
-| `perks` | The normal durability and speed bonuses |
-| `upgrade` | The material and amount for each upgrade |
-| `durability` | When the low durability warning and the broken state start |
-| `pickaxe` | Pickaxe XP from ores and stone, the mining speed limit |
-| `veinMiner` | Levels, sizes, shapes, speed, block blacklist and hunger |
-| `outline` | The brightness of the block outlines |
-| `pickaxePerks` | The other five pickaxe perks: levels, chances, Prospector's radius, cooldown and cost |
-| `lumberjack`, `barkStripper`, `forestry` | The axe perks |
-| `shovel`, `hoe`, `shears`, `brush`, `fishingRod` | XP and perks of those tools |
-| `sword` | XP, damage and swing speed of swords, spears and tridents, and Lifesteal |
-| `randomCriticals` | The chance of a critical hit without jumping |
-| `swordPerks`, `spear`, `trident` | Their special perks |
-| `bow`, `shield`, `armor` | XP and perks, and the step height of Step Assist (in `armor`) |
-| `repairKit`, `quiver`, `rocketPouch`, `lunchBox`, `toolBelt`, `utilityToolkit`, `potionVial` | The items |
-| `utilityUpgrades` | Enable storage/restocking, storage multiplier (2), scan interval (20 ticks), template requirement (true) |
-| `weaponOils` | Oil activation chance, charges, concentration multiplier (2), eligibility, strength and duration |
-| `enchantingTable`, `masteryTome`, `ancientTome`, `wanderingTrader` | Lapis storage, the tomes and the trader's price for one |
-| `leveledLoot` | Random levels on gear from chests and fishing: on/off, lowest and highest level, highest level of stone and leather. Also the chance of an upgrade card on gear in chests |
-| `cardStation` | What it costs to take a card off |
-| `upgradeTemplate` | The chance of a template in village blacksmith chests |
-| `gearsmith` | The Gearsmith's prices, and the level of its gear |
-| `advancements` | Whether completed goals and challenges are announced in chat |
-| `trainingDummy` | How long a defeated dummy lies on the ground, when a session ends, the mob blacklist, and whether the dummy of the mod's author talks (`trainingDummyAuthorLines`) |
-| `specialPerks` | On/off switches for special perks and cards, card values, and specialized Sniper bolt effects |
-
-### Switching things off
-
-**Too strong for a modpack?** Set a switch in `specialPerks` to `false`. Items keep what they unlocked, so turning it back on restores it.
-
-<details>
-<summary><b>All switches for perks and cards</b></summary>
-
-| For | Switches |
-|---|---|
-| Pickaxe | `stoneSaverEnabled`, `prospectorEnabled`, `veinMinerEnabled`, `mineralRecoveryEnabled`, `deepMinerEnabled`, `motherlodeEnabled` |
-| Axe | `timberSaverEnabled`, `barkStripperEnabled`, `seedCollectorEnabled`, `lumberjackEnabled`, `reforestationEnabled`, `timberMasterEnabled` |
-| Shovel | `columnClearerEnabled`, `shovelVeinMinerEnabled` |
-| Hoe | `hoeHarvestEnabled`, `seedSaverEnabled`, `massPlantingEnabled`, `greenThumbEnabled`, `soilKeeperEnabled`, `cultivatorEnabled`, `bountifulHarvestEnabled` |
-| Fishing rod | `quickCastEnabled`, `bountifulCatchEnabled`, `lureMasterEnabled`, `deepAnglerEnabled`, `treasureSenseEnabled` |
-| Shears | `massShearingEnabled`, `hedgeTrimmerEnabled`, `gentleHarvestEnabled`, `masterShearerEnabled` |
-| Brush | `carefulExcavationEnabled`, `archaeologistsEyeEnabled`, `hiddenRelicsEnabled`, `artifactHunterEnabled`, `ancientDiscoveryEnabled` |
-| Sword | `wideSweepEnabled`, `executionerEnabled`, `battleFrenzyEnabled`, `finishingBlowEnabled`, `lifestealEnabled` |
-| Spear | `extendedReachEnabled`, `impaleEnabled`, `armorPiercerEnabled`, `relentlessChargeEnabled` |
-| Trident | `tidalThrustEnabled`, `stormChannelEnabled`, `swiftReturnEnabled`, `aquaAffinityEnabled`, `riptideMasteryEnabled` |
-| Bow | `steadyAimEnabled`, `mobileArcherEnabled`, `longshotEnabled`, `huntersMarkEnabled`, `quickNockEnabled`, `ricochetEnabled` |
-| Shield | `quickGuardEnabled`, `unshakenEnabled`, `shieldThornsEnabled`, `shieldBashEnabled`, `deflectionEnabled` |
-| Helmet | `quickLearnerEnabled`, `nightVisionEnabled`, `dangerSenseEnabled`, `helmetImmunityEnabled` |
-| Chestplate | `environmentalProtectionEnabled`, `purityEnabled`, `guardianEnabled`, `shockwaveEnabled`, `lastStandEnabled` |
-| Leggings | `quickClimbEnabled`, `quickRecoveryEnabled` |
-| Boots | `softLandingEnabled`, `lightfootEnabled`, `steadyFootingEnabled`, `airStepEnabled`, `windrunnerEnabled` |
-| Armor | `armorHealthEnabled` (extra hearts, off by default) |
-| Cards | `areaMiningEnabled`, `areaMining5x5Enabled`, `torchEnabled`, `autoSmeltEnabled`, `voidFilterEnabled`, `magnetEnabled`, `flightEnabled`, `creativeFlightEnabled`, `crashGuardEnabled`, `oceanCardEnabled`, `diversLensEnabled`, `stepAssistEnabled`, `sniperEnabled`, `soulboundEnabled` |
-
-</details>
-
-- **Items** have their switches in their own section: `masteryTomeEnabled`, `ancientTomeEnabled`, `utilityToolkitEnabled` and one per workstation, such as `toolkitAnvilEnabled` or `toolkitTrashCanEnabled`, and `lunchBoxAutoEatEnabled`.
-- **Shipwreck Treasure** has no switch: set `fishingShipwreckChance` to 0.
-- **Normal perks** get weaker when you lower `durabilityBonus`, `speedBonus`, `damageBonus`, `swingSpeedBonus`, `armorPointsBonus`, `armorToughnessBonus`, `drawSpeedBonus`, `bowDamageBonus`, `biteSpeedBonus` or `fishingLuckBonus`. 0 turns that bonus off.
-
-## Data packs
-
-These are normal data files, so a data pack can replace them or add to them. Paths start at `data/toolleveling/`.
-
-| File | What it decides |
-|---|---|
-| `recipe/*.json` | The crafting recipes |
-| `loot_modifiers/*.json` | Which chests can hold a card or template. The chances are in the config |
-| `trade_set/gearsmith/level_1.json` to `level_5.json` | Don't exist by default. Add them for extra Gearsmith trades, in the same format as Minecraft's own |
-| `fishing_special_loot/*.json` | The Treasure Sense loot. New files work in any namespace: `{ "name": "Ocean ruins", "loot_table": "minecraft:chests/underwater_ruin_big", "chance": 0.01 }` |
-| `training_dummy_lines/*.json` | What the Training Dummy of a player says, see [Talking Training Dummies](#talking-training-dummies). The mod has none itself, and new files work in any namespace |
-| `loot_table/archaeology/ancient_discovery.json` | The Ancient Discovery treasure |
-| `loot_table/gameplay/fishing_rare_finds.json` | The rare finds of Treasure Sense |
-| `loot_table/gameplay/mineral_recovery.json` | What Mineral Recovery finds |
-| `loot_table/gameplay/motherlode.json` | What Motherlode finds |
-| `loot_table/entities/warden_echo_shards.json` | How many echo shards the Warden drops |
-| `tags/block/pickaxe_xp_stone.json` | The stone that gives pickaxe XP, and that Stone Saver and Mineral Recovery work on |
-| `tags/block/prospector_ores.json` | The ores Prospector detects (now: every ore, also from other mods) |
-| `tags/block/motherlode_blocks.json` | The blocks that can hold a Motherlode treasure (now: deepslate) |
-| `tags/block/hedge_trimmer_plants.json` | Small plants Hedge Trimmer cuts |
-| `tags/block/area_mining_skips.json` | Blocks 3x3 Mining leaves alone, besides every block that holds something |
-| `tags/item/bountiful_catch_fish.json` | Fish that Bountiful Catch doubles |
-| `tags/item/rare_artifacts.json` | Items that Artifact Hunter makes likelier |
-| `tags/item/protected_food.json` | Food that is never eaten automatically |
-| `tags/item/tool_belt_items.json` | Extra items that fit the Tool Belt (now: spyglass, Utility Toolkit) |
-| `tags/enchantment/no_ancient_tome.json` | Enchantments that are never in an Ancient Tome |
-
-- **Dig sites** are set by files in `data/minecraft/worldgen/`. A smaller `spacing` in `structure_set/` means more of a structure (keep it larger than `separation`). A smaller `chance` in `placed_feature/desert_well.json` means more wells.
-
-### Talking Training Dummies
-
-Make the Training Dummy of a player say something when you hit it. One data pack can hold as many players as you like, with one file for each:
-
-```
-datapacks/dummy_lines/pack.mcmeta
-datapacks/dummy_lines/data/dummy_lines/training_dummy_lines/steve.json
-```
-
-The `datapacks` folder is in the folder of your world. `dummy_lines` and `steve` are only examples: use any name you like, in small letters. Only `training_dummy_lines` has to stay as it is. `pack.mcmeta`:
-
-```json
-{
-  "pack": {
-    "description": "Lines for Training Dummies",
-    "min_format": 121,
-    "max_format": 121
-  }
-}
-```
-
-`steve.json`:
-
-```json
-{
-  "player": "Steve",
-  "hit": ["Hey, that's my good side!", "I'm telling the admin."],
-  "weak": ["Did you say something?"],
-  "strong": ["Ouch."],
-  "lucky": ["Lucky shot."],
-  "defeated": ["I'll be back."],
-  "self": ["Why am I hitting myself?"]
-}
-```
-
-| Group | When the dummy says one of these |
-|---|---|
-| `hit` | A normal hit |
-| `weak` | Less than 2 damage |
-| `strong` | 100 damage or more |
-| `lucky` | A [random critical hit](#combat). Without this group it is like any other hit |
-| `defeated` | While it lies on the ground (Simulated Health) |
-| `self` | The first line when Steve hits it. Without this group Steve gets the same lines as everyone |
-
-- **Only `player` is needed.** Without `hit`, `weak`, `strong` or `defeated`, the dummy says nothing at that moment.
-- **`player`** is a name or an account ID with dashes. A name is easier, an ID still works after the player changes their name.
-- **Length:** up to 200 characters for a line. Short ones look best.
-- **When:** at most one line every 10 seconds, and only the player who hits the dummy sees it.
-- **`/reload`** loads your changes, for everyone on the server. Players don't have to install anything. If a file has a mistake, the server log says which one.
-- With two files for the same player, only the first one by name counts.
-- Lines for dhtdesign, who made this mod, are built in, and a data pack can't change them. `trainingDummyAuthorLines` turns them off.
+See the [Seasoned Gear admin guide](ADMIN_GUIDE.md) for [commands](ADMIN_GUIDE.md#commands), [every setting and default](ADMIN_GUIDE.md#settings-reference), [datapacks and tags](ADMIN_GUIDE.md#data-packs) and [upgrade instructions](ADMIN_GUIDE.md#updating-an-existing-world).
 
 ## Optional mods
 
@@ -1598,643 +1486,15 @@ In addition to ordinary crafting and brewing recipes, the viewers show:
 
 | Category | What you can look up |
 |---|---|
-| Utility Upgrades (Card Station) | Each compatible utility, the upgrade item, the Upgrade Smithing Template and the actual upgraded item. Install these in the Upgrades tab. |
-| Card Removal (Card Station) | One example per recoverable card, cycling through compatible gear with the installed card. Shows the configured XP cost (5 levels by default), the returned gear and recovered card. Use the Cards tab. |
+| Unraveling | Shears, compatible materials, slots required, output and durability cost |
+| Repair Kit Charging | Materials, durability gained and kit capacity |
+| Alchemical Filling | Matching potions or oils and the resulting filled Vial or Flask |
+| Fletching Table | Ammunition recipes and modifications |
+| Card Station | Compatible utility upgrades, salvage rewards by gear level, and the fragments, XP and nearby table needed to charge a Blank Mastery Tome. |
+| Card Removal (Card Station) | One example per recoverable card, cycling through compatible gear with the installed card. Shows the fragment cost (2 by default), the returned gear and recovered card. Use the Cards tab. |
 | Upgrade Smithing (Smithing Table) | Separate recipes for every upgrade card or Toolkit unlock, showing only compatible base gear and its matching upgraded result. |
 
 Look up usages on a Card Station, Smithing Table, Upgrade Smithing Template, card or utility upgrade to find the relevant previews. Upgrade Smithing replaces the old universal smithing preview in the recipe viewers only. The real Smithing Table recipe and Card Station behavior are unchanged. Permanent utility upgrades and installed Toolkit workstations are not removable.
-
-# For developers
-
-## Building the mod
-
-1. Open the project in IntelliJ with **Java 25**. It uses ModDevGradle and is compiled against NeoForge 26.3.0.119.
-2. Run the Gradle task `runClient` to start Minecraft with the mod.
-3. Test in a **Survival** world with cheats on. Blocks broken in Creative don't drop, so they give no XP.
-4. Run the Gradle task `build` to make the mod. The file is `build/libs/seasonedgear-neoforge-26.3-<version>.jar`. The version is `mod_version` in `gradle.properties`.
-
-For testing:
-
-- `/seasonedgear level set 36` gives the item in your hand a level right away.
-- `/give @s minecraft:copper_pickaxe[damage=180]` gives a pickaxe that is almost broken.
-- With `firstLevelXp` and `xpGrowth` both at 1.0, levels come very quickly.
-- The config of a test world is in `run/saves/<world name>/syncedconfig/`.
-
-### Libraries
-
-Curios, GuideME, JEI and EMI are optional integrations. JEI and EMI are compile-only dependencies for their recipe viewer plugins; the development game also includes EMI for testing. Building Wands and Cloth Config are test-game dependencies. None of these external mods are bundled in the Seasoned Gear jar.
-
-| Library in `build.gradle` | Version |
-|---|---|
-| `top.theillusivec4.curios:curios-neoforge` | 17.0.2+26.3 |
-| `org.appliedenergistics:guideme` | 26.3.7-alpha |
-| `maven.modrinth:jei` | 31.25.0.136 (Modrinth version ID `h0ChCCm1`, compile only) |
-| `maven.modrinth:pf-emi` | 2.0.2+26.3+neoforge |
-| `maven.modrinth:building-wands` | 3.3.4_release_neoforge_26.3 |
-| `maven.modrinth:cloth-config` | 26.3.159+neoforge |
-
-Remove a `runtimeOnly` line to test without that mod. Keep the recipe viewers' `compileOnly` dependencies so their plugin classes can compile. To test JEI instead of EMI, use a matching JEI development runtime. Curios and GuideME are listed as optional in `src/main/templates/META-INF/neoforge.mods.toml`. JEI and EMI discover their own plugin entry points when installed; common mod code does not depend on these entry points at runtime.
-
-## Code layout
-
-The Java code is in `src/main/java/com/dhtdesign/toolleveling/`, one folder per subject.
-
-- In `tools/`, `armor/`, `client/`, `network/` and `upgrade/`, files that several items share are directly in the folder. Files for one item or card are in a subfolder with its name.
-- The same item has the same subfolder name everywhere: `tools/pick/`, `client/pick/` and `network/pick/` all belong to the pickaxe.
-- Classes with `@EventBusSubscriber` are found automatically. Items, item data, recipe types and the config are registered in `ToolLeveling.java`.
-
-**Where to add things**
-
-| To add | Change |
-|---|---|
-| A config value | `config/ToolConfig.java`, and its name in `lang/en_us.json` (`toolleveling.configuration.<name>`) |
-| An item | `registry/ModItems.java`, `registry/ModCreativeTabs.java`, its name in `lang/en_us.json`, and the three files under [Resource files](#resource-files) |
-| An upgrade card | The same as an item, plus a line in `upgrade/UpgradeCards.java`, `upgrade/CardTooltip.java` and `upgrade/AnvilCombine.java`, and in `loot/LootCards.java` if found gear can have it |
-| A switch in Tool Settings | `client/ToolSettingsScreen.java` and `network/ToolSettingPayload.java` |
-| A command | `command/ModCommands.java`, for every name in `ModCommands.NAMES` |
-| A guide page | A `.md` file in the `guide/` folder. Update the pages when you change a default number |
-| A permanent utility upgrade | `utilityupgrade/UtilityUpgrades.java`, the item and recipe registrations, the Card Station and the shared `compat/recipeviewer/CardStationRecipes.java` previews |
-| Recipe viewer compatibility | Shared display data in `compat/recipeviewer/`, with separate JEI and EMI plugin classes. Keep viewer APIs out of common gameplay code. |
-
-If you remove or rename a recipe type, delete its old `.json` recipe too. A leftover one stops worlds from loading.
-
-### Java files
-
-Click a folder to see what each file does.
-
-| File | What it does |
-|---|---|
-| `ToolLeveling.java` | The main class: registers everything |
-| `ToolLevelingClient.java` | The client side of the main class: the in-game config screen |
-
-<details>
-<summary><code>config/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ToolConfig.java` | Every changeable value, with descriptions (becomes the config file) |
-| `ClientConfig.java` | What is remembered on your own computer: the last Sniper zoom, whether the side panels of the Lunch Bag and Tool Belt windows are open, and whether the belt's food, its totem and the quiver's arrows are shown next to the hotbar, and which numbers of a Training Dummy you see (`config/toolleveling-client.toml`) |
-
-</details>
-
-<details>
-<summary><code>mixin/</code> (19 files)</summary>
-
-| File | What it does |
-|---|---|
-| `AbstractArrowMixin.java` | Retains launch-speed damage for authorized specialized Sniper bolts |
-| `ProjectileWeaponItemMixin.java` | Ensures a special bolt is a single consumed shot without changing ordinary ammunition |
-| `OilPlayerAttackMixin.java` | Hooks standard player melee attacks for weapon oils |
-| `OilPiercingWeaponMixin.java` | Hooks piercing weapon attacks for primary-hit oil effects |
-| `OilKineticWeaponMixin.java` | Hooks charging weapon attacks for oil effects |
-| `HumanoidModelMixin.java` | Applies player-decoration poses to Training Dummy models |
-| `ItemInHandLayerMixin.java` | Adjusts held-item rendering for Training Dummy poses |
-| `ServerLevelAccessor.java` | Gives dragon-shaped Training Dummies access to the dimension's dragon-part lookup |
-| `ItemStackMixin.java` | Other gear stops wearing at its broken point, and weapons don't wear on a Training Dummy |
-| `EntityTypePredicateMixin.java` | Enchantments such as Smite see the mob that a Training Dummy stands in for |
-| `ComparatorBlockMixin.java` | Lets comparators read the signal of a Training Dummy |
-| `LivingEntityMixin.java` | Lets a Totem of Undying in the Tool Belt save the player |
-| `VillagerMixin.java` | Gives a Gearsmith its trades when it reaches a level |
-| `PlayerHurtEntityTriggerMixin.java` | Hits on a Training Dummy don't count for advancements |
-| `PlayerMixin.java` | Hits on a Training Dummy don't count in the Damage Dealt statistic |
-| `RepairItemRecipeMixin.java` | Two items combined in a crafting grid get the normal durability, without durability perks |
-| `ServerPlayerMixin.java` | Lets the hidden player of a Training Dummy recharge its shield |
-| `ModelPartMixin.java` | Lets arms and legs of a player decoration bend |
-| `ContainerScreenAccessor.java` | Lets the Lunch Bag, Tool Belt and Toolkit Smithing Table windows get wider with their side panel |
-
-These are the only changes inside Minecraft's own code. They are listed in `toolleveling.mixins.json`.
-
-</details>
-
-<details>
-<summary><code>registry/</code> (8 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ModComponents.java` | Registers the item data stored on each item. Keep the old entries nothing uses any more, such as `step_progress` and `guardian`: older items need them to load |
-| `ModCreativeTabs.java` | The "Seasoned Gear" creative tab |
-| `ModBlocks.java` | Registers the Card Station block |
-| `ModItems.java` | Registers all the mod's items and recipe types |
-| `ModAttachments.java` | Registers the per-chunk lists of player-placed logs, shovel blocks, ores, stone, vines and cobwebs, the stone each player mined since the last XP from it, the pull of the Magnet card on items, and the lapis stored in enchanting tables |
-| `ModMenus.java` | Registers the windows with item slots |
-| `ModEntities.java` | Registers the Training Dummy: one entity type for each mob type |
-| `ModVillagers.java` | Registers the Gearsmith: its job block and profession |
-
-</details>
-
-<details>
-<summary><code>tools/</code> (58 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ToolProgress.java` | The XP, level and perk data on each tool |
-| `MobPush.java` | Knocks mobs back without damage, for Shield Bash and Shockwave |
-| `ToolProgression.java` | All shared rules and numbers: tiers, levels, perks, upgrades, durability, tooltip |
-| `ToolEvents.java` | Game events: XP, upgrade click, broken state, speed perk |
-| `RandomCriticals.java` | The 3% chance of a critical hit without jumping, for swords, axes, spears and tridents |
-| `SmithingFix.java` | Smithing diamond to netherite keeps level and perks; fixes the durability |
-| `PlacedBlocks.java` | The list of player-placed blocks that `PlacedLogs`, `PlacedSoil`, `PlacedOres`, `StoneMining` and `PlacedVines` share |
-| `PlacedBlockEvents.java` | Keeps that list right when a piston moves placed blocks or a new tree grows |
-| `othergear/OtherGear.java` | Gear from other mods, wood, gold and so on: which items level, the blacklist, and the broken point |
-| `othergear/OtherGearEvents.java` | Its XP from blocks, and what a broken one can't do |
-| `axe/Lumberjack.java` | Axe Lumberjack (tree felling and leaf clearing) |
-| `axe/BarkStripper.java` | Axe Bark Stripper: which logs, stripping, durability |
-| `axe/AxePerk.java` | The four forestry perks: unlock levels, switches, texts |
-| `axe/Forestry.java` | What Timber Saver, Seed Collector and Timber Master do |
-| `axe/Reforestation.java` | Reforestation: keeping saplings back and replanting |
-| `axe/PlacedLogs.java` | Remembers which logs players placed |
-| `bow/BowEvents.java` | Bow/crossbow XP, faster drawing, low durability warning, broken state |
-| `bow/BowPerk.java` | The six bow perks: unlock levels, switches, texts |
-| `bow/BowPerkEvents.java` | What Steady Aim, Longshot, Hunter's Mark, Quick Nock and Ricochet do |
-| `bow/RicochetArrow.java` | The arrow that bounces to the next mob |
-| `brush/BrushEvents.java` | Brush XP, faster brushing, extra items (Hidden Relics, Ancient Discovery), broken state |
-| `brush/BrushPerk.java` | The five brush perks: unlock levels, switches, texts |
-| `brush/ArtifactHunterLoot.java` | Artifact Hunter: rarer finds in suspicious blocks |
-| `fishingrod/FishingEvents.java` | Fishing rod XP, luck, extra items (Bountiful Catch, special loot), faster retrieval, broken state |
-| `fishingrod/FishingPerk.java` | The six fishing rod perks: unlock levels, switches, texts |
-| `fishingrod/FishingBobber.java` | The bobber: faster bites, Quick Cast, Deep Angler's depth |
-| `fishingrod/LureMasterLoot.java` | Lure Master: the bigger treasure chance |
-| `fishingrod/SpecialFishingLoot.java` | Loads the Treasure Sense loot sources |
-| `hoe/HoeEvents.java` | Hoe right-click harvest, replanting, Seed Saver, Green Thumb and Bountiful Harvest |
-| `hoe/HoePerk.java` | The five newer hoe perks: unlock levels, switches, texts |
-| `hoe/FieldWork.java` | What Mass Planting, Cultivator and Soil Keeper do |
-| `pick/PickaxePerk.java` | The five newer pickaxe perks: unlock levels, switches, texts |
-| `pick/MiningPerks.java` | What Stone Saver, Mineral Recovery, Deep Miner and Motherlode do |
-| `pick/Prospector.java` | Prospector: the scan, its cooldown and message |
-| `pick/VeinMiner.java` | Pickaxe and shovel Vein Miner: when it works, and the mining itself |
-| `pick/VeinPlan.java` | Which blocks Vein Miner will mine, for the mining and the outline |
-| `pick/VeinShape.java` | The Vein Miner shapes: Shapeless and the tunnels |
-| `pick/PlacedOres.java` | Remembers which ores players placed |
-| `pick/StoneMining.java` | Pickaxe XP for natural stone: counts the blocks and remembers which stone players placed, or lava and water made |
-| `potion/StackablePotions.java` | Potions stack to 3 (the number is at the top of the file) |
-| `shears/ShearsEvents.java` | Shearing sheep and beehives: XP, Mass Shearing, Gentle Harvest, Master Shearer, broken state |
-| `shears/ShearsPerk.java` | The four shears perks: unlock levels, switches, texts |
-| `shears/HedgeTrimmer.java` | Shears Hedge Trimmer: which blocks, cutting |
-| `shears/PlacedVines.java` | Remembers which vines and cobwebs players placed |
-| `shield/ShieldEvents.java` | Shield XP, broken state and warnings, and Quick Guard, Unshaken and Thorns |
-| `shield/ShieldPerk.java` | The five shield perks: unlock levels, switches, texts |
-| `shield/ShieldBash.java` | Shield Bash: which mobs, the push and the cooldown |
-| `shield/Deflection.java` | Deflection: sends blocked shots back |
-| `shovel/ColumnClearer.java` | Shovel Column Clearer |
-| `shovel/PlacedSoil.java` | Remembers which dirt, sand, gravel ... players placed |
-| `spear/SpearPerk.java` | The four spear perks: unlock levels, switches, texts |
-| `spear/SpearEvents.java` | What the spear perks do: reach, Impale, Armor Piercer, Relentless Charge |
-| `sword/SwordEvents.java` | Sword and spear XP, damage and swing speed bonuses, broken spears |
-| `sword/SwordPerk.java` | The sword perks: unlock levels, switches, texts |
-| `sword/SwordPerkEvents.java` | What the sword perks do: Wide Sweep, Executioner, Battle Frenzy, Finishing Blow |
-| `trident/TridentPerk.java` | The five trident perks: unlock levels, texts (always active, no switches) |
-| `trident/TridentEvents.java` | Trident XP, damage and broken state, and what the perks do |
-| `trident/ThrownTridentPerks.java` | What the perks give one thrown trident |
-
-</details>
-
-<details>
-<summary><code>armor/</code> (12 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ArmorPiece.java` | What all armor pieces share, and the hooks for piece-only perks |
-| `ArmorEvents.java` | Armor XP, armor bonus, broken state and warnings |
-| `ShorterEffects.java` | Purity and Quick Recovery: bad effects that end sooner |
-| `boots/Boots.java` | The boots: connects their perks to the shared armor code |
-| `boots/BootsPerk.java` | The five boots perks: levels, switches and texts |
-| `boots/BootsMoves.java` | The server's part of Air Step and Windrunner: durability, sound, wind, and checking the one jump and the cooldown again |
-| `chestplate/Chestplate.java` | The chestplate: connects its perks to the shared armor code |
-| `chestplate/ChestplatePerk.java` | The five chestplate perks: levels, switches and texts |
-| `chestplate/ChestplateEvents.java` | What the chestplate perks do |
-| `chestplate/ChestplateTimers.java` | The Guardian and Last Stand clocks saved on the player |
-| `helmet/Helmet.java` | The helmet and its perks, Night Vision too |
-| `leggings/Leggings.java` | The leggings and their perks |
-
-</details>
-
-<details>
-<summary><code>upgrade/</code> (29 files)</summary>
-
-| File | What it does |
-|---|---|
-| `UpgradeSmithingRecipe.java` | The universal smithing recipe for upgrade cards |
-| `UpgradeCards.java` | The list of cards and which items they fit. Add a line here for a new card |
-| `CardTooltip.java` | The Ctrl text that explains each installed card. Add a line here for a new card too |
-| `CraftingLoss.java` | Works out which levels, XP and cards a recipe would use up |
-| `AnvilCombine.java` | Two of the same item in an anvil: keeps the higher level and the cards of both |
-| `EnchantSwitch.java` | Silk Touch / Fortune on pickaxes and shovels, and Riptide / Loyalty on tridents: anvil step and the switch |
-| `areamining/AreaMiner.java` | The 3x3 and 5x5 mining: which blocks break, durability, slowdown, choosing the pattern |
-| `areamining/AreaMiningMode.java` | The patterns 1x1, 3x3 and 5x5: size, height, durability, and which one a tool uses |
-| `areamining/AreaTiller.java` | The 3x3 and 5x5 cards on a hoe: tills the same square |
-| `autosmelt/AutoSmelt.java` | Auto Smelt card: smelts the drops, furnace XP, toggle |
-| `autosmelt/AutoSmeltLoot.java` | Puts the Auto Smelt card in bastion chests |
-| `crashguard/CrashGuard.java` | Both Crash Guard cards: less damage from crashing while gliding |
-| `crashguard/CrashGuardLoot.java` | Puts the Advanced Crash Guard card in End City chests |
-| `diverslens/DiversLens.java` | Diver's Lens: which items it fits and the on/off switch |
-| `flight/FlightEvents.java` | Elytra Flight: the on/off switch, stops gliding when broken or turned off |
-| `magnet/Magnet.java` | Magnet card: which drops are pulled, instant collection for ranged kills, toggle |
-| `magnet/MagnetPull.java` | The pull on one item or experience orb: how it flies, and when it stops |
-| `ocean/OceanCard.java` | Ocean Card: breath, underwater mining and swimming speed |
-| `sniper/Sniper.java` | Sniper card: straight arrows, the Sniper / Multishot switch, which items it fits |
-| `sniper/SniperLoot.java` | Puts the Sniper card in Ancient City chests |
-| `sniper/SpecialBoltItem.java` | Specialized bolt item types, kept separate from ordinary arrows |
-| `sniper/SpecialBolts.java` | Server-side authorization of scoped Sniper shots, projectile data and specialized bolt effects |
-| `soulbound/Soulbound.java` | Soulbound card: keeps items on death, which items it fits, tooltip |
-| `soulbound/SoulboundLoot.java` | Puts the Soulbound card in Ancient City chests |
-| `stepassist/StepAssist.java` | Step Assist card: step height and the on/off switch |
-| `torch/TorchPlacer.java` | Torch card: places the torch, durability cost |
-| `voidfilter/VoidFilter.java` | Void Filter card: destroys selected drops, toggle |
-| `voidfilter/VoidFilterData.java` | What the card saves on the tool: on/off and the selected items |
-| `voidfilter/VoidFilterLoot.java` | Puts the Void Filter card in stronghold and End City chests |
-
-</details>
-
-<details>
-<summary><code>client/</code> (76 files)</summary>
-
-| File | What it does |
-|---|---|
-| `WindowParts.java` | Drawing parts that several windows share: a window of any size, boxes, bars and sliders |
-| `IronSwitch.java` | The on/off switch in the Tool Belt, Picnic Basket and Advanced Repair Kit windows |
-| `ToolSettingsScreen.java` | The Tool Settings screen |
-| `StatsTooltip.java` | The row of icons in every tooltip, including perks and cards |
-| `CraftingWarning.java` | The red "You will lose" line on the result of a recipe |
-| `RepairKitBar.java` | The green bar in the tooltip of the repair kits |
-| `ClientEvents.java` | Tooltips, and the keys for Tool Settings, Vein Miner, Step Assist, Night Vision, Windrunner, Prospector and the mining size |
-| `HotbarCounter.java` | Draws the counters next to the hotbar: arrows and food on the left, the Advanced Repair Kit and the totem on the right |
-| `BlockOutline.java` | The block outline that the ore, log, leaf and brush outlines share |
-| `areamining/AreaMiningScreen.java` | Area Mining Settings: choose 1x1, 3x3 or 5x5 |
-| `areamining/AreaMiningOutline.java` | Shows the blocks 5x5 Mining will break |
-| `areamining/AreaMiningCracks.java` | Pickaxes: breaking cracks on every block 3x3 or 5x5 Mining will break |
-| `author/AuthorCape.java` | The cape of the mod's author |
-| `author/AuthorLines.java` | What a Training Dummy that looks like the author says |
-| `axe/BarkStripperOutline.java` | Shows the logs Bark Stripper will strip, with the same outline |
-| `boots/BootsMovement.java` | Air Step and Windrunner themselves: the keys, the second jump and the dash |
-| `brush/ArchaeologistsEye.java` | The outline around nearby suspicious blocks |
-| `bow/HunterMarkOutline.java` | Draws the outline of Hunter's Mark |
-| `bow/MobileArcher.java` | Mobile Archer: faster walking while drawing |
-| `chestplate/GuardianHud.java` | Draws the Guardian shield above the XP level |
-| `helmet/DangerSense.java` | Draws the outline of Danger Sense |
-| `helmet/DiversLensClient.java` | Removes the water's fog for the Diver's Lens |
-| `helmet/NightVisionClient.java` | Draws the helmet's Night Vision |
-| `leggings/QuickClimb.java` | Quick Climb: the faster climbing |
-| `lunchbox/LunchBoxScreen.java` | The window of an open bag or basket, with its side panel |
-| `lunchbox/LunchBoxClient.java` | Scrolling over the bag or basket, and its tooltip |
-| `lunchbox/LunchBoxHud.java` | The food counter left of the hotbar |
-| `pick/VeinOutline.java` | Draws the outline around the blocks Vein Miner will mine |
-| `pick/VeinShapeHud.java` | Changing the Vein Miner shape with the mouse wheel, and the panel that shows it |
-| `quiver/QuiverHud.java` | The arrow counter left of the hotbar |
-| `rocketpouch/RocketHud.java` | The rockets left, above the hotbar while you glide |
-| `rocketpouch/RocketPouchClient.java` | Rocket Boost key and pouch tooltip |
-| `rocketpouch/RocketPouchRadialScreen.java` | Flight duration selection menu |
-| `repair/RepairKitScreen.java` | The window of the normal or Advanced Repair Kit |
-| `repair/RepairKitHud.java` | The durability counter right of the hotbar |
-| `quiver/QuiverClient.java` | The shared Shift key, scrolling through the quiver's arrows, and its tooltip lines |
-| `quiver/QuiverRadialScreen.java` | The quiver's radial menu |
-| `shears/HedgeTrimmerOutline.java` | Shows the blocks Hedge Trimmer will cut, with the same outline |
-| `shield/ShieldBashClient.java` | Notices the attack button while you block |
-| `shield/ShieldPosition.java` | Holds the offhand shield lower while you don't block |
-| `cardstation/CardStationScreen.java` | The Card Station Cards and Upgrades tabs, card selection, installation and restocking settings |
-| `utilityupgrade/RestockSettingsScreen.java` | The portable restocking settings panel opened with the Tool Settings key |
-| `sniper/SniperZoom.java` | Sniper card: the mouse buttons, zoom, round view, slower mouse and sounds |
-| `tome/AncientTomeClient.java` | The Ancient Tome's tooltip |
-| `tome/MasteryTomeClient.java` | The tomes' tooltips, in the enchanting and smithing table too |
-| `toolbelt/ToolBeltClient.java` | The R key and the belt's tooltip |
-| `toolbelt/ToolBeltRadialScreen.java` | The radial menu |
-| `toolbelt/BeltTotemHud.java` | The totem icon right of the hotbar |
-| `toolbelt/ToolBeltScreen.java` | The window of an open belt, with the Hotbar Info side panel |
-| `toolkit/UtilityToolkitClient.java` | Scrolling over the Toolkit, and its tooltip |
-| `toolkit/UtilityToolkitScreen.java` | The selection window |
-| `toolkit/TrashCanScreen.java` | The window of the Trash Can |
-| `toolkit/ToolkitSmithingScreen.java` | The window of the Smithing Table, with stored templates on the right |
-| `toolkit/ToolkitAnvilScreen.java` | The window of the Anvil |
-| `toolkit/WornPanel.java` | The panel with worn armor and the offhand, left of the Smithing Table and Anvil |
-| `trainingdummy/DummyClient.java` | Remembers the hits you see: the floating numbers and the DPS label |
-| `trainingdummy/DummySpeech.java` | Chooses what a talking dummy says, and when |
-| `trainingdummy/DummyArmorPage.java` | The page for custom armor: the four pieces and your inventory |
-| `trainingdummy/DummyPosePage.java` | The page with the poses, and the inventory to choose an item for a hand |
-| `trainingdummy/DummyCustomPage.java` | The page with the sliders for a custom pose |
-| `trainingdummy/DummyWalk.java` | Walking and looking around while that page is open |
-| `trainingdummy/DummyPaperPage.java` | The page that saves a pose on paper |
-| `trainingdummy/DummyPoseModel.java` | Puts the player's model in its pose |
-| `trainingdummy/DummyTooltip.java` | The tooltip of a dummy you set up before, with a picture that turns |
-| `trainingdummy/DummyBend.java`, `trainingdummy/BendablePart.java` | Draw arms and legs with an elbow or a knee |
-| `trainingdummy/DummyMobScreen.java` | The list of mobs with its search box, and the field for a player's name |
-| `trainingdummy/DummyLook.java` | Draws the dummy as the mob or player you chose |
-| `trainingdummy/DummyPlayer.java` | The player it draws, with the skin that belongs to the name |
-| `trainingdummy/DummyPreview.java` | The picture of the dummy in its window |
-| `trainingdummy/Steel.java` | The light gray window of the dummy, and the steel buttons, boxes and grooves. Also used by the radial menus, the eating modes and the Hotbar Info rows |
-| `trainingdummy/TrainingDummyModel.java` | The model, and how it wobbles and falls over |
-| `trainingdummy/TrainingDummyRenderer.java` | Draws the dummy with its numbers |
-| `trainingdummy/TrainingDummyRenderState.java` | What the renderer needs to know each frame |
-| `trainingdummy/TrainingDummyScreen.java` | The window with the three tabs |
-| `voidfilter/VoidFilterScreen.java` | The screen where you choose the items |
-
-</details>
-
-<details>
-<summary><code>network/</code> (27 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ToolSettingPayload.java` | Tells the server you clicked a switch in Tool Settings |
-| `boots/BootsMovePayload.java` | Tells the server you used Air Step or Windrunner |
-| `helmet/ToggleNightVisionPayload.java` | Tells the server you pressed the Night Vision key |
-| `lunchbox/LunchBoxPayload.java` | Tells the server which setting you changed |
-| `pick/ProspectPayload.java` | Tells the server you pressed the Prospecting key |
-| `pick/VeinKeyPayload.java` | Tells the server when you hold or release the Vein Miner key |
-| `quiver/QuiverPayload.java` | Tells the server which arrow or rocket you picked in the quiver's radial menu |
-| `rocketpouch/RocketBoostPayload.java` | Tells the server you pressed the Rocket Boost key |
-| `rocketpouch/RocketPouchSelectPayload.java` | Selects a flight duration on carried pouches |
-| `sniper/SniperShotPayload.java` | Tells the server that you left-clicked to shoot, and where you look |
-| `bow/HunterMarkPayload.java` | Tells the archer which mob to outline (Hunter's Mark) |
-| `shield/ShieldBashPayload.java` | Tells the server you used Shield Bash |
-| `spear/ChargeRestartPayload.java` | Tells players nearby that Relentless Charge restarted a charge |
-| `stepassist/ToggleStepAssistPayload.java` | Tells the server you pressed the Step Assist key |
-| `sword/SwordRechargePayload.java` | Tells a player that Finishing Blow recharged their sword |
-| `repair/RepairKitPayload.java` | Tells the server what you pressed in the window of the normal or Advanced Repair Kit |
-| `toolbelt/ToolBeltPayload.java` | Tells the server what you picked in the radial menu, that you open the basket or either Repair Kit in the belt, or that you switch the kit's counter |
-| `toolkit/UtilityToolkitPayload.java` | Tells the server which workstation you selected |
-| `trainingdummy/DummyArmorPayload.java` | Tells the server which armor to copy onto the dummy, or to take off |
-| `trainingdummy/DummyHitPayload.java` | Tells you what your hit did, with your statistics |
-| `trainingdummy/DummyLinesPayload.java` | Sends the lines from data packs to a player who joins |
-| `trainingdummy/DummyStatePayload.java` | Sends the dummy's settings to its window |
-| `trainingdummy/DummyChangePayload.java` | Tells the server what you changed in the window, or that you reset the statistics |
-| `trainingdummy/DummyPosePayload.java` | Tells the server which pose you chose, and which item goes in which hand |
-| `trainingdummy/DummyPaperPayload.java` | Tells the server to save the pose on a paper |
-| `voidfilter/VoidFilterPayload.java` | Tells the server which item you clicked |
-| `utilityupgrade/RestockSettingsPayload.java` | Sends changes from the held utility restocking settings panel to the server |
-
-</details>
-
-<details>
-<summary><code>repair/</code> (8 files)</summary>
-
-| File | What it does |
-|---|---|
-| `RepairKitItem.java` | All three repair kits: stored durability, bar, tooltip and right-click repair in the inventory |
-| `RepairKitChargeRecipe.java` | Crafting-grid recipe that charges the kit |
-| `RepairKitMaterials.java` | Shared charging values, automatic storage blocks and material list updates |
-| `RepairKitUpgradeRecipe.java` | Recipes of the Repair Kit and the Advanced Repair Kit, keep what the kit before it had |
-| `RepairKitSettings.java` | What the player set up on an Advanced Repair Kit: categories, mode, reserve, counter |
-| `RepairKitMenu.java` | The slots and buttons of the normal or Advanced Repair Kit's window, on the server |
-| `CarriedKit.java` | A kit the player carries: loose, or inside a Tool Belt |
-| `RepairKitEvents.java` | Auto-repair: a loose kit repairs worn armor, a kit in the Tool Belt also held items and Curios items, the advanced kit with its own settings |
-
-</details>
-
-<details>
-<summary><code>toolbelt/</code> (6 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ToolBeltItem.java` | The Tool Belt: what fits, putting tools and accessories in |
-| `ToolBeltData.java` | What a belt saves: its tools, the Repair Kit, the Picnic Basket and the totem |
-| `BeltTotem.java` | Lets a Totem of Undying in the belt save the player |
-| `ToolBelts.java` | Finding the active belt and switching tools |
-| `ToolBeltEvents.java` | A dropped belt with something in it never disappears |
-| `ToolBeltMenu.java` | The slots of an open belt |
-
-</details>
-
-<details>
-<summary><code>toolkit/</code> (8 files)</summary>
-
-| File | What it does |
-|---|---|
-| `UtilityToolkitItem.java` | The Utility Toolkit: right-click, selecting, name |
-| `ToolkitData.java` | What a Toolkit saves: workstations, the selected one, the Anvil's condition, the smithing templates |
-| `Workstation.java` | The list of workstations, with what unlocks them and their config switch |
-| `ToolkitMenus.java` | Opens the workstations, checks that you still have the Toolkit |
-| `TrashCanMenu.java` | The slots of the Trash Can, and deleting what is left when it closes |
-| `ToolkitSmithingMenu.java` | The slots of the Smithing Table, with the storage for templates |
-| `ToolkitAnvilMenu.java` | The slots of the Anvil, and wearing it down |
-| `WornSlots.java` | The slots for worn armor and the offhand that the Smithing Table and Anvil share |
-
-</details>
-
-<details>
-<summary><code>quiver/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `QuiverItem.java` | The quiver: a bundle that takes arrows, specialized bolts and damaging firework rockets |
-| `QuiverEvents.java` | Bows shoot from the quiver, crossbows also its chosen rockets, picked-up arrows go into it |
-
-
-</details>
-
-<details>
-<summary><code>rocketpouch/</code> (5 files)</summary>
-
-| File | Purpose |
-| --- | --- |
-| `RocketPouchItem.java` | Stores flight rockets and its selected duration |
-| `RocketPouches.java` | Finds carried pouches, groups counts and chooses the active duration |
-| `RocketBoost.java` | Uses the selected flight rockets while gliding |
-| `RocketPouchRecipe.java` | Crafts a pouch from an empty bundle and eight flight rockets |
-| `RocketFlightSelection.java` | Shared rule for manual flight selection and automatic lowest-duration fallback |
-
-</details>
-
-
-<details>
-<summary><code>lunchbox/</code> (7 files)</summary>
-
-| File | What it does |
-|---|---|
-| `LunchBoxItem.java` | Lunch Bag and Picnic Basket: putting food in, eating, settings, bar |
-| `LunchBoxData.java` | What a bag or basket saves: food, locks, mode and settings |
-| `FoodRules.java` | Which food fits, and which food is eaten next |
-| `LunchBoxMenu.java` | The slots of an open bag or basket |
-| `CarriedBox.java` | A bag or basket you carry: a normal item, or in the Tool Belt |
-| `LunchBoxEvents.java` | Automatic eating |
-| `LunchBoxUpgradeRecipe.java` | Crafting the Picnic Basket keeps the food and settings |
-
-</details>
-
-<details>
-<summary><code>potion/</code> (3 files)</summary>
-
-| File | What it does |
-|---|---|
-| `PotionFlaskItem.java` | Alchemical Vial and Flask: potion/oil charges, drinking, application, name, bar, tooltip |
-| `ElixirUpgradeRecipe.java` | Crafting a Flask from a Vial, keeping its potion or oil and charges |
-| `PotionChargeRecipe.java` | Crafting-grid recipe that charges them with potions |
-
-</details>
-
-<details>
-<summary><code>tome/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `MasteryTomeRecipe.java` | The smithing recipe: item + Mastery Tome = 5 levels more (2 from level 40 on) |
-| `AncientTome.java` | Ancient Tomes: making them, using them in an anvil, keeping the extra level |
-
-</details>
-
-<details>
-<summary><code>enchanting/</code> (3 files)</summary>
-
-| File | What it does |
-|---|---|
-| `StoredLapis.java` | The lapis stored in enchanting tables: saving, opening the window, dropping it when the table breaks |
-| `LapisEnchantmentMenu.java` | The enchanting window that leaves the lapis in the table |
-| `TomeEnchantmentMenu.java` | The enchanting window that can enchant a Blank Mastery Tome for 30 levels |
-
-</details>
-
-<details>
-<summary><code>cardstation/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `CardStationBlock.java` | The Card Station block: opens the window |
-| `CardStationMenu.java` | Server-side slots, tab switching, card removal, permanent upgrade installation and restocking settings |
-
-</details>
-
-<details>
-<summary><code>trading/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `TraderTome.java` | The Mastery Tome at wandering traders |
-| `GearsmithTrades.java` | Everything a Gearsmith sells, and the treasure map |
-
-</details>
-
-<details>
-<summary><code>trainingdummy/</code> (20 files)</summary>
-
-| File | What it does |
-|---|---|
-| `TrainingDummy.java` | The dummy itself: taking hits, falling over, standing up, who can change it |
-| `TrainingDummyItem.java` | Placing it, with the settings the item remembers |
-| `DummySettings.java` | All settings of one dummy, the presets and the mob types |
-| `DummyArmor.java` | The copies of custom armor, and what they add up to |
-| `DummyPose.java` | The 29 poses |
-| `DummyShape.java`, `DummyJoint.java` | A custom pose, and all of its sliders |
-| `DummyPosture.java` | The pose of one dummy together with the items in both hands |
-| `DummyLines.java` | What the dummy of one player can say: the format of the data pack files |
-| `DummyLinesLoader.java` | Loads those files, and sends them to the players |
-| `DummyStandIn.java` | A hidden player that wears the custom armor, so energy shields that only work on players work on the dummy |
-| `PlayerTick.java` | Lets the hidden player recharge its shield, see `mixin/ServerPlayerMixin` |
-| `DummyMob.java` | Reads the armor, health and mob type of every hostile mob and animal from the game, also of other mods |
-| `DummyPart.java` | The head, neck, body, wings and tail that you can hit when the dummy looks like the Ender Dragon |
-| `DummySession.java` | Counts one player's hits on one dummy |
-| `DummyStats.java` | The numbers of a session, as they are sent to the player |
-| `DummyWeapons.java` | The last weapon of a session and of the one before it |
-| `DummySignal.java` | The redstone signal of a hit: which blocks have one, how strong, and when it ends |
-| `DummyDurability.java` | Weapons, bows and thrown tridents don't wear on a dummy |
-| `DummyEvents.java` | Notices critical hits, and ends bonuses earned on a dummy when you hit something else |
-
-</details>
-
-<details>
-<summary><code>advancement/</code> (2 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ModAdvancement.java` | The list of the mod's advancements, gives them to a player and announces them in chat |
-| `AdvancementEvents.java` | Decides when a player gets them |
-
-</details>
-
-<details>
-<summary><code>author/</code> (1 file)</summary>
-
-| File | What it does |
-|---|---|
-| `Author.java` | The Minecraft account of the mod's author, for a small easter egg |
-
-</details>
-
-<details>
-<summary><code>loot/</code> (3 files)</summary>
-
-| File | What it does |
-|---|---|
-| `LeveledLoot.java` | Random levels on gear from chests and fishing: which loot tables, rolling the level |
-| `TemplateLoot.java` | The Upgrade Smithing Template in village blacksmith chests |
-| `LootCards.java` | Upgrade cards on gear from chests: the chance, and which card can be where |
-
-</details>
-
-<details>
-<summary><code>command/</code> (3 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ConfigCommands.java` | Operator-only `/seasonedgear config list / get / set / reset` |
-| `RepairKitCommands.java` | Operator-only `/seasonedgear repairkit add / set / remove / list / reset` |
-| `ModCommands.java` | `/seasonedgear xp add <amount>` and `/seasonedgear level set <level>`, and the list of command names (`/toolleveling` too) |
-
-</details>
-
-<details>
-<summary><code>compat/</code> (10 files)</summary>
-
-| File | What it does |
-|---|---|
-| `ModCompat.java` | Checks if optional mods (Curios) are installed |
-| `CuriosCompat.java` | Finds Quivers, Rocket Pouches, Tool Belts and damaged items in Curios slots, and keeps Soulbound items there (only used when Curios is installed) |
-| `BeltSlotMigration.java` | Gives back Repair Kits and Picnic Baskets from the old Curios belt slots |
-| `recipeviewer/CardStationRecipes.java` | Shared utility upgrade installation previews |
-| `recipeviewer/CardRemovalRecipes.java` | Shared examples of recoverable cards, returned gear and configured XP cost |
-| `recipeviewer/CardSmithingRecipes.java` | Shared compatible input/output pairs for upgrade cards and Toolkit unlocks |
-| `recipeviewer/CardStationJeiPlugin.java` | JEI categories for utility upgrades and card removal |
-| `recipeviewer/CardStationEmiPlugin.java` | EMI categories for utility upgrades and card removal |
-| `recipeviewer/CardSmithingJeiPlugin.java` | JEI per-card smithing previews, hiding the universal preview |
-| `recipeviewer/CardSmithingEmiPlugin.java` | EMI per-card smithing previews, hiding the universal preview |
-
-</details>
-
-<details>
-<summary><code>oil/</code> (4 files)</summary>
-
-| File | What it does |
-|---|---|
-| `OilData.java` | Saved weapon oil type, charges and concentration |
-| `OilType.java` | Definitions of the nine oil types |
-| `WeaponOilItem.java` | Applying, refilling and removing oils in the inventory, and consuming bottles |
-| `WeaponOils.java` | Server-side melee activation, eligibility, effect handling and boss resistance |
-
-</details>
-
-<details>
-<summary><code>utilityupgrade/</code> (3 files)</summary>
-
-| File | What it does |
-|---|---|
-| `UtilityUpgrades.java` | Permanent upgrades, compatibility and capacity modifiers |
-| `RestockSettings.java` | Saved restocking mode, reserve and remembered item types |
-| `Restocking.java` | Periodic transfer of compatible items from the player's main inventory |
-
-</details>
-
-## Resource files
-
-All under `src/main/resources/`. Most items have three files with their name (oils reuse the vanilla potion model): `assets/toolleveling/items/<name>.json` (which model to use), `assets/toolleveling/models/item/<name>.json` (the model) and `assets/toolleveling/textures/item/<name>.png` (the 16x16 texture). The Card Station is a block: it has `assets/toolleveling/blockstates/`, `models/block/` and `textures/block/` files, and drops itself through `data/toolleveling/loot_table/blocks/card_station.json`. The Quiver, Rocket Pouch, Alchemical Vial and Flask have a second model for when they are filled.
-
-Two names in the files differ from the game: `lunch_box` is the Lunch Bag and `advanced_lunch_box` is the Picnic Basket.
-
-| Path | What it is |
-|---|---|
-| `assets/toolleveling/lang/en_us.json` | Names of items, keys and config values |
-| `assets/toolleveling/textures/gui/sprites/tooltip/` | The 9x9 tooltip icons |
-| `assets/toolleveling/textures/gui/sprites/quiver/` | The shared 7x7 flight icon and the Quiver's star icon |
-| `assets/toolleveling/textures/gui/sprites/rocketpouch/` | The dark rocket for the Rocket Boost cooldown |
-| `assets/toolleveling/textures/gui/sprites/card_station/` | The card buttons of the Card Station window, and its small experience orb |
-| `assets/toolleveling/textures/gui/sprites/slot/` | The icons of the empty Curios slots and the empty accessory slots of the Tool Belt |
-| `assets/toolleveling/guideme_guides/`, `assets/toolleveling/guides/` | The GuideME guide |
-| `data/toolleveling/` | Recipes, loot and tags, see [Data packs](#data-packs) |
-| `data/toolleveling/recipe/card_upgrade.json`, `mastery_tome_smithing.json`, `repair_kit_charge.json`, `potion_charge.json` | Turn on the mod's own recipe types |
-| `data/toolleveling/advancement/` | The advancements: icon, frame, place in the tree and XP. Their texts are in `en_us.json` |
-| `assets/toolleveling/textures/gui/advancements/backgrounds/dark_steel.png` | The background of the advancement tab |
-| `data/curios/`, `data/toolleveling/curios/` | The Curios slots, ignored without Curios |
-| `data/minecraft/worldgen/` | More dig sites |
-| `data/minecraft/tags/point_of_interest_type/acquirable_job_site.json` | Lets villagers look for a Card Station |
-| `data/minecraft/tags/entity_type/` | Which Training Dummy is undead, an arthropod or aquatic |
-| `assets/toolleveling/textures/entity/` | The Gearsmith's clothes, for the villager and the zombie villager. Also the Training Dummy, standing and defeated, and the author's cape |
-| `toolleveling.png` | The mod's logo |
 
 # Feedback
 

@@ -22,6 +22,8 @@ Your chestplate flies like an elytra, and you keep its armor.
 
 <RecipeFor id="toolleveling:flight_card" />
 
+This card requires 2 [Mastery Crystals](mastery_tome.md#mastery-crystals).
+
 The recipe uses up the **elytra**. In an **End City** the card can also already be [on gear in chests](upgrades.md#cards-on-found-gear).
 
 ## Flying
@@ -38,3 +40,11 @@ Afraid of walls? A [Crash Guard Card](card_crash_guard.md) on your helmet soften
 Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand. It starts switched on.
 
 The [Creative Flight Card](card_creative_flight.md) upgrades this card, so you can fly without gliding.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/flight_card/chestplate" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/flight_card/chestplate" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

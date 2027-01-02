@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "minecraft:cobweb",
+  "count": 1,
+  "result": {
+    "id": "minecraft:string",
+    "count": 9
+  },
+  "durability_cost": 1,
+  "group": "textile"
+}

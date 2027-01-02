@@ -26,6 +26,8 @@ Made for long dives:
 
 <RecipeFor id="toolleveling:ocean_card" />
 
+This card requires 2 [Mastery Crystals](mastery_tome.md#mastery-crystals).
+
 * The **heart of the sea** is in buried treasure. Treasure maps from shipwrecks and ocean ruins lead you there.
 * **Nautilus shells** come from nautiluses, fishing, drowned that hold one, and wandering traders.
 
@@ -47,3 +49,11 @@ It doubles the breath you already have, so it works together with <Color color="
 * A broken helmet loses it until you repair it.
 
 Want to see farther too? Add a [Diver's Lens](card_divers_lens.md).
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/ocean_card/helmet" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/ocean_card/helmet" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

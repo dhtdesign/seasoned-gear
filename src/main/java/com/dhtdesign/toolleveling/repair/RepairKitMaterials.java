@@ -37,12 +37,32 @@ public final class RepairKitMaterials {
     }
 
     private static int durabilityFor(String id, List<? extends String> entries) {
+        Identifier key = Identifier.tryParse(id);
+        if (key == null || !isMaterial(key)) return 0;
+        if (blacklisted(key)) return 0;
         int durability = configuredDurability(id, entries);
         if (durability >= 0) return durability;
         String madeOf = STORAGE_BLOCKS.get(id);
-        if (madeOf != null) return Math.max(0, configuredDurability(madeOf, entries)) * 9;
+        if (madeOf != null) return durabilityFor(madeOf, entries) * 9;
         madeOf = FOUR_ITEM_BLOCKS.get(id);
-        return madeOf == null ? 0 : Math.max(0, configuredDurability(madeOf, entries)) * 4;
+        if (madeOf != null) return durabilityFor(madeOf, entries) * 4;
+        int iron = Math.max(0, configuredDurability("minecraft:iron_ingot", entries));
+        int fallback = Math.min(iron, ToolConfig.REPAIR_KIT_MODDED_INGOT_VALUE.get());
+        var stack = BuiltInRegistries.ITEM.getValue(key).getDefaultInstance();
+        if (tagged(stack, "toolleveling:repair_kit_materials")) return fallback;
+        if ("minecraft".equals(key.getNamespace()) || !ToolConfig.REPAIR_KIT_ACCEPT_MODDED_INGOTS.get()) return 0;
+        if (tagged(stack, "c:ingots")) return fallback;
+        if (!ToolConfig.REPAIR_KIT_ACCEPT_MODDED_BLOCKS.get()) return 0;
+        String ingot = com.dhtdesign.toolleveling.network.repair.RepairBlocksPayload.ingot(id);
+        return ingot == null ? 0 : 9 * Math.min(iron, durabilityFor(ingot, entries));
+    }
+
+    public static boolean blacklisted(Identifier key) {
+        return tagged(BuiltInRegistries.ITEM.getValue(key).getDefaultInstance(), "toolleveling:repair_kit_blacklist");
+    }
+
+    private static boolean tagged(net.minecraft.world.item.ItemStack stack, String id) {
+        return stack.tags().anyMatch(tag -> tag.location().toString().equals(id));
     }
 
     private static String entryId(String entry) {
@@ -71,6 +91,7 @@ public final class RepairKitMaterials {
         List<? extends String> entries = ToolConfig.REPAIR_KIT_MATERIALS.get();
         Set<String> ids = new TreeSet<>(STORAGE_BLOCKS.keySet());
         ids.addAll(FOUR_ITEM_BLOCKS.keySet());
+        BuiltInRegistries.ITEM.keySet().forEach(key -> ids.add(key.toString()));
         for (String entry : entries) ids.add(entryId(entry));
         for (String id : ids) {
             Identifier key = Identifier.tryParse(id);
@@ -92,7 +113,7 @@ public final class RepairKitMaterials {
     public static void setValue(String id, int durability) {
         List<String> entries = new ArrayList<>(ToolConfig.REPAIR_KIT_MATERIALS.get());
         entries.removeIf(entry -> entryId(entry).equals(id));
-        if (durability > 0 || STORAGE_BLOCKS.containsKey(id) || FOUR_ITEM_BLOCKS.containsKey(id)) {
+        if (durability > 0 || durabilityFor(id, entries) > 0 || STORAGE_BLOCKS.containsKey(id) || FOUR_ITEM_BLOCKS.containsKey(id)) {
             // A removed automatic block needs an explicit zero so its formula cannot re-enable it.
             entries.add(id + "=" + durability);
         }

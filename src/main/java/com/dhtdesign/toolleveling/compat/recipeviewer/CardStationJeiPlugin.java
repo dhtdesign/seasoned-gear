@@ -57,14 +57,14 @@ public final class CardStationJeiPlugin implements IModPlugin {
         @Override public IRecipeType<CardStationRecipes.Entry> getRecipeType() { return TYPE; }
         @Override public Component getTitle() { return Component.translatable("toolleveling.card_station.utility_category"); }
         @Override public int getWidth() { return 124; }
-        @Override public int getHeight() { return 34; }
+        @Override public int getHeight() { return 46; }
         @Override public IDrawable getIcon() { return icon; }
         @Override public Identifier getIdentifier(CardStationRecipes.Entry recipe) { return recipe.id(); }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, CardStationRecipes.Entry recipe, IFocusGroup focuses) {
             builder.addInputSlot(3, 3).setStandardSlotBackground().add(recipe.gear());
-            builder.addInputSlot(25, 3).setStandardSlotBackground().add(recipe.upgrade());
+            if (!recipe.upgrade().isEmpty()) builder.addInputSlot(25, 3).setStandardSlotBackground().add(recipe.upgrade());
             if (!recipe.template().isEmpty()) builder.addInputSlot(47, 3).setStandardSlotBackground().add(recipe.template());
             builder.addOutputSlot(103, 3).setOutputSlotBackground().add(recipe.result());
         }
@@ -72,7 +72,9 @@ public final class CardStationJeiPlugin implements IModPlugin {
         @Override
         public void draw(CardStationRecipes.Entry recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             arrow.draw(graphics, 72, 3);
-            Component hint = Component.translatable("toolleveling.card_station.recipe_hint");
+            Component hint = recipe.hint();
+            Component note = recipe.note();
+            graphics.text(Minecraft.getInstance().font, note, (getWidth() - Minecraft.getInstance().font.width(note)) / 2, 35, 0xFF404040, false);
             var font = Minecraft.getInstance().font;
             graphics.text(font, hint, (getWidth() - font.width(hint)) / 2, 24, 0xFF404040, false);
         }
@@ -98,7 +100,8 @@ public final class CardStationJeiPlugin implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, CardRemovalRecipes.Entry recipe, IFocusGroup focuses) {
-            var input = builder.addInputSlot(7, 4).setStandardSlotBackground()
+            builder.addInputSlot(22, 4).setStandardSlotBackground().add(CardRemovalRecipes.payment());
+            var input = builder.addInputSlot(2, 4).setStandardSlotBackground()
                     .addItemStacks(recipe.variants().stream().map(CardRemovalRecipes.Variant::equipped).toList());
             var returned = builder.addOutputSlot(67, 4).setStandardSlotBackground()
                     .addItemStacks(recipe.variants().stream().map(CardRemovalRecipes.Variant::returned).toList());
@@ -108,7 +111,7 @@ public final class CardStationJeiPlugin implements IModPlugin {
 
         @Override
         public void draw(CardRemovalRecipes.Entry recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
-            arrow.draw(graphics, 33, 4);
+            arrow.draw(graphics, 40, 4);
             plus.draw(graphics, 87, 7);
             var font = Minecraft.getInstance().font;
             Component cost = CardRemovalRecipes.costText();

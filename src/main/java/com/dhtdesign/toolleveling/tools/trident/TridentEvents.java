@@ -342,7 +342,7 @@ public class TridentEvents {
         if (trident.isEmpty()) return;
         killedMob = event.getEntity();
         killedWith = trident;
-        int xp = chanceRound(player, event.getEntity().getMaxHealth() * ToolConfig.SWORD_XP_PER_KILL_HEALTH.get());
+        int xp = chanceRound(player, ToolProgression.killXp(event.getEntity(), ToolConfig.SWORD_XP_PER_KILL_HEALTH.get()));
         if (xp > 0) ToolProgression.addXp(player, trident, xp);
     }
 

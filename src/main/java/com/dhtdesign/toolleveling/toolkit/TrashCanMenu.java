@@ -193,7 +193,7 @@ public class TrashCanMenu extends AbstractContainerMenu {
     }
 
     /** Shulker boxes, bundles, quivers, Lunch Bags, Tool Belts, Toolkits with templates, and items of other mods that let the game see their contents. */
-    private static boolean hasItemsInside(ItemStack stack) {
+    public static boolean hasItemsInside(ItemStack stack) {
         if (stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext()) return true;
         if (stack.has(DataComponents.CONTAINER_LOOT)) return true; // a chest whose loot isn't made yet
         if (!stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).isEmpty()) return true;

@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ModMenus {
+    public static final MenuType<com.dhtdesign.toolleveling.fletching.FletchingMenu> FLETCHING = new MenuType<>(com.dhtdesign.toolleveling.fletching.FletchingMenu::new, FeatureFlags.DEFAULT_FLAGS);
 
     /** toolleveling:lunch_box, the inside of both Lunch Boxes. */
     public static final MenuType<LunchBoxMenu> LUNCH_BOX = IMenuTypeExtension.create(LunchBoxMenu::new);
@@ -50,6 +51,7 @@ public class ModMenus {
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {
+        event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "fletching"), () -> FLETCHING);
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "lunch_box"), () -> LUNCH_BOX);
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "tool_belt"), () -> TOOL_BELT);
         event.register(Registries.MENU, Identifier.fromNamespaceAndPath("toolleveling", "trash_can"), () -> TRASH_CAN);

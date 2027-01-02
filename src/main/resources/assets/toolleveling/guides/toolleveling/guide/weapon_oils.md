@@ -40,6 +40,8 @@ Weapon Oils are consumable, temporary combat effects. They work with ordinary me
 
 3. Brew any finished oil with a Wind Charge to make its concentrated variant. One reagent works on up to three bottles. It doubles weapon charges (8 to 16 by default) without changing effect strength, duration or activation chance. Normal and concentrated oils stack to 3 separately. Already concentrated oil cannot be brewed again.
 
+<Recipe id="toolleveling:guide/brew/base_weapon_oil" reagent="minecraft:slime_ball" fallbackText="" />
+
 | Oil | Brewing ingredient | Effect (defaults) |
 |---|---|---|
 | <ItemImage id="toolleveling:venom_oil" /> Venom Oil | Spider Eye | Poison III, 5 seconds |
@@ -54,9 +56,11 @@ Weapon Oils are consumable, temporary combat effects. They work with ordinary me
 
 ## Oil effects explained
 
-All values below are the default configuration.
-
 ### Venom Oil
+
+<Recipe id="toolleveling:guide/brew/venom_oil" reagent="minecraft:spider_eye" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_venom_oil" reagent="minecraft:wind_charge" fallbackText="" />
 
 <ItemImage id="toolleveling:venom_oil" />
 
@@ -66,6 +70,10 @@ Inflicts Poison III for 5 seconds, dealing damage over time. Poison cannot deliv
 
 ### Frostbite Oil
 
+<Recipe id="toolleveling:guide/brew/frostbite_oil" reagent="minecraft:packed_ice" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_frostbite_oil" reagent="minecraft:wind_charge" fallbackText="" />
+
 <ItemImage id="toolleveling:frostbite_oil" />
 
 Inflicts Slowness III for 5 seconds, reducing movement speed by 45%. Non-boss targets susceptible to freezing also have their frozen ticks raised to the freezing threshold.
@@ -73,6 +81,10 @@ Inflicts Slowness III for 5 seconds, reducing movement speed by 45%. Non-boss ta
 **Useful against:** fast-moving enemies or targets trying to escape.
 
 ### Paralytic Oil
+
+<Recipe id="toolleveling:guide/brew/paralytic_oil" reagent="minecraft:pufferfish" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_paralytic_oil" reagent="minecraft:wind_charge" fallbackText="" />
 
 <ItemImage id="toolleveling:paralytic_oil" />
 
@@ -82,6 +94,10 @@ Inflicts Slowness VII and prevents the target from dealing direct melee damage f
 
 ### Hemorrhage Oil
 
+<Recipe id="toolleveling:guide/brew/hemorrhage_oil" reagent="minecraft:ghast_tear" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_hemorrhage_oil" reagent="minecraft:wind_charge" fallbackText="" />
+
 <ItemImage id="toolleveling:hemorrhage_oil" />
 
 Causes bleeding for 5 seconds. Each stack deals 1 base health point (half a heart) per second. Reapplying adds a stack and refreshes the duration, up to 3 stacks, for a maximum of 1.5 hearts of base damage per second. Bosses take half the base damage per stack for half the duration.
@@ -89,6 +105,10 @@ Causes bleeding for 5 seconds. Each stack deals 1 base health point (half a hear
 **Useful against:** enemies with large health pools, particularly when multiple activations occur close together.
 
 ### Disruption Oil
+
+<Recipe id="toolleveling:guide/brew/disruption_oil" reagent="minecraft:fermented_spider_eye" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_disruption_oil" reagent="minecraft:wind_charge" fallbackText="" />
 
 <ItemImage id="toolleveling:disruption_oil" />
 
@@ -98,6 +118,10 @@ Reduces incoming healing by 75% for 8 seconds when the healing passes through th
 
 ### Weakening Oil
 
+<Recipe id="toolleveling:guide/brew/weakening_oil" reagent="minecraft:brown_mushroom" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_weakening_oil" reagent="minecraft:wind_charge" fallbackText="" />
+
 <ItemImage id="toolleveling:weakening_oil" />
 
 Reduces the affected target's direct melee and projectile attack damage by 25% for 6 seconds. An attack that would deal 8 damage instead deals 6 before other applicable modifiers.
@@ -105,6 +129,10 @@ Reduces the affected target's direct melee and projectile attack damage by 25% f
 **Useful against:** enemies with powerful physical attacks.
 
 ### Nullification Oil
+
+<Recipe id="toolleveling:guide/brew/nullification_oil" reagent="minecraft:echo_shard" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_nullification_oil" reagent="minecraft:wind_charge" fallbackText="" />
 
 <ItemImage id="toolleveling:nullification_oil" />
 
@@ -116,6 +144,10 @@ Existing effects are not removed, direct damage is unaffected, and unattributed 
 
 ### Withering Oil
 
+<Recipe id="toolleveling:guide/brew/withering_oil" reagent="minecraft:wither_rose" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_withering_oil" reagent="minecraft:wind_charge" fallbackText="" />
+
 <ItemImage id="toolleveling:withering_oil" />
 
 Inflicts Wither II for 5 seconds, dealing damage over time. Unlike Poison, Wither can deliver a killing blow to a susceptible enemy.
@@ -123,6 +155,10 @@ Inflicts Wither II for 5 seconds, dealing damage over time. Unlike Poison, Withe
 **Useful against:** weakened enemies and enemies resistant to Poison but susceptible to Wither.
 
 ### Brittleness Oil
+
+<Recipe id="toolleveling:guide/brew/brittleness_oil" reagent="minecraft:amethyst_shard" fallbackText="" />
+
+<Recipe id="toolleveling:guide/brew/concentrated_brittleness_oil" reagent="minecraft:wind_charge" fallbackText="" />
 
 <ItemImage id="toolleveling:brittleness_oil" />
 
@@ -132,7 +168,7 @@ Makes the target vulnerable for 8 seconds. The next successful melee or projecti
 
 ### Boss resistance
 
-Bosses (configured via the oil boss tag) are immune to Paralytic and Nullification. Other timed oil effects have half duration. Bleeding damage, healing reduction, attack damage reduction and the Brittleness damage bonus are also halved on bosses.
+Bosses are immune to Paralytic and Nullification. Other timed oil effects have half duration. Bleeding damage, healing reduction, attack damage reduction and the Brittleness damage bonus are also halved on bosses.
 
 ## Applying and cleaning
 
@@ -147,8 +183,6 @@ Bosses (configured via the oil boss tag) are immune to Paralytic and Nullificati
 
 Every successful fully charged primary melee attack has an independent 15% roll. A charge is spent only if a real effect activates. Misses, blocked hits, failed rolls, and immune targets do not consume charges.
 
-Swords, axes, spears, tridents, maces and supported modded melee weapons work. Secondary sweep or Impale hits, thrown projectiles and Riptide cannot activate oils. A spear charge may activate on its first damaging contact in a charge damage pass. The Training Dummy does not activate or consume oils. Nonstandard combat systems may need compatibility fixes.
+Swords, axes, spears, tridents, maces and supported modded melee weapons work. Secondary sweep or Impale hits, thrown projectiles and Riptide cannot activate oils. A spear charge may activate on its first damaging contact in a charge damage pass. Training Dummies simulate oils by default without consuming charges. Open Settings > Simulation to change this. Nonstandard combat systems may need compatibility fixes.
 
 See [Boss resistance](weapon_oils.md#boss-resistance) for exceptions.
-
-Oil chance, charge capacity, effect strengths, durations and weapon allow/block lists can be changed in the synced config under weaponOils.

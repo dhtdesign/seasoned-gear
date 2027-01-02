@@ -1,0 +1,11 @@
+{
+  "type": "toolleveling:unraveling",
+  "ingredient": "minecraft:purple_carpet",
+  "count": 3,
+  "result": {
+    "id": "minecraft:purple_wool",
+    "count": 2
+  },
+  "durability_cost": 1,
+  "group": "textile"
+}

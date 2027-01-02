@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.quiver;
 
+import com.dhtdesign.toolleveling.upgrade.torch.TorchShot;
 import com.dhtdesign.toolleveling.compat.CuriosCompat;
 import com.dhtdesign.toolleveling.compat.ModCompat;
 import com.dhtdesign.toolleveling.registry.ModItems;
@@ -79,6 +80,10 @@ public class QuiverEvents {
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return;
         boolean server = !player.level().isClientSide();
         if (server) takeUsedArrows(player);
+        if (TorchShot.selected(weapon)) {
+            event.setProjectileItemStack(TorchShot.projectile(player));
+            return;
+        }
 
         // Arrows (or fireworks for a crossbow) held in a hand were put there on purpose: they go first.
         ItemStack found = event.getProjectileItemStack();
@@ -162,12 +167,14 @@ public class QuiverEvents {
                 else same.grow(arrow.getCount());
             }
         }
+        ItemStack torches = TorchShot.choice(player);
+        if (!torches.isEmpty()) kinds.add(torches);
         return kinds;
     }
 
     /** Is there something to choose? With one kind of arrow there isn't, but one kind of rocket can be turned on and off. */
     public static boolean canChoose(List<ItemStack> choices) {
-        return choices.size() > 1 || isOnlyRocket(choices)
+        return choices.stream().anyMatch(stack -> stack.is(net.minecraft.world.item.Items.TORCH)) || choices.size() > 1 || isOnlyRocket(choices)
                 || (choices.size() == 1 && SpecialBoltItem.isBolt(choices.getFirst()));
     }
 
@@ -180,6 +187,7 @@ public class QuiverEvents {
     public static ItemStack nextArrow(Player player) {
         ItemStack weapon = player.getMainHandItem();
         if (!(weapon.getItem() instanceof ProjectileWeaponItem bow)) return ItemStack.EMPTY;
+        if (TorchShot.selected(weapon)) return TorchShot.choice(player);
         Next next = nextArrow(player, usable(player, bow, weapon));
         return next == null ? ItemStack.EMPTY : next.arrows();
     }
@@ -189,6 +197,7 @@ public class QuiverEvents {
         List<ItemStack> choices = choices(player);
         for (ItemStack choice : choices) {
             if (!ItemStack.isSameItemSameComponents(choice, kind)) continue;
+            if (TorchShot.choose(player, kind)) return;
             boolean rocket = QuiverItem.isRocket(choice);
             boolean bolt = SpecialBoltItem.isBolt(choice);
             boolean sameAsNext = ItemStack.isSameItemSameComponents(nextArrow(player), choice);

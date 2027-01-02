@@ -32,7 +32,7 @@ All nine bolts retain their launch-speed damage over distance. They do not chang
 | <ItemImage id="toolleveling:fragmentation_bolt" /> Fragmentation Bolt | 4 health points of base splash damage within 3 blocks; excludes direct target, shooter and allies |
 | <ItemImage id="toolleveling:hollow_point_bolt" /> Hollow-Point Bolt | 50% extra damage against targets with zero armor |
 | <ItemImage id="toolleveling:cryogenic_bolt" /> Cryogenic Bolt | Slowness III for 5 seconds and frozen ticks if target can freeze |
-| <ItemImage id="toolleveling:shock_bolt" /> Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds |
+| <ItemImage id="toolleveling:shock_bolt" /> Shock Bolt | Slowness VII and blocked ordinary melee damage for 2 seconds, followed by 5 seconds of stun immunity. Further hits still deal damage. |
 
 ## Loading and firing
 
@@ -45,22 +45,44 @@ All nine bolts retain their launch-speed damage over distance. They do not chang
 
 ## Recipes
 
-The Base Sniper Bolt recipe now costs one Netherite Scrap, one Iron Ingot and one Feather for four bolts. The other recipes still convert those base bolts.
+<ItemImage id="minecraft:fletching_table" scale="2" /> **[Fletching Table](minecraft_changes.md#fletching-table)**
 
-<RecipeFor id="toolleveling:sniper_bolt" />
+Use **Craft** for the first batch. Use **Modify** for each conversion. Hover over an icon to identify the ingredient. High-Explosive Bolts need an Explosive Bolt first.
 
-<RecipeFor id="toolleveling:armor_piercing_bolt" />
+If the recipe shows a crafting grid, place the three Sniper Bolt ingredients vertically. Bolt conversions work in any arrangement.
 
-<RecipeFor id="toolleveling:incendiary_bolt" />
+### Sniper Bolt
 
-<RecipeFor id="toolleveling:explosive_bolt" />
+<RecipeFor id="toolleveling:sniper_bolt" seasoned="bolt" fallbackText="Netherite Scrap + Iron Ingot + Feather → 8 Sniper Bolts" />
 
-<RecipeFor id="toolleveling:high_explosive_bolt" />
+### Armor-Piercing Bolt
 
-<RecipeFor id="toolleveling:fragmentation_bolt" />
+<RecipeFor id="toolleveling:armor_piercing_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Iron Nugget → 1 Armor Piercing Bolt" />
 
-<RecipeFor id="toolleveling:hollow_point_bolt" />
+### Incendiary Bolt
 
-<RecipeFor id="toolleveling:cryogenic_bolt" />
+<RecipeFor id="toolleveling:incendiary_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Blaze Powder → 1 Incendiary Bolt" />
 
-<RecipeFor id="toolleveling:shock_bolt" />
+### Explosive Bolt
+
+<RecipeFor id="toolleveling:explosive_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Gunpowder → 1 Explosive Bolt" />
+
+### High-Explosive Bolt
+
+<RecipeFor id="toolleveling:high_explosive_bolt" seasoned="bolt" fallbackText="Explosive Bolt + Tnt → 1 High Explosive Bolt" />
+
+### Fragmentation Bolt
+
+<RecipeFor id="toolleveling:fragmentation_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Iron Bars → 1 Fragmentation Bolt" />
+
+### Hollow-Point Bolt
+
+<RecipeFor id="toolleveling:hollow_point_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Copper Ingot → 1 Hollow Point Bolt" />
+
+### Cryogenic Bolt
+
+<RecipeFor id="toolleveling:cryogenic_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Packed Ice → 1 Cryogenic Bolt" />
+
+### Shock Bolt
+
+<RecipeFor id="toolleveling:shock_bolt" seasoned="bolt" fallbackText="Sniper Bolt + Redstone → 1 Shock Bolt" />

@@ -3,14 +3,14 @@
   "category": "misc",
   "pattern": [
     "ESE",
-    "PNP",
-    "EPE"
+    "KNK",
+    "EKE"
   ],
   "key": {
     "E": "minecraft:echo_shard",
     "S": "minecraft:spyglass",
-    "P": "minecraft:paper",
-    "N": "minecraft:nether_star"
+    "N": "minecraft:nether_star",
+    "K": "toolleveling:mastery_crystal"
   },
   "result": {
     "id": "toolleveling:sniper_card",

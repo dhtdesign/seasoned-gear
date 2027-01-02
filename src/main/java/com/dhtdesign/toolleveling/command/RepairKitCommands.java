@@ -73,6 +73,10 @@ public class RepairKitCommands {
         Identifier item = material(context);
         if (item == null) return 0;
         String id = item.toString();
+        if (RepairKitMaterials.blacklisted(item)) {
+            source.sendFailure(Component.literal(id + " is blocked by #toolleveling:repair_kit_blacklist."));
+            return 0;
+        }
         int previous = RepairKitMaterials.durabilityFor(id);
         if (existingOnly && previous <= 0) {
             source.sendFailure(Component.literal(id + " is not a charging material. Use repairkit add."));

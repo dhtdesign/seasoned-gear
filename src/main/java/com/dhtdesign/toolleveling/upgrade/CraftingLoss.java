@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.upgrade;
 
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingSync;
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.config.ToolConfig;
 import com.dhtdesign.toolleveling.tools.ToolProgress;
 import com.dhtdesign.toolleveling.tools.ToolProgression;
@@ -25,8 +27,10 @@ public class CraftingLoss {
         List<ToolProgress> progress = new ArrayList<>();
         Map<Item, Integer> cards = new LinkedHashMap<>();
         List<ItemStack> kept = new ArrayList<>(List.of(result));
+        boolean returnsShears = UnravelingSync.returnsShears(used, result);
         for (ItemStack stack : used) {
             if (stack.isEmpty()) continue;
+            if (returnsShears && UnravelingRecipe.installed(stack)) continue;
             if (hasProgress(stack)) progress.add(progress(stack));
             UpgradeCards.installed(stack).forEach(card -> cards.merge(card.card().get(), 1, Integer::sum));
             // An item that stays in the grid, such as a hammer that only wears down.

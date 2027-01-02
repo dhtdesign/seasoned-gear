@@ -63,7 +63,7 @@ See [Brush](brush.md).
 |---|---|
 | ![Armor](icons/armor.png) | **Armor** points. |
 | ![Toughness](icons/toughness.png) | **Armor toughness**: better protection against strong hits. |
-| ![Hearts](icons/health.png) | **Extra hearts** while you wear it. Leveling armor only has them if the server turns them on. |
+| ![Hearts](icons/health.png) | **Extra hearts** while you wear it. |
 | ![Knockback resistance](icons/knockback.png) | **Knockback resistance**: how much less you get pushed back. |
 
 ### Armor perks
@@ -164,6 +164,7 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 |---|---|
 | ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **<Color color="#FFAA00">3x3 Mining</Color>** |
 | ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **<Color color="#FFAA00">5x5 Mining</Color>** |
+| ![Unraveling](icons/unraveling.png) | [Unraveling](card_unraveling.md) |
 | ![Torch](icons/torch.png) | **<Color color="#FFAA00">Torch</Color>** |
 | ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **<Color color="#FFAA00">Auto Smelt</Color>** |
 | ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **<Color color="#FFAA00">Void Filter</Color>** |

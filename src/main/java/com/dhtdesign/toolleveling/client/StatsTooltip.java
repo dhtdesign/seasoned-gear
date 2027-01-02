@@ -1,5 +1,6 @@
 package com.dhtdesign.toolleveling.client;
 
+import com.dhtdesign.toolleveling.upgrade.unraveling.UnravelingRecipe;
 import com.dhtdesign.toolleveling.armor.ArmorPiece;
 import com.dhtdesign.toolleveling.armor.boots.Boots;
 import com.dhtdesign.toolleveling.armor.chestplate.Chestplate;
@@ -30,6 +31,7 @@ import com.dhtdesign.toolleveling.upgrade.soulbound.Soulbound;
 import com.dhtdesign.toolleveling.upgrade.diverslens.DiversLens;
 import com.dhtdesign.toolleveling.upgrade.ocean.OceanCard;
 import com.dhtdesign.toolleveling.upgrade.stepassist.StepAssist;
+import com.dhtdesign.toolleveling.upgrade.magma.MagmaWalker;
 import com.dhtdesign.toolleveling.upgrade.torch.TorchPlacer;
 import com.dhtdesign.toolleveling.upgrade.voidfilter.VoidFilter;
 import com.mojang.datafixers.util.Either;
@@ -363,6 +365,7 @@ public class StatsTooltip {
             AreaMiningMode mode = AreaMiningMode.of(stack);
             stats.add(new Stat(icon(AreaMiner.iconName(stack) + (mode != AreaMiningMode.ONE ? "_on" : "_off")), ""));
         }
+        if (UnravelingRecipe.installed(stack)) stats.add(new Stat(icon("unraveling"), ""));
         if (TorchPlacer.hasUpgrade(stack)) {
             stats.add(new Stat(icon("torch"), ""));
         }
@@ -383,6 +386,9 @@ public class StatsTooltip {
         }
         if (DiversLens.hasUpgrade(stack)) {
             stats.add(new Stat(icon(DiversLens.isOn(stack) ? "divers_lens_on" : "divers_lens_off"), ""));
+        }
+        if (MagmaWalker.installed(stack)) {
+            stats.add(new Stat(icon(MagmaWalker.isOn(stack) ? "magma_walker_on" : "magma_walker_off"), ""));
         }
         if (StepAssist.hasUpgrade(stack)) {
             stats.add(new Stat(icon(StepAssist.isOn(stack) ? "step_assist_on" : "step_assist_off"), ""));

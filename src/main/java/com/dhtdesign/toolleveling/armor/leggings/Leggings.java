@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -31,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
-import net.neoforged.neoforge.event.StatAwardEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -55,10 +53,6 @@ public class Leggings extends ArmorPiece {
     public static final SwitchPerk SWIFT_STRIDE = new SwitchPerk("Swift Stride", "leggings_speed", ModComponents.SWIFT_STRIDE,
             ToolConfig.LEGGINGS_SPEED_LEVEL, () -> ToolConfig.LEGGINGS_SPEED_BONUS.get() > 0,
             () -> "+" + ToolProgression.percent(ToolConfig.LEGGINGS_SPEED_BONUS.get()) + " movement speed");
-
-    /** What Minecraft charges: hunger exhaustion per centimeter sprinted, and per sprint-jump. */
-    private static final float SPRINT_COST_PER_CM = 0.001f;
-    private static final float SPRINT_JUMP_COST = 0.2f;
 
     private static final List<Item> TIERS = List.of(
             Items.LEATHER_LEGGINGS, Items.COPPER_LEGGINGS, Items.IRON_LEGGINGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS);
@@ -108,22 +102,14 @@ public class Leggings extends ArmorPiece {
     // ---------- Level 15: cheaper sprinting ----------
 
     /**
-     * Minecraft counts sprinted distance and jumps for the statistics screen right before it charges the hunger for them.
-     * That is the moment we give part of that hunger back, so it always matches what is charged.
+     * Reduce only the positive exhaustion charge for the current sprint step or sprint-jump.
+     * Called at the vanilla charge sites, not from StatAwardEvent (which supplies a lifetime total).
+     * This never refunds exhaustion or makes the player's accumulated exhaustion negative.
      */
-    @SubscribeEvent
-    public static void onStatAward(StatAwardEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isSprinting()) return;
-        float charged;
-        if (event.getStat().equals(Stats.CUSTOM.get(Stats.SPRINT_ONE_CM))) {
-            charged = event.getValue() * SPRINT_COST_PER_CM;
-        } else if (event.getStat().equals(Stats.CUSTOM.get(Stats.JUMP))) {
-            charged = SPRINT_JUMP_COST;
-        } else {
-            return;
-        }
-        if (!ToolConfig.isLoaded() || !INSTANCE.perkWorks(player, ToolConfig.LEGGINGS_SPRINT_LEVEL.get())) return;
-        player.causeFoodExhaustion(-charged * ToolConfig.LEGGINGS_SPRINT_SAVING.get().floatValue());
+    public static float sprintExhaustion(ServerPlayer player, float charged) {
+        if (charged <= 0.0F || !ToolConfig.isLoaded()
+                || !INSTANCE.perkWorks(player, ToolConfig.LEGGINGS_SPRINT_LEVEL.get())) return charged;
+        return charged * (1.0F - ToolConfig.LEGGINGS_SPRINT_SAVING.get().floatValue());
     }
 
     // ---------- Level 30: faster, level 50: soul sand and honey ----------

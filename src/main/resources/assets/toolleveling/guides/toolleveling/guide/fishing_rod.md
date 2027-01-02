@@ -23,9 +23,10 @@ Every catch gives XP:
 
 | Catch | XP |
 |---|---|
-| Fish | 5 |
-| Junk | 1 |
-| Treasure | 10 |
+| Fish | 12 |
+| Junk | 3 |
+| Treasure | 30 |
+| Special treasure from Shipwreck Treasure or Treasure Sense | 50 extra per successful roll |
 
 Pulling in a mob or an empty line gives none. Extra items from the perks below give XP too.
 

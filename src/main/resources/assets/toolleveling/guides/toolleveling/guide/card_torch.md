@@ -14,7 +14,9 @@ item_ids:
 
 Right-click a block with the pickaxe to place a torch. You don't need to carry any torches.
 
-**Fits on:** any pickaxe, from wood to netherite.
+**Fits on:** any pickaxe or a bow.
+
+With a Torch Card on a bow, hold Shift to open the ammunition wheel. Select a torch, draw and fire. Select the torch again to switch back. The shot uses one torch even with Infinity, consumes no arrows and costs one normal durability use. Creative players shoot for free. A torch lands on a wall or floor, or searches below a ceiling. A failed placement or entity hit drops the spent torch and deals no damage.
 
 ![Torch](icons/torch.png) Its icon in the tooltip. It is always active and has no switch.
 
@@ -43,3 +45,11 @@ Some things use the same right-click, and they go first:
 | A block in your offhand: it is placed instead | Take the block out of your offhand |
 
 With a full stomach you can't eat most food, so then you get the torch right away.
+
+## Installing and removing the card
+
+<Recipe id="toolleveling:guide/card/torch_card/pickaxe" fallbackText="" />
+
+<Recipe id="toolleveling:guide/remove/torch_card/pickaxe" fallbackText="" />
+
+See [Card Station](upgrades.md#taking-a-card-off) for the removal cost and what the gear keeps.

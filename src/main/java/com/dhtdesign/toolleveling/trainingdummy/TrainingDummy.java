@@ -201,6 +201,46 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private boolean wholeHitFromPerk;
     /** What an energy shield of another mod took of it. */
     private float shieldDamage;
+    private float incoming, armorLoss, protectionLoss, resistanceLoss;
+    private boolean bleeding;
+
+    public void bleed(ServerLevel level, ServerPlayer player, float amount) {
+        if (!settings.enabled(DummySettings.OILS) || !settings.enabled(DummySettings.STATUS)) return;
+        bleeding = true;
+        try {
+            hurtServer(level, damageSources().indirectMagic(player, player), amount);
+        } finally {
+            bleeding = false;
+        }
+    }
+
+    public void oilRoll(ServerPlayer player, com.dhtdesign.toolleveling.oil.OilType oil, boolean rolled, boolean applied) {
+        DummySession session = sessions.get(player.getUUID());
+        if (session == null) return;
+        DummyReport report = session.report();
+        report.eligible++;
+        if (applied) {
+            report.activated++;
+            report.oilActivations[oil.ordinal()]++;
+        }
+        else if (rolled) report.resisted++;
+    }
+
+    private void recordAttack(DummyReport report, DamageSource source, float damage, float shield, float perk, boolean crit) {
+        boolean blast = source.is(DamageTypeTags.IS_EXPLOSION);
+        Projectile shot = !blast && source.getDirectEntity() instanceof Projectile p ? p : null;
+        DummyFlight flight = shot == null ? null : DummyFlight.of(shot);
+        ItemStack ammo = shot instanceof AbstractArrow arrow ? arrow.getPickupItemStackOrigin()
+                : shot instanceof ItemSupplier item ? item.getItem() : ItemStack.EMPTY;
+        ItemStack weapon = weaponOf(source);
+        // Keep history bounded even for modded gear with large inventories.
+        report.add(new DummyReport.Hit(weapon.isEmpty() ? ItemStack.EMPTY : new ItemStack(weapon.getItem()),
+                ammo.isEmpty() ? ItemStack.EMPTY : new ItemStack(ammo.getItem()), crit, shot != null, blast,
+                flight != null ? (float) flight.origin().distanceTo(position()) : shot == null ? hitter.distanceTo(this) : -1,
+                flight == null ? -1 : (level().getGameTime() - flight.tick()) / 20f,
+                flight == null ? -1 : flight.speed(), shot == null ? -1 : (float) shot.getDeltaMovement().length() * 20,
+                incoming, armorLoss, protectionLoss, resistanceLoss, shield, perk, damage));
+    }
 
     // Client: the animation
     private int wobbleTick = -1000;
@@ -278,6 +318,8 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     /** Everything that hits depend on is set the way Minecraft expects it on a mob, so its own calculation does the rest. */
     public void setSettings(DummySettings settings) {
+        boolean clearStatuses = this.settings.enabled(DummySettings.STATUS) && !settings.enabled(DummySettings.STATUS)
+                || this.settings.enabled(DummySettings.OILS) && !settings.enabled(DummySettings.OILS);
         this.settings = settings;
         busyUntil = tickCount + 3; // the game looks for new armor and items while it ticks
         mob = settings.mob().map(DummyMob::of).orElse(null);
@@ -289,6 +331,8 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         setBase(Attributes.ARMOR_TOUGHNESS, settings.toughness());
         Preset preset = settings.preset();
         setBase(Attributes.KNOCKBACK_RESISTANCE, mob != null && settings.player().isEmpty() ? mob.knockbackResistance() : preset != null ? preset.knockbackResistance : 0);
+        if (clearStatuses) removeAllEffects();
+        if (!settings.enabled(DummySettings.FIRE)) clearFire();
         if (mob != null || settings.decoration()) {
             clearFire();
             removeAllEffects();
@@ -297,6 +341,8 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         dress(level);
         applyResistance();
 
+        if (settings.decoration() || !settings.enabled(DummySettings.OILS) || !settings.enabled(DummySettings.STATUS))
+            com.dhtdesign.toolleveling.oil.WeaponOils.clearDummy(this);
         if (isDown()) standUp();
         else setHealth(getMaxHealth());
         refill = !settings.worn().isEmpty();
@@ -394,9 +440,17 @@ public class TrainingDummy extends LivingEntity implements Enemy {
             return true;
         }
         if (isDown() || settings.decoration()) return false;
+        if (source.is(DamageTypeTags.IS_FIRE) && !settings.enabled(DummySettings.FIRE)) return false;
+        if (!settings.enabled(DummySettings.STATUS) && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.WITHER))) return false;
+        if (!settings.enabled(DummySettings.AMMO) && source.is(DamageTypeTags.IS_EXPLOSION)
+                && source.getDirectEntity() instanceof AbstractArrow arrow
+                && com.dhtdesign.toolleveling.upgrade.sniper.SpecialBoltItem.isBolt(arrow.getPickupItemStackOrigin())) return false;
+        incoming = damage;
+        armorLoss = protectionLoss = resistanceLoss = 0;
         overTime = !(source.getEntity() instanceof ServerPlayer);
         hitter = overTime ? lastAttackerFor(level, source) : (ServerPlayer) source.getEntity();
         if (hitter == null) return false;
+        overTime |= bleeding;
         if (blocksArrows(source)) {
             hitter.sendSystemMessage(Component.translatable("toolleveling.training_dummy.no_arrows" + (isLike(EntityTypes.WITHER) ? "_wither" : ""), mob.type().getDescription()), true);
             hitter = null;
@@ -443,6 +497,9 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     @Override
     public void onDamageTaken(DamageContainer container) {
         super.onDamageTaken(container);
+        armorLoss = container.getReduction(DamageContainer.Reduction.ARMOR);
+        protectionLoss = container.getReduction(DamageContainer.Reduction.ENCHANTMENTS);
+        resistanceLoss = container.getReduction(DamageContainer.Reduction.MOB_EFFECTS);
         countHit(container.getSource(), container.getInflictedDamage());
     }
 
@@ -460,10 +517,18 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         boolean newWeapon = false;
         if (overTime) {
             session.overTime(now, damage);
+            if (session.isActive(now)) {
+                DummyReport report = session.report();
+                if (bleeding) report.bleed += damage;
+                else if (source.is(DamageTypes.ON_FIRE)) report.fire += damage;
+                else if (source.is(DamageTypes.WITHER)) report.wither += damage;
+                else report.magic += damage;
+            }
         } else {
             perkPart = wholeHitFromPerk ? healthDamage : (float) (healthDamage * (1 - 1 / perkFactor));
             critical = !wholeHitFromPerk && isCritical(source);
             newSession = session.hit(now, damage, perkPart, critical);
+            recordAttack(session.report(), source, damage, shield, perkPart, critical);
             if (newSession || !wholeHitFromPerk) newWeapon = session.usedWeapon(weaponOf(source));
             if (level() instanceof ServerLevel level) DummySignal.send(level, home == null ? position() : home, DummySignal.strength(damage, settings.fullSignal()));
             lastAttacker = hitter.getUUID();
@@ -882,6 +947,8 @@ public class TrainingDummy extends LivingEntity implements Enemy {
 
     @Override
     public boolean addEffect(MobEffectInstance effect, Entity source) {
+        if (!settings.enabled(DummySettings.STATUS)
+                && effect.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) return false;
         return !settings.decoration() && (mob == null || !mob.ignores(effect.getEffect())) && super.addEffect(effect, source);
     }
 
@@ -944,6 +1011,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         downTime += level().getGameTime() - downSince;
         entityData.set(DOWN_UNTIL, 0L);
         clearFire();
+        com.dhtdesign.toolleveling.oil.WeaponOils.clearDummy(this);
         removeAllEffects(); // poison from before the defeat doesn't count for the next fight
         applyResistance();
         if (!settings.worn().isEmpty() && level() instanceof ServerLevel level) dress(level);
@@ -1039,7 +1107,7 @@ public class TrainingDummy extends LivingEntity implements Enemy {
     private void sendState(ServerPlayer player, int oldId, boolean open) {
         DummySession session = sessions.get(player.getUUID());
         PacketDistributor.sendToPlayer(player, new DummyStatePayload(getId(), oldId, open, settings, canChange(player), isOwner(player), ownerName,
-                session == null ? DummyStats.EMPTY : session.stats(clock()), session == null ? DummyStats.EMPTY : session.before(), session == null ? DummyWeapons.NONE : session.weapons()));
+                session == null ? DummyStats.EMPTY : session.stats(clock()), session == null ? DummyStats.EMPTY : session.before(), session == null ? DummyWeapons.NONE : session.snapshot()));
     }
 
     private void sendToViewers(int oldId) {
@@ -1047,6 +1115,13 @@ public class TrainingDummy extends LivingEntity implements Enemy {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(this) < 32 * 32) sendState(player, oldId, false);
         }
+    }
+
+    public void sendReport(ServerPlayer player) {
+        DummySession session = sessions.get(player.getUUID());
+        if (session == null || !session.allowReport(level().getGameTime())) return;
+        PacketDistributor.sendToPlayer(player, new DummyHitPayload(getId(), 0, 0, 0, false, false,
+                session.stats(clock()), Optional.of(session.before()), Optional.of(session.snapshot())));
     }
 
     public void resetStatistics(ServerPlayer player) {

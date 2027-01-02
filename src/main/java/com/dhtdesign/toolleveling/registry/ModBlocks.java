@@ -1,6 +1,8 @@
 package com.dhtdesign.toolleveling.registry;
 
 import com.dhtdesign.toolleveling.cardstation.CardStationBlock;
+import com.dhtdesign.toolleveling.upgrade.magma.CrustedLavaBlock;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -14,6 +16,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("toolleveling");
+
+    /** Temporary lava crust, intentionally has no obtainable item. */
+    public static final DeferredBlock<CrustedLavaBlock> CRUSTED_LAVA =
+            BLOCKS.registerBlock("crusted_lava", CrustedLavaBlock::new, properties -> properties
+                    .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .pushReaction(PushReaction.IMMOVEABLE).noLootTable());
 
     /** toolleveling:card_station, takes upgrade cards off gear. As hard as a smithing table. */
     public static final DeferredBlock<CardStationBlock> CARD_STATION =

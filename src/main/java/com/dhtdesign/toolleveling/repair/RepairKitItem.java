@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * The repair kit. It stores durability (toolleveling:stored_durability), shown as a bar under the item.
- * 1 stored durability repairs exactly 1 durability.
+ * The efficiency of this tier determines how much damage each stored unit repairs.
  * - Charge it in a crafting grid: kit + ingots/gems (RepairKitChargeRecipe). Durability per item: repairKitMaterials in the config.
  *   Storage blocks give nine times as much, or four times for quartz and amethyst.
  * - Tools (any damaged item): pick up the kit and right-click it onto the item in your inventory, or pick up the
@@ -32,10 +32,10 @@ import net.minecraft.world.level.Level;
  * - In the accessory slot of a Tool Belt it also auto-repairs held items and items in Curios slots that get low.
  *
  * There are three tiers of the same item class (Tier):
- * - CRUDE holds less (crudeRepairKitCapacity, 2,500) and only works by hand. RepairKitEvents skips it, and it doesn't
+ * - CRUDE holds less (crudeRepairKitCapacity, 5,000) and only works by hand. RepairKitEvents skips it, and it doesn't
  *   fit the Tool Belt, so it never repairs anything by itself.
- * - NORMAL holds 15,000 and includes a charging-only window.
- * - ADVANCED holds more (advancedRepairKitCapacity, 50,000) and has settings for automatic repairs (RepairKitSettings).
+ * - NORMAL holds 25,000 and includes a charging-only window.
+ * - ADVANCED holds more (advancedRepairKitCapacity, 100,000) and has settings for automatic repairs (RepairKitSettings).
  *   For normal and advanced kits, sneak + right-click opens the window (RepairKitMenu), where it can also be charged. So does a right-click on it in the
  *   window of a Tool Belt.
  */
@@ -92,11 +92,11 @@ public class RepairKitItem extends Item {
         kit.remove(ModComponents.OLD_REPAIR_POINTS.get());
     }
 
-    /** Most durability this kit can be charged to: crude 2,500, normal 15,000, advanced 50,000 (all in the config). */
+    /** Most durability this kit can be charged to: crude 5,000, normal 25,000, advanced 100,000 (all in the config). */
     public static int capacity(ItemStack kit) {
-        if (isAdvanced(kit)) return ToolConfig.isLoaded() ? ToolConfig.ADVANCED_REPAIR_KIT_CAPACITY.get() : 50000;
-        if (isCrude(kit)) return ToolConfig.isLoaded() ? ToolConfig.CRUDE_REPAIR_KIT_CAPACITY.get() : 2500;
-        return ToolConfig.isLoaded() ? ToolConfig.REPAIR_KIT_CAPACITY.get() : 15000;
+        if (isAdvanced(kit)) return ToolConfig.isLoaded() ? ToolConfig.ADVANCED_REPAIR_KIT_CAPACITY.get() : 100000;
+        if (isCrude(kit)) return ToolConfig.isLoaded() ? ToolConfig.CRUDE_REPAIR_KIT_CAPACITY.get() : 5000;
+        return ToolConfig.isLoaded() ? ToolConfig.REPAIR_KIT_CAPACITY.get() : 25000;
     }
 
     /**
@@ -108,34 +108,53 @@ public class RepairKitItem extends Item {
         return RepairKitMaterials.durabilityFor(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
-    /** Repairs as much of the item's damage as the kits can, 1 stored durability for 1 durability. Returns the durability restored. */
+    public static int efficiency(ItemStack kit) {
+        var value = isCrude(kit) ? ToolConfig.CRUDE_EFFICIENCY
+                : isAdvanced(kit) ? ToolConfig.ADVANCED_EFFICIENCY : ToolConfig.NORMAL_EFFICIENCY;
+        return ToolConfig.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    // Carry over prepaid hundredths of durability, even for one-point repairs and Tool Belt copies.
+    static int credit(ItemStack kit) {
+        return Math.clamp(kit.getOrDefault(ModComponents.REPAIR_CREDIT.get(), 0), 0, 999);
+    }
+
+    static boolean usable(ItemStack kit) {
+        return getStored(kit) > 0 || credit(kit) >= 100;
+    }
+
+    private static int spend(ItemStack kit, int needed, int budget) {
+        if (needed <= 0 || budget < 0) return 0;
+        int rate = efficiency(kit);
+        int prepaid = credit(kit);
+        int available = Math.min(getStored(kit), budget);
+        int restored = (int) Math.min(needed, (available * (long) rate + prepaid) / 100);
+        if (restored <= 0) return 0;
+        long cost = restored * 100L - prepaid;
+        int spent = (int) Math.max(0, Math.ceilDiv(cost, rate));
+        int left = (int) (spent * (long) rate - cost);
+        setStored(kit, getStored(kit) - spent);
+        if (left == 0) kit.remove(ModComponents.REPAIR_CREDIT.get());
+        else kit.set(ModComponents.REPAIR_CREDIT.get(), left);
+        return restored;
+    }
+
     public static int repair(ItemStack gear, List<ItemStack> kits) {
         if (!gear.isDamageableItem() || !gear.isDamaged()) return 0;
         int damage = gear.getDamageValue();
         int restored = 0;
-        for (ItemStack kit : kits) {
-            int take = Math.min(getStored(kit), damage - restored);
-            if (take <= 0) continue;
-            setStored(kit, getStored(kit) - take);
-            restored += take;
-        }
+        for (ItemStack kit : kits) restored += spend(kit, damage - restored, getStored(kit));
         if (restored > 0) gear.setDamageValue(damage - restored);
         return restored;
     }
 
-    /**
-     * Repairs one item until it has this share of its durability (1.0 = all of it), but uses no more than budget.
-     * For the Advanced Repair Kit. Returns the durability restored.
-     */
+    /** The reserve is measured in stored units. The target and return value are actual durability. */
     static int repairUpTo(ItemStack gear, ItemStack kit, double share, int budget) {
         if (!gear.isDamageableItem() || !gear.isDamaged()) return 0;
         int max = gear.getMaxDamage();
-        int left = max - gear.getDamageValue();
         int target = Math.min(max, (int) Math.ceil(max * share));
-        int restored = Math.min(target - left, Math.min(budget, getStored(kit)));
-        if (restored <= 0) return 0;
-        setStored(kit, getStored(kit) - restored);
-        gear.setDamageValue(gear.getDamageValue() - restored);
+        int restored = spend(kit, target - (max - gear.getDamageValue()), budget);
+        if (restored > 0) gear.setDamageValue(gear.getDamageValue() - restored);
         return restored;
     }
 
@@ -198,7 +217,7 @@ public class RepairKitItem extends Item {
     }
 
     private static boolean manualRepair(ItemStack kit, ItemStack gear, Player player) {
-        if (gear.isEmpty() || !gear.isDamageableItem() || !gear.isDamaged() || getStored(kit) <= 0) return false;
+        if (gear.isEmpty() || !gear.isDamageableItem() || !gear.isDamaged() || !usable(kit)) return false;
         if (repair(gear, List.of(kit)) > 0) {
             player.playSound(SoundEvents.ANVIL_USE, 0.4f, 1.4f);
         }
@@ -237,6 +256,7 @@ public class RepairKitItem extends Item {
      */
     public static void addTooltip(ItemStack stack, Consumer<Component> tooltip, boolean ctrl, boolean inToolBelt) {
         tooltip.accept(storedLine(stack));
+        tooltip.accept(Component.translatable("toolleveling.repair_efficiency", efficiency(stack)).withStyle(ChatFormatting.AQUA));
         if (getStored(stack) > capacity(stack)) {
             tooltip.accept(Component.literal("Over capacity: can't be charged until it is below " + number(capacity(stack)))
                     .withStyle(ChatFormatting.GOLD));

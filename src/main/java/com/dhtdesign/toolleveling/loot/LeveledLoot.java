@@ -69,7 +69,10 @@ public class LeveledLoot extends LootModifier {
             // Gear that already has a level or XP keeps it, for example when another mod or data pack set it.
             if (!ToolProgression.isLevelingTool(stack) || ToolProgression.hasProgress(stack)) continue;
             int level = randomLevel(stack.getItem(), context.getRandom());
-            if (level > 0) ToolProgression.setLevel(stack, level);
+            if (level > 0) {
+                ToolProgression.setLevel(stack, level);
+                stack.set(com.dhtdesign.toolleveling.registry.ModComponents.LEVELED_LOOT.get(), true);
+            }
         }
         return loot;
     }

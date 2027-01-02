@@ -1,10 +1,15 @@
 package com.dhtdesign.toolleveling.command;
 
+import com.dhtdesign.toolleveling.ToolLeveling;
 import com.dhtdesign.toolleveling.config.ToolConfig;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +21,8 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -25,27 +32,35 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *   /toolleveling config list                  every value and its current setting
  *   /toolleveling config get <name>            one value, with its description
  *   /toolleveling config set <name> <value>    change it (lists: 24,28,32,36)
- *   /toolleveling config reset <name>          back to the default
+ *   /toolleveling config reset                 back up and restore all synced defaults
+ *   /toolleveling config reset <name>          restore one default
  *
- * Changes are saved to the world's config file and sent to every connected player.
+ * Changes are saved to the active synced config file and sent to every connected player.
  * /seasonedgear does the same as /toolleveling.
  */
 @EventBusSubscriber(modid = "toolleveling")
 public class ConfigCommands {
 
-    /** Every value in ToolConfig, by its name in the config file (e.g. "speedBonus"). Found automatically. */
+    private static final DateTimeFormatter BACKUP_TIME = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSSSSSSSS");
+
+    // Walk the registered spec so the full reset also covers nested sections and list settings.
+    private static void collect(UnmodifiableConfig section, List<ModConfigSpec.ConfigValue<?>> result) {
+        for (Object entry : section.valueMap().values()) {
+            if (entry instanceof ModConfigSpec.ConfigValue<?> value) result.add(value);
+            else if (entry instanceof UnmodifiableConfig child) collect(child, result);
+        }
+    }
+
+    private static List<ModConfigSpec.ConfigValue<?>> allValues() {
+        List<ModConfigSpec.ConfigValue<?>> result = new ArrayList<>();
+        collect(ToolConfig.SPEC.getValues(), result);
+        return result;
+    }
+
+    /** Named commands use the bare key, e.g. "speedBonus". */
     private static Map<String, ModConfigSpec.ConfigValue<?>> values() {
         Map<String, ModConfigSpec.ConfigValue<?>> map = new LinkedHashMap<>();
-        for (Field field : ToolConfig.class.getFields()) {
-            if (!Modifier.isStatic(field.getModifiers())) continue;
-            try {
-                if (field.get(null) instanceof ModConfigSpec.ConfigValue<?> value) {
-                    List<String> path = value.getPath();
-                    map.put(path.get(path.size() - 1), value);
-                }
-            } catch (IllegalAccessException ignored) {
-            }
-        }
+        for (var value : allValues()) map.put(value.getPath().getLast(), value);
         return map;
     }
 
@@ -63,6 +78,7 @@ public class ConfigCommands {
                                             .then(Commands.argument("value", StringArgumentType.greedyString())
                                                     .executes(ConfigCommands::set))))
                             .then(Commands.literal("reset")
+                                    .executes(ConfigCommands::resetAll)
                                     .then(nameArgument().executes(ConfigCommands::reset)))));
         }
     }
@@ -125,6 +141,48 @@ public class ConfigCommands {
         apply(value, parsed);
         context.getSource().sendSuccess(() -> Component.literal("Set " + name + " to " + parsed + "."), true);
         return 1;
+    }
+
+    private static int resetAll(CommandContext<CommandSourceStack> context) {
+        var source = context.getSource();
+        ModConfig config = ModConfigs.getModConfigs(ToolLeveling.MODID).stream()
+                .filter(c -> c.getType() == ModConfig.Type.SYNCED && c.getSpec() == ToolConfig.SPEC)
+                .findFirst().orElse(null);
+        Path file = config == null ? null : config.getFullPath();
+        if (file == null || !ToolConfig.isLoaded()) {
+            source.sendFailure(Component.literal("No synced config file is loaded. Nothing was reset."));
+            return 0;
+        }
+
+        Path backup = file.resolveSibling(file.getFileName() + "." + LocalDateTime.now().format(BACKUP_TIME) + ".bak");
+        try {
+            Files.copy(file, backup);
+        } catch (IOException | SecurityException e) {
+            ToolLeveling.LOGGER.error("Could not back up {}", file, e);
+            source.sendFailure(Component.literal("Could not back up the synced config. Nothing was reset."));
+            return 0;
+        }
+
+        var settings = allValues();
+        List<Runnable> undo = new ArrayList<>(settings.size());
+        try {
+            for (var value : settings) resetValue(value, undo);
+            ToolConfig.SPEC.save();
+        } catch (RuntimeException e) {
+            undo.forEach(Runnable::run);
+            ToolLeveling.LOGGER.error("Could not reset {}. Backup at {}", file, backup, e);
+            source.sendFailure(Component.literal("Reset failed. Check the log and backup " + backup.getFileName()));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Reset " + settings.size() + " synced Seasoned Gear settings. Backup saved beside the config as "
+                + backup.getFileName()), true);
+        return 1;
+    }
+
+    private static <T> void resetValue(ModConfigSpec.ConfigValue<T> value, List<Runnable> undo) {
+        T previous = value.getRaw();
+        undo.add(() -> value.set(previous));
+        value.set(value.getDefault());
     }
 
     private static int reset(CommandContext<CommandSourceStack> context) {
