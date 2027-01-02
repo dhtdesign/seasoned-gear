@@ -39,6 +39,11 @@ public class ClientConfig {
                     "Only works while you carry a Tool Belt. Without one the count always shows.")
             .define("toolBeltShowArrows", true);
 
+    public static final ModConfigSpec.BooleanValue FLETCHING_TO_QUIVER = BUILDER
+            .comment("Fletching Table, Craft tab: what you take from the result slot goes straight into your quiver.",
+                    "The Send to quiver switch in that window changes it. Without a quiver, or when it is full, nothing is different.")
+            .define("fletchingToQuiver", true);
+
     public static final ModConfigSpec.BooleanValue DUMMY_NUMBERS = BUILDER
             .comment("Show the damage of your hits above a Training Dummy.",
                     "This and the next four settings are also in the dummy's window, on the Settings tab.")

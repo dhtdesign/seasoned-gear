@@ -70,7 +70,7 @@ You still get all the XP, and it costs no extra durability.
 
 ## With other cards and perks
 
-* It works on the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color>, <Color color="#FFAA00">5x5 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Hedge Trimmer</Color> too.
+* It works on the extra blocks from <Color color="#B98CFF">Vein Miner</Color>, [3x3 Mining](card_3x3_mining.md), [5x5 Mining](card_5x5_mining.md), <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and <Color color="#B98CFF">Hedge Trimmer</Color> too.
 * It goes before the [Magnet Card](card_magnet.md), so destroyed items never fly to you.
 * With [Auto Smelt](card_auto_smelt.md) on, select the smelted item: stone instead of cobblestone.
 * On shears it adds **Void** to the drops button of [Hedge Trimmer](shears.md), which destroys everything <Color color="#B98CFF">Hedge Trimmer</Color> cuts. That works even with an empty filter or the filter switched off.

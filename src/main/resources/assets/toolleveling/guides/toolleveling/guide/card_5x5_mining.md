@@ -33,7 +33,7 @@ The recipe uses up a [3x3 Mining Card](card_3x3_mining.md). The tool itself does
 * An outline shows which blocks will break.
 * **Hoe:** tilling one block also tills the 5x5 around it.
 
-[Which blocks break](card_3x3_mining.md#which-blocks-break) is the same as for <Color color="#FFAA00">3x3 Mining</Color>, and so are the rules for each tool.
+[Which blocks break](card_3x3_mining.md#which-blocks-break) is the same as for [3x3 Mining](card_3x3_mining.md), and so are the rules for each tool.
 
 ## What it costs
 

@@ -98,6 +98,6 @@ At 2 uses left the spear is broken: it can't stab or charge until you repair it.
 
 You can add this card to any spear:
 
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

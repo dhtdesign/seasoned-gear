@@ -1,6 +1,5 @@
 package com.dhtdesign.toolleveling.client.lunchbox;
 
-import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.dhtdesign.toolleveling.client.IronSwitch;
 import com.dhtdesign.toolleveling.client.WindowParts;
 import com.dhtdesign.toolleveling.client.trainingdummy.Steel;
@@ -12,6 +11,9 @@ import com.dhtdesign.toolleveling.lunchbox.LunchBoxItem;
 import com.dhtdesign.toolleveling.lunchbox.LunchBoxMenu;
 import com.dhtdesign.toolleveling.mixin.ContainerScreenAccessor;
 import com.dhtdesign.toolleveling.network.lunchbox.LunchBoxPayload;
+import com.dhtdesign.toolleveling.client.utilityupgrade.RestockControls;
+import com.dhtdesign.toolleveling.utilityupgrade.RestockSettings;
+import com.dhtdesign.toolleveling.utilityupgrade.UtilityUpgrades;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
@@ -44,6 +47,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  *   Middle-click a food slot to lock it. Locked and protected food has a small padlock.
  * - Side panel: the mode, and automatic eating (Advanced Lunch Box only). The button in the top right corner opens and
  *   closes it, and shows the mode: in the Selected mode that is the selected food itself.
+ * - With the Restocking Upgrade the side panel has two tabs on top: Eat (the above) and Refill.
  * The controls only ask the server to change something. They follow when the server sends the box back.
  */
 public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
@@ -80,6 +84,17 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private static final int FILL_Y = SHANKS_Y + SHANKS_HEIGHT + 4;
     private static final int SHANK_WIDTH = PANEL_INNER / 9;
 
+    // The Refill page and the two tabs on top of the panel. The tabs are only there with the Restocking Upgrade.
+    private static final int REFILL_MODES_Y = 20;
+    private static final int KEEP_Y = 74;
+    private static final int KEEP_SLIDER_Y = 86;
+    private static final int REMEMBERS_Y = 107;
+    private static final int FORGET_Y = 122;
+    private static final int EAT_TAB_WIDTH = 46;
+    private static final int REFILL_TAB_WIDTH = 65;
+    private static final int TABS_Y = -20;
+    private static final int TAB_HEIGHT = 24;
+
     /** Minecraft's own chest screen. We use its border and background, so this looks right with resource packs too. */
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
     private static final int CHEST_TEXTURE_SIZE = 256;
@@ -110,7 +125,8 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 
     private boolean restockPage;
     private boolean hasRestock;
-    private Steel.SteelButton restockToggle, restockMode, reserveLess, reserveMore;
+    private final RestockControls restock = new RestockControls(() -> UtilityUpgrades.settings(box()), action -> send(LunchBoxItem.RESTOCK_SETTING, action));
+    private RestockControls.ReserveSlider keepSlider;
     private Button previous;
     private Button next;
 
@@ -133,7 +149,7 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private int nextY() { return NEXT_Y + menu.extraHeight(); }
 
     private int panelHeight() {
-        return menu.advanced() ? Math.max(WINDOW_HEIGHT + menu.extraHeight(), hasRestock ? 176 : 0) : PANEL_HEIGHT_SMALL;
+        return menu.advanced() ? WINDOW_HEIGHT + menu.extraHeight() : PANEL_HEIGHT_SMALL;
     }
 
     private static void send(int setting, int value) {
@@ -167,17 +183,17 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     private void addPanelControls() {
         int x = leftPos + PANEL_X + PANEL_LEFT;
         if (hasRestock) {
-            addRenderableWidget(new Steel.SteelButton(x, topPos + panelHeight() - 23, PANEL_INNER, 18,
-                    Component.translatable(restockPage ? "toolleveling.lunch_box.panel" : "toolleveling.card_station.restock_title"),
-                    () -> { restockPage = !restockPage; rebuildWidgets(); }));
+            int tabX = leftPos + PANEL_X;
+            addRenderableWidget(new PanelTab(false, tabX, EAT_TAB_WIDTH));
+            addRenderableWidget(new PanelTab(true, tabX + PANEL_WIDTH - REFILL_TAB_WIDTH, REFILL_TAB_WIDTH));
         }
         if (restockPage) {
-            restockToggle = restockButton(x, 20, PANEL_INNER, Component.empty(), 0);
-            restockMode = restockButton(x, 40, PANEL_INNER, Component.empty(), 1);
-            reserveLess = restockButton(x, 72, 22, Component.literal("-"), 2);
-            reserveMore = restockButton(x + PANEL_INNER - 22, 72, 22, Component.literal("+"), 3);
-            restockButton(x, 94, PANEL_INNER, Component.translatable("toolleveling.card_station.forget"), 4);
-            updateRestockButtons();
+            addRenderableWidget(restock.new Toggle(x + PANEL_INNER - IronSwitch.WIDTH, topPos + 4));
+            for (int mode = 0; mode < 3; mode++) {
+                addRenderableWidget(restock.new ModeRow(mode, x, topPos + REFILL_MODES_Y + mode * MODE_HEIGHT, PANEL_INNER, MODE_HEIGHT, false));
+            }
+            keepSlider = addRenderableWidget(restock.new ReserveSlider(x, topPos + KEEP_SLIDER_Y, PANEL_INNER, 9, false));
+            addRenderableWidget(restock.new ForgetButton(x, topPos + FORGET_Y, PANEL_INNER, 18, RestockControls.text("forget")));
             return;
         }
         for (LunchBoxData.Mode mode : LunchBoxData.Mode.values()) {
@@ -196,11 +212,6 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         toggle.setTooltip(hint);
         shanks.setTooltip(hint);
         fill.setTooltip(Tooltip.create(LunchBoxClient.text(allowed ? "fill_to_full_hint" : "auto_disabled")));
-    }
-
-    private Steel.SteelButton restockButton(int x, int y, int width, Component label, int action) {
-        return addRenderableWidget(new Steel.SteelButton(x, topPos + y, width, 18, label,
-                () -> send(LunchBoxItem.RESTOCK_SETTING, action)));
     }
 
     private void switchPanel() {
@@ -224,17 +235,6 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
     protected void containerTick() {
         if (hasRestock != (UtilityUpgrades.settings(box()) != null)) rebuildWidgets();
         updateArrows();
-        updateRestockButtons();
-    }
-
-    private void updateRestockButtons() {
-        if (!restockPage || !panelOpen() || restockToggle == null || restockMode == null) return;
-        var settings = UtilityUpgrades.settings(box());
-        if (settings == null) return;
-        restockToggle.setMessage(Component.translatable("toolleveling.card_station." + (settings.enabled() ? "restock_on" : "restock_off")));
-        restockMode.setMessage(Component.translatable("toolleveling.utility.mode." + settings.mode()));
-        reserveLess.active = settings.reserve() > 0;
-        reserveMore.active = settings.reserve() < 64;
     }
 
     // ---------------- Locking with the middle mouse button ----------------
@@ -360,11 +360,10 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
         if (!panelOpen()) return;
 
         int x = PANEL_X + PANEL_LEFT;
-        graphics.text(font, restockPage ? Component.translatable("toolleveling.card_station.restock_title") : LunchBoxClient.text("panel"), x, 6, TEXT_COLOR, false);
+        graphics.text(font, restockPage ? RestockControls.text("title") : LunchBoxClient.text("panel"), x, 6, TEXT_COLOR, false);
         if (restockPage) {
             var settings = UtilityUpgrades.settings(box());
-            if (settings != null) WindowParts.centered(graphics, font, Component.translatable("toolleveling.card_station.reserve", settings.reserve()),
-                    x + PANEL_INNER / 2, 62, TEXT_COLOR);
+            if (settings != null) drawRefill(graphics, settings, x);
             return;
         }
         if (!menu.advanced()) return;
@@ -373,6 +372,13 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                 : LunchBoxClient.text("auto_label_off");
         graphics.text(font, auto, x, AUTO_Y, TEXT_COLOR, false);
         graphics.text(font, LunchBoxClient.text("fill_to_full"), x, FILL_Y, TEXT_COLOR, false);
+    }
+
+    private void drawRefill(GuiGraphicsExtractor graphics, RestockSettings settings, int x) {
+        String keep = Integer.toString(keepSlider.value());
+        graphics.text(font, RestockControls.text("keep_short"), x, KEEP_Y, TEXT_COLOR, false);
+        graphics.text(font, keep, x + PANEL_INNER - font.width(keep), KEEP_Y, WindowParts.GREEN_TEXT_COLOR, false);
+        graphics.text(font, RestockControls.remembers(font, settings, PANEL_INNER), x, REMEMBERS_Y, WindowParts.GRAY_TEXT_COLOR, false);
     }
 
     private boolean autoEatOn() {
@@ -488,6 +494,46 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
                         .append(LunchBoxClient.text("mode", mode.label()).withStyle(ChatFormatting.GRAY))));
             }
             drawModeIcon(graphics, mode, getX() + 1, getY() + 1);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
+    }
+
+    /** A tab on top of the side panel: Eat or Refill. The chosen one is joined to the panel. */
+    private class PanelTab extends AbstractButton {
+
+        private final boolean refill;
+        private final ItemStack icon;
+
+        PanelTab(boolean refill, int x, int width) {
+            super(x, topPos + TABS_Y, width, refill == restockPage ? TAB_HEIGHT : -TABS_Y, RestockControls.text(refill ? "refill_tab" : "eat_tab"));
+            this.refill = refill;
+            icon = new ItemStack(refill ? Items.HOPPER : Items.COOKED_BEEF);
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            if (refill == restockPage) return;
+            restockPage = refill;
+            rebuildWidgets();
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+            boolean chosen = refill == restockPage;
+            int x = getX(), y = getY(), width = getWidth();
+            int height = -TABS_Y + (chosen ? 3 : 0); // the chosen one covers the edge of the panel
+            int face = chosen ? 0xFFC6C6C6 : isHoveredOrFocused() ? 0xFF9E9E9E : 0xFF8B8B8B;
+            Steel.rect(graphics, x + 1, y, width - 2, 1, 0xFF000000);
+            Steel.rect(graphics, x, y + 1, width, -TABS_Y - 1 + (chosen ? 2 : 0), 0xFF000000);
+            Steel.rect(graphics, x + 1, y + 1, width - 2, height - 1, 0xFF555555);
+            Steel.rect(graphics, x + 1, y + 1, width - 3, height - 1, chosen ? 0xFFFFFFFF : 0xFFB0B0B0);
+            Steel.rect(graphics, x + 3, y + 3, width - 5, height - 3, face);
+            graphics.item(icon, x + 5, y + 4);
+            graphics.text(font, getMessage(), x + 24, y + 8, TEXT_COLOR, false);
         }
 
         @Override

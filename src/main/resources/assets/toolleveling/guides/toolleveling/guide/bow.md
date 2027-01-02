@@ -100,7 +100,7 @@ Perks and enchantments work together. Arrow damage is on a mob without armor. A 
 
 * **Power V** adds 9 damage to a full shot. The damage perk only raises the arrow's own 6 damage (12.1 at level 50), not the part from Power. Crossbows can't get Power.
 * **Quick Charge** shortens the load time first, then the draw speed perk halves what is left. The perk never makes it faster than 0.25 seconds.
-* **Multishot:** each of the three arrows gets the full damage perk. It doesn't work together with the **<Color color="#FFAA00">Sniper</Color>** card: you choose one.
+* **Multishot:** each of the three arrows gets the full damage perk. It doesn't work together with the **[Sniper](card_sniper.md)** card: you choose one.
 * **Unbreaking III** makes durability last 4 times as long on average, on top of the durability perks.
 
 The numbers in the tooltip include Power, Quick Charge and the perks.
@@ -117,10 +117,10 @@ At 2 uses left the bow can't be drawn until you repair it.
 
 You can add these cards to a bow or crossbow:
 
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
-* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
-* ![Torch](icons/torch.png) [Torch](card_torch.md) for bows. Choose torches in the ammunition wheel.
-* ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows only
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**
+* ![Magnet](icons/magnet_on.png) **[Magnet](card_magnet.md)**
+* ![Torch](icons/torch.png) **[Torch](card_torch.md)** for bows. Choose torches in the ammunition wheel.
+* ![Sniper](icons/sniper.png) **[Sniper](card_sniper.md)**: crossbows only
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

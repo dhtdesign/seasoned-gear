@@ -49,7 +49,7 @@ Unbreaking and <Color color="#B98CFF">Stone Saver</Color> don't reduce that.
 ## With other cards and perks
 
 * **Silk Touch** wins: while it is active, nothing is smelted, and Tool Settings shows the card in gray as "Not in use". Switch Silk Touch off or swap to Fortune there to smelt again.
-* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color>, <Color color="#FFAA00">5x5 Mining</Color> and <Color color="#B98CFF">Column Clearer</Color> are smelted too.
+* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, [3x3 Mining](card_3x3_mining.md), [5x5 Mining](card_5x5_mining.md) and <Color color="#B98CFF">Column Clearer</Color> are smelted too.
 * The [Magnet Card](card_magnet.md) pulls the smelted items to you.
 * The [Void Filter Card](card_void_filter.md) looks at the smelted item, so select stone instead of cobblestone.
 

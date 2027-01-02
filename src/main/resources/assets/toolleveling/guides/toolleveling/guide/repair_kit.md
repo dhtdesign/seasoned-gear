@@ -108,7 +108,7 @@ automatic repairs use only 200. Repairs by hand can use everything.
 
 <Row gap="0">
 
-![The Charging page](images/advanced_repair_kit_charging.png)
+![The Charging page with amethyst shards](images/advanced_repair_kit_charging.png)
 
 <Column gap="0">
 
@@ -119,7 +119,7 @@ whole items that fit. What is left goes back to you when you close the window.
 
 Point at an item to see how much durability one gives, and the whole stack.
 
-The green number is what **Charge** will add. With current defaults, 64 iron ingots add 6,400 and 64 copper ingots add 3,840.
+The green number is what **Charge** will add. In this picture, 64 amethyst shards add 4,800. With current defaults, 64 iron ingots add 6,400 and 64 copper ingots add 3,840.
 
 </Column>
 
@@ -215,7 +215,7 @@ but you can't charge the kit until it is below the limit again.
 
 ## Upgrade cards
 
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: the normal and the Advanced Repair Kit. You keep the kit when you die
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**: the normal and the Advanced Repair Kit. You keep the kit when you die
 
 You can't put this card on a Crude Repair Kit.
 

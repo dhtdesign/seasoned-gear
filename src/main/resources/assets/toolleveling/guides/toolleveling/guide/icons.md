@@ -13,7 +13,7 @@ Only stats, such as attack damage, have a number next to them. Hold **Ctrl** ove
 ## Colored or gray
 
 Perks and cards you can switch have two versions: **colored = on, gray = off**.
-Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them. For armor, wear it and press the key with an empty hand. <Color color="#B98CFF">Night Vision</Color> and <Color color="#FFAA00">Step Assist</Color> also have their own keys: <KeyBind id="key.toolleveling.toggle_night_vision" /> and <KeyBind id="key.toolleveling.toggle_step_assist" />. In that screen, a gray icon with a padlock is still locked.
+Press <KeyBind id="key.toolleveling.tool_settings" /> while holding the tool to switch them. For armor, wear it and press the key with an empty hand. <Color color="#B98CFF">Night Vision</Color> and [Step Assist](card_step_assist.md) also have their own keys: <KeyBind id="key.toolleveling.toggle_night_vision" /> and <KeyBind id="key.toolleveling.toggle_step_assist" />. In that screen, a gray icon with a padlock is still locked.
 
 Perks and cards with only one icon in these tables have no switch: they are always active, and blue in Tool Settings.
 
@@ -162,18 +162,19 @@ These appear once the card is on the item. See [Upgrade Cards](upgrades.md) for 
 
 | Icon | Card |
 |---|---|
-| ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **<Color color="#FFAA00">3x3 Mining</Color>** |
-| ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **<Color color="#FFAA00">5x5 Mining</Color>** |
-| ![Unraveling](icons/unraveling.png) | [Unraveling](card_unraveling.md) |
-| ![Torch](icons/torch.png) | **<Color color="#FFAA00">Torch</Color>** |
-| ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **<Color color="#FFAA00">Auto Smelt</Color>** |
-| ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **<Color color="#FFAA00">Void Filter</Color>** |
-| ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **<Color color="#FFAA00">Elytra Flight</Color>**, also with the **<Color color="#FFAA00">Creative Flight</Color>** upgrade |
-| ![Crash Guard](icons/crash_guard.png) | **<Color color="#FFAA00">Crash Guard</Color>** |
-| ![Advanced Crash Guard](icons/advanced_crash_guard.png) | **<Color color="#FFAA00">Advanced Crash Guard</Color>** |
-| ![Ocean Card](icons/ocean.png) | **<Color color="#FFAA00">Ocean Card</Color>** |
-| ![Diver's Lens on](icons/divers_lens_on.png) ![Diver's Lens off](icons/divers_lens_off.png) | **<Color color="#FFAA00">Diver's Lens</Color>** |
-| ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **<Color color="#FFAA00">Step Assist</Color>** |
-| ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **<Color color="#FFAA00">Magnet</Color>** |
-| ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **<Color color="#FFAA00">Sniper</Color>** (gray while Multishot is in use) |
-| ![Soulbound](icons/soulbound.png) | **<Color color="#FFAA00">Soulbound</Color>** |
+| ![3x3 Mining on](icons/area_mining_on.png) ![3x3 Mining off](icons/area_mining_off.png) | **[3x3 Mining](card_3x3_mining.md)** |
+| ![5x5 Mining on](icons/area_mining_5x5_on.png) ![5x5 Mining off](icons/area_mining_5x5_off.png) | **[5x5 Mining](card_5x5_mining.md)** |
+| ![Unraveling](icons/unraveling.png) | **[Unraveling](card_unraveling.md)** |
+| ![Torch](icons/torch.png) | **[Torch](card_torch.md)** |
+| ![Auto Smelt on](icons/auto_smelt_on.png) ![Auto Smelt off](icons/auto_smelt_off.png) | **[Auto Smelt](card_auto_smelt.md)** |
+| ![Void Filter on](icons/void_filter_on.png) ![Void Filter off](icons/void_filter_off.png) | **[Void Filter](card_void_filter.md)** |
+| ![Elytra Flight on](icons/flight.png) ![Elytra Flight off](icons/flight_off.png) | **[Elytra Flight](card_elytra_flight.md)**, also with the **[Creative Flight](card_creative_flight.md)** upgrade |
+| ![Crash Guard](icons/crash_guard.png) | **[Crash Guard](card_crash_guard.md)** |
+| ![Advanced Crash Guard](icons/advanced_crash_guard.png) | **[Advanced Crash Guard](card_advanced_crash_guard.md)** |
+| ![Ocean Card](icons/ocean.png) | **[Ocean Card](card_ocean.md)** |
+| ![Diver's Lens on](icons/divers_lens_on.png) ![Diver's Lens off](icons/divers_lens_off.png) | **[Diver's Lens](card_divers_lens.md)** |
+| ![Step Assist on](icons/step_assist_on.png) ![Step Assist off](icons/step_assist_off.png) | **[Step Assist](card_step_assist.md)** |
+| ![Magma Walker on](icons/magma_walker_on.png) ![Magma Walker off](icons/magma_walker_off.png) | **[Magma Walker](card_magma_walker.md)** |
+| ![Magnet on](icons/magnet_on.png) ![Magnet off](icons/magnet_off.png) | **[Magnet](card_magnet.md)** |
+| ![Sniper on](icons/sniper.png) ![Sniper off](icons/sniper_off.png) | **[Sniper](card_sniper.md)** (gray while Multishot is in use) |
+| ![Soulbound](icons/soulbound.png) | **[Soulbound](card_soulbound.md)** |

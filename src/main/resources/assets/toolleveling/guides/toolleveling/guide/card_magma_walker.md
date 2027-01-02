@@ -16,6 +16,8 @@ Walk over temporary **Crusted Lava**. It cracks and melts back into lava after a
 
 **Fits on:** boots. Requires the Frost Walker enchantment to work. A higher enchantment level increases the radius, just like Frost Walker.
 
+![Magma Walker on](icons/magma_walker_on.png) ![Magma Walker off](icons/magma_walker_off.png) Its icon in the tooltip: colored when on, gray when off.
+
 - Only affects exposed lava sources, not flowing lava or water.
 - The crust cannot be collected or pushed. It eventually returns to lava.
 - Does not grant fire resistance or any new protection against magma blocks.

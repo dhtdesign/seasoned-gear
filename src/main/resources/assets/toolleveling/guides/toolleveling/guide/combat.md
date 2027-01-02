@@ -79,13 +79,14 @@ Hit a [Training Dummy](training_dummy.md) to see your damage, critical hits and 
 
 ## Upgrade cards for combat gear
 
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**: swords, bows and crossbows
-* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**: swords, bows, crossbows and tridents
-* ![Sniper](icons/sniper.png) **<Color color="#FFAA00">Sniper</Color>**: crossbows
-* ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
-* ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: helmets
-* ![Ocean Card](icons/ocean.png) **<Color color="#FFAA00">Ocean Card</Color>** and ![Diver's Lens](icons/divers_lens_on.png) **<Color color="#FFAA00">Diver's Lens</Color>**: helmets
-* ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: boots
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: all combat gear
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**: swords, bows and crossbows
+* ![Magnet](icons/magnet_on.png) **[Magnet](card_magnet.md)**: swords, bows, crossbows and tridents
+* ![Sniper](icons/sniper.png) **[Sniper](card_sniper.md)**: crossbows
+* ![Elytra Flight](icons/flight.png) **[Elytra Flight](card_elytra_flight.md)**, then **[Creative Flight](card_creative_flight.md)** (same icon): diamond and netherite chestplates
+* ![Crash Guard](icons/crash_guard.png) **[Crash Guard](card_crash_guard.md)** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **[Advanced Crash Guard](card_advanced_crash_guard.md)**: helmets
+* ![Ocean Card](icons/ocean.png) **[Ocean Card](card_ocean.md)** and ![Diver's Lens](icons/divers_lens_on.png) **[Diver's Lens](card_divers_lens.md)**: helmets
+* ![Step Assist](icons/step_assist_on.png) **[Step Assist](card_step_assist.md)**: boots
+* ![Magma Walker](icons/magma_walker_on.png) **[Magma Walker](card_magma_walker.md)**: boots with Frost Walker
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**: all combat gear
 
 See [Upgrade Cards](upgrades.md).

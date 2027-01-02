@@ -75,6 +75,7 @@ Wear your armor and press <KeyBind id="key.toolleveling.tool_settings" /> with a
 * You need at least one piece that can be opened, or the key does nothing.
 * **Point** at a perk or card to read what it does. **Click** it to switch it on or off.
 * **Green** is on, **red** is off, **blue** is always on. **Gray** with a padlock is still locked.
+* **Frost Walker** shows only on boots with that enchantment. [Magma Walker](card_magma_walker.md) needs it too.
 
 You can also hold one piece in your hand and press <KeyBind id="key.toolleveling.tool_settings" />. Then you see only that piece, without tabs.
 Settings are saved on the piece itself.
@@ -238,7 +239,7 @@ Your fall is counted from the second jump, so a well-timed one saves you from a 
 
 ![Windrunner](icons/windrunner_on.png) Press <KeyBind id="key.toolleveling.windrunner" /> in the air to **dash 4 blocks** in the direction you are moving. It costs 2 durability and works every 5 seconds.
 
-**While gliding** with an elytra or the <Color color="#FFAA00">Elytra Flight card</Color>, the same key speeds you up in the direction you look, like a short firework rocket. It lasts 0.75 seconds.
+**While gliding** with an elytra or the [Elytra Flight card](card_elytra_flight.md), the same key speeds you up in the direction you look, like a short firework rocket. It lasts 0.75 seconds.
 Used every 5 seconds, it keeps you at the same height when you look slightly up, and you climb when you look up further. So you don't need rockets to keep flying.
 
 ## With enchantments
@@ -328,11 +329,12 @@ At 2 uses left a piece stops losing durability and gives **no protection** until
 
 You can add these cards to armor:
 
-* ![Elytra Flight](icons/flight.png) **<Color color="#FFAA00">Elytra Flight</Color>**, then **<Color color="#FFAA00">Creative Flight</Color>** (same icon): diamond and netherite chestplates
-* ![Crash Guard](icons/crash_guard.png) **<Color color="#FFAA00">Crash Guard</Color>** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **<Color color="#FFAA00">Advanced Crash Guard</Color>**: any helmet
-* ![Ocean Card](icons/ocean.png) **<Color color="#FFAA00">Ocean Card</Color>** and ![Diver's Lens](icons/divers_lens_on.png) **<Color color="#FFAA00">Diver's Lens</Color>**: any helmet
-* ![Step Assist](icons/step_assist_on.png) **<Color color="#FFAA00">Step Assist</Color>**: any boots
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: any armor piece
+* ![Elytra Flight](icons/flight.png) **[Elytra Flight](card_elytra_flight.md)**, then **[Creative Flight](card_creative_flight.md)** (same icon): diamond and netherite chestplates
+* ![Crash Guard](icons/crash_guard.png) **[Crash Guard](card_crash_guard.md)** or ![Advanced Crash Guard](icons/advanced_crash_guard.png) **[Advanced Crash Guard](card_advanced_crash_guard.md)**: any helmet
+* ![Ocean Card](icons/ocean.png) **[Ocean Card](card_ocean.md)** and ![Diver's Lens](icons/divers_lens_on.png) **[Diver's Lens](card_divers_lens.md)**: any helmet
+* ![Step Assist](icons/step_assist_on.png) **[Step Assist](card_step_assist.md)**: any boots
+* ![Magma Walker](icons/magma_walker_on.png) **[Magma Walker](card_magma_walker.md)**: any boots with Frost Walker
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**: any armor piece
 
 See [Upgrade Cards](upgrades.md).
 

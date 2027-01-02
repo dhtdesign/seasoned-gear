@@ -71,7 +71,7 @@ Their icons in the tooltip are colored when on and gray when off. A broken picka
 ### <Color color="#B98CFF">Stone Saver</Color>
 
 ![Stone Saver on](icons/stone_saver_on.png) ![Stone Saver off](icons/stone_saver_off.png) From **level 5**, each natural stone block has a chance to cost **no durability**: stone, deepslate, granite, diorite, andesite, tuff, netherrack, basalt and blackstone.
-It works on top of Unbreaking, and every block of <Color color="#FFAA00">3x3 Mining</Color> is rolled separately.
+It works on top of Unbreaking, and every block of [3x3 Mining](card_3x3_mining.md) is rolled separately.
 
 ### <Color color="#B98CFF">Prospector</Color>
 
@@ -113,7 +113,7 @@ At **level 40** both become **40%**, at **level 50** **60%**. Aqua Affinity stil
 | Mastery Tome | 2% |
 
 **<Color color="#B98CFF">Mineral Recovery</Color> and <Color color="#B98CFF">Motherlode</Color>** always come on top of the normal drop. They give no XP and cost no durability, and Fortune doesn't give more of them.
-They don't work with Silk Touch, or on stone made by lava and water. <Color color="#FFAA00">Auto Smelt</Color>, <Color color="#FFAA00">Void Filter</Color> and <Color color="#FFAA00">Magnet</Color> work on what they find.
+They don't work with Silk Touch, or on stone made by lava and water. [Auto Smelt](card_auto_smelt.md), [Void Filter](card_void_filter.md) and [Magnet](card_magnet.md) work on what they find.
 
 ## <Color color="#B98CFF">Vein Miner</Color>
 
@@ -161,7 +161,7 @@ This panel shows while you hold Sneak and look at a block. The shape with the ye
 * Tunnels mine different kinds of blocks, also ores on the way, but nothing more than twice as hard as the block you hit.
 * Only connected blocks are mined: a tunnel ends where it comes out in a cave. Dirt, gravel and other blocks a pickaxe isn't made for stay, and block the way.
 * Hit a floor or ceiling to dig a shaft. The 1x2 shaft is the block you hit and the one in front of you. The Mining and Escape Tunnel go the way you are facing there.
-* **Mining and Escape Tunnel** dig a single diagonal line. Clear the blocks around it, for example with <Color color="#FFAA00">3x3 Mining</Color>, to make stairs you can walk on.
+* **Mining and Escape Tunnel** dig a single diagonal line. Clear the blocks around it, for example with [3x3 Mining](card_3x3_mining.md), to make stairs you can walk on.
 
 ## Tool Settings
 
@@ -191,18 +191,18 @@ Enchant the pickaxe with one of them, then put it in an anvil with an enchanted 
 The pickaxe now holds both. Only one works at a time: switch between them in Tool Settings.
 The tooltip shows the one that is switched out. Until the pickaxe has one of them, Enchant shows a padlock.
 
-With **only Silk Touch**, you can switch it off and on there, for example to use <Color color="#FFAA00">Auto Smelt</Color>. The enchantment stays on the pickaxe, and the tooltip shows it as OFF.
+With **only Silk Touch**, you can switch it off and on there, for example to use [Auto Smelt](card_auto_smelt.md). The enchantment stays on the pickaxe, and the tooltip shows it as OFF.
 
 ## Upgrade cards
 
 You can add these cards to any pickaxe:
 
-* ![3x3 Mining](icons/area_mining_on.png) **<Color color="#FFAA00">3x3 Mining</Color>**
-* ![5x5 Mining](icons/area_mining_5x5_on.png) **<Color color="#FFAA00">5x5 Mining</Color>**: diamond or netherite
-* ![Torch](icons/torch.png) **<Color color="#FFAA00">Torch</Color>**
-* ![Auto Smelt](icons/auto_smelt_on.png) **<Color color="#FFAA00">Auto Smelt</Color>**
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
-* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![3x3 Mining](icons/area_mining_on.png) **[3x3 Mining](card_3x3_mining.md)**
+* ![5x5 Mining](icons/area_mining_5x5_on.png) **[5x5 Mining](card_5x5_mining.md)**: diamond or netherite
+* ![Torch](icons/torch.png) **[Torch](card_torch.md)**
+* ![Auto Smelt](icons/auto_smelt_on.png) **[Auto Smelt](card_auto_smelt.md)**
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**
+* ![Magnet](icons/magnet_on.png) **[Magnet](card_magnet.md)**
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

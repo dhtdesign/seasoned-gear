@@ -6,6 +6,7 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 
 | Version | Date | In short |
 |---|---|---|
+| [1.4.0-beta.2](#140-beta2) | Pending | New Card Station, Fletching Table and restocking windows, Send to quiver, salvaging up to 8 pieces at once, updated guide |
 | [1.4.0-beta.1](#140-beta1) | Pending | Card Station salvage, Mastery Tomes, balance changes, Training Dummy, fletching and Torch bows |
 | [1.3.1-rc1](#131-rc1) | 2026-12-31 | Rocket Pouch, Sniper bolts, weapon oils, repair kit and basket improvements, alchemical containers, permanent utility upgrades and Card Station tabs |
 | [1.3.0](#130) | 2026-12-29 | Release of everything in the five test builds, plus a redstone signal and weapon pictures for the Training Dummy |
@@ -19,6 +20,42 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 | [1.2.1](#121) | 2026-12-25 | Leveling for all other gear, bow perks |
 | [1.1.0](#110) | 2026-12-25 | Break mode for Hedge Trimmer |
 | [1.0.0](#100) | 2026-12-25 | First public version |
+
+## 1.4.0-beta.2
+
+Beta build for Minecraft 26.3 and NeoForge. Install the same version on the server and all clients.
+
+### Card Station
+
+- All four tabs now have the same size and the inventory stays in the same place. Only the Upgrades tab has a side panel.
+- **Cards:** the gear, its cards and the selected card are together on one dark panel. A new **Take off** button pays the fragments and puts the card in the inventory. It replaces the slot on the right. Only the cards on the gear are shown. Without gear, the window says what removing a card costs.
+- **Upgrades:** the restocking settings are now a switch, three named modes and a slider for the number of items to keep.
+- **Salvage:** up to 8 pieces of gear at once. A list shows the fragments for each piece. A piece that gives nothing turns red and stays in its slot. The station asks with Cancel and Destroy before it destroys anything.
+- **Mastery, Make:** makes Mastery Crystals (4 fragments), Blank Mastery Tomes (8 fragments and a book) and Mastery Tomes (10 fragments, 30 levels and a blank tome) from the items in the inventory. The result goes to the inventory. A missing requirement is shown in red.
+- **Mastery, Use a tome:** applies a finished Mastery Tome to gear and shows the level before and after. The smithing table still works too.
+- Gear that also fits on the next tab stays in its slot when you change tabs. Everything else returns to the player.
+
+### Fletching Table
+
+- Added a **Send to quiver** switch to the Craft tab. While it is on, what you take from the result slot goes straight into your quiver, one batch per click or as many as fit with shift-click. Without a quiver, or when it is full, it goes to the cursor or inventory as before. The choice is remembered on your computer (`fletchingToQuiver`, on by default).
+- The names Tip, Shaft and Tail are now shown above the slots on the Craft tab. Tail was called Fletching. Each slot only accepts items that an arrow or bolt recipe uses there.
+- The Modify tab shows a colored box with the finished bolt or arrow for each modifier: green is chosen, blue means you have the ingredient, red means it is missing. Potions keep their own picture.
+- The name, effect and ingredient are under the boxes. Hold Shift over a bolt for its full tooltip.
+- Both tabs now have the same size.
+
+### Restocking settings
+
+- The settings window, the Picnic Basket and the Card Station now use the same switch, mode list and slider.
+- Renamed the modes: All compatible is now **All that fits**, and Previously stored is now **Stored before**. Saved settings are kept.
+- Reset remembered is now **Forget**, and the windows show how many kinds are remembered.
+- A Picnic Basket with the Restocking Upgrade has two tabs on its side panel: **Eat** and **Refill**. They replace the button at the bottom.
+
+### Guide and documentation
+
+- Card names in the guide are now links to their page.
+- Added the missing Magma Walker icon entries. The Unraveling and Magma Walker icons now have the same size as the others.
+- Replaced outdated window pictures and added new ones for the Card Station, Fletching Table, Rocket Pouch and Training Dummy.
+- Updated the guide, README and [ADMIN_GUIDE.md](ADMIN_GUIDE.md) for the new windows.
 
 ## 1.4.0-beta.1
 

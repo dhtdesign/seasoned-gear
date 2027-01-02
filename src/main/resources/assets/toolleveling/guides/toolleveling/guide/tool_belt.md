@@ -96,10 +96,10 @@ and swap one of them for a tool you need less often.
 * A dropped belt with something in it doesn't burn and doesn't disappear after 5 minutes. If a cactus or an explosion destroys it, everything falls out.
 * Tools in your hotbar are normal items. If you take off or drop the belt, or die, they don't go back into it.
 
-The belt takes the ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>** card: see [Soulbound](card_soulbound.md). Put it on the belt itself to keep everything inside when you die.
+The belt takes the ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)** card. Put it on the belt itself to keep everything inside when you die.
 A card on a tool only works while that tool is outside the belt.
 
-**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">put your</Color> <Color color="#FFAA00">Soulbound</Color> <Color color="#55FF55">card on the belt, not on the tools in it. One card then keeps everything inside when you die.</Color>
+**<Color color="#55FF55">Tip:</Color>** <Color color="#55FF55">put your</Color> [Soulbound](card_soulbound.md) <Color color="#55FF55">card on the belt, not on the tools in it. One card then keeps everything inside when you die.</Color>
 
 ## Repairs
 

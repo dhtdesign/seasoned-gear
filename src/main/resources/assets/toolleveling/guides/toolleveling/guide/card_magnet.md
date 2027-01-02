@@ -29,7 +29,7 @@ A [Gearsmith](gearsmith.md) can sell it too, and it can already be [on gear in c
 Their drops and experience orbs fly to you, right through walls:
 
 * It works on blocks you break, mobs you kill in melee, and sheep and beehives you shear.
-* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, <Color color="#FFAA00">3x3 Mining</Color> and <Color color="#FFAA00">5x5 Mining</Color>, <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Area Harvest</Color> count too.
+* Extra blocks from <Color color="#B98CFF">Vein Miner</Color>, [3x3 Mining](card_3x3_mining.md) and [5x5 Mining](card_5x5_mining.md), <Color color="#B98CFF">Lumberjack</Color>, <Color color="#B98CFF">Column Clearer</Color> and the hoe's <Color color="#B98CFF">Area Harvest</Color> count too.
 * Each item is pulled for up to **5 seconds**, from up to **16 blocks** away. Drops of blocks you broke farther away, like the end of a long tunnel, still come to you.
 * With a full inventory they still fly to you and stay at your feet. Make room and you pick them up.
 * The pull stops when you put the tool away, switch <Color color="#FFAA00">Magnet</Color> off, or the tool breaks. The items stay on the ground.

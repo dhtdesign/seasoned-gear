@@ -80,10 +80,17 @@ public final class UtilityUpgrades {
         if (changed != settings) container.set(ModComponents.RESTOCK_SETTINGS.get(), changed);
     }
 
+    /** Actions of the restocking controls: switch on/off, forget, MODE + a mode, RESERVE + a number (0 to 64). */
+    public static final int TOGGLE = 0, FORGET = 4, MODE = 5, RESERVE = 10, ACTIONS = RESERVE + 65;
+
     public static boolean change(ItemStack stack, int action) {
         RestockSettings settings = settings(stack);
         if (settings == null || !supported(stack)) return false;
-        RestockSettings next = switch (action) {
+        RestockSettings next = action >= RESERVE && action < ACTIONS
+                ? new RestockSettings(settings.enabled(), settings.mode(), action - RESERVE, settings.known())
+                : action >= MODE && action < MODE + 3
+                ? new RestockSettings(settings.enabled(), action - MODE, settings.reserve(), settings.known())
+                : switch (action) {
             case 0 -> new RestockSettings(!settings.enabled(), settings.mode(), settings.reserve(), settings.known());
             case 1 -> new RestockSettings(settings.enabled(), (settings.mode() + 1) % 3, settings.reserve(), settings.known());
             case 2 -> new RestockSettings(settings.enabled(), settings.mode(), Math.max(0, settings.reserve() - 1), settings.known());

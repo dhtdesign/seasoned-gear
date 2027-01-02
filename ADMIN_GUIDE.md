@@ -1,6 +1,6 @@
 # Seasoned Gear admin guide
 
-**1.4.0-beta.1 · Minecraft 26.3 · NeoForge**
+**1.4.0-beta.2 · Minecraft 26.3 · NeoForge**
 
 [Back to the README](README.md) · [Updating a world](#updating-an-existing-world) · [Config files](#config) · [Commands](#commands) · [Settings reference](#settings-reference)
 
@@ -1205,6 +1205,7 @@ These keys are in the client file at the top level.
 | `toolBeltShowFood` | `true` | Boolean | Show the next food of the Picnic Basket in your Tool Belt, left of the hotbar. Lunch Bags and baskets outside the belt are not affected. |
 | `toolBeltShowTotem` | `true` | Boolean | Show the totem icon right of the hotbar while there is a Totem of Undying in your Tool Belt. |
 | `toolBeltShowArrows` | `true` | Boolean | Show the quiver's arrow count left of the hotbar. Only works while you carry a Tool Belt. Without one the count always shows. |
+| `fletchingToQuiver` | `true` | Boolean | Fletching Table, Craft tab: what you take from the result slot goes straight into your quiver. The Send to quiver switch in that window changes it. Without a quiver, or when it is full, nothing is different. |
 | `trainingDummyNumbers` | `true` | Boolean | Show the damage of your hits above a Training Dummy. This and the next four settings are also in the dummy's window, on the Settings tab. |
 | `trainingDummyNormalNumbers` | `true` | Boolean | White numbers: normal hits, and damage from fire and poison. |
 | `trainingDummyCriticalNumbers` | `true` | Boolean | Gold numbers: critical hits. |

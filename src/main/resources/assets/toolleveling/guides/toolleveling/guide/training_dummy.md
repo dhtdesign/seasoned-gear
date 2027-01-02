@@ -91,11 +91,47 @@ A session starts with your first hit. After 5 seconds without a hit it is over, 
 
 ### Training Dummy reports
 
-* **General** compares this session with the previous one. Scroll to reach the last rows.
-* **Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
-* **Ranged** tracks distance from the launch point to the dummy, flight time and speed in blocks per second. Speed loss alone cannot tell you how much damage a projectile lost. Sniper bolts retain their launch-speed damage. Missing launch data appears as a dash.
-* **Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
-* **History** keeps the latest 20 hits across combat sessions per player and dummy. A line separates sessions. Scroll with the mouse wheel or drag the steel scrollbar. Click a hit to inspect its damage. Earlier sessions show a single saved hit. Click Damage to return to the newest hit. Reset Statistics clears both sessions and history. History is kept in memory while the dummy is loaded.
+Click a tab above the numbers to choose a report. The pictures compare a bow (**Now**) with a Sniper crossbow (**Before**).
+
+**General** compares this session with the previous one. Scroll to reach the last rows.
+
+<Row gap="0">
+
+![The Damage tab](images/training_dummy_damage.png)
+
+<Column gap="0">
+
+**Damage** shows incoming damage, reductions, shield and health damage, critical status and perk share. Other change is the remaining difference after measured reductions. Perk share is already part of the total. The game can combine weapon, level, enchantment and critical bonuses before the dummy receives a hit.
+
+</Column>
+
+</Row>
+
+<Row gap="0">
+
+![The Ranged tab](images/training_dummy_ranged.png)
+
+<Column gap="0">
+
+**Ranged** tracks distance from the launch point to the dummy, flight time and speed in blocks per second. Speed loss alone cannot tell you how much damage a projectile lost. Sniper bolts retain their launch-speed damage. Missing launch data appears as a dash.
+
+</Column>
+
+</Row>
+
+**Effects** shows oil attempts, activations, failed applications and damage by source. Scroll for each oil's activation count. Poison shares a damage type with magic. Explosion damage also appears on Ranged. Count it once.
+
+<Row gap="0">
+
+![The History tab](images/training_dummy_history.png)
+
+<Column gap="0">
+
+**History** keeps the latest 20 hits across combat sessions per player and dummy. A line separates sessions. Scroll with the mouse wheel or drag the steel scrollbar. Click a hit to inspect its damage. Earlier sessions show a single saved hit. Click Damage to return to the newest hit. Reset Statistics clears both sessions and history. History is kept in memory while the dummy is loaded.
+
+</Column>
+
+</Row>
 
 In **Settings > Simulation**, choose whether to simulate combat perks, weapon oils, special bolt effects, fire damage and harmful status effects. Oil tests require both oils and status effects to be enabled. Oil charges and equipment durability are preserved by default. Survival ammunition is still consumed. A passive dummy can show activations of offensive debuffs even when it never attacks back.
 
@@ -254,6 +290,8 @@ If a mob can't burn, be poisoned or be pushed, the dummy can't either.
 
 <Column gap="0">
 
+The settings have two pages: **General**, and [Simulation](training_dummy.md#simulation) for what works on the dummy.
+
 **For you** changes only your own screen: which numbers you see, and the DPS label.
 
 **This dummy** changes the dummy for everyone:
@@ -261,10 +299,30 @@ If a mob can't burn, be poisoned or be pushed, the dummy can't either.
 * **Decoration:** it is only for [looking at](training_dummy.md#decoration).
 * **Look like the mob:** it takes the shape of the mob or player you chose, or of a zombie in armor.
 * **Enable Knockback:** hits push it. It goes back 5 seconds after the last one.
-* **Simulate Combat Perks:** special perks and [random critical hits](combat.md) work on it.
-* **Consume Equipment Durability:** your weapons wear. Off by default. Arrows are always used up.
 * **Full redstone signal at:** how much damage gives the strongest [redstone signal](training_dummy.md#redstone).
 * **Changed by:** only the player who placed it, or everyone. The same goes for picking it up. Hover over it to see the owner.
+
+</Column>
+
+</Row>
+
+### Simulation
+
+<Row gap="0">
+
+![The Simulation page of the settings](images/training_dummy_simulation.png)
+
+<Column gap="0">
+
+These switches change the dummy for everyone too:
+
+* **Simulate Combat Perks:** special perks and [random critical hits](combat.md) work on it.
+* **Simulate Weapon Oils:** oils can work on it. This needs **Simulate Status Effects** too.
+* **Simulate Bolt Effects:** special bolts do their extra damage and effects.
+* **Simulate Fire Damage:** fire damage counts.
+* **Simulate Status Effects:** harmful effects and weapon oils work on it.
+* **Consume Equipment Durability:** your weapons wear. Off by default. Arrows are always used up.
+* **Consume Oil Charges:** every time an oil works, it costs a charge. Off by default.
 
 </Column>
 
@@ -354,8 +412,19 @@ A decoration that is a **player** can have a pose:
 
 #### Items in its hands
 
+<Row gap="0">
+
+![The page to choose an item for its hand](images/training_dummy_hand_item.png)
+
+<Column gap="0">
+
 * Click the slot below **Right hand** or **Left hand** to choose any item from your inventory. The dummy gets a copy, and you keep yours.
+* **No item** empties the hand again.
 * **Turn** next to a slot has sliders that turn the item in every direction.
+
+</Column>
+
+</Row>
 
 ### Poses on paper
 

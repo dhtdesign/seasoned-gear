@@ -46,7 +46,7 @@ Switching it off, taking the chestplate off or letting it break in the air makes
 
 Wear the chestplate and press <KeyBind id="key.toolleveling.tool_settings" /> with an empty hand:
 
-* **<Color color="#FFAA00">Elytra Flight</Color>** switches all flying on or off.
+* **[Elytra Flight](card_elytra_flight.md)** switches all flying on or off.
 * The **Mode** box below it switches between elytra and creative flight. After you add the card it is on creative flight.
 
 Elytra flight with fireworks is faster over long distances, creative flight is better for building.

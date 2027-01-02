@@ -42,13 +42,11 @@ Empty bowls and bottles go to your inventory, or drop on the ground if it is ful
 
 ![The Picnic Basket window with its side panel](images/lunch_box_window.png)
 
-The current side panel also has a Fill to full switch below the hunger bar.
-
 * **Top right:** how much food is in it, how much fits, and the button that opens and closes the side panel. The button shows the mode. In the Selected mode it is the food you selected.
 * **The light next to that button (Picnic Basket only):** green = auto-eat is on, gray = off.
 * **Food slots:** the food you eat next has a yellow border. An orange padlock = locked by you, a purple one = protected food. See [Locked and protected food](lunch_box.md#locked-and-protected-food).
 * **Next:** the food you eat next, with its shanks and saturation. The arrows select another food.
-* **Side panel:** click a mode to choose it.
+* **Side panel:** click a mode to choose it. With the [Restocking Upgrade](upgrades.md#permanent-utility-upgrades) it has two tabs: **Eat** for the modes and auto-eat, and **Refill** for the restocking settings.
 * **Auto-eat (Picnic Basket only):** the switch turns it on (green line) or off (red circle). Click a shank to choose at how many shanks it starts.
 * **Fill to full (on by default):** once auto-eat starts, it keeps eating until all 10 hunger shanks are full. Turn this off to keep the original behaviour.
 
@@ -103,7 +101,7 @@ For a basket in your [Tool Belt](tool_belt.md) you can hide it: click the slider
 
 ## Upgrade cards
 
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: only the Picnic Basket. You keep the basket and the food in it when you die
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**: only the Picnic Basket. You keep the basket and the food in it when you die
 
 You can't put this card on a Lunch Bag.
 
@@ -111,7 +109,7 @@ If you carry the basket in a [Tool Belt](tool_belt.md), put the card on the belt
 
 How to get and use the card: [Soulbound](card_soulbound.md).
 
-The Picnic Basket supports Reinforced Storage (18 slots by default) and Restocking, including a Restocking page in the side panel. The Lunch Bag does not accept either upgrade. See [Permanent utility upgrades](upgrades.md).
+The Picnic Basket supports Reinforced Storage (18 slots by default) and Restocking, with its settings on the Refill tab of the side panel. The Lunch Bag does not accept either upgrade. See [Permanent utility upgrades](upgrades.md).
 
 ## Card Station examples
 

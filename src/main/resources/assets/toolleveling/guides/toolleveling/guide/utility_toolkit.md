@@ -31,7 +31,7 @@ It has no levels and no durability.
 
 <Column gap="0">
 
-Click a workstation to select it and close the menu. The one with the yellow edge is what right-click opens. Dark ones with a padlock are still locked: point at one to see how to unlock it.
+Click a workstation to select it and close the menu. The one with the yellow edge is what right-click opens. In this picture all ten are unlocked. Locked ones are dark and have a padlock: point at one to see how to unlock it.
 
 The Toolkit remembers your choice, and its name shows it, like *Utility Toolkit (Loom)*.
 
@@ -43,12 +43,12 @@ The Toolkit remembers your choice, and its name shows it, like *Utility Toolkit 
 
 <Row gap="0">
 
-![Installing a Smithing Table in the Toolkit](images/utility_toolkit_upgrade.png)
+![Unlocking the Trash Can with a Void Filter Card](images/utility_toolkit_upgrade.png)
 
 <Column gap="0">
 
 In a smithing table, put an [Upgrade Smithing Template](upgrades.md) in the first slot, the Toolkit in the middle and the workstation block in the last slot.
-The Trash Can has no block: use a <Color color="#FFAA00">Void Filter Card</Color> instead. The template and the block or card are used up. Install them in any order, each one once. The Toolkit's own Smithing Table can upgrade the Toolkit too.
+The Trash Can has no block: use a [Void Filter Card](card_void_filter.md) instead, as in this picture. The template and the block or card are used up. Install them in any order, each one once. The Toolkit's own Smithing Table can upgrade the Toolkit too.
 
 </Column>
 
@@ -167,10 +167,10 @@ Gear that is already in the Trash Can when you switch it on goes back to your in
 With the button off it takes everything, also enchanted, renamed and filled items. Only the Toolkit you opened it with is stuck in its slot until you close the window.
 You get no experience or anything else for deleted items.
 
-The <Color color="#FFAA00">Void Filter Card</Color> that unlocks it can be crafted: see [Void Filter](card_void_filter.md).
+The [Void Filter Card](card_void_filter.md) that unlocks it can be crafted.
 
 ## Good to know
 
 * The window closes when you drop the Toolkit. Items in it go back to your inventory, or fall on the ground if it is full. Only the Trash Can deletes them.
 * The Toolkit fits in a tool slot of the [Tool Belt](tool_belt.md), so you can pick it from the radial menu.
-* The Toolkit takes the ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>** card: see [Soulbound](card_soulbound.md).
+* The Toolkit takes the ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)** card.

@@ -148,10 +148,10 @@ Perks and enchantments work together. For a netherite hoe:
 
 You can add these cards to any hoe:
 
-* ![3x3 Mining](icons/area_mining_on.png) **<Color color="#FFAA00">3x3 Mining</Color>**
-* ![5x5 Mining](icons/area_mining_5x5_on.png) **<Color color="#FFAA00">5x5 Mining</Color>**: diamond or netherite
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
-* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![3x3 Mining](icons/area_mining_on.png) **[3x3 Mining](card_3x3_mining.md)**
+* ![5x5 Mining](icons/area_mining_5x5_on.png) **[5x5 Mining](card_5x5_mining.md)**: diamond or netherite
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**
+* ![Magnet](icons/magnet_on.png) **[Magnet](card_magnet.md)**
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

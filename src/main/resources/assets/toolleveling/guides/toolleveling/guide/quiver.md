@@ -22,7 +22,7 @@ Next to them it has room for **5 shared stacks of crossbow ammunition**, any mix
 
 <Row gap="0">
 
-![Earlier quiver tooltip with arrows and firework rockets](images/quiver_tooltip.png)
+![The quiver tooltip with arrows and crossbow ammunition](images/quiver_tooltip.png)
 
 <Column gap="0">
 
@@ -33,6 +33,8 @@ It works like a bundle:
 * Hold it and **right-click** to throw everything out.
 
 Arrows and crossbow ammunition never take each other's room. Hover over the quiver to see both labeled sections, each with its own fullness bar. Previously filled quivers keep every stored item even if the new crossbow section is over capacity. Withdraw ammunition before adding more.
+
+The keys in the tooltip are your own. In this picture the menu key was changed to a mouse button.
 
 </Column>
 
@@ -67,7 +69,7 @@ The food above it is the counter of a [Lunch Bag or Picnic Basket](lunch_box.md)
 
 <Row gap="0">
 
-![The radial menu with arrows and firework rockets](images/quiver_menu.png)
+![The radial menu with arrows, bolts and damaging rockets](images/quiver_menu.png)
 
 <Column gap="0">
 
@@ -117,7 +119,7 @@ The quiver works from anywhere in your inventory. If the Curios mod is installed
 
 ## Upgrade cards
 
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**: you keep the quiver and the arrows in it when you die, in your inventory or in its Curios slot
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**: you keep the quiver and the arrows in it when you die, in your inventory or in its Curios slot
 
 See [Upgrade Cards](upgrades.md).
 

@@ -23,7 +23,7 @@ In normal Minecraft you throw away your iron pickaxe as soon as you find diamond
 | Needed on | Both the client and the server |
 | Optional mods | [Curios](#curios), [GuideME](#guideme), a [recipe viewer](#recipe-viewer) |
 | Mod ID | `toolleveling` |
-| Latest test build | [1.4.0-beta.1](CHANGELOG.md#140-beta1) |
+| Latest test build | [1.4.0-beta.2](CHANGELOG.md#140-beta2) |
 
 > **AI disclosure:** this mod was made with the assistance of AI (Claude by Anthropic), which helped with the code, icons, guide and this README. The ideas, design choices and in-game testing are by DHT.
 
@@ -938,7 +938,7 @@ Arrows start to fall after about 200 blocks or in water. It doesn't work togethe
 
 ## Card Station
 
-The Cards tab takes cards off again. Put the gear in the left slot and click a card. The panel beside the window tells what the card does and what it costs. Then take the card out of the right slot.
+The Cards tab takes cards off again. Put the gear in the slot and click a card. The window tells what the card does and what it costs. Then click **Take off**. The card goes to your inventory.
 
 - Each card costs **2 Mastery Fragments** from your inventory. You get the card back, and the gear keeps its level, perks, enchantments and other cards.
 - The card's settings are lost, such as the items in a Void Filter.
@@ -949,9 +949,9 @@ The Cards tab takes cards off again. Put the gear in the left slot and click a c
 
 ### Salvage and Mastery
 
-Put a spare piece of **level 5 or higher** gear into the Card Station's **Salvage** tab. Empty it and unload any ammunition first. Each installed card adds **2 Mastery Fragments** to the base reward below. For example, level 10 gear with two cards yields **7 fragments** (3 from the gear and 4 from the cards).
+Put a spare piece of **level 5 or higher** gear into the Card Station's **Salvage** tab. Up to **8 pieces** fit at once. Empty them and unload any ammunition first. Each installed card adds **2 Mastery Fragments** to the base reward below. For example, level 10 gear with two cards yields **7 fragments** (3 from the gear and 4 from the cards).
 
-**Confirming destroys the item, its enchantments and all installed cards.** To keep a card, remove it in the Cards tab before salvaging. Check the preview for the total. Salvaging gives no player XP.
+The list shows what each piece gives. A piece that gives nothing turns red and stays in its slot. After a click on Salvage the window asks first. **Destroy removes the gear, its enchantments and all installed cards for good.** To keep a card, take it off in the Cards tab first. Salvaging gives no player XP.
 
 | Gear level | Base fragments |
 |---|---|
@@ -963,7 +963,7 @@ Put a spare piece of **level 5 or higher** gear into the Card Station's **Salvag
 | 40 to 49 | 16 |
 | 50 and above | 24 |
 
-Use fragments for card removal or to make and charge a [Mastery Tome](#mastery-tome) in the Mastery tab.
+The **Mastery** tab has two pages. **Make** turns fragments from your inventory into Mastery Crystals, Blank Mastery Tomes and [Mastery Tomes](#mastery-tome). **Use a tome** gives the levels of a finished tome to your gear.
 
 ### Permanent utility upgrades
 
@@ -976,9 +976,9 @@ The **Upgrades** tab installs a crafted upgrade on a compatible utility. Put the
 | Picnic Basket | 18 food slots (1,152 items at 64 per stack) | Yes |
 | Alchemical Vial / Flask | No | Yes |
 
-Reinforced Storage doubles the configured capacity by default. Restocking checks the main inventory every 20 ticks; it consumes real compatible items, not other containers. It does not change manual ammo/flight choices. Settings: on/off, All compatible, Previously stored (default), Selected only, Keep 0–64 of each exact type in inventory, and Reset remembered. Previously stored types remain remembered even when depleted. Existing food restrictions still apply. Alchemical containers remember the last matching potion or oil variant and never mix contents.
+Reinforced Storage doubles the configured capacity by default. Restocking checks the main inventory every 20 ticks; it consumes real compatible items, not other containers. It does not change manual ammo/flight choices. Settings: on/off, All that fits, Stored before (default), Selected only, Keep in inventory (0 to 64 of each exact type), and Forget. Types that were stored before remain remembered even when depleted. Forget drops every type that is not in the item now. Existing food restrictions still apply. Alchemical containers remember the last matching potion or oil variant and never mix contents.
 
-Hold an upgraded utility and press the Tool Settings key (V by default), or edit it in the Card Station. The Picnic Basket also has a Restocking page in its side panel. Settings are per item. With JEI or EMI, look up the Card Station or either utility upgrade to see its compatible installation recipes and upgraded item previews. Lowered storage config retains overflow; remove/eat/shoot contents to make room. Restocking pauses in other open container menus.
+Hold an upgraded utility and press the Tool Settings key (V by default), or edit it in the Card Station. The Picnic Basket also has the settings on the Refill tab of its side panel. Settings are per item. With JEI or EMI, look up the Card Station or either utility upgrade to see its compatible installation recipes and upgraded item previews. Lowered storage config retains overflow; remove/eat/shoot contents to make room. Restocking pauses in other open container menus.
 
 A villager without a job becomes a [Gearsmith](#gearsmith-villager) at this block.
 
@@ -1071,7 +1071,7 @@ Holds 9 tools, weapons or other held equipment, also from other mods, and the Ut
 
 ## Utility Toolkit
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/utility_toolkit_window.png" alt="The Utility Toolkit window with its nine workstations" width="328"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/trash_can_window.png" alt="The Trash Can window, which refuses a sword" width="274"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/toolkit_smithing_window.png" alt="The Toolkit's Smithing Table with worn armor on the left and stored templates on the right" width="294">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/utility_toolkit_window.png" alt="The Utility Toolkit window with its ten workstations" width="328"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/trash_can_window.png" alt="The Trash Can window, which refuses a sword" width="274"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/toolkit_smithing_window.png" alt="The Toolkit's Smithing Table with worn armor on the left and stored templates on the right" width="294">
 
 Opens up to 10 workstations without placing them: Crafting Table (always there), Stonecutter, Loom, Cartography Table, Smithing Table, Grindstone, Anvil, Ender Chest, Trash Can and Fletching Table.
 
@@ -1084,7 +1084,7 @@ Opens up to 10 workstations without placing them: Crafting Table (always there),
 
 ## Quiver
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_menu.png" alt="The quiver's radial menu before the flight-rocket separation" width="360"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_tooltip.png" alt="The quiver's tooltip" width="394">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_menu.png" alt="The quiver's radial menu with arrows, bolts and damaging rockets" width="360"> <img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/quiver_tooltip.png" alt="The quiver's tooltip" width="360">
 
 A bundle for arrows and crossbow ammunition. It holds 5 stacks of ordinary arrows (320) and 5 shared stacks of crossbow ammunition (damaging firework rockets and specialized bolts). Flight rockets go in the Rocket Pouch.
 
@@ -1103,8 +1103,9 @@ Right-click a Fletching Table. A villager can still use it as a job site. Use th
 
 Shift-click ingredients in any order to fill compatible slots. Faded icons show examples. Hover over the result to see its effects.
 
-* **Craft** takes a tip, shaft and fletching in that order. Flint, stick and feather give 8 arrows by default. Netherite scrap, iron ingot and feather give 8 Sniper Bolts.
-* **Modify** takes ammunition and a modifier. Click a yellow icon to insert a matching stack or swap it with the current modifier. Shift-click the result to craft as many batches as fit.
+* **Craft** takes a tip, shaft and tail in that order. Each slot only accepts items that an arrow or bolt recipe uses there. Flint, stick and feather give 8 arrows by default. Netherite scrap, iron ingot and feather give 8 Sniper Bolts.
+* **Send to quiver** is a switch on the Craft tab. While it is on, what you take from the result slot goes straight into your quiver. Without a quiver, or when it is full, you take it as usual.
+* **Modify** takes ammunition and a modifier. The boxes show what you can make. Blue means you have the ingredient, red means it is missing and green is the chosen one. Click a blue one to insert its ingredient or swap it with the current one. The name, effect and ingredient are under the boxes. Hold Shift over a bolt to see its full tooltip. Shift-click the result to craft as many batches as fit.
 * **Spectral** uses one arrow and four glowstone dust for four spectral arrows by default.
 * **Tipped** uses eight arrows and one lingering potion for eight tipped arrows. Other bottles and Alchemical containers are optional. A container spends one potion charge without the Elixir duration bonus. Oils are excluded.
 * **Toolkit** unlocks this table with the Upgrade Smithing Template, Utility Toolkit and Fletching Table at a smithing table.
@@ -1168,7 +1169,7 @@ A separate bundle for flight rockets. Holds up to **384 rockets (six shared stac
 
 ## Lunch Bag and Picnic Basket
 
-<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The previous Picnic Basket window with its side panel (now also includes Fill to full)" width="582">
+<img src="src/main/resources/assets/toolleveling/guides/toolleveling/guide/images/lunch_box_window.png" alt="The Picnic Basket window with its side panel" width="582">
 
 | | Lunch Bag | Picnic Basket |
 |---|---|---|
@@ -1204,11 +1205,11 @@ An Alchemical Vial holds 8 drinks or oil applications, and an Alchemical Flask h
 
 Four Mastery Fragments in a 2×2 crafting grid make one **Mastery Crystal**, used in advanced card recipes.
 
-Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. A Master Gearsmith also sells one for an echo shard.
+Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. Crystals and blank tomes can also be made in the **Mastery** tab of a Card Station for the same price. A Master Gearsmith also sells one for an echo shard.
 
-Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab and insert one Blank Mastery Tome. Keep **10 Mastery Fragments** in your inventory. Enchanting the tome consumes the fragments and **30 experience levels**. You need no lapis or bookshelves.
+Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab, choose **Make** and click Make next to Mastery Tome. This uses up a Blank Mastery Tome and **10 Mastery Fragments** from your inventory and **30 experience levels**. You need no lapis or bookshelves.
 
-At a smithing table, leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
+To apply it, choose **Use a tome** in the Mastery tab and put in the tome and the gear. The window shows the level before and after. A smithing table works too: leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
 
 | Starting gear level | Levels gained |
 |---|---|

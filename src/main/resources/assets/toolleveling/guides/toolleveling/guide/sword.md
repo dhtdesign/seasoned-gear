@@ -91,8 +91,8 @@ Perks and enchantments work together. For a netherite sword, with fully charged 
 
 You can add these cards to any sword:
 
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**
-* ![Magnet](icons/magnet_on.png) **<Color color="#FFAA00">Magnet</Color>**
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**
+* ![Magnet](icons/magnet_on.png) **[Magnet](card_magnet.md)**
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

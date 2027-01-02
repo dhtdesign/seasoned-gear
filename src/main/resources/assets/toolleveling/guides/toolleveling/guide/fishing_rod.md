@@ -96,7 +96,7 @@ Catches also fly to you 25%, 50% or 75% faster. Mobs you hook are pulled as usua
 |---|---|---|---|
 | Ocean ruins | One item from an ocean ruin chest | 1.25% | 1.5% |
 | Buried treasure | One item from a buried treasure chest, maybe a Heart of the Sea | 0.63% | 0.75% |
-| Rare find | An enchanted book, an <Color color="#FFAA00">Auto Smelt Card</Color> or a <Color color="#FFAA00">Void Filter Card</Color> | 0.63% | 0.75% |
+| Rare find | An enchanted book, an [Auto Smelt Card](card_auto_smelt.md) or a [Void Filter Card](card_void_filter.md) | 0.63% | 0.75% |
 
 It makes <Color color="#B98CFF">Shipwreck Treasure</Color> likelier too.
 
@@ -114,7 +114,7 @@ At 2 uses left the rod can't be cast until you repair it, and its special perks 
 
 You can add these cards to a fishing rod:
 
-* ![Void Filter](icons/void_filter_on.png) **<Color color="#FFAA00">Void Filter</Color>**: also checks the extra items from the perks
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![Void Filter](icons/void_filter_on.png) **[Void Filter](card_void_filter.md)**: also checks the extra items from the perks
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).

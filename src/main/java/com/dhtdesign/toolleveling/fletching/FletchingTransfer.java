@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -60,6 +61,28 @@ final class FletchingTransfer {
             }
         }
         return -1;
+    }
+
+    /** Whether any arrow or bolt recipe uses this item in this place of the Craft tab, whatever is in the other places. */
+    static boolean accepts(ServerLevel level, int slot, ItemStack stack) {
+        Container none = new SimpleContainer(3);
+        for (var holder : level.recipeAccess().recipeMap().byType(RecipeType.CRAFTING)) {
+            var recipe = holder.value();
+            boolean shapeless = recipe instanceof ShapelessRecipe;
+            if (!shapeless && !(recipe instanceof ShapedRecipe shaped && shaped.getWidth() == 1 && shaped.getHeight() == 3)) continue;
+            List<Ingredient> parts = recipe.placementInfo().ingredients();
+            if (parts.size() != 3 || !FletchingRecipes.allowed(holder.id().identifier())) continue;
+            for (int part = 0; part < 3; part++) {
+                // A shapeless recipe has no order, so its parts fit in every place.
+                if (!shapeless && part != slot || !parts.get(part).test(stack)) continue;
+                CraftingInput sample = sample(none, parts, part, stack);
+                if (sample == null || !(recipe instanceof BoltRecipe bolt ? bolt.matchesStation(sample, level) : recipe.matches(sample, level))) continue;
+                ItemStack result = recipe.assemble(sample);
+                if (FletchingRecipes.ammo(result) && result.isItemEnabled(level.enabledFeatures())
+                        && !result.is(Items.TIPPED_ARROW) && !result.is(Items.SPECTRAL_ARROW)) return true;
+            }
+        }
+        return false;
     }
 
     private static boolean enabled(String path) {

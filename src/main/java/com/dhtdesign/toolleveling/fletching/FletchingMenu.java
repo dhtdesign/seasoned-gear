@@ -1,5 +1,7 @@
 package com.dhtdesign.toolleveling.fletching;
 
+import com.dhtdesign.toolleveling.quiver.QuiverEvents;
+import com.dhtdesign.toolleveling.quiver.QuiverItem;
 import com.dhtdesign.toolleveling.registry.ModMenus;
 import java.util.function.BiPredicate;
 import net.minecraft.network.chat.Component;
@@ -21,8 +23,15 @@ import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 @EventBusSubscriber(modid = "toolleveling")
 public final class FletchingMenu extends AbstractContainerMenu {
     public static final int BODY_X = 28;
-    private static final int OUTPUT = 3;
-    private static final int INVENTORY = 4;
+    // Each tab has its own places for the slots, but they are the same items.
+    public static final int CRAFT_SLOTS = 0, CRAFT_OUTPUT = 3;
+    public static final int MODIFY_SLOTS = 4, MODIFY_OUTPUT = 6;
+    private static final int INVENTORY = 7;
+    public static final int INVENTORY_Y = 112;
+    /** Buttons: 0 and 1 = the tabs, 2 and up = the modifiers, and the Send to quiver switch. */
+    public static final int QUIVER_OFF = 50, QUIVER_ON = 51;
+    /** The player's choice for the Send to quiver switch, on both sides. */
+    private boolean toQuiver;
     private final DataSlot mode = DataSlot.standalone();
     private final SimpleContainer inputs = new SimpleContainer(3) {
         @Override
@@ -65,24 +74,51 @@ public final class FletchingMenu extends AbstractContainerMenu {
         this.inventory = inventory;
         this.valid = valid;
         addDataSlot(mode);
-        for (int i = 0; i < 3; i++) {
-            addSlot(new Slot(inputs, i, BODY_X + 11 + i * 39, 37) {
-                @Override public boolean isActive() { return getContainerSlot() != 2 || !modify(); }
-                @Override public boolean mayPlace(ItemStack stack) {
-                    return isActive() && (!modify() || getContainerSlot() != 0 || FletchingRecipes.ammo(stack));
-                }
-            });
+        for (int i = 0; i < 3; i++) addSlot(new InputSlot(false, i, BODY_X + 11 + i * 39, 39));
+        addSlot(new OutputSlot(false, BODY_X + 143, 39));
+        for (int i = 0; i < 2; i++) addSlot(new InputSlot(true, i, BODY_X + 9 + i * 30, 25));
+        addSlot(new OutputSlot(true, BODY_X + 91, 25));
+        addStandardInventorySlots(inventory, BODY_X + 8, INVENTORY_Y);
+    }
+
+    private class InputSlot extends Slot {
+        private final boolean forModify;
+
+        InputSlot(boolean forModify, int index, int x, int y) {
+            super(inputs, index, x, y);
+            this.forModify = forModify;
         }
-        addSlot(new Slot(output, 0, BODY_X + 147, 37) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-            @Override public boolean mayPickup(Player player) {
-                return player.level().isClientSide() || ready(player);
-            }
-            @Override public void onTake(Player player, ItemStack taken) {
-                if (!player.level().isClientSide()) consume();
-            }
-        });
-        addStandardInventorySlots(inventory, BODY_X + 8, 83);
+
+        @Override public boolean isActive() { return modify() == forModify; }
+        @Override public boolean mayPickup(Player player) { return isActive(); }
+        @Override public boolean mayPlace(ItemStack stack) {
+            if (!isActive()) return false;
+            return forModify ? getContainerSlot() != 0 || FletchingRecipes.ammo(stack) : fitsCraft(getContainerSlot(), stack);
+        }
+    }
+
+    /** The player's game only knows the mod's own examples. For recipes of other mods it waits for the server. */
+    private boolean fitsCraft(int slot, ItemStack stack) {
+        return inventory.player.level() instanceof ServerLevel level ? FletchingTransfer.accepts(level, slot, stack)
+                : FletchingOptions.craftPart(slot, stack);
+    }
+
+    private class OutputSlot extends Slot {
+        private final boolean forModify;
+
+        OutputSlot(boolean forModify, int x, int y) {
+            super(output, 0, x, y);
+            this.forModify = forModify;
+        }
+
+        @Override public boolean isActive() { return modify() == forModify; }
+        @Override public boolean mayPlace(ItemStack stack) { return false; }
+        @Override public boolean mayPickup(Player player) {
+            return isActive() && (player.level().isClientSide() || ready(player));
+        }
+        @Override public void onTake(Player player, ItemStack taken) {
+            if (!player.level().isClientSide()) consume();
+        }
     }
 
     public boolean modify() { return mode.get() == 1; }
@@ -123,8 +159,39 @@ public final class FletchingMenu extends AbstractContainerMenu {
         }
     }
 
+    /** Crafts one batch straight into the player's quivers. Only if all of it fits. */
+    private boolean craftIntoQuiver(Player player) {
+        if (!toQuiver || modify() || !ready(player)) return false;
+        ItemStack result = output.getItem(0).copy();
+        if (!QuiverItem.isArrow(result)) return false;
+        ItemStack left = result.copy();
+        for (ItemStack quiver : QuiverEvents.findQuivers(player)) {
+            if (!left.isEmpty()) QuiverItem.insert(quiver.copy(), left);
+        }
+        if (!left.isEmpty()) return false;
+        QuiverEvents.store(player, result);
+        consume();
+        player.getInventory().setChanged();
+        return true;
+    }
+
+    /** With the switch on, a normal click on the result also goes into the quiver. The player's game doesn't know if it fits, so it waits for the server. */
+    @Override public void clicked(int slot, int button, ContainerInput input, Player player) {
+        if (slot == CRAFT_OUTPUT && input == ContainerInput.PICKUP && getCarried().isEmpty() && !modify()) {
+            if (player.level().isClientSide() ? toQuiver && !QuiverEvents.findQuivers(player).isEmpty() : craftIntoQuiver(player)) return;
+        }
+        super.clicked(slot, button, input, player);
+    }
+
+    /** The player's game remembers the switch and tells the server when the window opens. */
+    public void setToQuiver(boolean on) { toQuiver = on; }
+
     @Override public boolean clickMenuButton(Player player, int action) {
         if (!stillValid(player) || player.level().isClientSide()) return false;
+        if (action == QUIVER_OFF || action == QUIVER_ON) {
+            toQuiver = action == QUIVER_ON;
+            return true;
+        }
         if (action == 0 || action == 1) {
             if (mode.get() != action) {
                 clearContainer(player, inputs);
@@ -152,7 +219,8 @@ public final class FletchingMenu extends AbstractContainerMenu {
         if (!slot.isActive() || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        if (index == OUTPUT) {
+        if (index == CRAFT_OUTPUT || index == MODIFY_OUTPUT) {
+            if (index == CRAFT_OUTPUT && craftIntoQuiver(player)) return original;
             if (!ready(player) || !fits(stack)) return ItemStack.EMPTY;
             if (!moveItemStackTo(stack, INVENTORY, slots.size(), true)) return ItemStack.EMPTY;
             slot.onTake(player, original);
@@ -162,6 +230,7 @@ public final class FletchingMenu extends AbstractContainerMenu {
             } else {
                 if (!(player.level() instanceof ServerLevel level)) return ItemStack.EMPTY;
                 int target = FletchingTransfer.destination(level, inputs, modify(), stack);
+                if (target >= 0 && modify()) target += MODIFY_SLOTS;
                 if (target < 0 || !moveItemStackTo(stack, target, target + 1, false)) return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
@@ -180,7 +249,7 @@ public final class FletchingMenu extends AbstractContainerMenu {
         return needed <= 0;
     }
 
-    @Override public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) { return slot.container != output; }
+    @Override public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) { return slot.isActive() && slot.container != output; }
     @Override public boolean stillValid(Player player) {
         return FletchingRecipes.enabled() && !player.isSpectator() && valid.test(this, player);
     }

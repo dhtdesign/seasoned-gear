@@ -18,19 +18,23 @@ A Mastery Tome gives your gear several levels at once. You can buy a finished on
 
 ## Get a blank tome
 
-Get Mastery Fragments by [salvaging gear](upgrades.md#salvage). Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. A Master Gearsmith also sells one for an echo shard.
+Get Mastery Fragments by [salvaging gear](upgrades.md#salvage). Surround a book with **8 Mastery Fragments** in a crafting table to make a **Blank Mastery Tome**. You can also make it in the **Mastery** tab of a Card Station for the same price. A Master Gearsmith also sells one for an echo shard.
 
 <RecipeFor id="toolleveling:blank_mastery_tome" />
 
 ## Enchant the tome
 
-Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab and insert one Blank Mastery Tome. Keep **10 Mastery Fragments** in your inventory. Enchanting the tome consumes the fragments and **30 experience levels**. You need no lapis or bookshelves.
+Place an enchanting table within **8 blocks** of the Card Station. Open the **Mastery** tab and choose **Make**. With a Blank Mastery Tome and **10 Mastery Fragments** in your inventory, click **Make** next to Mastery Tome. This uses up the blank tome, the fragments and **30 experience levels**. You need no lapis or bookshelves.
+
+A row that you can't make yet says in red what is missing. Hover over it to see everything it needs.
 
 <Recipe id="toolleveling:guide/mastery/charge" fallbackText="" />
 
 ## Apply the tome
 
-At a smithing table, leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
+In the Card Station's **Mastery** tab, choose **Use a tome**. Put in the tome and the gear. The window shows the level before and after. Then click **Use the tome**.
+
+A smithing table works too: leave the template slot empty. Put the gear in the middle slot and the finished tome in the last slot. The gear keeps its enchantments, cards and progress toward the next level. The tome is consumed.
 
 | Starting gear level | Levels gained |
 |---|---|
@@ -49,6 +53,6 @@ Armor also recovers 10% of its durability for each level gained. If the item is 
 
 <ItemImage id="toolleveling:mastery_crystal" scale="2" />
 
-Craft four Mastery Fragments into one Mastery Crystal. Crystals are used in advanced upgrade card recipes.
+Craft four Mastery Fragments into one Mastery Crystal, in a crafting grid or in the **Mastery** tab of a Card Station. Crystals are used in advanced upgrade card recipes.
 
 <RecipeFor id="toolleveling:mastery_crystal" />

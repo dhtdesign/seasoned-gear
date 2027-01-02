@@ -18,12 +18,39 @@ Carries up to **384 firework rockets**, six shared stacks, for flight. Mix Fligh
 
 The recipe needs an empty bundle. The eight rockets must be flight rockets without stars.
 
-## Filling and choosing
+## Filling
+
+<Row gap="0">
+
+![The Rocket Pouch tooltip](images/rocket_pouch_tooltip.png)
+
+<Column gap="0">
 
 * Left-click rockets onto the pouch, or the pouch onto rockets, to fill it.
 * Right-click to take a stack out. Scroll over the pouch to choose a stack to remove.
-* The tooltip shows combined counts per duration, the selected duration and total capacity.
+* The tooltip shows combined counts per duration, the selected duration (yellow) and total capacity.
+* The small yellow number on a rocket is its flight duration.
+
+The keys in the tooltip are your own. In this picture the menu key was changed to a mouse button.
+
+</Column>
+
+</Row>
+
+## Choosing a duration
+
+<Row gap="0">
+
+![The Rocket Pouch radial menu](images/rocket_pouch_menu.png)
+
+<Column gap="0">
+
 * While gliding, hold <KeyBind id="key.toolleveling.quiver" /> and choose which duration to use. The lowest available flight duration is used by default. A manual choice stays on the pouch until that duration runs out or the pouch is refilled.
+* The **yellow** edge marks the duration in use, the **green** edge the one you point at. Gray means you have none left.
+
+</Column>
+
+</Row>
 
 ## Rocket Boost
 

@@ -8,11 +8,15 @@ item_ids:
   - toolleveling:unraveling_card
 ---
 
-# Unraveling Card
+# <Color color="#FFAA00">Unraveling Card</Color>
 
 <ItemImage id="toolleveling:unraveling_card" scale="2" />
 
 Put upgraded [shears](shears.md) and wool in your crafting grid to recover string. The shears stay in the grid. Shearing sheep and breaking blocks work as usual.
+
+**Fits on:** shears.
+
+![Unraveling](icons/unraveling.png) Its icon in the tooltip. It is always active and has no switch.
 
 ## Craft and install
 

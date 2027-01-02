@@ -29,8 +29,8 @@ Trading raises its level, like with every villager.
 | Novice | 4 emeralds | [Training Dummy](training_dummy.md) |
 | Apprentice | 16 copper ingots | Upgrade Smithing Template |
 | Apprentice | 4 amethyst shards, 8 to 28 emeralds, or 35 to 64 emeralds | 1 emerald, a rabbit's foot, or a phantom membrane |
-| Journeyman | 20 emeralds and 10 slime balls | <Color color="#FFAA00">Torch Card</Color> or <Color color="#FFAA00">Step Assist Card</Color> |
-| Expert | 20 emeralds and 1 diamond | <Color color="#FFAA00">Magnet Card</Color> or <Color color="#FFAA00">3x3 Mining Card</Color> |
+| Journeyman | 20 emeralds and 10 slime balls | [Torch Card](card_torch.md) or [Step Assist Card](card_step_assist.md) |
+| Expert | 20 emeralds and 1 diamond | [Magnet Card](card_magnet.md) or [3x3 Mining Card](card_3x3_mining.md) |
 | Master | 24 emeralds | A level 15 to 20 diamond tool, weapon or armor piece, or a bow, shield or other gear without tiers |
 | Master | 25 emeralds and a compass | A treasure map |
 | Master | 1 echo shard | [Blank Mastery Tome](mastery_tome.md) |
@@ -41,7 +41,7 @@ Where the table says "or", each Gearsmith has one of these trades, picked at ran
 
 A Master sells a map to one place where rare cards are:
 
-* **Ancient City:** <Color color="#FFAA00">Sniper</Color> and <Color color="#FFAA00">Soulbound</Color>
-* **Bastion Remnant:** <Color color="#FFAA00">Auto Smelt</Color>. The red cross is a place in **the Nether**, so the map only shows where you are when you are there.
+* **Ancient City:** [Sniper](card_sniper.md) and [Soulbound](card_soulbound.md)
+* **Bastion Remnant:** [Auto Smelt](card_auto_smelt.md). The red cross is a place in **the Nether**, so the map only shows where you are when you are there.
 
 The map shows the way, but each chest only has a chance to hold a card. A Gearsmith always sells the same map, so go to another one for a new place.

@@ -58,6 +58,12 @@ public record FletchingOptions(Identifier id, ItemStack base, ItemStack part, It
                 && (third.isEmpty() || third.is(entry.tail.getItem()))).toList();
     }
 
+    /** Whether one of the examples uses this item in this place of the Craft tab. */
+    static boolean craftPart(int slot, ItemStack stack) {
+        return all().stream().anyMatch(entry -> !entry.tail.isEmpty()
+                && stack.is((slot == 0 ? entry.base : slot == 1 ? entry.part : entry.tail).getItem()));
+    }
+
     private static List<FletchingOptions> all() {
         List<FletchingOptions> entries = new ArrayList<>();
         if (!FletchingRecipes.enabled()) return entries;

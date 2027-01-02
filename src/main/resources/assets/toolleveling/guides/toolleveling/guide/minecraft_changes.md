@@ -54,11 +54,23 @@ To enchant a [Mastery Tome](mastery_tome.md), use a Card Station within 8 blocks
 
 <ItemImage id="minecraft:fletching_table" scale="2" />
 
+<Row gap="0">
+
+![The Craft tab of the Fletching Table](images/fletching_table_window.png)
+
+<Column gap="0">
+
 Right-click a Fletching Table to open it. Fletchers still use it as their job site. Use the two icon tabs on the left to switch between Craft and Modify. Changing tabs or closing the window returns unused ingredients.
 
-**Craft** uses three slots for the tip, shaft and fletching. Shift-click ingredients in any order to send them to the right slots. Faded icons cycle through examples every two seconds.
+**Craft** uses three slots for the tip, shaft and tail. Each slot only accepts items that a recipe uses there. Shift-click ingredients in any order to send them to the right slots. Faded icons cycle through examples every two seconds.
 
-**Modify** takes ammunition and a modifier. A yellow border means you have that ingredient. Click its icon to load the stack or swap it with the current modifier.
+</Column>
+
+</Row>
+
+**Send to quiver** is a switch on the Craft tab. While it is on, what you take from the result slot goes straight into your quiver. Without a quiver, or when it is full, you take it as usual.
+
+**Modify** takes ammunition and a modifier. The boxes show what you can make. Blue means you have the ingredient, red means you don't, and green is the one you chose. Click a blue one to put its ingredient in or swap it. Under the boxes you see the name, what it does and what it needs. Hold Shift over a bolt to see its full tooltip.
 
 The table makes twice as many regular and spectral arrows by default. Use eight arrows and one lingering potion to make eight tipped arrows.
 
@@ -115,11 +127,11 @@ Some chests can also hold an [upgrade card](upgrades.md):
 
 | Where | Card | Chance per chest |
 |---|---|---|
-| Bastion Remnant | **<Color color="#FFAA00">Auto Smelt</Color>** | 10% |
-| Stronghold, End City | **<Color color="#FFAA00">Void Filter</Color>** | 10% |
-| End City | **<Color color="#FFAA00">Advanced Crash Guard</Color>** | 10% |
-| Ancient City | **<Color color="#FFAA00">Sniper</Color>** | 5% |
-| Ancient City | **<Color color="#FFAA00">Soulbound</Color>** | 5% |
+| Bastion Remnant | **[Auto Smelt](card_auto_smelt.md)** | 10% |
+| Stronghold, End City | **[Void Filter](card_void_filter.md)** | 10% |
+| End City | **[Advanced Crash Guard](card_advanced_crash_guard.md)** | 10% |
+| Ancient City | **[Sniper](card_sniper.md)** | 5% |
+| Ancient City | **[Soulbound](card_soulbound.md)** | 5% |
 
 **Gear in chests** also has a **5% chance** to have a card on it already. See [Upgrade Cards](upgrades.md#cards-on-found-gear).
 

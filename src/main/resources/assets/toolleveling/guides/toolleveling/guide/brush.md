@@ -103,6 +103,6 @@ At 2 uses left the brush can't be used until you repair it, and its special perk
 
 You can add this card to a brush:
 
-* ![Soulbound](icons/soulbound.png) **<Color color="#FFAA00">Soulbound</Color>**
+* ![Soulbound](icons/soulbound.png) **[Soulbound](card_soulbound.md)**
 
 See [Upgrade Cards](upgrades.md).
