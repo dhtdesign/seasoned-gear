@@ -22,84 +22,300 @@ Dates are written as year-month-day. Versions marked `-beta` or `-rc` are test b
 
 ## 1.4.0-beta.1
 
-Beta build. Install the same version on the server and all clients.
+Beta build for Minecraft 26.3 and NeoForge. Install the same version on the server and all clients.
 
-### Fixes
+### Card Station and equipment salvaging
 
-- Fixed the leggings sprint perk using the lifetime sprint distance to refund exhaustion, which could permanently stop hunger and saturation from draining. It now reduces only the current sprint and sprint-jump charge by the configured percentage.
-- Negative exhaustion saved by older versions is automatically reset to zero when player data loads, even without the leggings equipped. Hunger, saturation and other player data are unchanged.
+- Added four left-side icon tabs for Cards, Upgrades, Salvage and Mastery, matching the Armor Settings interface. Hover over a tab to show its name.
+- Added equipment salvaging: unwanted leveling gear can be converted into Mastery Fragments at the Card Station.
+- Equipment must be at least level 5. Both found leveled gear and gear leveled by the player are accepted by default; administrators can restrict salvaging to leveled loot.
+- The Salvage tab previews the base fragment reward, the number of installed cards, the card bonus and the total reward before confirming.
+- Each installed upgrade card adds 2 Mastery Fragments by default. Cards that have been replaced by stronger versions do not count twice.
+- Salvaging permanently destroys the equipment, including its enchantments, levels and installed cards. Remove cards you want to keep first. Empty stored items and unload ammunition before salvaging.
+- Salvaging does not award player XP.
+- Added configurable minimum level, fragment reward tiers, card bonuses, permitted gear sources and an item blacklist for modded gear.
 
-### Upgrade card progression and walker settings
+Default base rewards:
 
-- Added Mastery Crystals, crafted from four Mastery Fragments.
-- Rebalanced 5x5 Mining, Ocean, Elytra Flight, Sniper, Soulbound and Creative Flight recipes. Creative Flight uses four crystals, four echo shards and the unchanged Skybound Core.
-- Added the Magma Walker Card for boots with Frost Walker. It creates temporary Crusted Lava over exposed lava sources, which cracks and melts back into lava. Lava and water effects can be toggled independently; Frost Walker can be toggled even without the card.
-- Replaced the Fletching Table's Craft and Modify buttons with compact left-side icon tabs matching the other gear interfaces.
-- Updated the in-game guide, README and admin documentation.
+| Gear level | Mastery Fragments |
+|---|---:|
+| 5–9 | 2 |
+| 10–14 | 3 |
+| 15–19 | 4 |
+| 20–29 | 6 |
+| 30–39 | 10 |
+| 40–49 | 16 |
+| 50 and above | 24 |
 
-### Upgrading from 1.3.0
+For example, level 10 gear with two installed cards yields 7 fragments: 3 from the equipment and 4 from the cards.
 
-The Release channel skipped 1.3.1. This beta includes the changes from [1.3.1-rc1](#131-rc1), including the Rocket Pouch, specialized bolts, weapon oils, alchemical storage and permanent utility upgrades.
+### Mastery Fragments, Crystals and card removal
 
-### Fixes included from 1.3.1-rc1
+- Added Mastery Fragments as a resource obtained through salvaging.
+- Added Mastery Crystals. Craft four Mastery Fragments in a 2×2 crafting grid to obtain one crystal.
+- Removing an upgrade card at the Card Station now costs 2 Mastery Fragments from the player's inventory instead of player XP.
+- The recovered card and equipment are returned separately. Equipment retains its levels, enchantments, perks and remaining cards.
+- The fragment cost is configurable and shown in the Card Station, JEI, EMI and the in-game guide.
+- Added Mastery Crystals to advanced upgrade card crafting recipes to connect equipment salvaging with progression.
 
-- Fixed unresponsive Card Station buttons on Minecraft 26.3. You can now switch between Cards and Upgrades, select cards, install utility upgrades and change Restocking settings.
-- Fixed misleading JEI and EMI smithing previews. Each card and Utility Toolkit unlock now shows only compatible gear and the matching result.
+### Mastery Tome rework
 
-### Card Station and Mastery Fragments
+- Blank Mastery Tomes can now be crafted with a book surrounded by 8 Mastery Fragments. Existing sources for Blank Mastery Tomes remain available.
+- Charge a Blank Mastery Tome in the Card Station's Mastery tab using 10 Mastery Fragments and 30 experience levels.
+- An enchanting table must be within 8 blocks of the Card Station by default. No bookshelves or lapis lazuli are required.
+- The nearby table requirement and its range can be configured. Modded enchanting tables can be added through the `toolleveling:mastery_enchanting_tables` block tag.
+- Moved tome charging out of the enchanting table interface, so tome charging no longer needs to replace its normal menu.
+- Finished Mastery Tomes remain applicable at a smithing table and cannot exceed the equipment's material or type level cap.
+- Reworked the level gain into four configurable progression tiers.
 
-- Moved Cards, Upgrades, Salvage and Mastery to icon tabs on the left, matching Armor Settings. Hover over a tab to see its name.
-- Salvage gear from level 5 onward for 2 to 24 Mastery Fragments plus 2 per installed card. The preview shows the base reward, card bonus and total. Confirming destroys the item, enchantments and cards. Remove any cards you want to keep first.
-- Removing a card now costs 2 Mastery Fragments instead of player XP.
-- Craft a Blank Mastery Tome with a book and 8 fragments. Charge it in the Card Station's Mastery tab for 10 more fragments and 30 XP levels. An enchanting table must be within 8 blocks. No bookshelves or lapis are needed.
-- Mastery Tomes grant 5 levels at levels 0 to 19, 4 at 20 to 29, 3 at 30 to 39 and 2 from 40 onward. Material caps still apply.
-- Added guide and recipe viewer examples for salvage and tome charging. See [the admin guide](ADMIN_GUIDE.md#data-packs) for modded enchanting tables and bosses.
+| Equipment level before using a tome | Levels granted |
+|---|---:|
+| 0–19 | 5 |
+| 20–29 | 4 |
+| 30–39 | 3 |
+| 40 and above | 2 |
 
-### Balance
+### Magma Walker Card
 
-- Boss kills give 3 times the usual health-based weapon XP. XP orbs are unchanged.
-- Fishing grants 3 XP for junk, 12 for fish and 30 for treasure. Special treasure adds 50 XP per successful roll. Existing worlds can [reset saved fishing values](ADMIN_GUIDE.md#updating-an-existing-world).
-- Crude, normal and Advanced Repair Kits restore 100, 110 and 125 durability per 100 stored points. The rates are configurable.
-- One batch makes 8 Sniper Bolts at the Fletching Table or in the fallback crafting recipe. Shock Bolts still deal damage during the stun and the following 5 seconds of stun immunity.
-
-### Guide and documentation
-
-- Simplified the in-game guide and moved commands, configuration and datapack examples into [ADMIN_GUIDE.md](ADMIN_GUIDE.md).
-- Unraveling now shows white examples for all 16 colors in GuideME. Updated the card frame and bottom stripe to match the other upgrade cards.
+- Added a craftable upgrade card for boots, including compatible modded boots.
+- Requires the Frost Walker enchantment to function. It uses the enchantment level to determine the walking radius.
+- Creates temporary Crusted Lava over exposed lava source blocks while walking. Flowing lava and water are unaffected.
+- Crusted Lava cracks as it ages and eventually restores the original lava source.
+- The crust cannot be collected or pushed. The card does not provide fire resistance or additional protection from magma blocks.
+- Added independent Frost Walker and Magma Walker switches in Gear Settings. Either effect can be used without the other, or both can be active together.
+- Frost Walker's ice-formation switch is available on enchanted boots even without a Magma Walker Card. Switching off ice formation does not remove the enchantment or its normal protection from hot blocks.
+- Added a configurable Magma Walker enable switch, card tooltips, crafting and installation recipes, guide entries, and recipe viewer support.
 
 ### Unraveling Card
 
-- Craft the new card and install it on shears to recover string and wool in the crafting grid. Normal shearing and block drops stay the same.
-- Added recycling recipes for wool, carpets, beds, banners, paintings, cobwebs, bows, fishing rods, leads, bundles, crossbows, scaffolding and candles. The shears stay in the grid and lose durability. Recycling grants no XP.
-- Added datapack recipes, synced recycling settings, protection for valuable gear, and examples in GuideME, JEI and EMI.
+- Added a new craftable upgrade card for shears. Install it at a smithing table using an Upgrade Smithing Template.
+- Recover wool or string from compatible items in the crafting grid. The upgraded shears remain in the grid and lose durability.
+- Normal shearing, block breaking and block drops are unchanged. Recycling has no in-world interaction.
+- Supports all 16 wool colors. Beds and banners return wool in their base color; banner patterns and other materials are lost. Three carpets must be the same color. Wool of different colors can be converted into string together.
+- Eight wool blocks in eight crafting slots can yield 32 string in one batch.
+- Recycling preserves the shears' level, XP, enchantments and cards. It consumes the listed durability before Unbreaking reductions and grants no equipment XP or Fortune bonus.
+- Added safeguards against recycling named, damaged, enchanted, leveled or upgraded gear by default. Bundles must be emptied and crossbows unloaded first. The protected durability limit is respected.
+- Added datapack-defined recipes using the `toolleveling:unraveling` recipe type, including item or tag ingredients, input count, output, durability cost and recipe groups.
+- Added synced recycling settings and JEI, EMI and GuideME support.
+- Updated the card icon's frame and bottom stripe to match the other upgrade cards.
 
-### JEI and EMI
+Included recycling recipes (in addition to the upgraded shears):
 
-- Repair Kit Charging shows the durability added per material and the capacity of each kit. Materials worth the same amount share a slot. The list uses server settings and skips disabled materials and items that would overfill an empty kit.
-- Alchemical Filling shows matching bottles and filled Vials or Flasks for drinkable potions, weapon oils and concentrated oils. Each bottle adds one charge. Up to eight matching bottles fit in a crafting grid with the container.
+| Input | Output | Shears durability cost |
+|---|---|---:|
+| 1 wool | 4 string | 1 |
+| 3 matching carpets | 2 matching wool | 1 |
+| 1 bed | 3 matching wool | 2 |
+| 1 banner | 6 matching wool | 2 |
+| 1 painting | 1 white wool | 1 |
+| 1 cobweb | 9 string | 1 |
+| 1 bow | 3 string | 1 |
+| 1 crossbow | 2 string | 2 |
+| 1 fishing rod | 2 string | 1 |
+| 2 leads | 4 string | 1 |
+| 1 bundle | 1 string | 1 |
+| 6 scaffolding | 1 string | 1 |
+| 1 candle | 1 string | 1 |
 
-### Fletching and bows
+### Upgrade card recipes
 
-- Moved Fletching Table instructions into Minecraft Changes. Added GuideME recipe panels for ammunition, oil brewing and concentration, kit charging, alchemical containers, cards, Toolkit stations and Mastery Tomes. Bolt panels switch to crafting when fletching is disabled.
-- Centered the Fletching Table, removed its side panel and added rotating ingredient hints, a larger output slot and hover tooltips.
-- Shift-click routes ingredients to compatible slots. Modifier buttons swap stacks even with a full inventory.
-- Added Craft and Modify tabs to the vanilla Fletching Table and a Utility Toolkit unlock. Fletchers keep their job site.
-- Added configurable arrow yields, potion tipping, optional Alchemical container support and JEI/EMI examples. All nine bolts are exclusive to the Fletching Table while enabled. Disabling it restores grid crafting. JEI and EMI hide duplicate bolt recipes.
-- Added torch shots to bows with the Torch Card. Choose torches in the ammunition wheel.
+- Added a crafting recipe for the Void Filter Card. Existing loot and fishing sources remain available.
+- Added a crafting recipe for the Unraveling Card and Magma Walker Card.
+- Rebalanced advanced card recipes. Basic card recipes and the Skybound Core recipe remain unchanged.
+- Auto Smelt and Advanced Crash Guard remain loot-only.
 
-### Progression and repair
+New and revised crafting ingredients:
 
-- Increased default kit capacities to 5,000, 25,000 and 100,000. Rebalanced refill values and added netherite scrap, tagged ingots, verified storage blocks and a blacklist.
-- Raised brush XP to 150 per completed block, plus 75 for sherds or 150 for templates.
-- Added a Void Filter Card recipe. Existing loot and fishing sources remain available.
+| Card | Ingredients per card |
+|---|---|
+| Void Filter | 4 Obsidian, 4 Paper, 1 Ender Pearl |
+| Unraveling | 6 String, 2 Iron Nuggets, 1 Paper |
+| 5x5 Mining | 4 Redstone Blocks, 2 Diamonds, 1 3x3 Mining Card, 2 Mastery Crystals |
+| Ocean | 2 Paper, 4 Nautilus Shells, 1 Heart of the Sea, 2 Mastery Crystals |
+| Elytra Flight | 4 Phantom Membranes, 2 Paper, 1 Elytra, 2 Mastery Crystals |
+| Magma Walker | 4 Magma Cream, 2 Magma Blocks, 1 Netherite Scrap, 2 Mastery Crystals |
+| Sniper | 4 Echo Shards, 1 Spyglass, 1 Nether Star, 3 Mastery Crystals |
+| Soulbound | 4 Echo Shards, 1 Nether Star, 4 Mastery Crystals |
+| Creative Flight | 4 Echo Shards, 1 Skybound Core, 4 Mastery Crystals |
 
-#### Existing servers and worlds
+The exact shaped crafting layouts are shown in-game and in the README.
 
-Existing configurations keep their saved values. Operators can now run `/seasonedgear config reset` to restore **all synced defaults** in one step, including fishing XP and custom Repair Kit material lists. The command creates a timestamped backup beside the active config before resetting it. See [the admin guide](ADMIN_GUIDE.md#updating-an-existing-world) for recovery instructions.
+### Fletching Table
 
-To reset **only** the Repair Kit settings, use these commands instead.
+- Made the vanilla Fletching Table a functional ammunition crafting workstation. Fletchers retain their profession and can still use it as their job site.
+- Added Craft and Modify icon tabs on the left, matching the Card Station and Gear Settings.
+- Craft mode uses three slots for the tip, shaft and fletching. Modify mode uses ammunition and a modifier.
+- Added support for compatible vanilla and modded arrow crafting recipes, with configurable recipe imports and exclusions.
+- By default, regular and spectral arrows have a 2× crafting output multiplier at the Fletching Table. Their regular crafting recipes are unchanged.
+- Tipped arrows always use eight arrows per potion and produce eight tipped arrows. Regular potions, splash potions and charged alchemical containers are optional and disabled by default.
+- When alchemical containers are enabled for tipping, one stored potion charge is consumed without the Flask duration bonus. Weapon oils cannot tip arrows.
+- All nine specialized bolts are exclusive to the Fletching Table while the feature is enabled. No duplicate regular crafting recipes are available in that mode.
+- Disabling the Fletching Table restores the standard crafting-grid bolt recipes.
+- Shift-clicking ingredients routes them to compatible slots regardless of insertion order.
+- Added modifier shortcuts that insert or replace ingredients, including when a modifier is already present. Existing stacks are returned safely.
+- Removed the redundant information panel and compacted the interface.
+- Added rotating faded ingredient examples, clearer slot labels, a larger output slot and result tooltips.
+- Changing tabs or closing the window returns unused ingredients.
+- Shift-clicking the output crafts multiple batches when space and ingredients allow.
+- Added a Fletching Table unlock for the Utility Toolkit, using an Upgrade Smithing Template, the Toolkit and a Fletching Table at a smithing table.
+- Added dedicated Fletching Table recipes and previews to JEI, EMI and GuideME.
 
-**Back up custom settings first.** The first three commands reset the Crude, Normal and Advanced kit capacities to 5,000, 25,000 and 100,000 durability respectively. The last command replaces the entire charging material list with the built-in defaults, including the new refill values. Skip it if you want to keep your custom entries.
+Default ammunition recipe examples:
+
+| Ingredients | Output |
+|---|---|
+| 1 Flint + 1 Stick + 1 Feather | 8 Arrows |
+| 1 Arrow + 4 Glowstone Dust | 4 Spectral Arrows |
+| 8 Arrows + 1 Lingering Potion | 8 Tipped Arrows |
+| 1 Netherite Scrap + 1 Iron Ingot + 1 Feather | 8 Sniper Bolts |
+
+### Specialized bolt balance
+
+- Increased the Sniper Bolt batch output from 4 to 8, both at the Fletching Table and in its fallback crafting recipe.
+- Shock Bolts now grant the affected target a configurable 5-second stun immunity after the stun expires.
+- Repeated Shock Bolt hits still deal their damage during the stun and immunity period, but cannot continuously reapply the stun.
+- The other specialized bolt damage values and effects remain unchanged.
+
+### Torch Card for bows
+
+- Added bow compatibility to the Torch Card.
+- Select torches in the ammunition wheel to enter torch-shooting mode.
+- Fire a torch to place it at a valid block impact position, allowing lighting at a distance.
+- A Survival shot consumes a torch and bow durability, rather than a normal arrow. Torch shots are not intended to deal combat damage.
+- Normal bow ammunition can be selected again through the ammunition wheel.
+
+### Training Dummy improvements
+
+- Split combat statistics into General, Damage, Ranged, Effects and History tabs.
+- General statistics retain the current and previous combat session comparison, including DPS, hit counts, damage totals and simulated kill information.
+- Added damage breakdowns, damage reductions, shield damage and health damage for more detailed equipment and target testing.
+- Added attack distance, projectile speed and projectile travel time to the ranged statistics, for testing bows, crossbows and different ammunition types.
+- Added weapon oil activation counts, damage-over-time statistics and effect tracking.
+- Added a clickable attack history that retains hits across combat sessions instead of discarding earlier sessions when a new one starts.
+- Added session separators and a draggable scrollbar. The history retains 20 hits per player by default (configurable from 1 to 100).
+- Collapsed the unused weapon icon row when there is no icon to display, reclaiming space for statistics.
+- Added a Simulation settings page. Weapon oils can be tested without consuming charges by default. Normal Survival ammunition consumption is unchanged.
+
+### Repair Kit rebalance
+
+Increased the default storage capacities of all three Repair Kit tiers and added configurable repair efficiency.
+
+| Repair Kit | Capacity before | New capacity (stored points) | Durability restored per 100 points |
+|---|---:|---:|---:|
+| Crude | 2,500 | 5,000 | 100 |
+| Normal | 15,000 | 25,000 | 110 |
+| Advanced | 50,000 | 100,000 | 125 |
+
+- Normal and Advanced Repair Kits now restore 10% and 25% more durability per stored point, respectively. Crude kits retain 100% efficiency.
+- Efficiency applies to both manual and automatic repairs. Unused fractional repair bonuses carry forward to small subsequent repairs.
+- Rebalanced material charging values to better account for the durability that repair materials restore in an anvil.
+- Added Netherite Scrap as a charging material.
+- Added support for tagged modded ingots through `c:ingots` and `toolleveling:repair_kit_materials`. Automatic fallback charging values cannot exceed the configured iron-ingot value.
+- Added support for verified modded storage blocks that compact and unpack into nine matching ingots. Their automatic charging values are capped at nine times the iron-ingot value.
+- The modded storage block conversion list is synchronized with clients so charging previews agree with the server.
+- Added the `toolleveling:repair_kit_blacklist` item tag to exclude unwanted materials.
+- Explicit material and block overrides remain supported, including disabling a material by setting its value to zero.
+
+New default material charging values, before repair efficiency:
+
+| Material | Stored points per item | Stored points per storage block |
+|---|---:|---:|
+| Copper Ingot | 60 | 540 |
+| Nether Quartz | 40 | 160 |
+| Iron Ingot | 100 | 900 |
+| Amethyst Shard | 75 | 300 |
+| Gold Ingot | 150 | 1,350 |
+| Emerald | 200 | 1,800 |
+| Diamond | 800 | 7,200 |
+| Netherite Scrap | 1,000 | Not applicable |
+| Netherite Ingot | 4,000 | 36,000 |
+| Nether Star | 15,000 | Not applicable |
+
+### Equipment progression and balance
+
+**Weapons**
+
+- Boss kills grant 3× the usual health-based weapon XP by default.
+- Added the `toolleveling:weapon_xp_bosses` entity type tag so modpacks can customize which mobs qualify for the bonus.
+- The multiplier is configurable and does not change vanilla XP orb drops.
+
+**Fishing Rod**
+
+Increased fishing XP to improve progression:
+
+| Catch | Previous XP | New XP |
+|---|---:|---:|
+| Junk | 1 | 3 |
+| Fish | 5 | 12 |
+| Treasure | 10 | 30 |
+| Special treasure | Item dependent | 50 additional XP per successful special roll |
+
+Special treasure rolls, including Shipwreck Treasure, grant the bonus on top of the catch's normal XP. The values are configurable.
+
+**Brush**
+
+- Increased the XP earned for completely brushing out a suspicious block to 150.
+- Pottery sherds now grant an additional 75 XP (225 total).
+- Smithing templates now grant an additional 150 XP (300 total).
+- The increased XP better reflects the limited number of suspicious sand and gravel blocks available for archaeology.
+
+### JEI and EMI integration
+
+- Added Repair Kit Charging recipes for Crude, Normal and Advanced Repair Kits, showing the amount of durability added by each material and the kit's capacity.
+- Materials that add the same amount of durability share cycling ingredient slots. The previews use the synced settings and exclude disabled materials and items that cannot fit into an empty kit.
+- Added Alchemical Filling recipes for Vials and Flasks using matching drinkable potions, weapon oils and concentrated weapon oils.
+- Each matching bottle adds one charge. Up to eight matching bottles can be combined with a container in the crafting grid at once.
+- Added Fletching Table recipes and ammunition modification previews.
+- Removed duplicate bolt crafting recipes from the recipe viewers when the Fletching Table is enabled.
+- Added Unraveling recipes with the actual materials, output and durability cost.
+- Added Card Station salvage and Mastery Tome charging previews.
+- Updated Card Removal previews to display the Mastery Fragment cost.
+- Added the new cards to compatible equipment installation and removal previews.
+
+### GuideME, README and documentation
+
+- Added reusable crafting-style recipe panels with actual item icons, ingredient slots and outputs for custom mechanics, rather than plain inline ingredient lists.
+- Added panels for Fletching Table recipes, weapon oil brewing and concentration, Repair Kit charging, alchemical filling, card installation and removal, Utility Toolkit workstations, Unraveling, salvaging and Mastery Tomes.
+- Specialized bolt guide recipes now display Fletching Table recipes when enabled and regular crafting recipes when disabled, preventing missing-recipe errors.
+- Moved the Fletching Table instructions into Minecraft Changes instead of maintaining a separate guide page under Upgrade Cards.
+- Simplified Unraveling examples to show white wool, carpets, beds and banners as representatives of all 16 colors. The recipes for other colors remain functional, and custom recycling recipes remain supported.
+- Updated guide pages to reflect the new features, material values, balancing, card recipes and interfaces.
+- Moved administrative config instructions, operator commands and datapack examples out of the player-facing guide and into the dedicated [ADMIN_GUIDE.md](ADMIN_GUIDE.md).
+- Updated the README with the latest gameplay information, recipes and links to the admin documentation.
+
+### Bug fixes
+
+- Fixed a critical leggings sprint perk bug that used the player's lifetime sprint distance instead of the current sprint distance when refunding exhaustion. This could make exhaustion hugely negative and prevent hunger and saturation from draining even after the leggings were removed.
+- The leggings perk now reduces the actual vanilla sprint and sprint-jump exhaustion charges by `leggingsSprintSaving`. A setting of 0.50 reduces these costs by 50%, while walking, normal jumping, swimming and other exhaustion sources remain unchanged.
+- Negative exhaustion saved in affected player data is automatically reset to zero the next time that data loads. Existing hunger, saturation and other player data are preserved, regardless of which gear the player is wearing. No manual player data editing or death is required.
+- Fixed Training Dummy attack history being discarded when a new combat session starts.
+- Fixed Fletching Table shift-click routing placing ingredients in the wrong slots.
+- Fixed modifier shortcuts failing when another modifier was already inserted.
+- Fixed specialized bolts remaining craftable in regular crafting grids when Fletching Table exclusivity was enabled.
+- Fixed duplicate specialized bolt previews in JEI and EMI and missing custom-recipe displays in GuideME.
+
+### Configuration and datapacks
+
+- Added `/seasonedgear config reset` without a setting name to restore all synced configuration values to their built-in defaults.
+- The full reset creates a timestamped backup of the existing synced TOML file before changing anything. If the backup fails, no settings are reset.
+- The existing named-setting reset remains available for targeted changes.
+- Added configuration options for equipment salvaging, Mastery Tome progression and charging, boss XP, fishing XP, Repair Kit efficiency and material compatibility, Magma Walker, Shock Bolt immunity, Fletching Table recipes and Training Dummy history.
+- Added datapack support for custom Unraveling recipes and tags for Repair Kit materials, Repair Kit blacklists, boss XP, compatible enchanting tables and bonus ammunition.
+- See [the admin guide](ADMIN_GUIDE.md) for all settings, commands, tags and datapack examples.
+
+### Upgrading existing worlds and servers
+
+Existing configurations retain their saved values. Back up your world before updating.
+
+To adopt **all new synced defaults**, run:
+
+```mcfunction
+/seasonedgear config reset
+```
+
+This replaces all custom synced gameplay settings, including the Repair Kit material list and fishing XP values. A timestamped config backup is created automatically. Personal client settings and existing gear are not reset.
+
+To apply **only the new Repair Kit capacities and material values**, use:
 
 ```mcfunction
 /seasonedgear config reset crudeRepairKitCapacity
@@ -108,12 +324,17 @@ To reset **only** the Repair Kit settings, use these commands instead.
 /seasonedgear repairkit reset
 ```
 
-### Training Dummy
+The last command replaces the entire charging material list with the built-in values, including custom material and block overrides. Skip it if you want to retain those entries. None of these commands empties existing kits.
 
-- Added General, Damage, Ranged, Effects and History pages with per-player session comparisons and a clickable history across sessions (20 hits by default, configurable from 1 to 100).
-- Added session separators and a draggable scrollbar. The icon row collapses when empty.
-- Added attack distance, projectile speed and travel time, damage reductions, shield and health damage, oil activation counts and damage over time.
-- Added a Simulation settings page. Weapon oils work on dummies without consuming charges by default. Survival ammunition costs are unchanged.
+If you disabled the leggings sprint perk to work around the hunger bug, restore the default with:
+
+```mcfunction
+/seasonedgear config reset leggingsSprintSaving
+```
+
+Affected players' negative saved exhaustion will be repaired automatically when their data loads. No extra recovery commands are needed.
+
+For selective config resets, backup restoration and detailed migration instructions, see [Updating an existing world](ADMIN_GUIDE.md#updating-an-existing-world).
 
 ## 1.3.1-rc1
 
